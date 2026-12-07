@@ -28,45 +28,42 @@ export function useKanjiProgress() {
 
   const reloadProgress = useCallback(() => {
     const data = getItem<KanjiProgressMap>(StorageKeys.KANJI_PROGRESS);
-    if (data) setProgress(data);
+    setProgress(data && typeof data === "object" ? data : {});
   }, []);
 
-  useEffect(() => {
-    // Load local data first
+  const syncKanjiProgress = useCallback(async () => {
     try {
       reloadProgress();
     } finally {
       setIsLoading(false);
     }
 
-    // Sync from database if logged in
-    const syncKanjiProgress = async () => {
-      if (checkAuthStatus()) {
-        try {
-          const serverData = await loadProgressFromServer();
-          const serverKanji = serverData?.kanji;
-          if (serverKanji && typeof serverKanji === "object" && Object.keys(serverKanji).length > 0) {
-            setProgress((prev) => {
-              const merged = { ...prev, ...serverKanji };
-              setItem(StorageKeys.KANJI_PROGRESS, merged);
-              return merged;
-            });
-          }
-        } catch (error) {
-          console.error("Failed to load kanji progress from server:", error);
+    if (checkAuthStatus()) {
+      try {
+        const serverData = await loadProgressFromServer();
+        const serverKanji = serverData?.kanji;
+        if (serverKanji && typeof serverKanji === "object") {
+          setProgress(serverKanji as KanjiProgressMap);
+          setItem(StorageKeys.KANJI_PROGRESS, serverKanji as KanjiProgressMap);
         }
+      } catch (error) {
+        console.error("Failed to load kanji progress from server:", error);
       }
-    };
+    }
+  }, [reloadProgress]);
 
+  useEffect(() => {
     syncKanjiProgress();
 
     window.addEventListener("progress-updated", reloadProgress);
+    window.addEventListener("auth-state-changed", syncKanjiProgress);
     window.addEventListener("storage", reloadProgress);
     return () => {
       window.removeEventListener("progress-updated", reloadProgress);
+      window.removeEventListener("auth-state-changed", syncKanjiProgress);
       window.removeEventListener("storage", reloadProgress);
     };
-  }, [reloadProgress]);
+  }, [reloadProgress, syncKanjiProgress]);
 
   const updateProgress = useCallback(
     (kanjiId: string, patch: Partial<KanjiProgress>) => {

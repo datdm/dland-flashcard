@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { Notebook, NotebooksData, Vocabulary } from "@/types";
 import { getItem, setItem, StorageKeys } from "@/lib/storage";
 import { autoSync, checkAuthStatus, loadNotebooksFromServer, uploadSingleVocab, deleteVocabOnServer, patchVocabOnServer, moveVocabOnServer } from "@/lib/syncService";
+import { getSavedLanguage } from "@/hooks/useLanguageSetting";
 
 function generateId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -24,17 +25,7 @@ function reorderByIds<T extends { id: string }>(items: T[], draggedId: string, t
 }
 
 function getActiveLanguageCode(): string {
-  if (typeof window !== "undefined") {
-    const saved = localStorage.getItem("dland_target_language");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return saved;
-      }
-    }
-  }
-  return "ja";
+  return getSavedLanguage();
 }
 
 export function useNotebooks() {
@@ -51,9 +42,14 @@ export function useNotebooks() {
   const [activeLang, setActiveLang] = useState<string>(() => getActiveLanguageCode());
 
   useEffect(() => {
-    const handleStorage = () => setActiveLang(getActiveLanguageCode());
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
+    const handleLangUpdate = () => setActiveLang(getActiveLanguageCode());
+    handleLangUpdate();
+    window.addEventListener("language-changed", handleLangUpdate);
+    window.addEventListener("storage", handleLangUpdate);
+    return () => {
+      window.removeEventListener("language-changed", handleLangUpdate);
+      window.removeEventListener("storage", handleLangUpdate);
+    };
   }, []);
 
   const notebooks = useMemo(() => {
@@ -61,23 +57,17 @@ export function useNotebooks() {
   }, [allNotebooks, activeLang]);
 
   const refreshNotebooks = useCallback(async () => {
-    // 1. Load local data first
+    // 1. Load local data first (reset to [] if cleared on logout/account switch)
     const data = getItem<NotebooksData>(StorageKeys.NOTEBOOKS);
-    if (data?.notebooks) {
-      setAllNotebooks(data.notebooks);
-    }
+    setAllNotebooks(Array.isArray(data?.notebooks) ? data.notebooks : []);
 
-    // 2. Sync from database if logged in
+    // 2. Sync from database if logged in (server is source of truth — including empty [])
     if (checkAuthStatus()) {
       try {
-        const serverData = await loadNotebooksFromServer() as any;
-        const notebooksList = Array.isArray(serverData) 
-          ? serverData 
-          : (serverData?.notebooks || []);
-        
-        if (notebooksList.length > 0) {
-          setAllNotebooks(notebooksList);
-          setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: notebooksList });
+        const serverList = await loadNotebooksFromServer();
+        if (serverList !== null) {
+          setAllNotebooks(serverList);
+          setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: serverList });
         }
       } catch (error) {
         console.error("Failed to load notebooks from server:", error);
@@ -90,11 +80,21 @@ export function useNotebooks() {
 
     const handleUpdate = () => {
       const data = getItem<NotebooksData>(StorageKeys.NOTEBOOKS);
-      if (data?.notebooks) setAllNotebooks(data.notebooks);
+      setAllNotebooks(Array.isArray(data?.notebooks) ? data.notebooks : []);
+    };
+
+    const handleAuthChange = () => {
+      refreshNotebooks();
     };
 
     window.addEventListener("notebooks-updated", handleUpdate);
-    return () => window.removeEventListener("notebooks-updated", handleUpdate);
+    window.addEventListener("auth-state-changed", handleAuthChange);
+    window.addEventListener("storage", handleUpdate);
+    return () => {
+      window.removeEventListener("notebooks-updated", handleUpdate);
+      window.removeEventListener("auth-state-changed", handleAuthChange);
+      window.removeEventListener("storage", handleUpdate);
+    };
   }, [refreshNotebooks]);
 
   const notifyChange = () => {

@@ -22,45 +22,42 @@ export function useGrammarProgress() {
 
   const reloadProgress = useCallback(() => {
     const data = getItem<GrammarProgressMap>(StorageKeys.GRAMMAR_PROGRESS);
-    if (data) setProgress(data);
+    setProgress(data && typeof data === "object" ? data : {});
   }, []);
 
-  useEffect(() => {
-    // Load local data first
+  const syncGrammarProgress = useCallback(async () => {
     try {
       reloadProgress();
     } finally {
       setIsLoading(false);
     }
 
-    // Sync from database if logged in
-    const syncGrammarProgress = async () => {
-      if (checkAuthStatus()) {
-        try {
-          const serverData = await loadProgressFromServer();
-          const serverGrammar = serverData?.grammar;
-          if (serverGrammar && typeof serverGrammar === "object" && Object.keys(serverGrammar).length > 0) {
-            setProgress((prev) => {
-              const merged = { ...prev, ...serverGrammar };
-              setItem(StorageKeys.GRAMMAR_PROGRESS, merged);
-              return merged;
-            });
-          }
-        } catch (error) {
-          console.error("Failed to load grammar progress from server:", error);
+    if (checkAuthStatus()) {
+      try {
+        const serverData = await loadProgressFromServer();
+        const serverGrammar = serverData?.grammar;
+        if (serverGrammar && typeof serverGrammar === "object") {
+          setProgress(serverGrammar as GrammarProgressMap);
+          setItem(StorageKeys.GRAMMAR_PROGRESS, serverGrammar as GrammarProgressMap);
         }
+      } catch (error) {
+        console.error("Failed to load grammar progress from server:", error);
       }
-    };
+    }
+  }, [reloadProgress]);
 
+  useEffect(() => {
     syncGrammarProgress();
 
     window.addEventListener("progress-updated", reloadProgress);
+    window.addEventListener("auth-state-changed", syncGrammarProgress);
     window.addEventListener("storage", reloadProgress);
     return () => {
       window.removeEventListener("progress-updated", reloadProgress);
+      window.removeEventListener("auth-state-changed", syncGrammarProgress);
       window.removeEventListener("storage", reloadProgress);
     };
-  }, [reloadProgress]);
+  }, [reloadProgress, syncGrammarProgress]);
 
   const updateProgress = useCallback(
     (grammarId: string, patch: Partial<GrammarProgress>) => {

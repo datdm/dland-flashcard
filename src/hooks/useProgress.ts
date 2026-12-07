@@ -18,60 +18,40 @@ export function useProgress() {
 
   const reloadProgress = useCallback(() => {
     const data = getItem<ProgressMap>(StorageKeys.PROGRESS);
-    if (data) setProgress(data);
+    setProgress(data && typeof data === "object" ? data : {});
   }, []);
+
+  const syncProgressFromServer = useCallback(async () => {
+    reloadProgress();
+    if (checkAuthStatus()) {
+      try {
+        const serverData = await loadProgressFromServer();
+        const serverVocab = serverData?.vocabulary;
+        if (serverVocab && typeof serverVocab === "object") {
+          setProgress(serverVocab as ProgressMap);
+          setItem(StorageKeys.PROGRESS, serverVocab as ProgressMap);
+        }
+      } catch (error) {
+        console.error("Failed to load progress from server:", error);
+      }
+    }
+  }, [reloadProgress]);
 
   useEffect(() => {
     // Prime system curriculum signature maps for cross-textbook word sync
     loadAllSystemCurriculums().catch(() => {});
 
-    // Load local data first
-    reloadProgress();
-
-    // Sync from database if logged in
-    const syncProgress = async () => {
-      if (checkAuthStatus()) {
-        try {
-          const serverData = await loadProgressFromServer();
-          const serverVocab = serverData?.vocabulary;
-          if (serverVocab && typeof serverVocab === "object" && Object.keys(serverVocab).length > 0) {
-            setProgress((prev) => {
-              const latestLocal = getItem<ProgressMap>(StorageKeys.PROGRESS) || prev;
-              const merged: ProgressMap = { ...latestLocal };
-              let hasChanges = false;
-
-              for (const [id, sItem] of Object.entries(serverVocab)) {
-                const serverEntry = sItem as VocabProgress;
-                const localItem = merged[id];
-                if (!localItem) {
-                  merged[id] = serverEntry;
-                  hasChanges = true;
-                }
-              }
-
-              if (!hasChanges) {
-                return prev;
-              }
-
-              setItem(StorageKeys.PROGRESS, merged);
-              return merged;
-            });
-          }
-        } catch (error) {
-          console.error("Failed to load progress from server:", error);
-        }
-      }
-    };
-
-    syncProgress();
+    syncProgressFromServer();
 
     window.addEventListener("progress-updated", reloadProgress);
+    window.addEventListener("auth-state-changed", syncProgressFromServer);
     window.addEventListener("storage", reloadProgress);
     return () => {
       window.removeEventListener("progress-updated", reloadProgress);
+      window.removeEventListener("auth-state-changed", syncProgressFromServer);
       window.removeEventListener("storage", reloadProgress);
     };
-  }, [reloadProgress]);
+  }, [reloadProgress, syncProgressFromServer]);
 
   const updateProgress = useCallback((id: string, patch: Partial<VocabProgress>) => {
     const targetIds = getEquivalentVocabIds(id);

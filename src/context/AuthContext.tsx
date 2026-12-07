@@ -160,14 +160,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const currentUser = syncService.getUser();
       setUser(currentUser);
       setIsAuthenticated(true);
-      window.dispatchEvent(new Event("auth-state-changed"));
 
-      // Download from database on new device login to guarantee latest data
+      // Download strictly this user's data from database (previous user's local data was already cleared)
       try {
         await syncService.downloadFromServer();
       } catch (err) {
         console.error("Download after login error:", err);
       }
+
+      window.dispatchEvent(new Event("auth-state-changed"));
     }
     return result;
   }, []);
@@ -178,16 +179,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const currentUser = syncService.getUser();
       setUser(currentUser);
       setIsAuthenticated(true);
+      // Do NOT upload previous device localStorage into a freshly registered account;
+      // syncService.register() already wiped stale user data so the new user starts completely clean.
       window.dispatchEvent(new Event("auth-state-changed"));
-
-      // If this device has initial local data, upload it to cloud database
-      try {
-        if (syncService.detectLocalData()) {
-          await syncService.uploadToServer(true);
-        }
-      } catch (err) {
-        console.error("Initial upload after register error:", err);
-      }
     }
     return result;
   }, []);

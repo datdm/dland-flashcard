@@ -95,19 +95,30 @@ export default function JapaneseConjugationPage() {
   );
   const [matrixChecked, setMatrixChecked] = useState(false);
 
-  // Load saved AI verbs from localStorage
+  // Load saved AI verbs from localStorage (reacts to auth/storage changes)
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY_AI_VERBS);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setAiVerbs(parsed);
+    const loadAiVerbs = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_AI_VERBS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            setAiVerbs(parsed);
+            return;
+          }
         }
+        setAiVerbs([]);
+      } catch {
+        setAiVerbs([]);
       }
-    } catch {
-      // ignore storage error
-    }
+    };
+    loadAiVerbs();
+    window.addEventListener("auth-state-changed", loadAiVerbs);
+    window.addEventListener("storage", loadAiVerbs);
+    return () => {
+      window.removeEventListener("auth-state-changed", loadAiVerbs);
+      window.removeEventListener("storage", loadAiVerbs);
+    };
   }, []);
 
   // Combined non-duplicate verb bank (AI verbs first so newly generated words appear on top)

@@ -15,16 +15,18 @@ export function useFlashCardSettings() {
 
   const reloadSettings = useCallback(() => {
     const saved = getItem<FlashCardSettings>(StorageKeys.SETTINGS);
-    if (saved) setSettings(saved);
+    setSettings(saved || DEFAULT_SETTINGS);
   }, []);
 
   useEffect(() => {
     reloadSettings();
 
     window.addEventListener("settings-updated", reloadSettings);
+    window.addEventListener("auth-state-changed", reloadSettings);
     window.addEventListener("storage", reloadSettings);
     return () => {
       window.removeEventListener("settings-updated", reloadSettings);
+      window.removeEventListener("auth-state-changed", reloadSettings);
       window.removeEventListener("storage", reloadSettings);
     };
   }, [reloadSettings]);

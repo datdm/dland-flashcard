@@ -13,18 +13,29 @@ export default function KaiwaRoadmapPage() {
   const [selectedWeek, setSelectedWeek] = useState<KaiwaWeek>(KAIWA_ROADMAP[0]);
   const [completedWeeks, setCompletedWeeks] = useState<number[]>([]);
 
-  // Load progress from localStorage
+  // Load progress from localStorage (reacts to auth/storage updates)
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    const loadKaiwaProgress = () => {
+      if (typeof window === "undefined") return;
       const saved = localStorage.getItem("dland_kaiwa_completed");
       if (saved) {
         try {
           setCompletedWeeks(JSON.parse(saved));
         } catch (e) {
           console.error("Failed to parse completed weeks", e);
+          setCompletedWeeks([]);
         }
+      } else {
+        setCompletedWeeks([]);
       }
-    }
+    };
+    loadKaiwaProgress();
+    window.addEventListener("auth-state-changed", loadKaiwaProgress);
+    window.addEventListener("storage", loadKaiwaProgress);
+    return () => {
+      window.removeEventListener("auth-state-changed", loadKaiwaProgress);
+      window.removeEventListener("storage", loadKaiwaProgress);
+    };
   }, []);
 
   const toggleWeekCompletion = (weekNumber: number) => {

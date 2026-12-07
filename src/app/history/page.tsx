@@ -87,15 +87,19 @@ export default function HistoryPage() {
 
   useEffect(() => {
     const loadData = async () => {
-      // 1. Load local data first for instant UI responsiveness
+      // 1. Load local data first for instant UI responsiveness (reset to [] if cleared)
       if (typeof window !== "undefined") {
         const stored = localStorage.getItem("flashcash-curriculum-history");
         if (stored) {
-          try { setCompletedLessons(JSON.parse(stored)); } catch {}
+          try { setCompletedLessons(JSON.parse(stored)); } catch { setCompletedLessons([]); }
+        } else {
+          setCompletedLessons([]);
         }
         const pracStored = localStorage.getItem("flashcash-practice-history");
         if (pracStored) {
-          try { setPracticeHistory(JSON.parse(pracStored)); } catch {}
+          try { setPracticeHistory(JSON.parse(pracStored)); } catch { setPracticeHistory([]); }
+        } else {
+          setPracticeHistory([]);
         }
       }
 
@@ -124,10 +128,12 @@ export default function HistoryPage() {
 
     window.addEventListener("practice-history-updated", loadData);
     window.addEventListener("curriculum-history-updated", loadData);
+    window.addEventListener("auth-state-changed", loadData);
     window.addEventListener("storage", loadData);
     return () => {
       window.removeEventListener("practice-history-updated", loadData);
       window.removeEventListener("curriculum-history-updated", loadData);
+      window.removeEventListener("auth-state-changed", loadData);
       window.removeEventListener("storage", loadData);
     };
   }, []);

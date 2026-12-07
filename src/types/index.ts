@@ -107,6 +107,7 @@ export interface GrammarCollection {
   description?: string;
   createdAt: string;
   grammarPoints: GrammarPoint[];
+  lang?: string;
 }
 
 export interface GrammarCollectionsData {

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { GrammarCollection, GrammarCollectionsData, GrammarPoint, GrammarExample } from "@/types";
 import { getItem, setItem, StorageKeys } from "@/lib/storage";
 import { autoSync, checkAuthStatus, loadGrammarCollectionsFromServer } from "@/lib/syncService";
+import { getSavedLanguage } from "@/hooks/useLanguageSetting";
 
 function generateId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -18,41 +19,59 @@ function sanitizeGrammarCollectionForExport(collection: GrammarCollection) {
 }
 
 export function useGrammarCollections() {
-  const [collections, setCollections] = useState<GrammarCollection[]>([]);
+  const [collections, setCollections] = useState<GrammarCollection[]>(() => {
+    if (typeof window !== "undefined") {
+      const data = getItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS);
+      if (data?.collections && Array.isArray(data.collections)) {
+        return data.collections;
+      }
+    }
+    return [];
+  });
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    // Load local data first
+  const refreshCollections = useCallback(async () => {
     try {
       const data = getItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS);
-      if (data?.collections) {
-        setCollections(data.collections);
-      }
+      setCollections(Array.isArray(data?.collections) ? data.collections : []);
     } finally {
       setIsLoading(false);
     }
 
-    // Sync from database if logged in
-    const syncGrammarCollections = async () => {
-      if (checkAuthStatus()) {
-        try {
-          const serverData = await loadGrammarCollectionsFromServer() as any;
-          const collectionsList = Array.isArray(serverData)
-            ? serverData
-            : (serverData?.collections || []);
-          
-          if (collectionsList.length > 0) {
-            setCollections(collectionsList);
-            setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: collectionsList });
-          }
-        } catch (error) {
-          console.error("Failed to load grammar collections from server:", error);
+    if (checkAuthStatus()) {
+      try {
+        const serverList = await loadGrammarCollectionsFromServer();
+        if (serverList !== null) {
+          setCollections(serverList);
+          setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: serverList });
         }
+      } catch (error) {
+        console.error("Failed to load grammar collections from server:", error);
       }
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshCollections();
+
+    const handleLocalUpdate = () => {
+      const data = getItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS);
+      setCollections(Array.isArray(data?.collections) ? data.collections : []);
     };
 
-    syncGrammarCollections();
-  }, []);
+    const handleAuthChange = () => {
+      refreshCollections();
+    };
+
+    window.addEventListener("grammar-collections-updated", handleLocalUpdate);
+    window.addEventListener("auth-state-changed", handleAuthChange);
+    window.addEventListener("storage", handleLocalUpdate);
+    return () => {
+      window.removeEventListener("grammar-collections-updated", handleLocalUpdate);
+      window.removeEventListener("auth-state-changed", handleAuthChange);
+      window.removeEventListener("storage", handleLocalUpdate);
+    };
+  }, [refreshCollections]);
 
   const save = useCallback((updated: GrammarCollection[]) => {
     setCollections(updated);
@@ -70,6 +89,7 @@ export function useGrammarCollections() {
         description: description?.trim(),
         createdAt: new Date().toISOString(),
         grammarPoints: [],
+        lang: getSavedLanguage(),
       };
       setCollections((prev) => {
         const updated = [...prev, collection];
@@ -341,22 +361,17 @@ export function useGrammarCollections() {
     [collections]
   );
 
-  const [activeLang, setActiveLang] = useState<string>("ja");
+  const [activeLang, setActiveLang] = useState<string>(() => getSavedLanguage());
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const getLang = () => {
-        const saved = localStorage.getItem("dland_target_language");
-        if (saved) {
-          try { return JSON.parse(saved); } catch { return saved; }
-        }
-        return "ja";
-      };
-      setActiveLang(getLang());
-      const handleStorage = () => setActiveLang(getLang());
-      window.addEventListener("storage", handleStorage);
-      return () => window.removeEventListener("storage", handleStorage);
-    }
+    const handleLangUpdate = () => setActiveLang(getSavedLanguage());
+    handleLangUpdate();
+    window.addEventListener("language-changed", handleLangUpdate);
+    window.addEventListener("storage", handleLangUpdate);
+    return () => {
+      window.removeEventListener("language-changed", handleLangUpdate);
+      window.removeEventListener("storage", handleLangUpdate);
+    };
   }, []);
 
   const activeCollections = useMemo(() => {

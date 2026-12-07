@@ -6,6 +6,7 @@ import { getItem, setItem, StorageKeys } from "@/lib/storage";
 import { DEFAULT_VOCABULARY } from "@/data";
 import { autoSync, checkAuthStatus, loadCurriculumsFromServer } from "@/lib/syncService";
 import { getCurriculumRepository } from "@/lib/repositories";
+import { getSavedLanguage } from "@/hooks/useLanguageSetting";
 
 function generateId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -22,17 +23,7 @@ export function isCurriculumMatchLang(c: { id: string; name: string; lang?: stri
 }
 
 function getActiveLanguageCode(): string {
-  if (typeof window !== "undefined") {
-    const saved = localStorage.getItem("dland_target_language");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return saved;
-      }
-    }
-  }
-  return "ja";
+  return getSavedLanguage();
 }
 
 export function useCurriculums() {
@@ -46,8 +37,13 @@ export function useCurriculums() {
     const handleLangChange = () => {
       setActiveLang(getActiveLanguageCode());
     };
+    handleLangChange();
+    window.addEventListener("language-changed", handleLangChange);
     window.addEventListener("storage", handleLangChange);
-    return () => window.removeEventListener("storage", handleLangChange);
+    return () => {
+      window.removeEventListener("language-changed", handleLangChange);
+      window.removeEventListener("storage", handleLangChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -66,7 +62,15 @@ export function useCurriculums() {
             name: l.name,
             vocabulary: l.vocabulary || [],
           })),
-          lang: isCurriculumMatchLang(b, "en") ? "en" : isCurriculumMatchLang(b, "de") ? "de" : "ja"
+          lang: isCurriculumMatchLang(b, "en")
+            ? "en"
+            : isCurriculumMatchLang(b, "de")
+            ? "de"
+            : isCurriculumMatchLang(b, "ko")
+            ? "ko"
+            : isCurriculumMatchLang(b, "zh")
+            ? "zh"
+            : "ja",
         }));
 
         setRepoCurriculums(mappedBooks);
@@ -77,7 +81,7 @@ export function useCurriculums() {
     loadRepositoryCurriculums();
   }, [activeLang]);
 
-  useEffect(() => {
+  const refreshCurriculums = useCallback(async () => {
     // Helper to sanitize old "Super Master" names in localStorage
     const sanitizeCurriculums = (list: Curriculum[]) => {
       return list.map((c) => {
@@ -88,38 +92,64 @@ export function useCurriculums() {
       });
     };
 
-    // Load local data first
+    // Load local data first (reset to defaults if cleared)
     const data = getItem<CurriculumsData>(StorageKeys.CURRICULUMS);
     if (data?.curriculums && data.curriculums.length > 0) {
-      const sanitized = sanitizeCurriculums(data.curriculums);
-      setCurriculums(sanitized);
+      setCurriculums(sanitizeCurriculums(data.curriculums));
     } else if (DEFAULT_VOCABULARY?.curriculums) {
       const sanitized = sanitizeCurriculums(DEFAULT_VOCABULARY.curriculums);
       setCurriculums(sanitized);
-      setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: sanitized });
+    } else {
+      setCurriculums([]);
     }
 
-    // Sync from database if logged in
-    const syncCurriculums = async () => {
-      if (checkAuthStatus()) {
-        try {
-          const serverData = await loadCurriculumsFromServer() as any;
-          const curriculumsList = Array.isArray(serverData)
-            ? serverData
-            : (serverData?.curriculums || []);
-          
-          if (curriculumsList.length > 0) {
-            setCurriculums(curriculumsList);
-            setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: curriculumsList });
+    // Sync from database if logged in (server is source of truth)
+    if (checkAuthStatus()) {
+      try {
+        const serverList = await loadCurriculumsFromServer();
+        if (serverList !== null) {
+          if (serverList.length > 0) {
+            const sanitized = sanitizeCurriculums(serverList);
+            setCurriculums(sanitized);
+            setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: sanitized });
+          } else {
+            const defaults = DEFAULT_VOCABULARY?.curriculums
+              ? sanitizeCurriculums(DEFAULT_VOCABULARY.curriculums)
+              : [];
+            setCurriculums(defaults);
           }
-        } catch (error) {
-          console.error("Failed to load curriculums from server:", error);
         }
+      } catch (error) {
+        console.error("Failed to load curriculums from server:", error);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshCurriculums();
+
+    const handleLocalUpdate = () => {
+      const data = getItem<CurriculumsData>(StorageKeys.CURRICULUMS);
+      if (data?.curriculums && data.curriculums.length > 0) {
+        setCurriculums(data.curriculums);
+      } else {
+        setCurriculums(DEFAULT_VOCABULARY?.curriculums || []);
       }
     };
 
-    syncCurriculums();
-  }, []);
+    const handleAuthChange = () => {
+      refreshCurriculums();
+    };
+
+    window.addEventListener("curriculum-updated", handleLocalUpdate);
+    window.addEventListener("auth-state-changed", handleAuthChange);
+    window.addEventListener("storage", handleLocalUpdate);
+    return () => {
+      window.removeEventListener("curriculum-updated", handleLocalUpdate);
+      window.removeEventListener("auth-state-changed", handleAuthChange);
+      window.removeEventListener("storage", handleLocalUpdate);
+    };
+  }, [refreshCurriculums]);
 
   useEffect(() => {
     const checkHideSetting = () => {
@@ -198,6 +228,7 @@ export function useCurriculums() {
         id: generateId("curr"),
         name: name.trim(),
         createdAt: new Date().toISOString(),
+        lang: getActiveLanguageCode(),
         lessons: [],
       };
       setCurriculums((prev) => {

@@ -19,9 +19,11 @@ export function useStreak() {
     
     window.addEventListener('storage', handleStorageChange);
     window.addEventListener('progress-updated', handleStorageChange);
+    window.addEventListener('auth-state-changed', handleStorageChange);
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('progress-updated', handleStorageChange);
+      window.removeEventListener('auth-state-changed', handleStorageChange);
     };
   }, []);
 

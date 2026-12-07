@@ -6,6 +6,50 @@ const AUTH_TOKEN_KEY = 'flashcash-auth-token';
 const USER_KEY = 'flashcash-user';
 const LAST_SYNC_KEY = 'flashcash-last-sync-at';
 
+// Global device/admin cache keys that must NOT be synced as per-user data or wiped on account switch
+const GLOBAL_CACHE_KEYS = new Set<string>([
+  'dland_language_status_overrides',
+  'dland_admin_hidden_curriculums',
+]);
+
+function isExcludedFromUserSync(key: string): boolean {
+  return (
+    key === AUTH_TOKEN_KEY ||
+    key === USER_KEY ||
+    key === LAST_SYNC_KEY ||
+    key === StorageKeys.LESSONS ||
+    GLOBAL_CACHE_KEYS.has(key) ||
+    key.startsWith('dland_exam_progress_')
+  );
+}
+
+// Debounce timer for auto-sync to avoid spamming the database
+let autoSyncTimeout: any = null;
+
+export function cancelPendingAutoSync(): void {
+  if (autoSyncTimeout) {
+    clearTimeout(autoSyncTimeout);
+    autoSyncTimeout = null;
+  }
+}
+
+export function dispatchAllDataUpdatedEvents(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('notebooks-updated'));
+  window.dispatchEvent(new CustomEvent('grammar-collections-updated'));
+  window.dispatchEvent(new CustomEvent('practice-history-updated'));
+  window.dispatchEvent(new CustomEvent('curriculum-updated'));
+  window.dispatchEvent(new CustomEvent('curriculum-history-updated'));
+  window.dispatchEvent(new CustomEvent('progress-updated'));
+  window.dispatchEvent(new CustomEvent('settings-updated'));
+  window.dispatchEvent(new CustomEvent('nav-menu-settings-changed'));
+  window.dispatchEvent(new CustomEvent('language-changed'));
+  window.dispatchEvent(new CustomEvent('exams-updated'));
+  window.dispatchEvent(new CustomEvent('exam-results-updated'));
+  window.dispatchEvent(new CustomEvent('exam-progress-updated'));
+  window.dispatchEvent(new CustomEvent('storage'));
+}
+
 interface User {
   id: string;
   username: string;
@@ -82,12 +126,14 @@ function triggerErrorNotification(message: string) {
 // Handle session expiration: clean up auth state and notify UI
 export function handleSessionExpired(customMessage?: string) {
   if (typeof window === 'undefined') return;
+  cancelPendingAutoSync();
   const hadToken = !!localStorage.getItem(AUTH_TOKEN_KEY);
   localStorage.removeItem(AUTH_TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
   localStorage.removeItem(LAST_SYNC_KEY);
 
   if (hadToken) {
+    clearLocalData({ keepLanguage: true });
     const msg = customMessage || 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
     window.dispatchEvent(new Event('auth-state-changed'));
     window.dispatchEvent(new CustomEvent('auth-session-expired', {
@@ -183,8 +229,14 @@ export async function register(username: string, password: string): Promise<{ su
     }
 
     const authData = data as AuthResponse;
+    // Always start a newly registered account with a completely clean local state
+    // so previous user's notebooks/progress never leak into the new user's account
+    cancelPendingAutoSync();
+    clearLocalData({ keepLanguage: true, silent: true });
     localStorage.setItem(AUTH_TOKEN_KEY, authData.token);
     localStorage.setItem(USER_KEY, JSON.stringify(authData.user));
+    localStorage.removeItem(LAST_SYNC_KEY);
+    dispatchAllDataUpdatedEvents();
 
     return { success: true };
   } catch (error) {
@@ -209,8 +261,12 @@ export async function login(username: string, password: string): Promise<{ succe
     }
 
     const authData = data as AuthResponse;
+    // Clear any previous user's local data before binding the new session
+    cancelPendingAutoSync();
+    clearLocalData({ keepLanguage: true, silent: true });
     localStorage.setItem(AUTH_TOKEN_KEY, authData.token);
     localStorage.setItem(USER_KEY, JSON.stringify(authData.user));
+    localStorage.removeItem(LAST_SYNC_KEY);
 
     return { success: true };
   } catch (error) {
@@ -222,10 +278,12 @@ export async function login(username: string, password: string): Promise<{ succe
 // Logout user
 export function logout(): void {
   if (typeof window === 'undefined') return;
+  cancelPendingAutoSync();
   localStorage.removeItem(AUTH_TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
   localStorage.removeItem(LAST_SYNC_KEY);
-  // Keep local progress and notebooks intact so user does not lose learning data
+  // Clear user-specific local data so the next account on this browser never sees old user data
+  clearLocalData({ keepLanguage: true });
 }
 
 // Validate token & session with backend on initial load
@@ -324,7 +382,7 @@ export async function uploadToServer(skipBackup: boolean = false): Promise<{ suc
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && (k.startsWith('flashcash-') || k.startsWith('dland_') || k.startsWith('dland'))) {
-          if (k !== AUTH_TOKEN_KEY && k !== USER_KEY && k !== LAST_SYNC_KEY && k !== StorageKeys.LESSONS && !k.startsWith('dland_exam_progress_')) {
+          if (!isExcludedFromUserSync(k)) {
             keySet.add(k);
           }
         }
@@ -392,7 +450,7 @@ export async function migrateAllLocalStorageToDatabase(): Promise<{
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && (k.startsWith('flashcash-') || k.startsWith('dland_') || k.startsWith('dland'))) {
-          if (k !== AUTH_TOKEN_KEY && k !== USER_KEY && k !== LAST_SYNC_KEY) {
+          if (!isExcludedFromUserSync(k)) {
             keySet.add(k);
           }
         }
@@ -443,7 +501,7 @@ export async function migrateAllLocalStorageToDatabase(): Promise<{
   }
 }
 
-// Download data from server
+// Download data from server (replaces local user data with authenticated user's cloud state)
 export async function downloadFromServer(): Promise<{ success: boolean; error?: string }> {
   const token = getAuthToken();
   if (!token) return { success: false, error: 'Not authenticated' };
@@ -460,42 +518,37 @@ export async function downloadFromServer(): Promise<{ success: boolean; error?: 
 
     const result = await response.json() as DataResponse;
     const serverData = result.data || {};
-    const serverHasKeys = Object.keys(serverData).length > 0;
 
-    if (serverHasKeys) {
-      // Write server data to localStorage without wiping existing local data
-      for (const [key, value] of Object.entries(serverData)) {
+    // Always wipe previous user's local data before applying this user's server data
+    // so accounts sharing a browser never leak data into each other
+    clearLocalData({ keepLanguage: true, silent: true });
+
+    for (const [key, value] of Object.entries(serverData)) {
+      if (isExcludedFromUserSync(key)) {
         if (key === 'flashcash-lessons' || key === StorageKeys.LESSONS) {
           localStorage.removeItem(key);
-          continue;
         }
-        if (typeof value === 'string') {
-          localStorage.setItem(key, value);
-        } else {
-          localStorage.setItem(key, JSON.stringify(value));
+        continue;
+      }
+      if (typeof value === 'string') {
+        localStorage.setItem(key, value);
+      } else {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+
+      // Keep target language cookie synchronized with user's cloud preference
+      if (key === StorageKeys.TARGET_LANGUAGE && typeof window !== 'undefined') {
+        const langVal = typeof value === 'string' ? value.replace(/^"|"$/g, '') : String(value);
+        if (langVal) {
+          document.cookie = `${StorageKeys.TARGET_LANGUAGE}=${encodeURIComponent(langVal)}; path=/; max-age=31536000; SameSite=Lax`;
         }
       }
-    } else if (detectLocalData()) {
-      // Server has no data yet, but local device has data: upload local data to database
-      await uploadToServer(true);
     }
 
     localStorage.setItem(LAST_SYNC_KEY, result.timestamp || new Date().toISOString());
 
     // Notify all listeners
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('notebooks-updated'));
-      window.dispatchEvent(new CustomEvent('practice-history-updated'));
-      window.dispatchEvent(new CustomEvent('curriculum-updated'));
-      window.dispatchEvent(new CustomEvent('curriculum-history-updated'));
-      window.dispatchEvent(new CustomEvent('progress-updated'));
-      window.dispatchEvent(new CustomEvent('settings-updated'));
-      window.dispatchEvent(new CustomEvent('nav-menu-settings-changed'));
-      window.dispatchEvent(new CustomEvent('language-changed'));
-      window.dispatchEvent(new CustomEvent('exams-updated'));
-      window.dispatchEvent(new CustomEvent('exam-results-updated'));
-      window.dispatchEvent(new CustomEvent('storage'));
-    }
+    dispatchAllDataUpdatedEvents();
 
     return { success: true };
   } catch (error) {
@@ -504,14 +557,40 @@ export async function downloadFromServer(): Promise<{ success: boolean; error?: 
   }
 }
 
-// Clear all app data from localStorage (keep auth tokens)
-export function clearLocalData(): void {
+// Clear all user-specific app data from localStorage (keep auth tokens & global admin caches)
+export function clearLocalData(options?: { keepLanguage?: boolean; silent?: boolean }): void {
   if (typeof window === 'undefined') return;
+  cancelPendingAutoSync();
   invalidateSyncHash();
-  
-  const keys = Object.values(StorageKeys);
-  for (const key of keys) {
-    localStorage.removeItem(key);
+
+  const keepLanguage = options?.keepLanguage ?? false;
+  const keysToRemove = new Set<string>(Object.values(StorageKeys));
+
+  // Also collect all dynamic user-scoped keys (exam progress, shadowing, AI verbs, etc.)
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k) continue;
+    if (k === AUTH_TOKEN_KEY || k === USER_KEY || k === LAST_SYNC_KEY) continue;
+    if (GLOBAL_CACHE_KEYS.has(k)) continue;
+    if (keepLanguage && k === StorageKeys.TARGET_LANGUAGE) continue;
+    if (k.startsWith('flashcash-') || k.startsWith('dland_') || k.startsWith('dland')) {
+      keysToRemove.add(k);
+    }
+  }
+
+  if (keepLanguage) {
+    keysToRemove.delete(StorageKeys.TARGET_LANGUAGE);
+  }
+  keysToRemove.delete(StorageKeys.EXAM_PROGRESS_PREFIX);
+
+  for (const key of keysToRemove) {
+    if (key !== AUTH_TOKEN_KEY && key !== USER_KEY && key !== LAST_SYNC_KEY && !GLOBAL_CACHE_KEYS.has(key)) {
+      localStorage.removeItem(key);
+    }
+  }
+
+  if (!options?.silent) {
+    dispatchAllDataUpdatedEvents();
   }
 }
 
@@ -574,7 +653,7 @@ export async function autoSyncToServer(): Promise<{ success: boolean; error?: st
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && (k.startsWith('flashcash-') || k.startsWith('dland_') || k.startsWith('dland'))) {
-          if (k !== AUTH_TOKEN_KEY && k !== USER_KEY && k !== LAST_SYNC_KEY && !k.startsWith('dland_exam_progress_')) {
+          if (!isExcludedFromUserSync(k)) {
             keySet.add(k);
           }
         }
@@ -621,9 +700,6 @@ export async function autoSyncToServer(): Promise<{ success: boolean; error?: st
     return { success: false, error: 'Network error' };
   }
 }
-
-// Debounce timer for auto-sync to avoid spamming the database
-let autoSyncTimeout: any = null;
 
 // Auto-sync helper - silently sync data to server via dedicated /api/sync/auto endpoint
 export async function autoSync(): Promise<void> {
@@ -984,10 +1060,10 @@ export async function moveVocabOnServer(
 
 // === Load individual sections from server ===
 
-// Load notebooks from server
-export async function loadNotebooksFromServer(): Promise<any[]> {
+// Load notebooks from server (returns null on error/unauthenticated, array on success)
+export async function loadNotebooksFromServer(): Promise<any[] | null> {
   const token = getAuthToken();
-  if (!token) return [];
+  if (!token) return null;
 
   try {
     const response = await trackedFetch(`${API_URL}/api/data/notebooks`, {
@@ -996,17 +1072,20 @@ export async function loadNotebooksFromServer(): Promise<any[]> {
 
     if (!response.ok) throw new Error('Failed to load notebooks');
     const data = await response.json();
-    return data.data || [];
+    const raw = data.data;
+    if (Array.isArray(raw)) return raw;
+    if (raw && Array.isArray(raw.notebooks)) return raw.notebooks;
+    return [];
   } catch (error) {
     console.error('Load notebooks error:', error);
-    return [];
+    return null;
   }
 }
 
-// Load curriculums from server
-export async function loadCurriculumsFromServer(): Promise<any[]> {
+// Load curriculums from server (returns null on error/unauthenticated, array on success)
+export async function loadCurriculumsFromServer(): Promise<any[] | null> {
   const token = getAuthToken();
-  if (!token) return [];
+  if (!token) return null;
 
   try {
     const response = await trackedFetch(`${API_URL}/api/data/curriculums`, {
@@ -1015,17 +1094,20 @@ export async function loadCurriculumsFromServer(): Promise<any[]> {
 
     if (!response.ok) throw new Error('Failed to load curriculums');
     const data = await response.json();
-    return data.data || [];
+    const raw = data.data;
+    if (Array.isArray(raw)) return raw;
+    if (raw && Array.isArray(raw.curriculums)) return raw.curriculums;
+    return [];
   } catch (error) {
     console.error('Load curriculums error:', error);
-    return [];
+    return null;
   }
 }
 
-// Load grammar collections from server
-export async function loadGrammarCollectionsFromServer(): Promise<any[]> {
+// Load grammar collections from server (returns null on error/unauthenticated, array on success)
+export async function loadGrammarCollectionsFromServer(): Promise<any[] | null> {
   const token = getAuthToken();
-  if (!token) return [];
+  if (!token) return null;
 
   try {
     const response = await trackedFetch(`${API_URL}/api/data/grammar-collections`, {
@@ -1034,10 +1116,13 @@ export async function loadGrammarCollectionsFromServer(): Promise<any[]> {
 
     if (!response.ok) throw new Error('Failed to load grammar collections');
     const data = await response.json();
-    return data.data || [];
+    const raw = data.data;
+    if (Array.isArray(raw)) return raw;
+    if (raw && Array.isArray(raw.collections)) return raw.collections;
+    return [];
   } catch (error) {
     console.error('Load grammar collections error:', error);
-    return [];
+    return null;
   }
 }
 
