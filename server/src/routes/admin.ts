@@ -149,6 +149,49 @@ router.put('/nav-dev-overrides', authenticate, requireAdmin, async (req: AuthReq
     res.status(500).json({ error: 'Failed to save nav dev overrides' });
   }
 });
+
+// GET /api/admin/language-status-overrides - Public endpoint: fetch admin's language active/coming_soon overrides
+// All users (including unauthenticated) can read this to know which languages are active or coming soon
+router.get('/language-status-overrides', async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await pool.query(
+      `SELECT value FROM app_settings WHERE key = 'language_status_overrides'`
+    );
+    const overrides = result.rows[0]?.value ?? {};
+    res.json({ success: true, overrides });
+  } catch (error) {
+    console.error('Get language status overrides error:', error);
+    res.status(500).json({ error: 'Failed to load language status overrides' });
+  }
+});
+
+// PUT /api/admin/language-status-overrides - Admin only: save language active/coming_soon overrides to DB
+router.put('/language-status-overrides', authenticate, requireAdmin, async (req: AuthRequest, res: Response) => {
+  const { overrides } = req.body;
+  if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) {
+    return res.status(400).json({ error: 'Invalid overrides payload' });
+  }
+
+  const sanitized: Record<string, 'active' | 'coming_soon'> = {};
+  for (const [langCode, status] of Object.entries(overrides)) {
+    if (status === 'active' || status === 'coming_soon') {
+      sanitized[langCode] = status;
+    }
+  }
+
+  try {
+    await pool.query(
+      `INSERT INTO app_settings (key, value, updated_at)
+       VALUES ('language_status_overrides', $1, NOW())
+       ON CONFLICT (key) DO UPDATE SET value = $1, updated_at = NOW()`,
+      [JSON.stringify(sanitized)]
+    );
+    res.json({ success: true, overrides: sanitized });
+  } catch (error) {
+    console.error('Save language status overrides error:', error);
+    res.status(500).json({ error: 'Failed to save language status overrides' });
+  }
+});
 // GET /api/admin/export-full-db - Admin only: Export full system database (All users, user data, backup history, settings)
 router.get('/export-full-db', authenticate, requireAdmin, async (req: AuthRequest, res: Response) => {
   try {

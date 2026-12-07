@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { SUPPORTED_LANGUAGES, useLanguageSetting, LanguageOption } from "@/hooks/useLanguageSetting";
+import { useLanguageSetting, LanguageOption } from "@/hooks/useLanguageSetting";
 
 interface LanguageSelectModalProps {
   isOpen?: boolean;
@@ -16,7 +16,7 @@ export default function LanguageSelectModal({
   const router = useRouter();
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const { activeLangCode, isLanguageChosen, saveLanguage, resetLanguage } = useLanguageSetting();
+  const { activeLangCode, isLanguageChosen, supportedLanguages, saveLanguage, resetLanguage } = useLanguageSetting();
 
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
 
@@ -106,7 +106,7 @@ export default function LanguageSelectModal({
 
         {/* Language Options Grid - Fits completely on screen without scrolling */}
         <div className="space-y-2 no-scrollbar">
-          {SUPPORTED_LANGUAGES.map((lang) => {
+          {supportedLanguages.map((lang) => {
             const isActive = lang.code === activeLangCode;
             const isComingSoon = lang.status === "coming_soon";
 

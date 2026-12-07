@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useLanguageSetting, SUPPORTED_LANGUAGES } from "@/hooks/useLanguageSetting";
+import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import { useAuth } from "@/context/AuthContext";
 
 const LANGUAGE_FEATURES: Record<string, { icon: string; highlights: string[]; badge?: string }> = {
@@ -22,12 +22,10 @@ const LANGUAGE_FEATURES: Record<string, { icon: string; highlights: string[]; ba
   ko: {
     icon: "🇰🇷",
     highlights: ["TOPIK I & II", "Hangul", "Kính ngữ", "Ngữ pháp"],
-    badge: "Sắp có",
   },
   zh: {
     icon: "🇨🇳",
     highlights: ["HSK 1 → 6", "Pinyin", "Hán tự nét vẽ", "Ngữ pháp"],
-    badge: "Sắp có",
   },
 };
 
@@ -57,12 +55,12 @@ const FEATURES = [
 ];
 
 export default function LanguageLandingPage() {
-  const { selectDraftLanguage, saveLanguage } = useLanguageSetting();
+  const { supportedLanguages, selectDraftLanguage, saveLanguage } = useLanguageSetting();
   const { isAuthenticated, openAuthModal } = useAuth();
   const [selecting, setSelecting] = useState<string | null>(null);
 
   const handleSelectLanguage = async (code: string) => {
-    const lang = SUPPORTED_LANGUAGES.find((l) => l.code === code);
+    const lang = supportedLanguages.find((l) => l.code === code);
     if (lang?.status === "coming_soon") return;
 
     setSelecting(code);
@@ -128,9 +126,10 @@ export default function LanguageLandingPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {SUPPORTED_LANGUAGES.map((lang) => {
+          {supportedLanguages.map((lang) => {
             const feat = LANGUAGE_FEATURES[lang.code];
             const isComingSoon = lang.status === "coming_soon";
+            const displayBadge = isComingSoon ? "Sắp có" : feat.badge;
             const isLoading = selecting === lang.code;
 
             return (
@@ -145,17 +144,17 @@ export default function LanguageLandingPage() {
                 } ${isLoading ? "ring-2 ring-indigo-400 ring-offset-2" : ""}`}
               >
                 {/* Badge */}
-                {feat.badge && (
+                {displayBadge && (
                   <span
                     className={`absolute top-3 right-3 text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      feat.badge === "Sắp có"
+                      displayBadge === "Sắp có"
                         ? "bg-gray-100 text-gray-500"
-                        : feat.badge === "Đầy đủ nhất"
+                        : displayBadge === "Đầy đủ nhất"
                         ? "bg-rose-100 text-rose-700"
                         : "bg-blue-100 text-blue-700"
                     }`}
                   >
-                    {feat.badge}
+                    {displayBadge}
                   </span>
                 )}
 

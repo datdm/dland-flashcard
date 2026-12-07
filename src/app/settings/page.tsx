@@ -14,6 +14,7 @@ import { useNotebooks } from "@/hooks/useNotebooks";
 import { useProgress } from "@/hooks/useProgress";
 import CurriculumDisplaySettings from "@/components/CurriculumDisplaySettings";
 import NavMenuSettingsPanel from "@/components/NavMenuSettingsPanel";
+import LanguageStatusSettingsPanel from "@/components/LanguageStatusSettingsPanel";
 
 function NotebookProgressSettingsPanel() {
   const { notebooks } = useNotebooks();
@@ -234,6 +235,9 @@ export default function SettingsPage() {
         {/* Display additional settings ONLY when authenticated */}
         {isAuthenticated ? (
           <>
+            {/* Language Status Settings (Active / Coming Soon) - Admin only */}
+            {user?.isAdmin && <LanguageStatusSettingsPanel />}
+
             {/* Nav Menu Visibility Settings */}
             <NavMenuSettingsPanel />
 

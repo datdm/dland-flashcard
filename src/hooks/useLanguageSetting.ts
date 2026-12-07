@@ -1,7 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { uploadToServer } from "@/lib/syncService";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { uploadToServer, getAuthToken } from "@/lib/syncService";
+
+export type LanguageStatus = "active" | "coming_soon";
+export type LanguageStatusOverrides = Record<string, LanguageStatus>;
 
 export interface LanguageOption {
   code: string;
@@ -9,7 +12,7 @@ export interface LanguageOption {
   nativeName: string;
   flag: string;
   description: string;
-  status: "active" | "coming_soon";
+  status: LanguageStatus;
   levels: string[];
 }
 
@@ -62,6 +65,100 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
 ];
 
 const LANGUAGE_STORAGE_KEY = "dland_target_language";
+const LANGUAGE_STATUS_CACHE_KEY = "dland_language_status_overrides";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+
+let cachedLanguageStatusOverrides: LanguageStatusOverrides | null = null;
+let inFlightStatusFetch: Promise<LanguageStatusOverrides> | null = null;
+
+function sanitizeOverrides(raw: unknown): LanguageStatusOverrides {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const result: LanguageStatusOverrides = {};
+  for (const [code, status] of Object.entries(raw as Record<string, unknown>)) {
+    if (status === "active" || status === "coming_soon") {
+      result[code] = status;
+    }
+  }
+  return result;
+}
+
+function loadCachedLanguageStatusOverrides(): LanguageStatusOverrides {
+  if (cachedLanguageStatusOverrides) return cachedLanguageStatusOverrides;
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(LANGUAGE_STATUS_CACHE_KEY);
+    if (!raw) return {};
+    const parsed = sanitizeOverrides(JSON.parse(raw));
+    cachedLanguageStatusOverrides = parsed;
+    return parsed;
+  } catch {
+    return {};
+  }
+}
+
+function persistLanguageStatusCache(overrides: LanguageStatusOverrides) {
+  cachedLanguageStatusOverrides = overrides;
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(LANGUAGE_STATUS_CACHE_KEY, JSON.stringify(overrides));
+    window.dispatchEvent(new Event("language-status-overrides-changed"));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export async function fetchLanguageStatusOverridesFromServer(
+  forceRefresh = false
+): Promise<LanguageStatusOverrides> {
+  if (!forceRefresh && inFlightStatusFetch) {
+    return inFlightStatusFetch;
+  }
+
+  inFlightStatusFetch = (async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/admin/language-status-overrides`, {
+        headers: { "X-Silent-Loading": "1" },
+      });
+      if (!res.ok) return loadCachedLanguageStatusOverrides();
+      const data = await res.json();
+      const sanitized = sanitizeOverrides(data.overrides);
+      persistLanguageStatusCache(sanitized);
+      return sanitized;
+    } catch {
+      return loadCachedLanguageStatusOverrides();
+    } finally {
+      inFlightStatusFetch = null;
+    }
+  })();
+
+  return inFlightStatusFetch;
+}
+
+export async function saveLanguageStatusOverridesToServer(
+  overrides: LanguageStatusOverrides
+): Promise<LanguageStatusOverrides> {
+  const token = getAuthToken();
+  if (!token) {
+    throw new Error("Bạn cần đăng nhập bằng tài khoản Admin để lưu cài đặt.");
+  }
+
+  const res = await fetch(`${API_URL}/api/admin/language-status-overrides`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ overrides }),
+  });
+
+  if (!res.ok) {
+    const errData = await res.json().catch(() => ({}));
+    throw new Error(errData.error || "Không thể lưu trạng thái ngôn ngữ lên máy chủ.");
+  }
+
+  const data = await res.json().catch(() => ({}));
+  return sanitizeOverrides(data.overrides ?? overrides);
+}
 
 /** Returns true if the user has explicitly saved a language preference. */
 export function hasLanguageBeenChosen(): boolean {
@@ -130,6 +227,9 @@ export function useLanguageSetting() {
   const [isLanguageChosen, setIsLanguageChosen] = useState<boolean>(() =>
     typeof window !== "undefined" ? hasLanguageBeenChosen() : false
   );
+  const [languageStatusOverrides, setLanguageStatusOverrides] = useState<LanguageStatusOverrides>(() =>
+    loadCachedLanguageStatusOverrides()
+  );
 
   useEffect(() => {
     const handleLangUpdate = () => {
@@ -140,14 +240,96 @@ export function useLanguageSetting() {
       setIsLanguageChosen(chosen);
     };
 
+    const handleStatusOverridesUpdate = () => {
+      setLanguageStatusOverrides(loadCachedLanguageStatusOverrides());
+    };
+
     handleLangUpdate();
+    handleStatusOverridesUpdate();
+
+    fetchLanguageStatusOverridesFromServer().then((overrides) => {
+      setLanguageStatusOverrides(overrides);
+    });
 
     window.addEventListener("language-changed", handleLangUpdate);
     window.addEventListener("storage", handleLangUpdate);
+    window.addEventListener("language-status-overrides-changed", handleStatusOverridesUpdate);
     return () => {
       window.removeEventListener("language-changed", handleLangUpdate);
       window.removeEventListener("storage", handleLangUpdate);
+      window.removeEventListener("language-status-overrides-changed", handleStatusOverridesUpdate);
     };
+  }, []);
+
+  const supportedLanguages = useMemo<LanguageOption[]>(() => {
+    return SUPPORTED_LANGUAGES.map((lang) => ({
+      ...lang,
+      status: languageStatusOverrides[lang.code] ?? lang.status,
+    }));
+  }, [languageStatusOverrides]);
+
+  const setLanguageStatus = useCallback(
+    async (langCode: string, nextStatus: LanguageStatus): Promise<void> => {
+      const prevOverrides = loadCachedLanguageStatusOverrides();
+      const targetDefault = SUPPORTED_LANGUAGES.find((l) => l.code === langCode);
+      if (!targetDefault) return;
+
+      const updated: LanguageStatusOverrides = { ...prevOverrides };
+      if (nextStatus === targetDefault.status) {
+        delete updated[langCode];
+      } else {
+        updated[langCode] = nextStatus;
+      }
+
+      // Ensure at least one language remains active
+      const activeCount = SUPPORTED_LANGUAGES.filter(
+        (l) => (updated[l.code] ?? l.status) === "active"
+      ).length;
+      if (activeCount === 0) {
+        throw new Error("Phải có ít nhất 1 ngôn ngữ ở trạng thái Hoạt động.");
+      }
+
+      persistLanguageStatusCache(updated);
+      setLanguageStatusOverrides(updated);
+
+      try {
+        const saved = await saveLanguageStatusOverridesToServer(updated);
+        persistLanguageStatusCache(saved);
+        setLanguageStatusOverrides(saved);
+      } catch (err) {
+        persistLanguageStatusCache(prevOverrides);
+        setLanguageStatusOverrides(prevOverrides);
+        throw err;
+      }
+    },
+    []
+  );
+
+  const toggleLanguageStatus = useCallback(
+    async (langCode: string): Promise<void> => {
+      const current = supportedLanguages.find((l) => l.code === langCode);
+      if (!current) return;
+      const nextStatus: LanguageStatus = current.status === "active" ? "coming_soon" : "active";
+      await setLanguageStatus(langCode, nextStatus);
+    },
+    [supportedLanguages, setLanguageStatus]
+  );
+
+  const resetLanguageStatuses = useCallback(async (): Promise<void> => {
+    const prevOverrides = loadCachedLanguageStatusOverrides();
+    const empty: LanguageStatusOverrides = {};
+    persistLanguageStatusCache(empty);
+    setLanguageStatusOverrides(empty);
+
+    try {
+      const saved = await saveLanguageStatusOverridesToServer(empty);
+      persistLanguageStatusCache(saved);
+      setLanguageStatusOverrides(saved);
+    } catch (err) {
+      persistLanguageStatusCache(prevOverrides);
+      setLanguageStatusOverrides(prevOverrides);
+      throw err;
+    }
   }, []);
 
   const selectDraftLanguage = useCallback((code: string) => {
@@ -182,10 +364,11 @@ export function useLanguageSetting() {
     }
   }, []);
 
-  const activeLanguage = SUPPORTED_LANGUAGES.find((l) => l.code === activeLangCode) || SUPPORTED_LANGUAGES[0];
-  const draftLanguage = SUPPORTED_LANGUAGES.find((l) => l.code === draftLangCode) || SUPPORTED_LANGUAGES[0];
+  const activeLanguage = supportedLanguages.find((l) => l.code === activeLangCode) || supportedLanguages[0];
+  const draftLanguage = supportedLanguages.find((l) => l.code === draftLangCode) || supportedLanguages[0];
 
   const hasUnsavedChanges = draftLangCode !== activeLangCode;
+  const hasCustomLanguageStatuses = Object.keys(languageStatusOverrides).length > 0;
 
   return {
     activeLangCode,
@@ -194,7 +377,12 @@ export function useLanguageSetting() {
     draftLanguage,
     hasUnsavedChanges,
     isLanguageChosen,
-    supportedLanguages: SUPPORTED_LANGUAGES,
+    supportedLanguages,
+    languageStatusOverrides,
+    hasCustomLanguageStatuses,
+    setLanguageStatus,
+    toggleLanguageStatus,
+    resetLanguageStatuses,
     selectDraftLanguage,
     saveLanguage,
     resetLanguage,
