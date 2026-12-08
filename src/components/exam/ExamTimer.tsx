@@ -58,7 +58,7 @@ export default function ExamTimer({ initialSeconds, onTimeUp, onTick }: Props) {
   const isLowTime = seconds <= 180; // 3 mins
   const isWarningTime = seconds <= 600 && seconds > 180; // 10 mins
 
-  let badgeStyle = "-[#FFF1F3] -[#FBD5DC] -[#C81E45]";
+  let badgeStyle = "bg-[#FFF1F3] border-[#FBD5DC] text-[#C81E45]";
   if (isLowTime) {
     badgeStyle = "bg-rose-100 border-rose-300 text-rose-700 animate-pulse";
   } else if (isWarningTime) {

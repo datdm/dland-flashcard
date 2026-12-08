@@ -114,7 +114,7 @@ export default function ExamHistoryModal({
                   onClose();
                   onRetakeExam(exam.id);
                 }}
-                className="w-full py-1.5 px-2 bg-[#C81E45] -[#A61738] text-white rounded-lg font-extrabold text-xs shadow-xs transition-all active:scale-95"
+                className="w-full py-1.5 px-2 bg-[#C81E45] hover:bg-[#A61738] text-white rounded-lg font-extrabold text-xs shadow-xs transition-all active:scale-95"
               >
                 ✍️ Thi lại ngay
               </button>
@@ -171,7 +171,7 @@ export default function ExamHistoryModal({
               return (
                 <div
                   key={item.id}
-                  className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200/80 shadow-2xs -[#FBD5DC] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+                  className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200/80 shadow-2xs hover:border-[#FBD5DC] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
                 >
                   <div className="flex items-start gap-3">
                     <div
@@ -216,7 +216,7 @@ export default function ExamHistoryModal({
                     <Link
                       href={`/exam/result/${item.id}`}
                       onClick={onClose}
-                      className="px-3 py-1.5 rounded-xl -[#FFF1F3] -[#FFE4E8] -[#C81E45] font-extrabold text-xs transition-colors flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] font-extrabold text-xs transition-colors flex items-center gap-1 cursor-pointer"
                     >
                       <span>👁️ Xem chi tiết</span>
                     </Link>

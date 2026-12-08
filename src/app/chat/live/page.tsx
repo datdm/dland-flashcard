@@ -390,7 +390,7 @@ export default function GeminiLivePage() {
 
   if (!mounted) {
     return (
-      <div className="flex items-center justify-center py-20 -[#C81E45] font-bold">
+      <div className="flex items-center justify-center py-20 text-[#C81E45] font-bold">
         Đang tải chế độ Live Voice...
       </div>
     );
@@ -412,7 +412,7 @@ export default function GeminiLivePage() {
               </Link>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2.5 py-0.5 -[#FFF1F3] -[#C81E45] border -[#FBD5DC] rounded-full text-[11px] font-bold">
+                  <span className="px-2.5 py-0.5 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] rounded-full text-[11px] font-bold">
                     🎙️ Live Voice Đàm Thoại
                   </span>
                   <span className="px-2.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-200/60 rounded-full text-[11px] font-bold flex items-center gap-1">
@@ -427,7 +427,7 @@ export default function GeminiLivePage() {
             </div>
 
             {/* Editable Custom Topic Input */}
-            <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-2xl px-3 py-1.5 focus-within:-[#C81E45] focus-within:ring-2 focus-within:-[#FBD5DC] transition-all shadow-3xs">
+            <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-2xl px-3 py-1.5 focus-within:border-[#C81E45] focus-within:ring-2 focus-within:ring-[#FBD5DC] transition-all shadow-3xs">
               <span className="text-xs">🎯</span>
               <span className="text-[11px] font-bold text-gray-500 whitespace-nowrap">Chủ đề:</span>
               <input
@@ -449,7 +449,7 @@ export default function GeminiLivePage() {
                 onClick={() => setActiveTopic(topic)}
                 className={`px-2.5 py-0.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all border ${
                   activeTopic === topic
-                    ? "bg-[#C81E45] text-white -[#C81E45] shadow-3xs"
+                    ? "bg-[#C81E45] text-white border-[#C81E45] shadow-3xs"
                     : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
                 }`}
               >
@@ -482,7 +482,7 @@ export default function GeminiLivePage() {
                 <div
                   className={`absolute inset-0 rounded-full transition-all duration-500 ${
                     aiState === "speaking"
-                      ? "bg-[#C81E45]/20 border-2 -[#C81E45]/40 animate-ping scale-110"
+                      ? "bg-[#C81E45]/20 border-2 border-[#C81E45]/40 animate-ping scale-110"
                       : aiState === "listening"
                       ? "bg-pink-500/20 border-2 border-pink-500/40 animate-pulse scale-105"
                       : "bg-gray-100/50 border border-gray-200"
@@ -493,7 +493,7 @@ export default function GeminiLivePage() {
                 <div
                   className={`absolute inset-2.5 rounded-full transition-all duration-500 ${
                     aiState === "speaking"
-                      ? "-[#FFE4E8] border -[#FBD5DC]"
+                      ? "bg-[#FFE4E8] border border-[#FBD5DC]"
                       : aiState === "listening"
                       ? "bg-pink-100 border border-pink-300"
                       : "bg-gray-50 border border-gray-100"
@@ -533,8 +533,8 @@ export default function GeminiLivePage() {
 
             {/* Real-time Streaming Speech Indicator */}
             {interimText && (
-              <div className="w-full mb-3 p-2.5 -[#FFF1F3] border -[#FBD5DC] rounded-2xl text-xs text-[#881337] animate-pulse shrink-0">
-                <span className="text-[10px] font-extrabold -[#C81E45] uppercase tracking-wider block mb-0.5">
+              <div className="w-full mb-3 p-2.5 bg-[#FFF1F3]/70 border border-[#FBD5DC] rounded-2xl text-xs text-[#881337] animate-pulse shrink-0">
+                <span className="text-[10px] font-extrabold text-[#C81E45] uppercase tracking-wider block mb-0.5">
                   🎙️ Đang nhận diện giọng nói trực tiếp:
                 </span>
                 <p className="font-semibold italic">"{interimText}..."</p>
@@ -548,7 +548,7 @@ export default function GeminiLivePage() {
                 className={`w-full py-3 rounded-2xl font-extrabold text-xs tracking-wide shadow-md transition-all duration-300 transform active:scale-98 flex items-center justify-center gap-2 ${
                   connected
                     ? "bg-red-500 hover:bg-red-600 text-white shadow-red-200"
-                    : "bg-[#C81E45] -[#A61738] text-white shadow-[#FBD5DC]/50 hover:shadow-lg"
+                    : "bg-[#C81E45] hover:bg-[#A61738] text-white shadow-[#FBD5DC]/50 hover:shadow-lg"
                 }`}
               >
                 <span>{connected ? "🛑 Tắt Chế Độ Live Voice" : "🎙️ Bật Live Voice (Đàm thoại trực tiếp)"}</span>
@@ -570,7 +570,7 @@ export default function GeminiLivePage() {
                   <p className="text-[10px] text-gray-400">Tự động ghi nhận câu nói của bạn và phản hồi của AI</p>
                 </div>
               </div>
-              <span className="text-[11px] font-bold -[#C81E45] -[#FFF1F3] px-2.5 py-0.5 rounded-xl">
+              <span className="text-[11px] font-bold text-[#C81E45] bg-[#FFF1F3] px-2.5 py-0.5 rounded-xl">
                 {chatMessages.length} tin nhắn
               </span>
             </div>
@@ -601,7 +601,7 @@ export default function GeminiLivePage() {
                       {!isUser && (
                         <button
                           onClick={() => speakText(msg.text)}
-                          className="mt-2 text-[10px] -[#C81E45] hover:text-[#881337] font-bold flex items-center gap-1 -[#FFF1F3] px-2 py-0.5 rounded-lg transition-colors border -[#FBD5DC]"
+                          className="mt-2 text-[10px] text-[#C81E45] hover:text-[#881337] font-bold flex items-center gap-1 bg-[#FFF1F3] px-2 py-0.5 rounded-lg transition-colors border border-[#FBD5DC]"
                         >
                           🔊 Nghe lại
                         </button>
@@ -614,11 +614,11 @@ export default function GeminiLivePage() {
               {/* Real-time Streaming Speech Draft Bubble */}
               {interimText && (
                 <div className="flex flex-col items-end space-y-1 animate-pulse">
-                  <div className="flex items-center gap-1.5 px-1 text-[10px] font-bold -[#C81E45]">
+                  <div className="flex items-center gap-1.5 px-1 text-[10px] font-bold text-[#C81E45]">
                     <span className="inline-block w-2 h-2 rounded-full bg-[#C81E45] animate-ping" />
                     <span>👤 Bạn đang nói...</span>
                   </div>
-                  <div className="max-w-[85%] sm:max-w-[80%] p-3.5 rounded-2xl -[#FFF1F3] border -[#FBD5DC] text-[#881337] rounded-tr-xs shadow-xs text-xs">
+                  <div className="max-w-[85%] sm:max-w-[80%] p-3.5 rounded-2xl bg-[#FFF1F3] border border-[#FBD5DC] text-[#881337] rounded-tr-xs shadow-xs text-xs">
                     <p className="font-semibold italic">"{interimText}..."</p>
                   </div>
                 </div>
@@ -638,12 +638,12 @@ export default function GeminiLivePage() {
                 onChange={(e) => setTextInput(e.target.value)}
                 placeholder="Nói vào Micro hoặc gõ tin nhắn tại đây..."
                 disabled={isSending}
-                className="flex-1 bg-white border border-gray-200 rounded-2xl px-4 py-2 text-xs text-gray-800 placeholder-gray-400 focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] shadow-3xs"
+                className="flex-1 bg-white border border-gray-200 rounded-2xl px-4 py-2 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#FBD5DC] shadow-3xs"
               />
               <button
                 type="submit"
                 disabled={!textInput.trim() || isSending}
-                className="px-4 py-2 bg-[#C81E45] text-white rounded-2xl font-extrabold text-xs -[#A61738] disabled:opacity-50 transition-all shadow-xs"
+                className="px-4 py-2 bg-[#C81E45] text-white rounded-2xl font-extrabold text-xs hover:bg-[#A61738] disabled:opacity-50 transition-all shadow-xs"
               >
                 {isSending ? "..." : "Gửi"}
               </button>

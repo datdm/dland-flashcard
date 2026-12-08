@@ -127,7 +127,7 @@ export default function KanjiHubPage() {
 
       {/* Kanji Cards Grid */}
       {loading ? (
-        <div className="text-center py-20 -[#C81E45] font-medium">Đang tải kho Kanji...</div>
+        <div className="text-center py-20 text-[#C81E45] font-medium">Đang tải kho Kanji...</div>
       ) : filteredKanji.length === 0 ? (
         <div className="bg-white rounded-3xl p-12 text-center text-gray-400 border border-gray-100">
           Không tìm thấy chữ Kanji nào phù hợp

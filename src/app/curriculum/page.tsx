@@ -54,41 +54,11 @@ const JLPT_LEVEL_META: Record<JLPTLevel, LevelMetaInfo> = {
   },
 };
 
-const CHAPTER_TITLES_BY_LEVEL: Record<string, string[]> = {
-  N5: [
-    "Khởi đầu & Giao tiếp đời sống",
-    "Động từ, Thời gian & Hành động",
-    "Tính từ, Sở thích & Sinh hoạt",
-    "Thể て, Đề nghị & Cho phép",
-    "Thể thông thường & Mệnh đề cơ bản",
-    "Điều kiện, Cho nhận & Tổng ôn N5",
-  ],
-  N4: [
-    "Khả năng, Dự định & Kinh nghiệm",
-    "Thể điều kiện & Biểu đạt mục đích",
-    "Chủ động, Bị động & Sai khiến",
-    "Kính ngữ sơ cấp & Giao tiếp công việc",
-    "Tổng hợp ngữ pháp & Đọc hiểu N4",
-  ],
-  N3: [
-    "Ngữ pháp nền tảng & Diễn đạt quan điểm",
-    "Nguyên nhân, Kết quả & Đối chiếu",
-    "Sắc thái cảm xúc & Giao tiếp tự nhiên",
-    "Đọc hiểu thực chiến & Luyện phản xạ N3",
-    "Tổng ôn chuyên đề JLPT N3",
-  ],
-  N2: [
-    "Cấu trúc học thuật & Văn viết trang trọng",
-    "Quan hệ logic, Điều kiện & Nhượng bộ",
-    "Kính ngữ chuyên sâu & Tiếng Nhật công sở",
-    "Đọc hiểu chuyên đề & Tổng ôn N2",
-  ],
-};
-
-function getChapterTitle(level: string, chapterIndex: number): string {
-  const list = CHAPTER_TITLES_BY_LEVEL[level];
-  if (list && list[chapterIndex]) return list[chapterIndex];
-  return `Chuyên đề bài học phần ${chapterIndex + 1}`;
+function getChapterRangeTitle(items: ComputedLesson[]): string {
+  if (items.length === 0) return "";
+  const firstNum = items[0].index + 1;
+  const lastNum = items[items.length - 1].index + 1;
+  return firstNum === lastNum ? `Bài ${firstNum}` : `Bài ${firstNum} – Bài ${lastNum}`;
 }
 
 interface ComputedLesson {
@@ -101,7 +71,6 @@ interface ComputedLesson {
   totalLearned: number;
   percentage: number;
   status: "completed" | "in_progress" | "not_started";
-  estMinutes: number;
 }
 
 function CurriculumContent() {
@@ -301,11 +270,6 @@ function CurriculumContent() {
           ? "in_progress"
           : "not_started";
 
-      const estMinutes = Math.max(
-        5,
-        Math.round(vocabList.length * 0.35 + grammarList.length * 1.5 + kanjiList.length * 0.5)
-      );
-
       return {
         lesson,
         index: idx,
@@ -316,7 +280,6 @@ function CurriculumContent() {
         totalLearned,
         percentage,
         status,
-        estMinutes,
       };
     });
   }, [activeLessonsRaw, progress, grammarProgress, kanjiProgress]);
@@ -364,14 +327,15 @@ function CurriculumContent() {
 
     for (let i = 0; i < filteredLessons.length; i += CHUNK_SIZE) {
       const chapterIdx = Math.floor(i / CHUNK_SIZE);
+      const slice = filteredLessons.slice(i, i + CHUNK_SIZE);
       chapters.push({
         chapterNumber: chapterIdx + 1,
-        title: getChapterTitle(activeLevel, chapterIdx),
-        items: filteredLessons.slice(i, i + CHUNK_SIZE),
+        title: getChapterRangeTitle(slice),
+        items: slice,
       });
     }
     return chapters;
-  }, [filteredLessons, activeLevel]);
+  }, [filteredLessons]);
 
   const activeLevelMeta = JLPT_LEVEL_META[activeLevel] || JLPT_LEVEL_META.N5;
 
@@ -408,9 +372,15 @@ function CurriculumContent() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
           {JLPT_LEVEL_ORDER.map((level) => {
             const meta = JLPT_LEVEL_META[level];
-            const stats = levelStatsMap[level] || { percentage: 0 };
+            const stats = levelStatsMap[level] || { percentage: 0, totalLessons: 0 };
             const group = groups.find((g) => g.level === level);
-            const firstBookName = group?.books?.[0]?.name || meta.subtitle;
+            const hasContent =
+              loading ||
+              (stats.totalLessons || 0) > 0 ||
+              Boolean(group?.books?.some((b) => (b.lessons?.length || 0) > 0));
+            const firstBookName = hasContent
+              ? group?.books?.[0]?.name || group?.title || meta.subtitle
+              : "Sắp ra mắt";
             const isActive = activeLevel === level;
 
             return (
@@ -444,13 +414,19 @@ function CurriculumContent() {
                     >
                       {level}
                     </span>
-                    <span
-                      className={`text-xs font-bold tabular-nums ${
-                        isActive ? "text-[#C81E45]" : "text-[#6B7280]"
-                      }`}
-                    >
-                      {stats.percentage}%
-                    </span>
+                    {!hasContent ? (
+                      <span className="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[10px] font-bold">
+                        Sắp ra mắt
+                      </span>
+                    ) : (
+                      <span
+                        className={`text-xs font-bold tabular-nums ${
+                          isActive ? "text-[#C81E45]" : "text-[#6B7280]"
+                        }`}
+                      >
+                        {stats.percentage}%
+                      </span>
+                    )}
                   </div>
 
                   <div className="text-[13px] font-bold text-[#111827] mt-2.5 truncate">
@@ -469,7 +445,9 @@ function CurriculumContent() {
                 >
                   <div
                     className="h-full bg-[#C81E45] rounded-full transition-all duration-500"
-                    style={{ width: `${Math.max(stats.percentage, stats.percentage > 0 ? 4 : 0)}%` }}
+                    style={{
+                      width: `${hasContent ? Math.max(stats.percentage, stats.percentage > 0 ? 4 : 0) : 0}%`,
+                    }}
                   />
                 </div>
               </button>
@@ -492,11 +470,14 @@ function CurriculumContent() {
         />
       ) : !activeGroup ? (
         <div className="bg-white rounded-2xl p-10 text-center border border-[#EAECEF] space-y-2.5">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[11px] font-bold">
+            Sắp ra mắt
+          </span>
           <h3 className="text-base font-bold text-[#111827]">
-            Giáo trình {activeLanguage.name} đang được biên soạn
+            Giáo trình {isMultilingual ? activeLanguage.name : `JLPT ${activeLevel}`} sắp ra mắt
           </h3>
           <p className="text-xs text-[#6B7280] max-w-md mx-auto">
-            Nội dung bài học, từ vựng và ngữ pháp của ngôn ngữ này đang được đội ngũ chuyên môn hoàn thiện.
+            Nội dung bài học, từ vựng và ngữ pháp của giáo trình này đang được biên soạn và sẽ sớm ra mắt.
           </p>
         </div>
       ) : (
@@ -510,6 +491,11 @@ function CurriculumContent() {
                   <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#FBD5DC] text-[#C81E45] text-[10px] font-bold uppercase tracking-wider">
                     {isMultilingual ? activeLanguage.name : `JLPT ${activeLevel}`}
                   </span>
+                  {isBookUpdating && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[10px] font-bold">
+                      Sắp ra mắt
+                    </span>
+                  )}
                   <span className="text-xs font-medium text-[#6B7280]">
                     {currentBook?.name || activeLevelMeta.subtitle}
                   </span>
@@ -530,6 +516,8 @@ function CurriculumContent() {
                   <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                     {availableBooks.map((book) => {
                       const selected = currentBook?.id === book.id;
+                      const bookComingSoon =
+                        book.status === "updating" || !book.lessons || book.lessons.length === 0;
                       return (
                         <button
                           key={book.id}
@@ -539,13 +527,24 @@ function CurriculumContent() {
                             setSearchQuery("");
                             setStatusFilter("all");
                           }}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer border ${
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer border inline-flex items-center gap-1.5 ${
                             selected
                               ? "bg-[#C81E45] text-white border-[#C81E45]"
                               : "bg-white/85 text-[#4B5563] border-[#FBD5DC]/80 hover:bg-white hover:text-[#C81E45]"
                           }`}
                         >
-                          {book.name}
+                          <span>{book.name}</span>
+                          {bookComingSoon && (
+                            <span
+                              className={`px-1.5 py-0.2 rounded-full text-[9px] font-bold ${
+                                selected
+                                  ? "bg-white/20 text-white"
+                                  : "bg-[#FEF3C7] text-[#92400E]"
+                              }`}
+                            >
+                              Sắp ra mắt
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -582,7 +581,20 @@ function CurriculumContent() {
                 )}
               </div>
 
-              {/* Right Column: 2x2 White Stat Cards */}
+              {/* Right Column: 2x2 White Stat Cards (or Coming Soon notice) */}
+              {isBookUpdating ? (
+                <div className="lg:col-span-5 bg-white/95 rounded-xl p-5 border border-white shadow-2xs text-center space-y-1.5">
+                  <span className="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[11px] font-bold">
+                    Sắp ra mắt
+                  </span>
+                  <div className="text-sm font-bold text-[#111827] pt-1">
+                    {currentBook?.name || `Giáo trình ${activeLevel}`}
+                  </div>
+                  <p className="text-xs text-[#6B7280] leading-relaxed">
+                    Dữ liệu bài học đang được biên soạn và sẽ sớm ra mắt trên LearnD.
+                  </p>
+                </div>
+              ) : (
               <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 sm:gap-3">
                 <div className="bg-white/95 rounded-xl px-4 py-3 border border-white shadow-2xs">
                   <div className="text-sm sm:text-base font-bold text-[#111827] tabular-nums">
@@ -616,6 +628,7 @@ function CurriculumContent() {
                   <div className="text-[11px] text-[#6B7280] mt-0.5">Cấu trúc ngữ pháp</div>
                 </div>
               </div>
+              )}
             </div>
           </div>
 
@@ -668,14 +681,14 @@ function CurriculumContent() {
           {/* Row 4: Chapter-Grouped 2-Column Lesson Cards */}
           {isBookUpdating ? (
             <div className="bg-white rounded-2xl p-8 sm:p-10 text-center border border-dashed border-[#E5E7EB] space-y-3">
-              <span className="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold">
-                Đang biên soạn nội dung
+              <span className="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[11px] font-bold">
+                Sắp ra mắt
               </span>
               <h3 className="text-base font-bold text-[#111827]">
-                Giáo trình {currentBook?.name} đang được cập nhật
+                Giáo trình {currentBook?.name || activeLevel} sắp ra mắt
               </h3>
               <p className="text-xs text-[#6B7280] max-w-lg mx-auto leading-relaxed">
-                Nội dung bài học, từ vựng và ngữ pháp của {currentBook?.name} đang được chuẩn hóa theo sách gốc và sẽ sớm ra mắt.
+                Nội dung bài học, từ vựng và ngữ pháp của giáo trình này đang được biên soạn chuẩn theo sách gốc và sẽ sớm ra mắt.
               </p>
               {availableBooks.some(
                 (b) => b.id !== currentBook?.id && (b.status === "completed" || b.lessons.length > 0)
@@ -806,7 +819,7 @@ function CurriculumContent() {
                               </span>
                             )}
                             <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563]">
-                              Thời lượng: <strong className="text-[#111827]">{item.estMinutes}p</strong>
+                              Đã thuộc: <strong className="text-[#111827]">{item.totalLearned}/{item.totalItems}</strong>
                             </span>
                           </div>
 

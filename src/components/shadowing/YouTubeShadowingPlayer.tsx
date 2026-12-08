@@ -248,12 +248,12 @@ export default function YouTubeShadowingPlayer({ video, initialMode = "shadowing
         <div className="flex items-center gap-3">
           <Link
             href="/shadowing"
-            className="text-xs font-bold text-gray-500 -[#C81E45] transition-colors flex items-center gap-1"
+            className="text-xs font-bold text-gray-500 hover:text-[#C81E45] transition-colors flex items-center gap-1"
           >
             <span>‹</span>
             <span>Quay lại</span>
           </Link>
-          <span className="px-3 py-1 -[#FFF1F3] -[#C81E45] rounded-full text-xs font-extrabold border -[#FBD5DC]">
+          <span className="px-3 py-1 bg-[#FFF1F3] text-[#C81E45] rounded-full text-xs font-extrabold border border-[#FBD5DC]">
             {video.level}
           </span>
         </div>
@@ -322,7 +322,7 @@ export default function YouTubeShadowingPlayer({ video, initialMode = "shadowing
             onClick={() => setAutoPause((prev) => !prev)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               autoPause
-                ? "-[#FFF1F3] border -[#FBD5DC] -[#C81E45]"
+                ? "bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45]"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
@@ -333,7 +333,7 @@ export default function YouTubeShadowingPlayer({ video, initialMode = "shadowing
             onClick={() => setShowTranslation((prev) => !prev)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
               showTranslation
-                ? "-[#FFF1F3] border -[#FBD5DC] -[#C81E45]"
+                ? "bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45]"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
@@ -345,7 +345,7 @@ export default function YouTubeShadowingPlayer({ video, initialMode = "shadowing
             onClick={() => setShowFurigana((prev) => !prev)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
               showFurigana
-                ? "-[#FFF1F3] border -[#FBD5DC] -[#C81E45]"
+                ? "bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45]"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
@@ -430,7 +430,7 @@ export default function YouTubeShadowingPlayer({ video, initialMode = "shadowing
               onClick={() => seekToChunk(idx, true)}
               className={`p-3 rounded-2xl transition-colors cursor-pointer flex items-start justify-between gap-3 ${
                 idx === currentChunkIndex
-                  ? "-[#FFF1F3] text-[#881337] font-bold"
+                  ? "bg-[#FFF1F3]/80 text-[#881337] font-bold"
                   : "hover:bg-gray-50 text-gray-700"
               }`}
             >

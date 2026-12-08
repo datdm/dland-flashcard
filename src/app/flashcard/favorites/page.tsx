@@ -54,7 +54,7 @@ export default function FlashCardFavoritesPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-64 gap-4 p-4">
         <p className="text-gray-500 text-center">Chưa có từ yêu thích nào. Nhấn ❤️ khi ôn tập để lưu từ.</p>
-        <Link href="/" className="-[#C81E45] underline text-sm">← Trang chủ</Link>
+        <Link href="/" className="text-[#C81E45] underline text-sm">← Trang chủ</Link>
       </div>
     );
   }
@@ -62,7 +62,7 @@ export default function FlashCardFavoritesPage() {
   return (
     <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5">
       <div className="mb-4">
-        <Link href="/" className="text-sm -[#C81E45] hover:underline">← Trang chủ</Link>
+        <Link href="/" className="text-sm text-[#C81E45] hover:underline">← Trang chủ</Link>
       </div>
       <FlashCardViewer vocabulary={favorites} title="Từ yêu thích ❤️" />
     </div>

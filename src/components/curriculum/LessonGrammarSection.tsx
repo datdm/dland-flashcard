@@ -370,7 +370,7 @@ export default function LessonGrammarSection({
           <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
             <button
               onClick={() => setMode("list")}
-              className="-[#C81E45] hover:underline flex items-center gap-1 font-bold"
+              className="text-[#C81E45] hover:underline flex items-center gap-1 font-bold"
             >
               ← Trở về danh sách
             </button>
@@ -389,12 +389,12 @@ export default function LessonGrammarSection({
           </div>
 
           {/* Grammar Study Card */}
-          <div className="bg-white rounded-3xl border-2 -[#FBD5DC] shadow-md p-6 sm:p-8 space-y-6">
+          <div className="bg-white rounded-3xl border-2 border-[#FBD5DC] shadow-md p-6 sm:p-8 space-y-6">
             {/* Top Row: Structure & Badge */}
             <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider -[#C81E45] -[#FFF1F3] px-2.5 py-0.5 rounded-md border -[#FBD5DC]">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-[#C81E45] bg-[#FFF1F3] px-2.5 py-0.5 rounded-md border border-[#FBD5DC]">
                     {currentStudyItem.level || "Ngữ pháp"}
                   </span>
                   {getGrammarProgress(currentStudyItem.id).learned && (
@@ -410,7 +410,7 @@ export default function LessonGrammarSection({
 
               <button
                 onClick={() => speakText(currentStudyItem.structure.replace(/^[～~]/, ""))}
-                className="w-11 h-11 rounded-2xl -[#FFF1F3] -[#FFE4E8] -[#C81E45] flex items-center justify-center transition-colors text-xl shrink-0"
+                className="w-11 h-11 rounded-2xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] flex items-center justify-center transition-colors text-xl shrink-0"
                 title="Nghe phát âm cấu trúc"
               >
                 🔊
@@ -456,7 +456,7 @@ export default function LessonGrammarSection({
                   {currentStudyItem.examples.map((ex, idx) => (
                     <div
                       key={ex.id || idx}
-                      className="p-4 -[#FFF1F3] rounded-2xl border -[#FBD5DC] space-y-1.5"
+                      className="p-4 bg-[#FFF1F3]/40 rounded-2xl border border-[#FBD5DC] space-y-1.5"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <p className="text-sm sm:text-base font-extrabold text-gray-900 leading-relaxed">
@@ -464,7 +464,7 @@ export default function LessonGrammarSection({
                         </p>
                         <button
                           onClick={() => speakText(ex.sentence)}
-                          className="w-8 h-8 rounded-xl bg-white -[#FFE4E8] -[#C81E45] flex items-center justify-center transition-colors text-sm shrink-0 border -[#FBD5DC]"
+                          className="w-8 h-8 rounded-xl bg-white hover:bg-[#FFE4E8] text-[#C81E45] flex items-center justify-center transition-colors text-sm shrink-0 border border-[#FBD5DC]"
                           title="Nghe câu ví dụ"
                         >
                           🔊
@@ -527,7 +527,7 @@ export default function LessonGrammarSection({
                 if (studyIndex < studyList.length - 1) setStudyIndex((prev) => prev + 1);
               }}
               disabled={studyIndex === studyList.length - 1}
-              className="flex-1 py-3 px-4 bg-[#C81E45] text-white font-bold rounded-2xl -[#A61738] disabled:opacity-30 disabled:cursor-not-allowed transition-all text-xs flex items-center justify-center gap-1 shadow-xs"
+              className="flex-1 py-3 px-4 bg-[#C81E45] text-white font-bold rounded-2xl hover:bg-[#A61738] disabled:opacity-30 disabled:cursor-not-allowed transition-all text-xs flex items-center justify-center gap-1 shadow-xs"
             >
               Cấu trúc tiếp theo →
             </button>
@@ -559,7 +559,7 @@ export default function LessonGrammarSection({
                 {/* Quiz Header */}
                 <div className="flex items-center justify-between border-b border-gray-100 pb-4">
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider -[#C81E45] -[#FFF1F3] px-2.5 py-1 rounded-full border -[#FBD5DC]">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#C81E45] bg-[#FFF1F3] px-2.5 py-1 rounded-full border border-[#FBD5DC]">
                       Câu {quizIndex + 1} / {quizQuestions.length}
                     </span>
                     <span className="ml-2 text-xs text-emerald-600 font-bold">
@@ -578,7 +578,7 @@ export default function LessonGrammarSection({
                 {/* Question Box */}
                 <div className="text-center py-4 space-y-2">
                   {quizQuestions[quizIndex].subText && (
-                    <p className="text-xs -[#C81E45] font-bold">
+                    <p className="text-xs text-[#C81E45] font-bold">
                       {quizQuestions[quizIndex].subText}
                     </p>
                   )}
@@ -598,7 +598,7 @@ export default function LessonGrammarSection({
                     const isSelected = selectedAnswer === opt;
                     const isCorrect = opt === quizQuestions[quizIndex].correctAnswer;
 
-                    let btnStyle = "border-gray-200 bg-white text-gray-800 -[#FFF1F3] -[#FBD5DC]";
+                    let btnStyle = "border-gray-200 bg-white text-gray-800 hover:bg-[#FFF1F3]/50 hover:border-[#FBD5DC]";
 
                     if (isAnswerChecked) {
                       if (isCorrect) {
@@ -685,7 +685,7 @@ export default function LessonGrammarSection({
                 </h3>
                 <p className="text-sm text-gray-600">
                   Bạn đã trả lời đúng{" "}
-                  <span className="font-black -[#C81E45] text-base">
+                  <span className="font-black text-[#C81E45] text-base">
                     {correctCount} / {quizQuestions.length}
                   </span>{" "}
                   câu hỏi.
@@ -743,7 +743,7 @@ export default function LessonGrammarSection({
                     setStudyIndex(0);
                     setMode("study");
                   }}
-                  className="flex-1 py-3 px-4 -[#FFF1F3] -[#C81E45] border -[#FBD5DC] font-bold rounded-2xl text-xs -[#FFE4E8] transition-all"
+                  className="flex-1 py-3 px-4 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] font-bold rounded-2xl text-xs hover:bg-[#FFE4E8] transition-all"
                 >
                   🎴 Ôn lại ở Chế độ học
                 </button>

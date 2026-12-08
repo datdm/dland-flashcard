@@ -92,7 +92,7 @@ export default function GrammarFlashCard({
               </div>
 
               <div className="relative z-10 text-center w-full">
-                <p className="text-sm font-semibold -[#C81E45] uppercase tracking-wider mb-4">
+                <p className="text-sm font-semibold text-[#C81E45] uppercase tracking-wider mb-4">
                   Ngữ Pháp
                 </p>
                 <p className="text-5xl md:text-6xl font-bold text-gray-900 font-serif mb-4">
@@ -163,7 +163,7 @@ export default function GrammarFlashCard({
         {point.examples && point.examples.length > 0 && (
           <button
             onClick={() => setShowExamples(!showExamples)}
-            className="w-full px-4 py-3 border-2 -[#FBD5DC] -[#C81E45] rounded-lg -[#FFF1F3] transition font-medium mb-6"
+            className="w-full px-4 py-3 border-2 border-[#FBD5DC] text-[#C81E45] rounded-lg hover:bg-[#FFF1F3] transition font-medium mb-6"
           >
             {showExamples ? '▼ Ẩn ví dụ' : '▶ Xem ví dụ'} ({point.examples.length})
           </button>
@@ -171,10 +171,10 @@ export default function GrammarFlashCard({
 
         {/* Examples */}
         {showExamples && point.examples && point.examples.length > 0 && (
-          <div className="-[#FFF1F3] rounded-2xl p-6 mb-6 space-y-4">
+          <div className="bg-[#FFF1F3] rounded-2xl p-6 mb-6 space-y-4">
             <h3 className="font-bold text-gray-900 mb-4">Ví dụ:</h3>
             {point.examples.map((example) => (
-              <div key={example.id} className="bg-white rounded-lg p-4 border -[#FBD5DC]">
+              <div key={example.id} className="bg-white rounded-lg p-4 border border-[#FBD5DC]">
                 <p className="font-serif text-lg text-gray-900 mb-2">{example.sentence}</p>
                 {example.romaji && (
                   <p className="text-sm text-gray-600 italic mb-2">{example.romaji}</p>
@@ -223,7 +223,7 @@ export default function GrammarFlashCard({
           </button>
           <button
             onClick={onNext}
-            className="px-6 py-3 bg-[#C81E45] text-white rounded-lg -[#A61738] transition font-medium"
+            className="px-6 py-3 bg-[#C81E45] text-white rounded-lg hover:bg-[#A61738] transition font-medium"
           >
             Tiếp theo →
           </button>

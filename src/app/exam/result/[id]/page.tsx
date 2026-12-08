@@ -113,7 +113,7 @@ export default function ExamResultPage({ params }: Props) {
     return (
       <div className="flex items-center justify-center min-h-[500px]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-4 -[#C81E45] border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-[#C81E45] border-t-transparent rounded-full animate-spin" />
           <p className="text-xs font-bold text-gray-500">Đang tải kết quả bài thi...</p>
         </div>
       </div>
@@ -198,7 +198,7 @@ export default function ExamResultPage({ params }: Props) {
                   clearExamProgress(result.examId);
                   router.push(`/exam/${result.examId}`);
                 }}
-                className="px-4 py-2 rounded-xl bg-[#C81E45] -[#A61738] text-white shadow-xs text-xs font-extrabold transition-colors flex items-center gap-1.5 cursor-pointer active:scale-98"
+                className="px-4 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white shadow-xs text-xs font-extrabold transition-colors flex items-center gap-1.5 cursor-pointer active:scale-98"
               >
                 <span>🔄</span>
                 <span>Thi lại bài này →</span>
@@ -226,7 +226,7 @@ export default function ExamResultPage({ params }: Props) {
             )}
 
             <div className="flex items-center justify-center gap-2 mb-2">
-              <span className="px-3 py-1 -[#FFF1F3] -[#C81E45] rounded-full text-xs font-extrabold border -[#FBD5DC]">
+              <span className="px-3 py-1 bg-[#FFF1F3] text-[#C81E45] rounded-full text-xs font-extrabold border border-[#FBD5DC]">
                 JLPT {result.level}
               </span>
               <span className="text-xs text-gray-400">
@@ -305,7 +305,7 @@ export default function ExamResultPage({ params }: Props) {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs font-extrabold">
                         <span className="text-gray-900 font-black">{sec.name}</span>
-                        <span className={isSecPassed ? "-[#C81E45] font-black" : "text-rose-600 font-black"}>
+                        <span className={isSecPassed ? "text-[#C81E45] font-black" : "text-rose-600 font-black"}>
                           {sec.correct}/{sec.total} ({secPct}%)
                         </span>
                       </div>
@@ -341,7 +341,7 @@ export default function ExamResultPage({ params }: Props) {
                             className="flex items-center justify-between text-[11px] text-gray-600 bg-white px-2 py-1 rounded-lg border border-gray-100"
                           >
                             <span className="truncate max-w-[170px] font-medium">{m.mondaiTitle}</span>
-                            <span className="font-extrabold -[#C81E45] shrink-0">
+                            <span className="font-extrabold text-[#C81E45] shrink-0">
                               {m.correct}/{m.total}
                             </span>
                           </div>
@@ -410,11 +410,11 @@ export default function ExamResultPage({ params }: Props) {
                     {/* Major Section Header */}
                     <div className="bg-white rounded-2xl p-4 sm:p-4.5 text-gray-900 shadow-2xs border border-gray-200/80 flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <span className="w-10 h-10 rounded-xl -[#FFF1F3] border -[#FBD5DC] flex items-center justify-center text-xl">
+                        <span className="w-10 h-10 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC] flex items-center justify-center text-xl">
                           {major.icon}
                         </span>
                         <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider -[#C81E45]">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#C81E45]">
                             {major.japaneseName}
                           </span>
                           <h2 className="text-base sm:text-lg font-black text-gray-900">{major.name}</h2>
@@ -430,13 +430,13 @@ export default function ExamResultPage({ params }: Props) {
                         className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200/90 shadow-xs space-y-3.5 scroll-mt-20"
                       >
                         {/* Mondai Header Card */}
-                        <div className="-[#FFF1F3] border -[#FBD5DC] rounded-xl p-3">
+                        <div className="bg-[#FFF1F3]/70 border border-[#FBD5DC] rounded-xl p-3">
                           <span className="text-xs font-black text-[#881337] flex items-center gap-1.5 mb-1">
                             <span className="w-2 h-2 rounded-full bg-[#C81E45]" />
                             <span>{mondai.title}</span>
                           </span>
                           {mondai.instruction && (
-                            <p className="text-xs font-medium text-gray-700 leading-relaxed pt-1 border-t -[#FBD5DC] select-text">
+                            <p className="text-xs font-medium text-gray-700 leading-relaxed pt-1 border-t border-[#FBD5DC] select-text">
                               {mondai.instruction}
                             </p>
                           )}

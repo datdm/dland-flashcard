@@ -118,7 +118,7 @@ export default function ExamStructureModal({
                       major.mondais.map((m, mIdx) => (
                         <tr
                           key={m.mondaiNumber}
-                          className="-[#FFF1F3] transition-colors"
+                          className="hover:bg-[#FFF1F3]/40 transition-colors"
                         >
                           {/* Major Section Col (merged) */}
                           {mIdx === 0 && (
@@ -151,7 +151,7 @@ export default function ExamStructureModal({
                           </td>
 
                           {/* Question Count */}
-                          <td className="p-3 border-r border-gray-200 text-center font-black -[#C81E45] bg-gray-50/50">
+                          <td className="p-3 border-r border-gray-200 text-center font-black text-[#C81E45] bg-gray-50/50">
                             {m.questionCount}
                           </td>
 
@@ -204,7 +204,7 @@ export default function ExamStructureModal({
         <div className="px-6 py-3.5 bg-gray-50 border-t border-gray-200 flex items-center justify-end shrink-0">
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-[#C81E45] -[#A61738] text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
+            className="px-5 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
           >
             Đã hiểu & Đóng
           </button>

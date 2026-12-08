@@ -28,8 +28,8 @@ export default function FieldSelector({ label, settings, onChange, langCode }: F
             key={field}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border cursor-pointer text-sm transition-colors ${
               settings[field]
-                ? "bg-[#C81E45] -[#C81E45] text-white"
-                : "bg-white border-gray-300 text-gray-600 -[#FBD5DC]"
+                ? "bg-[#C81E45] border-[#C81E45] text-white"
+                : "bg-white border-gray-300 text-gray-600 hover:border-[#FBD5DC]"
             }`}
           >
             <input

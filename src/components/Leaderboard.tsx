@@ -37,7 +37,7 @@ const LEADERBOARD_DATA: Record<string, LeaderboardUser[]> = {
     {
       rank: 3,
       name: "Rùa ẩn danh",
-      avatarBg: "-[#FFE4E8] -[#C81E45]",
+      avatarBg: "bg-[#FFE4E8] text-[#C81E45]",
       avatarIcon: "🚗",
       days: 4,
       score: 1433,
@@ -129,7 +129,7 @@ const LEADERBOARD_DATA: Record<string, LeaderboardUser[]> = {
     {
       rank: 5,
       name: "Hải Yến",
-      avatarBg: "-[#FFE4E8] -[#C81E45]",
+      avatarBg: "bg-[#FFE4E8] text-[#C81E45]",
       avatarText: "HY",
       days: 8,
       score: 920,
@@ -193,7 +193,7 @@ const LEADERBOARD_DATA: Record<string, LeaderboardUser[]> = {
     {
       rank: 3,
       name: "Tân Binh",
-      avatarBg: "-[#FFE4E8] -[#C81E45]",
+      avatarBg: "bg-[#FFE4E8] text-[#C81E45]",
       avatarIcon: "🌱",
       days: 6,
       score: 1210,
@@ -341,10 +341,10 @@ export default function Leaderboard() {
           </div>
           <button
             onClick={() => setShowLevelDropdown((prev) => !prev)}
-            className="flex items-center gap-1.5 text-sm sm:text-base font-bold text-gray-900 -[#C81E45] transition-colors group cursor-pointer"
+            className="flex items-center gap-1.5 text-sm sm:text-base font-bold text-gray-900 hover:text-[#C81E45] transition-colors group cursor-pointer"
           >
             <span>Bảng xếp hạng {currentLevelKey}</span>
-            <span className="text-[10px] text-gray-400 -[#C81E45] transition-transform">
+            <span className="text-[10px] text-gray-400 group-hover:text-[#C81E45] transition-transform">
               ▼
             </span>
           </button>
@@ -367,7 +367,7 @@ export default function Leaderboard() {
                   }}
                   className={`w-full text-left px-3 py-1.5 text-xs font-bold rounded-xl transition-colors ${
                     selectedLevel === lvl
-                      ? "-[#FFF1F3] -[#C81E45]"
+                      ? "bg-[#FFF1F3] text-[#C81E45]"
                       : "text-gray-700 hover:bg-gray-50"
                   }`}
                 >
@@ -406,7 +406,7 @@ export default function Leaderboard() {
                 }}
                 className={`w-full text-left px-3 py-1.5 text-xs font-medium rounded-xl transition-colors ${
                   timeframe === "week"
-                    ? "-[#FFF1F3] -[#C81E45] font-bold"
+                    ? "bg-[#FFF1F3] text-[#C81E45] font-bold"
                     : "text-gray-700 hover:bg-gray-50"
                 }`}
               >
@@ -419,7 +419,7 @@ export default function Leaderboard() {
                 }}
                 className={`w-full text-left px-3 py-1.5 text-xs font-medium rounded-xl transition-colors ${
                   timeframe === "month"
-                    ? "-[#FFF1F3] -[#C81E45] font-bold"
+                    ? "bg-[#FFF1F3] text-[#C81E45] font-bold"
                     : "text-gray-700 hover:bg-gray-50"
                 }`}
               >
@@ -432,7 +432,7 @@ export default function Leaderboard() {
                 }}
                 className={`w-full text-left px-3 py-1.5 text-xs font-medium rounded-xl transition-colors ${
                   timeframe === "all"
-                    ? "-[#FFF1F3] -[#C81E45] font-bold"
+                    ? "bg-[#FFF1F3] text-[#C81E45] font-bold"
                     : "text-gray-700 hover:bg-gray-50"
                 }`}
               >
@@ -468,7 +468,7 @@ export default function Leaderboard() {
                 ) : userItem.avatarIcon ? (
                   <div
                     className={`w-full h-full flex items-center justify-center text-base ${
-                      userItem.avatarBg || "-[#FFE4E8]"
+                      userItem.avatarBg || "bg-[#FFE4E8]"
                     }`}
                   >
                     {userItem.avatarIcon}
@@ -482,7 +482,7 @@ export default function Leaderboard() {
                     {userItem.avatarText}
                   </div>
                 ) : (
-                  <div className="w-full h-full -[#FFE4E8] -[#C81E45] flex items-center justify-center font-bold text-xs">
+                  <div className="w-full h-full bg-[#FFE4E8] text-[#C81E45] flex items-center justify-center font-bold text-xs">
                     {userItem.name.slice(0, 2).toUpperCase()}
                   </div>
                 )}

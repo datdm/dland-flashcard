@@ -808,7 +808,7 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
           onClick={() => setActiveTab("minimal_pairs")}
           className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
             activeTab === "minimal_pairs"
-              ? "bg-white -[#C81E45] shadow-3xs scale-102"
+              ? "bg-white text-[#C81E45] shadow-3xs scale-102"
               : "text-gray-600 hover:text-gray-900"
           }`}
         >
@@ -820,7 +820,7 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
           onClick={() => setActiveTab("vowels")}
           className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
             activeTab === "vowels"
-              ? "bg-white -[#C81E45] shadow-3xs scale-102"
+              ? "bg-white text-[#C81E45] shadow-3xs scale-102"
               : "text-gray-600 hover:text-gray-900"
           }`}
         >
@@ -832,7 +832,7 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
           onClick={() => setActiveTab("consonants")}
           className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
             activeTab === "consonants"
-              ? "bg-white -[#C81E45] shadow-3xs scale-102"
+              ? "bg-white text-[#C81E45] shadow-3xs scale-102"
               : "text-gray-600 hover:text-gray-900"
           }`}
         >
@@ -856,7 +856,7 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
                 }}
                 className={`px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition-all border cursor-pointer flex items-center gap-1.5 ${
                   activePairId === pair.id
-                    ? "bg-[#C81E45] text-white -[#C81E45] shadow-sm scale-102"
+                    ? "bg-[#C81E45] text-white border-[#C81E45] shadow-sm scale-102"
                     : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
                 }`}
               >
@@ -894,12 +894,12 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl -[#FFF1F3] border -[#FBD5DC] space-y-2">
+              <div className="p-4 rounded-2xl bg-[#FFF1F3]/60 border border-[#FBD5DC] space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl font-black -[#C81E45] font-mono">{currentPair.soundB}</span>
+                  <span className="text-2xl font-black text-[#C81E45] font-mono">{currentPair.soundB}</span>
                   <button
                     onClick={() => playSpeech(currentPair.soundB.replace(/[\/ː]/g, ""))}
-                    className="p-1.5 bg-white -[#C81E45] rounded-xl shadow-3xs -[#FFE4E8] transition-colors cursor-pointer"
+                    className="p-1.5 bg-white text-[#C81E45] rounded-xl shadow-3xs hover:bg-[#FFE4E8] transition-colors cursor-pointer"
                     title="Nghe âm mẫu"
                   >
                     🔊 Nghe âm
@@ -964,7 +964,7 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
                       <div className="space-y-0.5">
                         <div className="flex items-baseline gap-2">
                           <span className="text-base font-black text-gray-900">{p.wordB}</span>
-                          <span className="text-xs font-mono -[#C81E45] font-bold">{p.ipaB}</span>
+                          <span className="text-xs font-mono text-[#C81E45] font-bold">{p.ipaB}</span>
                         </div>
                         <div className="text-[11px] text-gray-500">{p.meaningB}</div>
                       </div>
@@ -972,7 +972,7 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => playSpeech(p.wordB)}
-                          className="p-2 -[#FFF1F3] -[#FFE4E8] -[#C81E45] rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                          className="p-2 bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] rounded-xl text-xs font-bold transition-colors cursor-pointer"
                           title="Nghe phát âm"
                         >
                           🔊
@@ -996,12 +996,12 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
 
               {/* Score Feedback Card */}
               {scoreResult && (
-                <div className="p-4 rounded-2xl -[#FFF1F3] border -[#FBD5DC] shadow-3xs animate-in zoom-in-95 duration-200 space-y-2">
+                <div className="p-4 rounded-2xl bg-[#FFF1F3] border border-[#FBD5DC] shadow-3xs animate-in zoom-in-95 duration-200 space-y-2">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-2">
                       <span className="text-lg">🎯</span>
                       <span className="text-xs font-bold text-gray-900">
-                        Kết quả luyện từ: <strong className="-[#C81E45] uppercase">{scoreResult.word}</strong>
+                        Kết quả luyện từ: <strong className="text-[#C81E45] uppercase">{scoreResult.word}</strong>
                       </span>
                     </div>
                     <span className={`px-3 py-1 rounded-full text-xs font-black ${
@@ -1010,7 +1010,7 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
                       Điểm AI: {scoreResult.score}/100
                     </span>
                   </div>
-                  <div className="text-xs text-[#881337] font-semibold bg-white p-3 rounded-xl border -[#FBD5DC]">
+                  <div className="text-xs text-[#881337] font-semibold bg-white p-3 rounded-xl border border-[#FBD5DC]">
                     <div>Giọng đọc nhận diện: <strong className="text-gray-900">"{userTranscript}"</strong></div>
                     <div className="text-[11px] text-gray-600 mt-1">💡 Nhận xét: {scoreResult.feedback}</div>
                   </div>
@@ -1052,7 +1052,7 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
                       }}
                       className={`p-3 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-between gap-1 shadow-3xs ${
                         isSelected
-                          ? "bg-[#C81E45] text-white -[#C81E45] scale-103 shadow-md"
+                          ? "bg-[#C81E45] text-white border-[#C81E45] scale-103 shadow-md"
                           : "bg-gray-50/70 hover:bg-gray-100/90 text-gray-800 border-gray-200/80"
                       }`}
                     >
@@ -1074,16 +1074,16 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
                 {/* Header */}
                 <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                   <div>
-                    <span className="text-3xl font-black -[#C81E45] font-mono block">
+                    <span className="text-3xl font-black text-[#C81E45] font-mono block">
                       {selectedSound.ipa}
                     </span>
-                    <span className="text-[10px] font-extrabold px-2.5 py-0.5 -[#FFF1F3] -[#C81E45] rounded-full">
+                    <span className="text-[10px] font-extrabold px-2.5 py-0.5 bg-[#FFF1F3] text-[#C81E45] rounded-full">
                       {selectedSound.categoryName}
                     </span>
                   </div>
                   <button
                     onClick={() => playSpeech(selectedSound.exampleWord)}
-                    className="p-3 -[#FFF1F3] -[#FFE4E8] -[#C81E45] rounded-2xl text-base shadow-3xs transition-colors cursor-pointer"
+                    className="p-3 bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] rounded-2xl text-base shadow-3xs transition-colors cursor-pointer"
                     title="Nghe phát âm từ mẫu"
                   >
                     🔊
@@ -1121,7 +1121,7 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
                       <button
                         key={word}
                         onClick={() => playSpeech(word)}
-                        className="px-2.5 py-1 bg-gray-100 -[#FFF1F3] -[#C81E45] text-gray-700 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1 bg-gray-100 hover:bg-[#FFF1F3] hover:text-[#C81E45] text-gray-700 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1"
                       >
                         <span>{word}</span>
                         <span className="text-[10px]">🔊</span>
@@ -1137,7 +1137,7 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
                     className={`w-full py-3 rounded-2xl text-xs font-bold shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer ${
                       recognizingWord === selectedSound.exampleWord
                         ? "bg-red-600 text-white animate-pulse"
-                        : "bg-[#C81E45] -[#A61738] text-white"
+                        : "bg-[#C81E45] hover:bg-[#A61738] text-white"
                     }`}
                   >
                     <span>🎙️</span>
@@ -1151,10 +1151,10 @@ export default function IpaPracticeModule({ onRecordHistory }: IpaPracticeModule
 
                 {/* Single Sound Scoring Result */}
                 {scoreResult && scoreResult.word === selectedSound.exampleWord && (
-                  <div className="p-3 -[#FFF1F3] rounded-xl border -[#FBD5DC] text-xs space-y-1 animate-in zoom-in-95 duration-150">
+                  <div className="p-3 bg-[#FFF1F3] rounded-xl border border-[#FBD5DC] text-xs space-y-1 animate-in zoom-in-95 duration-150">
                     <div className="flex justify-between items-center font-bold">
                       <span>Điểm số:</span>
-                      <span className="-[#C81E45] font-extrabold">{scoreResult.score}/100</span>
+                      <span className="text-[#C81E45] font-extrabold">{scoreResult.score}/100</span>
                     </div>
                     <div className="text-[11px] text-gray-600 italic">{scoreResult.feedback}</div>
                   </div>

@@ -312,8 +312,8 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
                     onClick={() => setSelectedScope(opt.id)}
                     className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
                       isSelected
-                        ? "-[#C81E45] -[#FFF1F3] ring-2 -[#FBD5DC] shadow-3xs"
-                        : "border-gray-200 bg-white -[#FBD5DC] hover:bg-gray-50/50"
+                        ? "border-[#C81E45] bg-[#FFF1F3]/50 ring-2 ring-[#FBD5DC] shadow-3xs"
+                        : "border-gray-200 bg-white hover:border-[#FBD5DC] hover:bg-gray-50/50"
                     }`}
                   >
                     <div className="flex items-center gap-1.5 font-bold text-xs text-gray-900">
@@ -338,7 +338,7 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
                   <span>Xuất Dữ Liệu: {activeOption.name}</span>
                 </button>
 
-                <label className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold cursor-pointer -[#C81E45] -[#C81E45] transition-all bg-white shadow-3xs">
+                <label className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold cursor-pointer hover:border-[#C81E45] hover:text-[#C81E45] transition-all bg-white shadow-3xs">
                   <span>↑</span>
                   <span>Nạp File Backup (Import)</span>
                   <input
@@ -407,7 +407,7 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
       {/* TAB 2: FULL DATABASE BACKUP & SYNC */}
       {activeTab === "full_db" && (
         <div className="space-y-4 animate-in fade-in duration-150">
-          <div className="p-4 -[#FFF1F3] border -[#FBD5DC] rounded-2xl text-xs text-[#881337] leading-relaxed">
+          <div className="p-4 bg-[#FFF1F3]/60 border border-[#FBD5DC] rounded-2xl text-xs text-[#881337] leading-relaxed">
             <p className="font-bold mb-1">📦 Tính năng Sao lưu Toàn bộ Database (Full Database Dump):</p>
             <p className="text-[#881337]">
               Xuất hoặc nhập toàn bộ dữ liệu máy chủ PostgreSQL và LocalStorage gồm: toàn bộ sổ tay mọi ngôn ngữ, kho từ vựng, tiến độ lộ trình IELTS / JLPT / Goethe, lịch sử luyện tập, chuỗi streak và lịch sử sao lưu.
@@ -437,7 +437,7 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
                 <span>Xuất File Database (.json)</span>
               </button>
 
-              <label className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border -[#FBD5DC] bg-white -[#C81E45] -[#FFF1F3] text-xs font-extrabold cursor-pointer transition-all shadow-3xs">
+              <label className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-[#FBD5DC] bg-white text-[#C81E45] hover:bg-[#FFF1F3] text-xs font-extrabold cursor-pointer transition-all shadow-3xs">
                 <span>📤</span>
                 <span>Nạp Full Database</span>
                 <input

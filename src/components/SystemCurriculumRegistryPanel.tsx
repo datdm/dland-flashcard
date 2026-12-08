@@ -26,7 +26,7 @@ export default function SystemCurriculumRegistryPanel() {
   if (loading) {
     return (
       <div className="bg-white rounded-3xl p-12 border border-gray-100 text-center flex flex-col items-center justify-center gap-3">
-        <div className="w-8 h-8 border-3 -[#C81E45] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-3 border-[#C81E45] border-t-transparent rounded-full animate-spin" />
         <p className="text-xs text-gray-500 font-bold animate-pulse">Đang tải danh mục giáo trình hệ thống...</p>
       </div>
     );
@@ -57,7 +57,7 @@ export default function SystemCurriculumRegistryPanel() {
       <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="px-3 py-1 bg-[#C81E45]/20 border -[#FBD5DC] rounded-full text-[10px] font-bold tracking-wide uppercase text-[#FFE4E8]">
+            <span className="px-3 py-1 bg-[#C81E45]/20 border border-[#FBD5DC] rounded-full text-[10px] font-bold tracking-wide uppercase text-[#FFE4E8]">
               📚 Master Curriculum Registry
             </span>
             <h2 className="text-xl sm:text-2xl font-black mt-2 tracking-tight">
@@ -149,14 +149,14 @@ export default function SystemCurriculumRegistryPanel() {
               {lang.books.map((book: RegistryBook) => (
                 <div
                   key={book.id}
-                  className="bg-gray-50/60 rounded-2xl p-4 border border-gray-150 -[#FBD5DC] hover:shadow-xs transition-all flex flex-col justify-between space-y-3"
+                  className="bg-gray-50/60 rounded-2xl p-4 border border-gray-150 hover:border-[#FBD5DC] hover:shadow-xs transition-all flex flex-col justify-between space-y-3"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span className="text-2xl">{book.icon}</span>
                         <div>
-                          <span className="px-2 py-0.5 -[#FFE4E8] text-[#881337] text-[9px] font-black rounded-md uppercase">
+                          <span className="px-2 py-0.5 bg-[#FFE4E8] text-[#881337] text-[9px] font-black rounded-md uppercase">
                             {book.level}
                           </span>
                           <span className="ml-1.5 text-[9px] text-gray-400 font-semibold">{book.publisher}</span>
@@ -178,18 +178,18 @@ export default function SystemCurriculumRegistryPanel() {
                         <span className="text-[8px] text-gray-400 font-bold uppercase block">Bài học</span>
                       </div>
                       <div>
-                        <span className="text-xs font-black -[#C81E45] block">{book.totalVocab}</span>
+                        <span className="text-xs font-black text-[#C81E45] block">{book.totalVocab}</span>
                         <span className="text-[8px] text-gray-400 font-bold uppercase block">Từ vựng</span>
                       </div>
                       <div>
-                        <span className="text-xs font-black -[#C81E45] block">{book.totalGrammar}</span>
+                        <span className="text-xs font-black text-[#C81E45] block">{book.totalGrammar}</span>
                         <span className="text-[8px] text-gray-400 font-bold uppercase block">Ngữ pháp</span>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between text-[9px] text-gray-400 font-mono">
                       <span>File:</span>
-                      <span className="-[#C81E45] font-bold truncate max-w-[180px]">{book.file}</span>
+                      <span className="text-[#C81E45] font-bold truncate max-w-[180px]">{book.file}</span>
                     </div>
                   </div>
                 </div>

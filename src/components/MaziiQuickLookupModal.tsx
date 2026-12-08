@@ -262,7 +262,7 @@ export default function MaziiQuickLookupModal({
                       </span>
                     )}
                     {currentItem.level && (
-                      <span className="px-2 py-0.5 -[#FFE4E8] -[#C81E45] text-[10px] font-extrabold rounded-full">
+                      <span className="px-2 py-0.5 bg-[#FFE4E8] text-[#C81E45] text-[10px] font-extrabold rounded-full">
                         {currentItem.level}
                       </span>
                     )}
@@ -373,7 +373,7 @@ export default function MaziiQuickLookupModal({
                   });
                   onClose();
                 }}
-                className="px-4 py-2 bg-[#C81E45] -[#A61738] text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <span>🔖</span>
                 <span>Thêm vào Sổ tay</span>

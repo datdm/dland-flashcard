@@ -28,7 +28,7 @@ export default function ShadowingSubtitleCard({
   const tokens: FuriganaToken[] = chunk.furiganaTokens || [{ surface: chunk.japanese }];
 
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 -[#FBD5DC] shadow-md relative overflow-hidden transition-all duration-300">
+    <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#FBD5DC] shadow-md relative overflow-hidden transition-all duration-300">
       <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-[#FFF6F8] to-transparent rounded-bl-full pointer-events-none" />
 
       <div className="text-center sm:text-left py-2">
@@ -45,15 +45,15 @@ export default function ShadowingSubtitleCard({
                 onClick={() => onOpenMazii && onOpenMazii(token.surface)}
                 onMouseEnter={() => setHoveredWord(token.meaning || token.surface)}
                 onMouseLeave={() => setHoveredWord(null)}
-                className={`relative inline-flex flex-col items-center cursor-pointer transition-all duration-150 rounded-lg px-1 -[#FFF1F3] -[#C81E45] active:scale-95 ${
-                  isHighlighted ? "-[#C81E45] font-black border-b-2 -[#C81E45] pb-0.5" : ""
+                className={`relative inline-flex flex-col items-center cursor-pointer transition-all duration-150 rounded-lg px-1 hover:bg-[#FFF1F3] hover:text-[#C81E45] active:scale-95 ${
+                  isHighlighted ? "text-[#C81E45] font-black border-b-2 border-[#C81E45] pb-0.5" : ""
                 }`}
                 title={token.meaning ? `${token.surface}: ${token.meaning}` : "Bấm để tra từ điển"}
               >
                 {hasRuby ? (
                   <ruby className="ruby-text">
                     <span className="text-gray-900">{token.surface}</span>
-                    <rt className="text-xs sm:text-sm font-semibold -[#C81E45] select-none pb-0.5">
+                    <rt className="text-xs sm:text-sm font-semibold text-[#C81E45] select-none pb-0.5">
                       {token.reading}
                     </rt>
                   </ruby>
@@ -67,7 +67,7 @@ export default function ShadowingSubtitleCard({
 
         {showTranslation && (
           <div className="mt-4 pt-3 border-t border-gray-100/90 text-sm sm:text-base text-gray-600 font-medium leading-relaxed italic select-text flex items-center justify-center sm:justify-start gap-2">
-            <span className="text-xs -[#C81E45] font-bold uppercase tracking-wider not-italic -[#FFF1F3] px-2 py-0.5 rounded-md">
+            <span className="text-xs text-[#C81E45] font-bold uppercase tracking-wider not-italic bg-[#FFF1F3] px-2 py-0.5 rounded-md">
               Dịch
             </span>
             <span>{chunk.vietnamese}</span>
@@ -82,7 +82,7 @@ export default function ShadowingSubtitleCard({
             {chunk.highlightPhrases.map((hp: { phrase: string; meaning?: string }, hIdx: number) => (
               <span
                 key={hIdx}
-                className="px-2.5 py-1 -[#FFF1F3] border -[#FBD5DC] -[#C81E45] rounded-xl text-xs font-bold flex items-center gap-1 shadow-3xs"
+                className="px-2.5 py-1 bg-[#FFF1F3]/80 border border-[#FBD5DC] text-[#C81E45] rounded-xl text-xs font-bold flex items-center gap-1 shadow-3xs"
               >
                 <span>✨ {hp.phrase}</span>
                 {hp.meaning && <span className="text-gray-500 font-normal">({hp.meaning})</span>}

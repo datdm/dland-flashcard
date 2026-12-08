@@ -157,7 +157,7 @@ export default function YouTubeVideoSearchModal({ isOpen, onClose, onSelectVideo
                     onSelectVideo(video.id);
                     onClose();
                   }}
-                  className="p-3 rounded-2xl border border-gray-200/80 -[#C81E45] hover:shadow-md transition-all cursor-pointer flex items-center gap-3 bg-white"
+                  className="p-3 rounded-2xl border border-gray-200/80 hover:border-[#C81E45] hover:shadow-md transition-all cursor-pointer flex items-center gap-3 bg-white"
                 >
                   <img
                     src={video.thumbnailUrl}
@@ -166,7 +166,7 @@ export default function YouTubeVideoSearchModal({ isOpen, onClose, onSelectVideo
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="px-2 py-0.5 -[#FFF1F3] -[#C81E45] rounded-md text-[10px] font-extrabold">
+                      <span className="px-2 py-0.5 bg-[#FFF1F3] text-[#C81E45] rounded-md text-[10px] font-extrabold">
                         {video.level}
                       </span>
                       <span className="text-[11px] text-gray-400 font-medium">
@@ -180,7 +180,7 @@ export default function YouTubeVideoSearchModal({ isOpen, onClose, onSelectVideo
                       {video.channelTitle}
                     </p>
                   </div>
-                  <span className="-[#C81E45] font-extrabold text-sm shrink-0">→</span>
+                  <span className="text-[#C81E45] font-extrabold text-sm shrink-0">→</span>
                 </div>
               ))}
             </div>

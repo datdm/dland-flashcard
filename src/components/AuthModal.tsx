@@ -148,7 +148,7 @@ export default function AuthModal() {
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Nhập tên đăng nhập..."
               autoFocus
-              className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all font-medium"
+              className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#FBD5DC] transition-all font-medium"
             />
           </div>
 
@@ -161,7 +161,7 @@ export default function AuthModal() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Nhập mật khẩu..."
-              className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all font-medium"
+              className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#FBD5DC] transition-all font-medium"
             />
           </div>
 
@@ -175,7 +175,7 @@ export default function AuthModal() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Nhập lại mật khẩu..."
-                className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all font-medium"
+                className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#FBD5DC] transition-all font-medium"
               />
             </div>
           )}

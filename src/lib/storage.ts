@@ -412,52 +412,10 @@ export function importCurriculumJson(jsonString: string): { lessonCount: number;
 }
 
 /**
- * Initialize sample curriculum from sample-vocabulary.json on first app load
- * Only runs if curriculums array is empty
+ * Legacy no-op: sample curriculum injection disabled so user accounts only display real data.
  */
 export function initializeSampleData(): void {
-  if (typeof window === "undefined") return;
-  if (!localStorage.getItem("flashcash-auth-token")) return;
-
-  const curriculumsData = getItem<CurriculumsData>(StorageKeys.CURRICULUMS);
-  if (curriculumsData?.curriculums && curriculumsData.curriculums.length > 0) {
-    return; // Already has data
-  }
-
-  // Fetch and load sample data
-  fetch("/sample-vocabulary.json")
-    .then((res) => res.json())
-    .then((data: any) => {
-      if (!data.lessons || !Array.isArray(data.lessons)) return;
-
-      // Convert lessons format to curriculum format
-      const sampleCurriculum: Curriculum = {
-        id: "sample-n5",
-        name: "Mẫu N5",
-        createdAt: new Date().toISOString(),
-        lessons: data.lessons.map((lesson: any) => ({
-          id: lesson.id || `lesson-${Math.random().toString(36).slice(2, 9)}`,
-          name: lesson.name,
-          vocabulary: Array.isArray(lesson.vocabulary)
-            ? lesson.vocabulary.map((v: any) => ({
-                id: v.id || `v-${Math.random().toString(36).slice(2, 9)}`,
-                kanji: v.kanji,
-                hiragana: v.hiragana,
-                onyomi: v.onyomi,
-                meaning: v.meaning,
-                phonetic: v.phonetic,
-              }))
-            : [],
-        })),
-      };
-
-      setItem<CurriculumsData>(StorageKeys.CURRICULUMS, {
-        curriculums: [sampleCurriculum],
-      });
-    })
-    .catch(() => {
-      // Silent failure - sample data optional
-    });
+  // Intentionally disabled — do not inject sample data into user storage.
 }
 
 // Streak tracking

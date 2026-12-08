@@ -92,7 +92,7 @@ export default function LessonDetailPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-64 gap-4 p-4">
         <p className="text-gray-500">Không tìm thấy bài.</p>
-        <Link href="/curriculums" className="-[#C81E45] underline text-sm">
+        <Link href="/curriculums" className="text-[#C81E45] underline text-sm">
           ← Giáo trình
         </Link>
       </div>
@@ -217,7 +217,7 @@ export default function LessonDetailPage() {
     <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5">
       {/* Header */}
       <div className="mb-4">
-        <Link href={`/curriculums/${id}`} className="text-sm -[#C81E45] hover:underline">
+        <Link href={`/curriculums/${id}`} className="text-sm text-[#C81E45] hover:underline">
           ← {curriculum.name}
         </Link>
       </div>
@@ -229,7 +229,7 @@ export default function LessonDetailPage() {
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setShowAddModal(true)}
-            className="text-sm bg-[#C81E45] text-white rounded-xl px-3 py-1.5 font-semibold -[#A61738] transition-colors"
+            className="text-sm bg-[#C81E45] text-white rounded-xl px-3 py-1.5 font-semibold hover:bg-[#A61738] transition-colors"
           >
             + Thêm từ
           </button>
@@ -237,7 +237,7 @@ export default function LessonDetailPage() {
             <>
               <button
                 onClick={() => fileRef.current?.click()}
-                className="text-sm border border-gray-300 rounded-xl px-3 py-1.5 text-gray-600 -[#FBD5DC] -[#C81E45] transition-colors"
+                className="text-sm border border-gray-300 rounded-xl px-3 py-1.5 text-gray-600 hover:border-[#FBD5DC] hover:text-[#C81E45] transition-colors"
               >
                 Import
               </button>
@@ -253,7 +253,7 @@ export default function LessonDetailPage() {
           {lesson.vocabulary.length > 0 && (
             <Link
               href={`/flashcard/curriculum/${id}/lesson/${lessonId}`}
-              className="text-sm border border-gray-300 rounded-xl px-3 py-1.5 text-gray-600 -[#FBD5DC] -[#C81E45] transition-colors"
+              className="text-sm border border-gray-300 rounded-xl px-3 py-1.5 text-gray-600 hover:border-[#FBD5DC] hover:text-[#C81E45] transition-colors"
             >
               Flashcard
             </Link>
@@ -275,7 +275,7 @@ export default function LessonDetailPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm kiếm từ vựng..."
-            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 pr-10 text-sm focus:outline-none -[#FBD5DC]"
+            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 pr-10 text-sm focus:outline-none focus:border-[#FBD5DC]"
           />
           {searchQuery && (
             <button
@@ -340,7 +340,7 @@ export default function LessonDetailPage() {
               <button
                 onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-600 -[#FBD5DC] -[#C81E45] disabled:opacity-40 transition-colors"
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-600 hover:border-[#FBD5DC] hover:text-[#C81E45] disabled:opacity-40 transition-colors"
               >
                 ← Trước
               </button>
@@ -360,7 +360,7 @@ export default function LessonDetailPage() {
                         className={`w-8 h-8 rounded text-xs font-semibold transition-colors ${
                           isActive
                             ? "bg-[#C81E45] text-white"
-                            : "border border-gray-300 text-gray-600 -[#FBD5DC] -[#C81E45]"
+                            : "border border-gray-300 text-gray-600 hover:border-[#FBD5DC] hover:text-[#C81E45]"
                         }`}
                       >
                         {page}
@@ -379,7 +379,7 @@ export default function LessonDetailPage() {
               <button
                 onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                 disabled={currentPage === totalPages}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-600 -[#FBD5DC] -[#C81E45] disabled:opacity-40 transition-colors"
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-600 hover:border-[#FBD5DC] hover:text-[#C81E45] disabled:opacity-40 transition-colors"
               >
                 Sau →
               </button>
@@ -408,7 +408,7 @@ export default function LessonDetailPage() {
                   value={form[key]}
                   onChange={(e) => setForm((prev) => ({ ...prev, [key]: e.target.value }))}
                   placeholder={placeholder}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none -[#FBD5DC]"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-[#FBD5DC]"
                 />
               </div>
             ))}
@@ -426,7 +426,7 @@ export default function LessonDetailPage() {
               </button>
               <button
                 onClick={handleAdd}
-                className="flex-1 rounded-xl bg-[#C81E45] px-4 py-2 text-sm font-semibold text-white -[#A61738] transition-colors"
+                className="flex-1 rounded-xl bg-[#C81E45] px-4 py-2 text-sm font-semibold text-white hover:bg-[#A61738] transition-colors"
               >
                 + Thêm từ
               </button>
@@ -455,7 +455,7 @@ export default function LessonDetailPage() {
                   value={editFields[key]}
                   onChange={(e) => setEditFields((prev) => ({ ...prev, [key]: e.target.value }))}
                   placeholder={placeholder}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none -[#FBD5DC]"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-[#FBD5DC]"
                 />
               </div>
             ))}
@@ -473,7 +473,7 @@ export default function LessonDetailPage() {
               </button>
               <button
                 onClick={saveEdit}
-                className="flex-1 rounded-xl bg-[#C81E45] px-4 py-2 text-sm font-semibold text-white -[#A61738] transition-colors"
+                className="flex-1 rounded-xl bg-[#C81E45] px-4 py-2 text-sm font-semibold text-white hover:bg-[#A61738] transition-colors"
               >
                 Lưu thay đổi
               </button>

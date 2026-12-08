@@ -377,7 +377,7 @@ export default function NotebooksPage() {
             return (
               <div key={nb.id} className="space-y-3">
                 {draggingNotebookId && dropNotebookIndex === renderIndex && (
-                  <div className="h-[110px] rounded-3xl border-2 border-dashed -[#FBD5DC] -[#FFF1F3] transition-all" />
+                  <div className="h-[110px] rounded-3xl border-2 border-dashed border-[#FBD5DC] bg-[#FFF1F3]/80 transition-all" />
                 )}
                 <div
                   data-notebook-card="true"
@@ -401,7 +401,7 @@ export default function NotebooksPage() {
                       </div>
                     </div>
 
-                    <span className="px-3 py-1 -[#FFE4E8] -[#C81E45] text-xs font-bold rounded-xl shrink-0">
+                    <span className="px-3 py-1 bg-[#FFE4E8] text-[#C81E45] text-xs font-bold rounded-xl shrink-0">
                       {totalVocab} từ
                     </span>
                   </div>
@@ -426,7 +426,7 @@ export default function NotebooksPage() {
                   <div className="flex gap-2 mt-4 flex-wrap">
                     <Link
                       href={`/notebooks/${nb.id}`}
-                      className="flex-1 min-w-[90px] text-center py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 -[#C81E45] -[#C81E45] transition-colors"
+                      className="flex-1 min-w-[90px] text-center py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:border-[#C81E45] hover:text-[#C81E45] transition-colors"
                     >
                       📖 Chi tiết ({totalVocab})
                     </Link>
@@ -435,7 +435,7 @@ export default function NotebooksPage() {
                       className={`flex-1 min-w-[90px] text-center py-2 rounded-xl text-xs font-bold transition-colors ${
                         totalVocab === 0
                           ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                          : "bg-[#C81E45] text-white -[#A61738] shadow-2xs"
+                          : "bg-[#C81E45] text-white hover:bg-[#A61738] shadow-2xs"
                       }`}
                       aria-disabled={totalVocab === 0}
                       onClick={(e) => totalVocab === 0 && e.preventDefault()}
@@ -464,7 +464,7 @@ export default function NotebooksPage() {
         )}
 
         {draggingNotebookId && dropNotebookIndex === renderedNotebookIds.length && (
-          <div className="h-[110px] rounded-3xl border-2 border-dashed -[#FBD5DC] -[#FFF1F3] transition-all" />
+          <div className="h-[110px] rounded-3xl border-2 border-dashed border-[#FBD5DC] bg-[#FFF1F3]/80 transition-all" />
         )}
       </div>
 
@@ -483,7 +483,7 @@ export default function NotebooksPage() {
               width: dragNotebookRect.width,
             }}
           >
-            <div className="bg-white/95 border -[#FBD5DC] rounded-3xl p-5 shadow-2xl">
+            <div className="bg-white/95 border border-[#FBD5DC] rounded-3xl p-5 shadow-2xl">
               <div className="flex items-center justify-between gap-3">
                 <div className="shrink-0 select-none text-[#FFE4E8]">⋮⋮</div>
                 <div className="flex-1 min-w-0">

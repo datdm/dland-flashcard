@@ -42,23 +42,6 @@ const ALL_LANGUAGES = [
   { code: "th", name: "🇹🇭 Tiếng Thái (Thai)" },
 ];
 
-const SAMPLE_TEXTS: Record<string, string[]> = {
-  ja: [
-    "私は毎朝日本語を一生懸命勉強しています。",
-    "お忙しいところ恐れ入りますが、ご確認のほどよろしくお願いいたします。",
-    "週末はどこか旅行へ行く予定がありますか。",
-  ],
-  en: [
-    "Practice makes perfect when learning a new language.",
-    "Could you please explain how to improve my listening comprehension?",
-    "Consistency is the key to mastering vocabulary.",
-  ],
-  de: [
-    "Übung macht den Meister beim Sprachenlernen.",
-    "Guten Tag, können Sie mir bitte den Weg zum Bahnhof zeigen?",
-  ],
-};
-
 const STORAGE_KEY = "dland_translate_history";
 
 export default function TranslatePage() {
@@ -404,7 +387,7 @@ export default function TranslatePage() {
                 <select
                   value={sourceLang}
                   onChange={(e) => setSourceLang(e.target.value)}
-                  className="w-full bg-white border border-gray-200 -[#FBD5DC] -[#C81E45] focus:ring-2 focus:ring-indigo-150 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-gray-800 transition-all cursor-pointer shadow-3xs outline-none appearance-none pr-8 truncate"
+                  className="w-full bg-white border border-gray-200 hover:border-[#FBD5DC] focus:border-[#C81E45] focus:ring-2 focus:ring-indigo-150 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-gray-800 transition-all cursor-pointer shadow-3xs outline-none appearance-none pr-8 truncate"
                 >
                   {ALL_LANGUAGES.map((l) => (
                     <option key={l.code} value={l.code}>
@@ -423,7 +406,7 @@ export default function TranslatePage() {
               <button
                 type="button"
                 onClick={swapLanguages}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white border border-gray-200 -[#FBD5DC] -[#FFF1F3] text-gray-600 -[#C81E45] flex items-center justify-center shadow-3xs transition-all cursor-pointer active:scale-95 text-base active:rotate-180 duration-200"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white border border-gray-200 hover:border-[#FBD5DC] hover:bg-[#FFF1F3]/70 text-gray-600 hover:text-[#C81E45] flex items-center justify-center shadow-3xs transition-all cursor-pointer active:scale-95 text-base active:rotate-180 duration-200"
                 title="Hoán đổi ngôn ngữ nguồn và đích"
               >
                 ⇄
@@ -439,7 +422,7 @@ export default function TranslatePage() {
                 <select
                   value={targetLang}
                   onChange={(e) => setTargetLang(e.target.value)}
-                  className="w-full bg-white border border-gray-200 -[#FBD5DC] -[#C81E45] focus:ring-2 focus:ring-indigo-150 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-gray-800 transition-all cursor-pointer shadow-3xs outline-none appearance-none pr-8 truncate"
+                  className="w-full bg-white border border-gray-200 hover:border-[#FBD5DC] focus:border-[#C81E45] focus:ring-2 focus:ring-indigo-150 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-gray-800 transition-all cursor-pointer shadow-3xs outline-none appearance-none pr-8 truncate"
                 >
                   {ALL_LANGUAGES.filter((l) => l.code !== "auto").map((l) => (
                     <option key={l.code} value={l.code}>
@@ -470,7 +453,7 @@ export default function TranslatePage() {
                     : getLanguageName(sourceLang)}
                 </span>
                 {loading && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold -[#C81E45] animate-pulse">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C81E45] animate-pulse">
                     <span className="w-2 h-2 rounded-full bg-[#C81E45] animate-ping"></span>
                     Đang dịch...
                   </span>
@@ -532,7 +515,7 @@ export default function TranslatePage() {
                   type="button"
                   disabled={!sourceText.trim()}
                   onClick={() => playSpeech(sourceText, detectedSource || sourceLang)}
-                  className="p-2 rounded-xl border border-gray-200 bg-white -[#FFF1F3] -[#C81E45] -[#FBD5DC] text-gray-600 text-sm transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer shadow-3xs"
+                  className="p-2 rounded-xl border border-gray-200 bg-white hover:bg-[#FFF1F3] hover:text-[#C81E45] hover:border-[#FBD5DC] text-gray-600 text-sm transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer shadow-3xs"
                   title="Nghe phát âm bản gốc (TTS)"
                 >
                   🔊
@@ -547,7 +530,7 @@ export default function TranslatePage() {
                   type="button"
                   onClick={() => executeTranslate(sourceText, sourceLang, targetLang, showBreakdown)}
                   disabled={!sourceText.trim() || loading}
-                  className="px-5 py-2 bg-[#C81E45] -[#A61738] text-white font-extrabold text-xs rounded-xl shadow-md transition-all disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white font-extrabold text-xs rounded-xl shadow-md transition-all disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                 >
                   {loading ? "Đang dịch..." : "Dịch ngay"}
                 </button>
@@ -581,7 +564,7 @@ export default function TranslatePage() {
                         hiragana: romanization || "",
                       });
                     }}
-                    className="px-2.5 py-1 rounded-lg -[#FFF1F3] -[#FFE4E8] -[#C81E45] font-extrabold text-[11px] transition-colors cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] font-extrabold text-[11px] transition-colors cursor-pointer flex items-center gap-1"
                     title="Lưu bản dịch vào Sổ tay từ vựng"
                   >
                     ⭐ Lưu Sổ tay
@@ -594,8 +577,8 @@ export default function TranslatePage() {
             <div className="flex-1 flex flex-col justify-start">
               {loading && !translatedText ? (
                 <div className="h-44 flex flex-col items-center justify-center space-y-3 text-gray-400">
-                  <div className="w-7 h-7 border-3 -[#FBD5DC] border-t-indigo-600 rounded-full animate-spin"></div>
-                  <p className="text-xs font-semibold -[#C81E45]">Đang tạo bản dịch AI...</p>
+                  <div className="w-7 h-7 border-3 border-[#FBD5DC] border-t-indigo-600 rounded-full animate-spin"></div>
+                  <p className="text-xs font-semibold text-[#C81E45]">Đang tạo bản dịch AI...</p>
                 </div>
               ) : error ? (
                 <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-2">
@@ -626,7 +609,7 @@ export default function TranslatePage() {
                   type="button"
                   disabled={!translatedText}
                   onClick={() => playSpeech(translatedText, targetLang)}
-                  className="p-2 rounded-xl border border-gray-200 bg-white -[#FFF1F3] -[#C81E45] -[#FBD5DC] text-gray-600 text-sm transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer shadow-3xs"
+                  className="p-2 rounded-xl border border-gray-200 bg-white hover:bg-[#FFF1F3] hover:text-[#C81E45] hover:border-[#FBD5DC] text-gray-600 text-sm transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer shadow-3xs"
                   title="Nghe phát âm bản dịch (TTS)"
                 >
                   🔊
@@ -639,7 +622,7 @@ export default function TranslatePage() {
                   className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-3xs ${
                     copied
                       ? "bg-emerald-600 text-white border-emerald-600"
-                      : "bg-white text-gray-700 border-gray-200 -[#FFF1F3] -[#C81E45] -[#FBD5DC]"
+                      : "bg-white text-gray-700 border-gray-200 hover:bg-[#FFF1F3] hover:text-[#C81E45] hover:border-[#FBD5DC]"
                   }`}
                   title="Sao chép bản dịch vào bộ nhớ tạm"
                 >
@@ -653,7 +636,7 @@ export default function TranslatePage() {
                   type="button"
                   onClick={fetchWordBreakdown}
                   disabled={breakdownLoading}
-                  className="px-3 py-1.5 rounded-xl -[#FFF1F3] -[#C81E45] -[#FFE4E8] border -[#FBD5DC] text-xs font-extrabold transition-all cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-[#FFF1F3] text-[#C81E45] hover:bg-[#FFE4E8] border border-[#FBD5DC] text-xs font-extrabold transition-all cursor-pointer"
                 >
                   {breakdownLoading ? "Đang phân tích..." : "🔍 Phân tích từ trong câu"}
                 </button>
@@ -685,7 +668,7 @@ export default function TranslatePage() {
             {words.map((item, idx) => (
               <div
                 key={idx}
-                className="p-3.5 rounded-2xl border border-gray-200/80 bg-slate-50/60 hover:bg-white -[#FBD5DC] hover:shadow-md transition-all flex flex-col justify-between space-y-2 group"
+                className="p-3.5 rounded-2xl border border-gray-200/80 bg-slate-50/60 hover:bg-white hover:border-[#FBD5DC] hover:shadow-md transition-all flex flex-col justify-between space-y-2 group"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -694,7 +677,7 @@ export default function TranslatePage() {
                         {item.word}
                       </div>
                       {item.reading && (
-                        <div className="text-xs font-bold -[#C81E45] font-mono mt-0.5">
+                        <div className="text-xs font-bold text-[#C81E45] font-mono mt-0.5">
                           {item.reading}
                         </div>
                       )}
@@ -728,7 +711,7 @@ export default function TranslatePage() {
                   <button
                     type="button"
                     onClick={() => playSpeech(item.word, detectedSource || sourceLang)}
-                    className="p-1.5 rounded-lg -[#FFF1F3] text-gray-500 -[#C81E45] text-xs transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg hover:bg-[#FFF1F3] text-gray-500 hover:text-[#C81E45] text-xs transition-colors cursor-pointer"
                     title="Nghe phát âm từ này"
                   >
                     🔊 Nghe
@@ -743,7 +726,7 @@ export default function TranslatePage() {
                         meaning: item.meaning,
                       });
                     }}
-                    className="px-2.5 py-1 rounded-xl -[#FFF1F3] -[#FFE4E8] -[#C81E45] text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1 shadow-3xs"
+                    className="px-2.5 py-1 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1 shadow-3xs"
                     title="Lưu từ này vào Sổ tay"
                   >
                     <span>➕</span>
@@ -755,29 +738,6 @@ export default function TranslatePage() {
           </div>
         </div>
       )}
-
-      {/* Quick Sample Prompts */}
-      <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <span className="text-xs font-bold text-slate-500 shrink-0">
-          💡 Câu mẫu thử nghiệm nhanh:
-        </span>
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar flex-1">
-          {(SAMPLE_TEXTS[activeLanguage.code] || SAMPLE_TEXTS.ja).map((sample, sIdx) => (
-            <button
-              key={sIdx}
-              type="button"
-              onClick={() => {
-                setSourceText(sample);
-                setSourceLang("auto");
-                executeTranslate(sample, "auto", targetLang, showBreakdown);
-              }}
-              className="px-3 py-1.5 bg-white border border-slate-200 -[#FBD5DC] -[#C81E45] -[#FFF1F3] rounded-xl text-xs font-medium text-slate-700 transition-all cursor-pointer shrink-0 truncate max-w-[280px]"
-            >
-              {sample}
-            </button>
-          ))}
-        </div>
-      </div>
 
       {/* Recent Translation History */}
       {history.length > 0 && (
@@ -811,7 +771,7 @@ export default function TranslatePage() {
                   setSourceLang(item.sourceLang);
                   setTargetLang(item.targetLang);
                 }}
-                className="p-3 rounded-2xl bg-gray-50/80 -[#FFF1F3] border border-gray-200/70 -[#FBD5DC] transition-all cursor-pointer text-left space-y-1 group"
+                className="p-3 rounded-2xl bg-gray-50/80 hover:bg-[#FFF1F3]/50 border border-gray-200/70 hover:border-[#FBD5DC] transition-all cursor-pointer text-left space-y-1 group"
               >
                 <div className="flex items-center justify-between text-[10px] font-bold text-gray-400">
                   <span className="uppercase tracking-wider">
@@ -819,7 +779,7 @@ export default function TranslatePage() {
                   </span>
                   <span>{new Date(item.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                 </div>
-                <div className="text-xs font-bold text-gray-800 line-clamp-1 -[#C81E45]">
+                <div className="text-xs font-bold text-gray-800 line-clamp-1 group-hover:text-[#C81E45]">
                   {item.sourceText}
                 </div>
                 <div className="text-xs text-gray-500 line-clamp-1">

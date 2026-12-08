@@ -44,7 +44,7 @@ function NotebookProgressSettingsPanel() {
         </div>
         <Link
           href="/notebooks"
-          className="text-xs font-bold -[#C81E45] hover:text-[#881337] hover:underline flex items-center gap-1"
+          className="text-xs font-bold text-[#C81E45] hover:text-[#881337] hover:underline flex items-center gap-1"
         >
           <span>Quản lý tất cả sổ tay</span>
           <span>→</span>
@@ -56,15 +56,15 @@ function NotebookProgressSettingsPanel() {
           <Link
             key={nb.id}
             href={`/notebooks/${nb.id}?tab=learned`}
-            className="p-3.5 rounded-2xl border border-gray-200/80 bg-gray-50/50 -[#FFF1F3] -[#FBD5DC] transition-all flex flex-col justify-between group shadow-3xs cursor-pointer"
+            className="p-3.5 rounded-2xl border border-gray-200/80 bg-gray-50/50 hover:bg-[#FFF1F3]/40 hover:border-[#FBD5DC] transition-all flex flex-col justify-between group shadow-3xs cursor-pointer"
             title={`Xem từ đã học trong ${nb.name}`}
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="font-extrabold text-xs text-gray-900 -[#C81E45] truncate">
+                <span className="font-extrabold text-xs text-gray-900 group-hover:text-[#C81E45] truncate">
                   {nb.name}
                 </span>
-                <span className="text-[11px] font-bold -[#C81E45] -[#FFF1F3] px-2 py-0.5 rounded-md border -[#FBD5DC] shrink-0">
+                <span className="text-[11px] font-bold text-[#C81E45] bg-[#FFF1F3] px-2 py-0.5 rounded-md border border-[#FBD5DC] shrink-0">
                   {nb.learned}/{nb.total} từ ({nb.percentage}%)
                 </span>
               </div>
@@ -75,11 +75,11 @@ function NotebookProgressSettingsPanel() {
                 />
               </div>
             </div>
-            <div className="mt-2.5 pt-2 border-t border-gray-200/40 flex items-center justify-between text-[11px] text-gray-500 -[#C81E45] font-semibold">
+            <div className="mt-2.5 pt-2 border-t border-gray-200/40 flex items-center justify-between text-[11px] text-gray-500 group-hover:text-[#C81E45] font-semibold">
               <span className="flex items-center gap-1">
                 <span>{nb.learned > 0 ? "✨ Xem từ vựng đã học" : "Chưa có từ đã học (Xem sổ)"}</span>
               </span>
-              <span className="group-hover:translate-x-0.5 transition-transform text-xs font-bold -[#C81E45]">→</span>
+              <span className="group-hover:translate-x-0.5 transition-transform text-xs font-bold text-[#C81E45]">→</span>
             </div>
           </Link>
         ))}
@@ -268,7 +268,7 @@ export default function SettingsPage() {
 
               <div className="space-y-2.5">
                 <details className="group border border-gray-100 rounded-xl p-3 bg-gray-50/50">
-                  <summary className="cursor-pointer font-bold text-xs text-gray-800 -[#C81E45] flex items-center justify-between">
+                  <summary className="cursor-pointer font-bold text-xs text-gray-800 group-hover:text-[#C81E45] flex items-center justify-between">
                     <span>📚 Giáo trình (Curriculum)</span>
                     <span className="text-gray-400 group-open:rotate-180 transition-transform">▼</span>
                   </summary>
@@ -295,16 +295,16 @@ export default function SettingsPage() {
             {user?.isAdmin && <CurriculumDisplaySettings />}
           </>
         ) : (
-          <div className="-[#FFF1F3] rounded-2xl p-4 border -[#FBD5DC] flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+          <div className="bg-[#FFF1F3]/60 rounded-2xl p-4 border border-[#FBD5DC] flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
             <div>
               <h3 className="text-xs font-bold text-[#881337]">🔑 Đăng nhập để sử dụng thêm các tính năng khác</h3>
-              <p className="text-[11px] -[#C81E45] mt-0.5">
+              <p className="text-[11px] text-[#C81E45] mt-0.5">
                 Đồng bộ tiến độ học tập, quản lý tài khoản, tải lên file dữ liệu JSON và khôi phục lịch sử học tập.
               </p>
             </div>
             <button
               onClick={() => openAuthModal("Đăng nhập để quản lý tài khoản và đồng bộ dữ liệu học tập")}
-              className="px-4 py-2 bg-[#C81E45] -[#A61738] text-white font-bold text-xs rounded-xl shadow-xs transition-all shrink-0 cursor-pointer"
+              className="px-4 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs rounded-xl shadow-xs transition-all shrink-0 cursor-pointer"
             >
               Đăng nhập ngay
             </button>

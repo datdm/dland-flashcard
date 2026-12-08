@@ -349,13 +349,10 @@ export default function LessonVocabSection({
                 : v.phonetic || (v.kanji && v.hiragana && v.kanji !== v.hiragana ? v.hiragana : "");
               const exampleText = (v as any).example as string | undefined;
               const exampleMeaning = (v as any).exampleMeaning as string | undefined;
-              const fallbackDialogue = !exampleText && isJa ? generateVocabDialogue(v, langCode)?.[0] : null;
               const displayExample = exampleText
                 ? exampleMeaning
                   ? `${exampleText} (${exampleMeaning})`
                   : exampleText
-                : fallbackDialogue
-                ? `${fallbackDialogue.textJa} (${fallbackDialogue.textVi})`
                 : v.onyomi
                 ? `Hán Việt: ${v.onyomi}`
                 : undefined;
@@ -394,7 +391,7 @@ export default function LessonVocabSection({
 
                     {displayExample && (
                       <p className="text-xs text-[#6B7280] mt-1 font-jp leading-relaxed">
-                        {exampleText || fallbackDialogue ? `VD: ${displayExample}` : displayExample}
+                        {exampleText ? `VD: ${displayExample}` : displayExample}
                       </p>
                     )}
                   </div>
@@ -454,7 +451,7 @@ export default function LessonVocabSection({
           <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
             <button
               onClick={() => setMode("list")}
-              className="-[#C81E45] hover:underline flex items-center gap-1 font-bold"
+              className="text-[#C81E45] hover:underline flex items-center gap-1 font-bold"
             >
               ← Trở về danh sách
             </button>
@@ -475,7 +472,7 @@ export default function LessonVocabSection({
           {/* Flashcard Box with Flip */}
           <div
             onClick={() => setIsFlipped(!isFlipped)}
-            className="w-full min-h-[320px] bg-white rounded-3xl border-2 -[#FBD5DC] shadow-md p-6 sm:p-8 flex flex-col justify-between cursor-pointer select-none transition-all -[#FBD5DC] relative overflow-hidden group"
+            className="w-full min-h-[320px] bg-white rounded-3xl border-2 border-[#FBD5DC] shadow-md p-6 sm:p-8 flex flex-col justify-between cursor-pointer select-none transition-all hover:border-[#FBD5DC] relative overflow-hidden group"
           >
             {/* Top row: Word type & Audio */}
             <div className="flex items-center justify-between relative z-10">
@@ -506,7 +503,7 @@ export default function LessonVocabSection({
                   const t = currentStudyItem.kanji || currentStudyItem.hiragana || "";
                   if (t) speakText(t);
                 }}
-                className="w-10 h-10 rounded-xl -[#FFF1F3] -[#FFE4E8] -[#C81E45] flex items-center justify-center transition-colors text-lg"
+                className="w-10 h-10 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] flex items-center justify-center transition-colors text-lg"
                 title="Nghe phát âm"
               >
                 🔊
@@ -521,7 +518,7 @@ export default function LessonVocabSection({
                     {currentStudyItem.kanji || currentStudyItem.hiragana}
                   </div>
                   {currentStudyItem.kanji && currentStudyItem.hiragana && (
-                    <div className="text-xl sm:text-2xl font-bold -[#C81E45] font-mono">
+                    <div className="text-xl sm:text-2xl font-bold text-[#C81E45] font-mono">
                       {currentStudyItem.hiragana}
                     </div>
                   )}
@@ -543,7 +540,7 @@ export default function LessonVocabSection({
                     {currentStudyItem.meaning}
                   </div>
                   {currentStudyItem.onyomi && (
-                    <p className="text-xs -[#C81E45] font-semibold">
+                    <p className="text-xs text-[#C81E45] font-semibold">
                       {labels.onyomi}: {currentStudyItem.onyomi}
                     </p>
                   )}
@@ -556,7 +553,7 @@ export default function LessonVocabSection({
 
             {/* Bottom Card Footer */}
             <div className="border-t border-gray-100 pt-3 flex items-center justify-between text-xs text-gray-400">
-              <span className="flex items-center gap-1 font-semibold -[#C81E45]">
+              <span className="flex items-center gap-1 font-semibold text-[#C81E45]">
                 ↻ {isFlipped ? "Mặt sau (Nghĩa)" : `Mặt trước (${langMeta.name})`}
               </span>
               <span className="text-[11px]">Nhấn thẻ hoặc nút bên dưới</span>
@@ -580,7 +577,7 @@ export default function LessonVocabSection({
 
             <button
               onClick={() => setIsFlipped(!isFlipped)}
-              className="py-3 px-4 -[#FFF1F3] border -[#FBD5DC] -[#C81E45] font-bold rounded-2xl -[#FFE4E8] transition-all text-xs"
+              className="py-3 px-4 bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] font-bold rounded-2xl hover:bg-[#FFE4E8] transition-all text-xs"
             >
               ↻ Lật thẻ
             </button>
@@ -593,7 +590,7 @@ export default function LessonVocabSection({
                 }
               }}
               disabled={studyIndex === studyList.length - 1}
-              className="flex-1 py-3 px-4 bg-[#C81E45] text-white font-bold rounded-2xl -[#A61738] disabled:opacity-30 disabled:cursor-not-allowed transition-all text-xs flex items-center justify-center gap-1 shadow-xs"
+              className="flex-1 py-3 px-4 bg-[#C81E45] text-white font-bold rounded-2xl hover:bg-[#A61738] disabled:opacity-30 disabled:cursor-not-allowed transition-all text-xs flex items-center justify-center gap-1 shadow-xs"
             >
               Thẻ tiếp theo →
             </button>
@@ -650,7 +647,7 @@ export default function LessonVocabSection({
                 {/* Quiz Header */}
                 <div className="flex items-center justify-between border-b border-gray-100 pb-4">
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider -[#C81E45] -[#FFF1F3] px-2.5 py-1 rounded-full border -[#FBD5DC]">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#C81E45] bg-[#FFF1F3] px-2.5 py-1 rounded-full border border-[#FBD5DC]">
                       Câu {quizIndex + 1} / {quizQuestions.length}
                     </span>
                     <span className="ml-2 text-xs text-emerald-600 font-bold">
@@ -677,7 +674,7 @@ export default function LessonVocabSection({
                     {quizQuestions[quizIndex].questionText}
                   </div>
                   {quizQuestions[quizIndex].hintText && (
-                    <p className="text-sm font-bold -[#C81E45] font-mono">
+                    <p className="text-sm font-bold text-[#C81E45] font-mono">
                       {quizQuestions[quizIndex].hintText}
                     </p>
                   )}
@@ -700,8 +697,8 @@ export default function LessonVocabSection({
                         onClick={() => toggleQuizTranslation(quizIndex)}
                         className={`px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-3xs border ${
                           showQuizTranslation[quizIndex]
-                            ? "bg-[#C81E45] text-white -[#C81E45] -[#A61738]"
-                            : "bg-white text-slate-700 border-slate-200 -[#FFF1F3] -[#C81E45] -[#FBD5DC]"
+                            ? "bg-[#C81E45] text-white border-[#C81E45] hover:bg-[#A61738]"
+                            : "bg-white text-slate-700 border-slate-200 hover:bg-[#FFF1F3] hover:text-[#C81E45] hover:border-[#FBD5DC]"
                         }`}
                         title={`Bấm để chuyển đổi giữa ${langMeta.name} và Tiếng Việt`}
                       >
@@ -733,7 +730,7 @@ export default function LessonVocabSection({
                             <button
                               type="button"
                               onClick={() => speakText(line.textJa)}
-                              className="text-xs text-slate-400 -[#C81E45] p-1 rounded-lg hover:bg-white transition-colors cursor-pointer shrink-0"
+                              className="text-xs text-slate-400 hover:text-[#C81E45] p-1 rounded-lg hover:bg-white transition-colors cursor-pointer shrink-0"
                               title="Nghe phát âm câu này"
                             >
                               🔊
@@ -751,7 +748,7 @@ export default function LessonVocabSection({
                     const isSelected = selectedAnswer === opt;
                     const isCorrect = opt === quizQuestions[quizIndex].correctAnswer;
 
-                    let btnStyle = "border-gray-200 bg-white text-gray-800 -[#FFF1F3] -[#FBD5DC]";
+                    let btnStyle = "border-gray-200 bg-white text-gray-800 hover:bg-[#FFF1F3]/50 hover:border-[#FBD5DC]";
 
                     if (isAnswerChecked) {
                       if (isCorrect) {
@@ -838,7 +835,7 @@ export default function LessonVocabSection({
                 </h3>
                 <p className="text-sm text-gray-600">
                   Bạn đã trả lời đúng{" "}
-                  <span className="font-black -[#C81E45] text-base">
+                  <span className="font-black text-[#C81E45] text-base">
                     {correctCount} / {quizQuestions.length}
                   </span>{" "}
                   câu hỏi.
@@ -897,7 +894,7 @@ export default function LessonVocabSection({
                     setIsFlipped(false);
                     setMode("study");
                   }}
-                  className="flex-1 py-3 px-4 -[#FFF1F3] -[#C81E45] border -[#FBD5DC] font-bold rounded-2xl text-xs -[#FFE4E8] transition-all"
+                  className="flex-1 py-3 px-4 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] font-bold rounded-2xl text-xs hover:bg-[#FFE4E8] transition-all"
                 >
                   🎴 Ôn lại ở Chế độ học
                 </button>

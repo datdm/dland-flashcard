@@ -109,7 +109,7 @@ export default function LanguageLandingPage() {
       {/* ── Choose Language ── */}
       <div id="choose-language" className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div className="text-center mb-8 sm:mb-10">
-          <div className="inline-block -[#FFF1F3] -[#C81E45] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
+          <div className="inline-block bg-[#FFF1F3] text-[#C81E45] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
             Bước 1
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2">
@@ -184,7 +184,7 @@ export default function LanguageLandingPage() {
                 {!isComingSoon && (
                   <div
                     className={`mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-bold ${
-                      isLoading ? "-[#C81E45]" : "text-gray-400 -[#C81E45] transition-colors"
+                      isLoading ? "text-[#C81E45]" : "text-gray-400 group-hover:text-[#C81E45] transition-colors"
                     }`}
                   >
                     <span>{isLoading ? "Đang chuyển..." : "Bắt đầu học"}</span>
@@ -218,7 +218,7 @@ export default function LanguageLandingPage() {
             {FEATURES.map((f) => (
               <div
                 key={f.title}
-                className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs hover:shadow-sm -[#FBD5DC] transition-all"
+                className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs hover:shadow-sm hover:border-[#FBD5DC] transition-all"
               >
                 <div className="text-2xl sm:text-3xl mb-3">{f.icon}</div>
                 <h3 className="font-bold text-gray-900 text-sm sm:text-base mb-1">{f.title}</h3>

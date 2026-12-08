@@ -385,10 +385,10 @@ export default function ChatPage() {
         {/* Drag & Drop Visual Overlay */}
         {isDragging && (
           <div className="fixed inset-0 z-50 bg-[#881337]/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-            <div className="bg-white rounded-3xl p-8 border-4 border-dashed -[#FBD5DC] text-center max-w-md shadow-2xl space-y-3 animate-bounce">
+            <div className="bg-white rounded-3xl p-8 border-4 border-dashed border-[#FBD5DC] text-center max-w-md shadow-2xl space-y-3 animate-bounce">
               <div className="text-5xl">🖼️</div>
               <h3 className="text-lg font-black text-[#881337]">Thả hình ảnh vào đây</h3>
-              <p className="text-xs -[#C81E45] font-bold">
+              <p className="text-xs text-[#C81E45] font-bold">
                 Gia sư AI sẽ lập tức nhận diện chữ, dịch và phân tích ngữ pháp trong ảnh cho bạn!
               </p>
             </div>
@@ -411,10 +411,10 @@ export default function ChatPage() {
                 <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[10px] font-bold">
                   ● Trực tuyến 24/7
                 </span>
-                <span className="px-2 py-0.5 -[#FFF1F3] -[#C81E45] rounded-full text-[10px] font-bold hidden sm:inline">
+                <span className="px-2 py-0.5 bg-[#FFF1F3] text-[#C81E45] rounded-full text-[10px] font-bold hidden sm:inline">
                   {activeLanguage.code.toUpperCase()}
                 </span>
-                <span className="px-2 py-0.5 -[#FFF1F3] -[#C81E45] border -[#FBD5DC] rounded-full text-[10px] font-extrabold flex items-center gap-1">
+                <span className="px-2 py-0.5 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] rounded-full text-[10px] font-extrabold flex items-center gap-1">
                   <span>📷</span>
                   <span>Đọc & Phân tích ảnh</span>
                 </span>
@@ -522,7 +522,7 @@ export default function ChatPage() {
                             <button
                               type="button"
                               onClick={() => speak(msg.parts[0].text)}
-                              className="text-[11px] -[#C81E45] hover:text-[#881337] font-semibold flex items-center gap-1 -[#FFF1F3] -[#FFE4E8] px-2 py-1 rounded-lg transition-all cursor-pointer"
+                              className="text-[11px] text-[#C81E45] hover:text-[#881337] font-semibold flex items-center gap-1 bg-[#FFF1F3] hover:bg-[#FFE4E8] px-2 py-1 rounded-lg transition-all cursor-pointer"
                               title="Nghe phát âm phản hồi này"
                             >
                               <span>🔊 Nghe đọc</span>
@@ -547,7 +547,7 @@ export default function ChatPage() {
                 <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#C81E45] to-[#A61738] flex items-center justify-center text-white text-sm shrink-0 shadow-3xs">
                   🤖
                 </div>
-                <div className="bg-white -[#C81E45] border border-gray-200/80 rounded-2xl rounded-tl-xs p-3.5 shadow-3xs flex items-center gap-1.5 text-xs font-bold">
+                <div className="bg-white text-[#C81E45] border border-gray-200/80 rounded-2xl rounded-tl-xs p-3.5 shadow-3xs flex items-center gap-1.5 text-xs font-bold">
                   <div className="w-2 h-2 rounded-full bg-[#C81E45] animate-ping" />
                   <span>Gia sư AI đang đọc & phân tích hình ảnh...</span>
                 </div>
@@ -560,7 +560,7 @@ export default function ChatPage() {
           <div className="bg-white rounded-2xl sm:rounded-3xl shadow-md border border-gray-200/90 p-3 sm:p-4 shrink-0 space-y-2.5">
             {/* Selected Image Preview Bar Before Sending */}
             {selectedImages.length > 0 && (
-              <div className="-[#FFF1F3] rounded-xl border -[#FBD5DC] px-3.5 py-2 flex items-center gap-2.5 overflow-x-auto">
+              <div className="bg-[#FFF1F3]/60 rounded-xl border border-[#FBD5DC] px-3.5 py-2 flex items-center gap-2.5 overflow-x-auto">
                 <span className="text-[11px] font-extrabold text-[#881337] shrink-0 flex items-center gap-1">
                   <span>🖼️</span>
                   <span>Ảnh đã chọn ({selectedImages.length}):</span>
@@ -568,7 +568,7 @@ export default function ChatPage() {
                 {selectedImages.map((img) => (
                   <div
                     key={img.id}
-                    className="relative group shrink-0 w-14 h-14 rounded-xl overflow-hidden border-2 -[#FBD5DC] bg-white shadow-3xs"
+                    className="relative group shrink-0 w-14 h-14 rounded-xl overflow-hidden border-2 border-[#FBD5DC] bg-white shadow-3xs"
                   >
                     <img src={img.url} alt="Preview" className="w-full h-full object-cover" />
                     <button
@@ -597,7 +597,7 @@ export default function ChatPage() {
                   key={i}
                   type="button"
                   onClick={() => handleSend(sug)}
-                  className="px-3 py-1 bg-slate-50 -[#FFF1F3] text-gray-700 -[#C81E45] border border-gray-200/80 -[#FBD5DC] text-xs font-semibold rounded-full whitespace-nowrap transition-all shadow-3xs cursor-pointer shrink-0"
+                  className="px-3 py-1 bg-slate-50 hover:bg-[#FFF1F3] text-gray-700 hover:text-[#C81E45] border border-gray-200/80 hover:border-[#FBD5DC] text-xs font-semibold rounded-full whitespace-nowrap transition-all shadow-3xs cursor-pointer shrink-0"
                 >
                   {sug}
                 </button>
@@ -630,7 +630,7 @@ export default function ChatPage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-11 h-11 shrink-0 rounded-2xl -[#FFF1F3] -[#C81E45] -[#FFE4E8] border -[#FBD5DC] flex items-center justify-center transition-all cursor-pointer"
+                className="w-11 h-11 shrink-0 rounded-2xl bg-[#FFF1F3] text-[#C81E45] hover:bg-[#FFE4E8] border border-[#FBD5DC] flex items-center justify-center transition-all cursor-pointer"
                 title="Tải ảnh lên hoặc dán ảnh (Ctrl+V) để Gia sư AI phân tích"
               >
                 🖼️
@@ -656,13 +656,13 @@ export default function ChatPage() {
                     ? "Nhập câu hỏi kèm ảnh (Enter để gửi, Shift+Enter xuống dòng)..."
                     : "Hỏi gia sư, dán văn bản/ảnh (Ctrl+V)... (Enter để gửi, Shift+Enter xuống dòng)"
                 }
-                className="flex-1 bg-slate-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all resize-none min-h-[44px] max-h-36 overflow-y-auto leading-relaxed"
+                className="flex-1 bg-slate-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#FBD5DC] transition-all resize-none min-h-[44px] max-h-36 overflow-y-auto leading-relaxed"
               />
 
               <button
                 type="submit"
                 disabled={(!input.trim() && selectedImages.length === 0) || isLoading}
-                className="px-4 h-11 shrink-0 bg-[#C81E45] -[#A61738] disabled:opacity-40 text-white rounded-2xl font-bold text-xs flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
+                className="px-4 h-11 shrink-0 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-40 text-white rounded-2xl font-bold text-xs flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
               >
                 <span>Gửi</span>
                 <span>➤</span>

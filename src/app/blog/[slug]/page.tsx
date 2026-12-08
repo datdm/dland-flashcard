@@ -177,7 +177,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <div className="mb-6">
         <Link
           href="/blog"
-          className="inline-flex items-center gap-2 text-xs font-bold -[#C81E45] hover:text-[#881337] transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-bold text-[#C81E45] hover:text-[#881337] transition-colors"
         >
           ← Quay lại danh sách Cẩm nang Blog
         </Link>
@@ -189,7 +189,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         {/* Article Header */}
         <header className="space-y-4 border-b border-gray-100 pb-6">
           <div className="flex items-center gap-2 text-xs">
-            <span className="px-3.5 py-1 -[#FFF1F3] -[#C81E45] font-extrabold rounded-full border -[#FBD5DC]">
+            <span className="px-3.5 py-1 bg-[#FFF1F3] text-[#C81E45] font-extrabold rounded-full border border-[#FBD5DC]">
               {article.category}
             </span>
             <span className="text-gray-400">•</span>
@@ -210,7 +210,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <div className="space-y-8 text-sm sm:text-base leading-relaxed text-gray-800">
           {article.sections.map((section, idx) => (
             <section key={idx} className="space-y-4">
-              <h2 className="text-lg sm:text-xl font-extrabold text-gray-900 border-l-4 -[#C81E45] pl-3">
+              <h2 className="text-lg sm:text-xl font-extrabold text-gray-900 border-l-4 border-[#C81E45] pl-3">
                 {section.heading}
               </h2>
 
@@ -224,7 +224,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 <ul className="bg-gray-50 rounded-2xl p-5 border border-gray-100 space-y-2 text-xs sm:text-sm text-gray-800">
                   {section.bulletPoints.map((point, bIdx) => (
                     <li key={bIdx} className="flex items-start gap-2">
-                      <span className="-[#C81E45] font-bold shrink-0">•</span>
+                      <span className="text-[#C81E45] font-bold shrink-0">•</span>
                       <span>{point}</span>
                     </li>
                   ))}
@@ -243,7 +243,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <div className="pt-2 flex justify-center gap-3">
             <Link
               href="/flashcard/all"
-              className="px-5 py-2.5 rounded-xl bg-[#C81E45] -[#A61738] text-white font-bold text-xs shadow-md transition-all"
+              className="px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs shadow-md transition-all"
             >
               🗂️ Thử Flashcard SRS →
             </Link>

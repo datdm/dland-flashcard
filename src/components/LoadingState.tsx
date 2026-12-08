@@ -12,7 +12,7 @@ export default function LoadingState({
   const content = (
     <div className="flex flex-col items-center justify-center gap-4">
       <div className="inline-block">
-        <div className="w-8 h-8 border-4 -[#FBD5DC] border-t-indigo-600 rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-4 border-[#FBD5DC] border-t-indigo-600 rounded-full animate-spin"></div>
       </div>
       <p className="text-gray-600 font-medium">{message}</p>
     </div>

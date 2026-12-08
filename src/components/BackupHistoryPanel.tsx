@@ -198,7 +198,7 @@ export default function BackupHistoryPanel() {
           {backups.map((backup) => (
             <div
               key={backup.id}
-              className="border border-gray-200 rounded-xl p-3 -[#FBD5DC] transition-colors"
+              className="border border-gray-200 rounded-xl p-3 hover:border-[#FBD5DC] transition-colors"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
@@ -218,7 +218,7 @@ export default function BackupHistoryPanel() {
                         {backup.data_keys.map((key, idx) => (
                           <span
                             key={idx}
-                            className="px-2 py-0.5 -[#FFF1F3] -[#C81E45] rounded text-xs"
+                            className="px-2 py-0.5 bg-[#FFF1F3] text-[#C81E45] rounded text-xs"
                           >
                             {key.replace("flashcash-", "")}
                           </span>
@@ -235,7 +235,7 @@ export default function BackupHistoryPanel() {
                   <button
                     onClick={() => handleRestore(backup.id)}
                     disabled={restoring === backup.id}
-                    className="text-xs px-3 py-1 bg-[#C81E45] text-white rounded-lg -[#A61738] transition-colors disabled:opacity-50 whitespace-nowrap"
+                    className="text-xs px-3 py-1 bg-[#C81E45] text-white rounded-lg hover:bg-[#A61738] transition-colors disabled:opacity-50 whitespace-nowrap"
                   >
                     {restoring === backup.id ? "⏳" : "↩️ Khôi phục"}
                   </button>

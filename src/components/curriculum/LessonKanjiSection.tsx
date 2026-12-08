@@ -301,7 +301,7 @@ export default function LessonKanjiSection({
           <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
             <button
               onClick={() => setMode("list")}
-              className="-[#C81E45] hover:underline flex items-center gap-1 font-bold"
+              className="text-[#C81E45] hover:underline flex items-center gap-1 font-bold"
             >
               ← Trở về danh sách
             </button>
@@ -346,7 +346,7 @@ export default function LessonKanjiSection({
                 if (studyIndex < studyList.length - 1) setStudyIndex((prev) => prev + 1);
               }}
               disabled={studyIndex === studyList.length - 1}
-              className="flex-1 py-3 px-4 bg-[#C81E45] text-white font-bold rounded-2xl -[#A61738] disabled:opacity-30 disabled:cursor-not-allowed transition-all text-xs flex items-center justify-center gap-1 shadow-xs"
+              className="flex-1 py-3 px-4 bg-[#C81E45] text-white font-bold rounded-2xl hover:bg-[#A61738] disabled:opacity-30 disabled:cursor-not-allowed transition-all text-xs flex items-center justify-center gap-1 shadow-xs"
             >
               Chữ tiếp theo →
             </button>
@@ -378,7 +378,7 @@ export default function LessonKanjiSection({
                 {/* Quiz Header */}
                 <div className="flex items-center justify-between border-b border-gray-100 pb-4">
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider -[#C81E45] -[#FFF1F3] px-2.5 py-1 rounded-full border -[#FBD5DC]">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#C81E45] bg-[#FFF1F3] px-2.5 py-1 rounded-full border border-[#FBD5DC]">
                       Câu {quizIndex + 1} / {quizQuestions.length}
                     </span>
                     <span className="ml-2 text-xs text-emerald-600 font-bold">
@@ -397,7 +397,7 @@ export default function LessonKanjiSection({
                 {/* Question Box */}
                 <div className="text-center py-4 space-y-2">
                   {quizQuestions[quizIndex].subText && (
-                    <p className="text-xs -[#C81E45] font-bold">
+                    <p className="text-xs text-[#C81E45] font-bold">
                       {quizQuestions[quizIndex].subText}
                     </p>
                   )}
@@ -412,7 +412,7 @@ export default function LessonKanjiSection({
                     const isSelected = selectedAnswer === opt;
                     const isCorrect = opt === quizQuestions[quizIndex].correctAnswer;
 
-                    let btnStyle = "border-gray-200 bg-white text-gray-800 -[#FFF1F3] -[#FBD5DC]";
+                    let btnStyle = "border-gray-200 bg-white text-gray-800 hover:bg-[#FFF1F3]/50 hover:border-[#FBD5DC]";
 
                     if (isAnswerChecked) {
                       if (isCorrect) {
@@ -499,7 +499,7 @@ export default function LessonKanjiSection({
                 </h3>
                 <p className="text-sm text-gray-600">
                   Bạn đã trả lời đúng{" "}
-                  <span className="font-black -[#C81E45] text-base">
+                  <span className="font-black text-[#C81E45] text-base">
                     {correctCount} / {quizQuestions.length}
                   </span>{" "}
                   câu hỏi.
@@ -557,7 +557,7 @@ export default function LessonKanjiSection({
                     setStudyIndex(0);
                     setMode("study");
                   }}
-                  className="flex-1 py-3 px-4 -[#FFF1F3] -[#C81E45] border -[#FBD5DC] font-bold rounded-2xl text-xs -[#FFE4E8] transition-all"
+                  className="flex-1 py-3 px-4 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] font-bold rounded-2xl text-xs hover:bg-[#FFE4E8] transition-all"
                 >
                   🎴 Ôn lại ở Chế độ học
                 </button>

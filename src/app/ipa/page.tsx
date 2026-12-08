@@ -47,9 +47,9 @@ export default function IpaPracticePage() {
       <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-gray-500">
-          <Link href="/" className="-[#C81E45] font-medium">Trang chủ</Link>
+          <Link href="/" className="hover:text-[#C81E45] font-medium">Trang chủ</Link>
           <span>/</span>
-          <span className="font-bold -[#C81E45]">Luyện Phát Âm IPA & Cặp Âm (Minimal Pairs)</span>
+          <span className="font-bold text-[#C81E45]">Luyện Phát Âm IPA & Cặp Âm (Minimal Pairs)</span>
         </div>
 
         {/* Interactive IPA Module */}

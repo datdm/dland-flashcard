@@ -52,7 +52,7 @@ export default function ExamQuestionCard({
       id={`question-${question.id}`}
       className={`p-3.5 sm:p-4 rounded-2xl mb-3 border transition-all duration-300 scroll-mt-28 ${
         isFocused
-          ? "ring-2 -[#C81E45] -[#C81E45] shadow-md -[#FFF1F3]"
+          ? "ring-2 ring-[#C81E45] border-[#C81E45] shadow-md bg-[#FFF1F3]/40"
           : showResult
           ? isCorrect
             ? "bg-emerald-50/60 border-emerald-200 shadow-xs"
@@ -60,12 +60,12 @@ export default function ExamQuestionCard({
             ? "bg-rose-50/60 border-rose-200 shadow-xs"
             : "bg-gray-50 border-gray-200"
           : hasAnswered
-          ? "-[#FFF1F3] -[#FBD5DC] shadow-xs"
+          ? "bg-[#FFF1F3]/40 border-[#FBD5DC] shadow-xs"
           : "bg-white border-gray-100 shadow-2xs hover:border-gray-200"
       }`}>
       {/* Optional standalone Mondai header if requested */}
       {showMondaiBadge && "mondai" in question && question.mondai && (
-        <div className="text-[11px] font-bold -[#C81E45] -[#FFF1F3] border -[#FBD5DC] px-3 py-1 rounded-xl mb-3 inline-block">
+        <div className="text-[11px] font-bold text-[#C81E45] bg-[#FFF1F3] border border-[#FBD5DC] px-3 py-1 rounded-xl mb-3 inline-block">
           {question.mondai}
         </div>
       )}
@@ -97,7 +97,7 @@ export default function ExamQuestionCard({
                 .replace(
                   /\[([^\]]+)\]|【([^】]+)】/g,
                   (_match, p1, p2) =>
-                    `<span class="font-black -[#C81E45] underline decoration-2 decoration-indigo-500 underline-offset-4 px-0.5">${p1 || p2}</span>`
+                    `<span class="font-black text-[#C81E45] underline decoration-2 decoration-indigo-500 underline-offset-4 px-0.5">${p1 || p2}</span>`
                 )
                 // Highlight star in Mondai 8
                 .replace(
@@ -151,7 +151,7 @@ export default function ExamQuestionCard({
           const isRightAnswer = showResult && question.answers.includes(idx);
           const isWrongSelection = showResult && isSelected && !isRightAnswer;
 
-          let optionStyle = "bg-gray-50/80 border-gray-200 text-gray-800 -[#FFF1F3] -[#FBD5DC]";
+          let optionStyle = "bg-gray-50/80 border-gray-200 text-gray-800 hover:bg-[#FFF1F3]/50 hover:border-[#FBD5DC]";
 
           if (showResult) {
             if (isRightAnswer) {
@@ -162,7 +162,7 @@ export default function ExamQuestionCard({
               optionStyle = "bg-gray-50 border-gray-200 text-gray-500 opacity-60";
             }
           } else if (isSelected) {
-            optionStyle = "bg-[#C81E45] -[#C81E45] text-white font-bold shadow-sm ring-2 -[#FBD5DC]";
+            optionStyle = "bg-[#C81E45] border-[#C81E45] text-white font-bold shadow-sm ring-2 ring-[#FBD5DC]";
           }
 
           return (

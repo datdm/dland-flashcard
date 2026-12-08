@@ -16,7 +16,7 @@ import { useAuth } from "@/context/AuthContext";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
 
 const LEVEL_COLORS: Record<string, { badge: string; border: string }> = {
-  N1: { badge: "-[#FFE4E8] text-[#881337] -[#FBD5DC]", border: "-[#FBD5DC]" },
+  N1: { badge: "bg-[#FFE4E8] text-[#881337] border-[#FBD5DC]", border: "hover:border-[#FBD5DC]" },
   N2: { badge: "bg-rose-100 text-rose-800 border-rose-200", border: "hover:border-rose-300" },
   N3: { badge: "bg-amber-100 text-amber-800 border-amber-200", border: "hover:border-amber-300" },
   N4: { badge: "bg-emerald-100 text-emerald-800 border-emerald-200", border: "hover:border-emerald-300" },
@@ -211,8 +211,8 @@ export default function ExamHubPage() {
             const isReal = getExamCategory(exam) === "real";
             const levelStyle =
               LEVEL_COLORS[meta.level] || {
-                badge: "-[#FFE4E8] text-[#881337] -[#FBD5DC]",
-                border: "-[#FBD5DC]",
+                badge: "bg-[#FFE4E8] text-[#881337] border-[#FBD5DC]",
+                border: "hover:border-[#FBD5DC]",
               };
             const timeMins = Math.round(meta.timeLimit / 60);
 
@@ -247,7 +247,7 @@ export default function ExamHubPage() {
                         className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
                           isReal
                             ? "bg-amber-50 text-amber-900 border-amber-200"
-                            : "-[#FFF1F3] text-[#881337] -[#FBD5DC]"
+                            : "bg-[#FFF1F3] text-[#881337] border-[#FBD5DC]"
                         }`}
                       >
                         {isReal ? "🏛️ Đề thi thật" : "📝 Đề thi thử"}
@@ -389,7 +389,7 @@ export default function ExamHubPage() {
                         className={`flex-1 w-full py-3 px-4 rounded-2xl text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 ${
                           isReal
                             ? "bg-amber-600 hover:bg-amber-700 shadow-amber-200"
-                            : "bg-[#C81E45] -[#A61738] shadow-[#FBD5DC]/50"
+                            : "bg-[#C81E45] hover:bg-[#A61738] shadow-[#FBD5DC]/50"
                         }`}
                       >
                         <span>✍️</span>
@@ -456,7 +456,7 @@ export default function ExamHubPage() {
               {/* Section 2: Mock Test (Thi thử) */}
               {mockExams.length > 0 && (
                 <div className="space-y-3.5">
-                  <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#C81E45]/10 via-[#FFF1F4] to-transparent p-3.5 sm:p-4 rounded-2xl border -[#FBD5DC]">
+                  <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#C81E45]/10 via-[#FFF1F4] to-transparent p-3.5 sm:p-4 rounded-2xl border border-[#FBD5DC]">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-xl bg-[#C81E45] text-white flex items-center justify-center text-lg shadow-xs font-black shrink-0">
                         📝
@@ -464,7 +464,7 @@ export default function ExamHubPage() {
                       <div>
                         <h2 className="text-base sm:text-lg font-black text-gray-900 flex items-center gap-2">
                           Mục Mock Test (Đề Thi Thử)
-                          <span className="px-2.5 py-0.5 -[#FFE4E8] text-[#881337] text-xs font-extrabold rounded-full border -[#FBD5DC]">
+                          <span className="px-2.5 py-0.5 bg-[#FFE4E8] text-[#881337] text-xs font-extrabold rounded-full border border-[#FBD5DC]">
                             {mockExams.length} bộ đề
                           </span>
                         </h2>

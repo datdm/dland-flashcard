@@ -57,7 +57,7 @@ export default function FullScreenLoading({
         {/* Animated Rings & Icon */}
         <div className="relative flex items-center justify-center">
           <div className="w-24 h-24 rounded-full border-4 border-t-indigo-500 border-r-purple-500 border-b-cyan-400 border-l-transparent animate-spin" />
-          <div className="absolute w-16 h-16 rounded-full border-4 border-dashed -[#FBD5DC] animate-spin-slow" />
+          <div className="absolute w-16 h-16 rounded-full border-4 border-dashed border-[#FBD5DC] animate-spin-slow" />
           <span className="absolute text-3xl animate-bounce">⚡</span>
         </div>
 
@@ -81,7 +81,7 @@ export default function FullScreenLoading({
           {onRetry && (
             <button
               onClick={onRetry}
-              className="px-5 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs rounded-xl shadow-lg transition-all cursor-pointer border -[#FBD5DC]"
+              className="px-5 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs rounded-xl shadow-lg transition-all cursor-pointer border border-[#FBD5DC]"
             >
               🔄 Thử tải lại API
             </button>

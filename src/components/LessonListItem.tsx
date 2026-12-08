@@ -29,7 +29,7 @@ export default function LessonListItem({
         <div className="flex-1 min-w-0">
           <h2 className="font-bold text-gray-800 truncate">{lesson.name}</h2>
         </div>
-        <span className="text-xs -[#FFF1F3] -[#C81E45] rounded-full px-2.5 py-1 whitespace-nowrap font-medium">
+        <span className="text-xs bg-[#FFF1F3] text-[#C81E45] rounded-full px-2.5 py-1 whitespace-nowrap font-medium">
           {totalVocab} từ
         </span>
       </div>
@@ -54,20 +54,20 @@ export default function LessonListItem({
       <div className="flex gap-2 mt-4">
         <Link
           href={`/curriculums/${curriculumId}/lesson/${lesson.id}`}
-          className="flex-1 text-center py-2 rounded-xl border border-gray-300 text-sm text-gray-600 -[#FBD5DC] -[#C81E45] transition-colors"
+          className="flex-1 text-center py-2 rounded-xl border border-gray-300 text-sm text-gray-600 hover:border-[#FBD5DC] hover:text-[#C81E45] transition-colors"
         >
           Danh sách
         </Link>
         <Link
           href={`/flashcard/curriculum/${curriculumId}/lesson/${lesson.id}`}
-          className="flex-1 text-center py-2 rounded-xl bg-[#C81E45] text-white text-sm font-medium -[#A61738] transition-colors"
+          className="flex-1 text-center py-2 rounded-xl bg-[#C81E45] text-white text-sm font-medium hover:bg-[#A61738] transition-colors"
         >
           Flashcard
         </Link>
         {onEdit && (
           <button
             onClick={() => onEdit(lesson.id, lesson.name)}
-            className="px-3 py-2 rounded-xl border border-gray-300 text-sm text-gray-400 -[#FBD5DC] -[#C81E45] transition-colors"
+            className="px-3 py-2 rounded-xl border border-gray-300 text-sm text-gray-400 hover:border-[#FBD5DC] hover:text-[#C81E45] transition-colors"
             title="Sửa"
           >
             ✎

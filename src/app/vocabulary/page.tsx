@@ -229,7 +229,7 @@ export default function VocabularyPage() {
           <div className="flex justify-center gap-2.5">
             <Link
               href="/notebooks"
-              className="px-3.5 py-1.5 bg-[#C81E45] text-white rounded-xl text-xs font-bold -[#A61738]"
+              className="px-3.5 py-1.5 bg-[#C81E45] text-white rounded-xl text-xs font-bold hover:bg-[#A61738]"
             >
               + Tạo Sổ tay mới
             </Link>
@@ -253,7 +253,7 @@ export default function VocabularyPage() {
                   setSelectedCurriculum(e.target.value);
                   if (e.target.value !== "all") setSelectedNotebook("all");
                 }}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:outline-none -[#C81E45] shadow-3xs"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:outline-none focus:border-[#C81E45] shadow-3xs"
               >
                 <option value="all">
                   {langCode === "en"
@@ -277,7 +277,7 @@ export default function VocabularyPage() {
                   setSelectedNotebook(e.target.value);
                   if (e.target.value !== "all") setSelectedCurriculum("all");
                 }}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:outline-none -[#C81E45] shadow-3xs"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:outline-none focus:border-[#C81E45] shadow-3xs"
               >
                 <option value="all">Tất cả sổ tay ({langNotebooks.length})</option>
                 {langNotebooks.map((nb) => (
@@ -303,7 +303,7 @@ export default function VocabularyPage() {
                     ? "Tìm kiếm từ vựng (vd: Hallo, Danke, Xin chào...)..."
                     : "Tìm kiếm từ vựng (vd: 日本語, にほん, tieng nhat...)..."
                 }
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-9 text-xs focus:outline-none -[#C81E45] shadow-3xs"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-9 text-xs focus:outline-none focus:border-[#C81E45] shadow-3xs"
               />
               {searchQuery && (
                 <button
@@ -423,7 +423,7 @@ export default function VocabularyPage() {
                   <button
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage === totalPages}
-                    className="px-4 py-2 bg-[#C81E45] text-white rounded-xl -[#A61738] disabled:opacity-50 text-xs font-bold shadow-xs"
+                    className="px-4 py-2 bg-[#C81E45] text-white rounded-xl hover:bg-[#A61738] disabled:opacity-50 text-xs font-bold shadow-xs"
                   >
                     Trang sau →
                   </button>

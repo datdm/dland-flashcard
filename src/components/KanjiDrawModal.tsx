@@ -223,7 +223,7 @@ export default function KanjiDrawModal({
   // Render Inline variant (no dark overlay, no backdrop blocking the screen/menu)
   if (variant === "inline") {
     return (
-      <div className="w-full bg-white rounded-3xl shadow-sm border -[#FBD5DC] overflow-hidden flex flex-col p-4 sm:p-5 mb-6 animate-in slide-in-from-top-2 duration-200">
+      <div className="w-full bg-white rounded-3xl shadow-sm border border-[#FBD5DC] overflow-hidden flex flex-col p-4 sm:p-5 mb-6 animate-in slide-in-from-top-2 duration-200">
         {/* Inline Header */}
         <div className="flex items-center justify-between pb-3 mb-4 border-b border-indigo-50">
           <div className="flex items-center gap-2">
@@ -248,7 +248,7 @@ export default function KanjiDrawModal({
         <div className="flex flex-col sm:flex-row items-center sm:items-start justify-center gap-5">
           {/* Canvas Box Column */}
           <div className="flex flex-col items-center gap-2.5 shrink-0">
-            <div className="relative border-2 -[#FBD5DC] rounded-2xl overflow-hidden shadow-inner bg-slate-50 touch-none">
+            <div className="relative border-2 border-[#FBD5DC] rounded-2xl overflow-hidden shadow-inner bg-slate-50 touch-none">
               <canvas
                 ref={canvasRef}
                 width={canvasSize}
@@ -294,11 +294,11 @@ export default function KanjiDrawModal({
           <div className="flex-1 min-w-0 w-full flex flex-col justify-start space-y-2.5">
             <div className="flex items-center justify-between text-xs font-bold text-gray-600 px-1">
               <span>Gợi ý Kanji nhận diện được:</span>
-              {loading && <span className="-[#C81E45] animate-pulse font-medium">Đang nhận diện...</span>}
+              {loading && <span className="text-[#C81E45] animate-pulse font-medium">Đang nhận diện...</span>}
             </div>
 
             {candidates.length > 0 ? (
-              <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-2 p-2.5 -[#FFF1F3] rounded-2xl border -[#FBD5DC] min-h-[140px] max-h-[220px] overflow-y-auto">
+              <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-2 p-2.5 bg-[#FFF1F3]/50 rounded-2xl border border-[#FBD5DC] min-h-[140px] max-h-[220px] overflow-y-auto">
                 {candidates.slice(0, 18).map((char, idx) => (
                   <button
                     key={idx}
@@ -307,7 +307,7 @@ export default function KanjiDrawModal({
                       onSelectKanji(char, false);
                       handleClear();
                     }}
-                    className="h-12 bg-white hover:bg-[#A61738] hover:text-white border -[#FBD5DC] rounded-xl text-xl font-black text-gray-900 transition-all cursor-pointer shadow-3xs hover:scale-105 active:scale-95 flex items-center justify-center"
+                    className="h-12 bg-white hover:bg-[#A61738] hover:text-white border border-[#FBD5DC] rounded-xl text-xl font-black text-gray-900 transition-all cursor-pointer shadow-3xs hover:scale-105 active:scale-95 flex items-center justify-center"
                     title={`Nhấp để thêm "${char}" vào ô tra cứu`}
                   >
                     {char}
@@ -361,7 +361,7 @@ export default function KanjiDrawModal({
         {/* Modal Content */}
         <div className="p-4 space-y-4 flex flex-col items-center">
           {/* Canvas Box */}
-          <div className="relative border-2 -[#FBD5DC] rounded-2xl overflow-hidden shadow-inner bg-slate-50 touch-none">
+          <div className="relative border-2 border-[#FBD5DC] rounded-2xl overflow-hidden shadow-inner bg-slate-50 touch-none">
             <canvas
               ref={canvasRef}
               width={canvasSize}
@@ -406,11 +406,11 @@ export default function KanjiDrawModal({
           <div className="w-full max-w-[260px] space-y-1.5">
             <div className="flex items-center justify-between text-[11px] font-bold text-gray-500 px-1">
               <span>Gợi ý Kanji nhận diện được:</span>
-              {loading && <span className="-[#C81E45] animate-pulse">Đang nhận diện...</span>}
+              {loading && <span className="text-[#C81E45] animate-pulse">Đang nhận diện...</span>}
             </div>
 
             {candidates.length > 0 ? (
-              <div className="grid grid-cols-5 gap-1.5 max-h-36 overflow-y-auto p-1 -[#FFF1F3] rounded-2xl border -[#FBD5DC]">
+              <div className="grid grid-cols-5 gap-1.5 max-h-36 overflow-y-auto p-1 bg-[#FFF1F3]/50 rounded-2xl border border-[#FBD5DC]">
                 {candidates.slice(0, 10).map((char, idx) => (
                   <button
                     key={idx}
@@ -419,7 +419,7 @@ export default function KanjiDrawModal({
                       onSelectKanji(char, false);
                       onClose();
                     }}
-                    className="p-2 bg-white hover:bg-[#A61738] hover:text-white border -[#FBD5DC] rounded-xl text-lg font-black text-gray-900 transition-all cursor-pointer shadow-3xs hover:scale-105 active:scale-95 flex items-center justify-center"
+                    className="p-2 bg-white hover:bg-[#A61738] hover:text-white border border-[#FBD5DC] rounded-xl text-lg font-black text-gray-900 transition-all cursor-pointer shadow-3xs hover:scale-105 active:scale-95 flex items-center justify-center"
                     title={`Chọn "${char}" để tra cứu`}
                   >
                     {char}

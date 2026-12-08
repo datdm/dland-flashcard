@@ -125,7 +125,7 @@ export default function CurriculumDisplaySettings() {
             <span className="text-base font-bold text-gray-900">
               🙈 Quản Lý Hiển Thị Giáo Trình Mẫu
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black -[#FFE4E8] -[#C81E45] border -[#FBD5DC]">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC]">
               🛡️ Dành cho Admin
             </span>
           </div>
@@ -143,7 +143,7 @@ export default function CurriculumDisplaySettings() {
               onClick={() => setSelectedLang(lang.code)}
               className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
                 selectedLang === lang.code
-                  ? "bg-white -[#C81E45] shadow-3xs"
+                  ? "bg-white text-[#C81E45] shadow-3xs"
                   : "text-gray-600 hover:text-gray-900"
               }`}
             >
@@ -214,7 +214,7 @@ export default function CurriculumDisplaySettings() {
                       {book.name}
                     </span>
                     {book.level && (
-                      <span className="px-2 py-0.2 rounded-md -[#FFE4E8] text-[#881337] text-[10px] font-bold">
+                      <span className="px-2 py-0.2 rounded-md bg-[#FFE4E8] text-[#881337] text-[10px] font-bold">
                         {book.level}
                       </span>
                     )}

@@ -1605,14 +1605,14 @@ ${item.audioScript}。
         badge: "bg-amber-100 text-amber-800",
       },
       indigo: {
-        activeText: "-[#C81E45]",
-        activeRing: "-[#FBD5DC]",
-        badge: "-[#FFE4E8] text-[#881337]",
+        activeText: "text-[#C81E45]",
+        activeRing: "ring-[#FBD5DC]",
+        badge: "bg-[#FFE4E8] text-[#881337]",
       },
       purple: {
-        activeText: "-[#C81E45]",
-        activeRing: "-[#FBD5DC]",
-        badge: "-[#FFE4E8] text-[#881337]",
+        activeText: "text-[#C81E45]",
+        activeRing: "ring-[#FBD5DC]",
+        badge: "bg-[#FFE4E8] text-[#881337]",
       },
     }[themeColor];
 
@@ -1711,7 +1711,7 @@ ${item.audioScript}。
                     className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer border ${
                       selectedLevel === lvl
                         ? selectedLang === "en"
-                          ? "bg-[#C81E45] -[#C81E45] text-white shadow-xs"
+                          ? "bg-[#C81E45] border-[#C81E45] text-white shadow-xs"
                           : selectedLang === "de"
                           ? "bg-amber-600 border-amber-600 text-white shadow-xs"
                           : "bg-teal-600 border-teal-600 text-white shadow-xs"
@@ -1737,7 +1737,7 @@ ${item.audioScript}。
                     className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                       selectedType === item.id
                         ? selectedLang === "en" 
-                          ? "-[#C81E45] -[#FFF1F3] ring-2 -[#FBD5DC]"
+                          ? "border-[#C81E45] bg-[#FFF1F3]/50 ring-2 ring-[#FBD5DC]"
                           : selectedLang === "de"
                           ? "border-amber-600 bg-amber-50/50 ring-2 ring-amber-300"
                           : "border-teal-600 bg-teal-50/50 ring-2 ring-teal-300"
@@ -1974,7 +1974,7 @@ ${item.audioScript}。
                   <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
                     3. Chọn Mondai Từ vựng ({selectedLevel}) - Chọn 1:
                   </label>
-                  <span className="text-[10px] -[#C81E45] font-bold">
+                  <span className="text-[10px] text-[#C81E45] font-bold">
                     Mondai {selectedVocabMondai}
                   </span>
                 </div>
@@ -1988,7 +1988,7 @@ ${item.audioScript}。
                         onClick={() => setSelectedVocabMondai(m.mondaiNumber)}
                         className={`px-3.5 py-2.5 rounded-2xl text-left text-xs font-bold border transition-all cursor-pointer flex items-center justify-between ${
                           isSelected
-                            ? "bg-[#C81E45] -[#C81E45] text-white shadow-xs ring-2 -[#FBD5DC]"
+                            ? "bg-[#C81E45] border-[#C81E45] text-white shadow-xs ring-2 ring-[#FBD5DC]"
                             : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
                         }`}
                       >
@@ -2015,7 +2015,7 @@ ${item.audioScript}。
                     <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
                       4. Chọn chủ đề luyện tập:
                     </label>
-                    <span className="text-[10px] -[#C81E45] font-bold -[#FFF1F3] px-2 py-0.5 rounded-lg border -[#FBD5DC]">
+                    <span className="text-[10px] text-[#C81E45] font-bold bg-[#FFF1F3] px-2 py-0.5 rounded-lg border border-[#FBD5DC]">
                       {activeTopic}
                     </span>
                   </div>
@@ -2030,7 +2030,7 @@ ${item.audioScript}。
                         }}
                         className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
                           selectedTopic === t.name && !customTopic
-                            ? "bg-[#C81E45] -[#C81E45] text-white shadow-xs"
+                            ? "bg-[#C81E45] border-[#C81E45] text-white shadow-xs"
                             : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
                         }`}
                       >
@@ -2048,7 +2048,7 @@ ${item.audioScript}。
                       value={customTopic}
                       onChange={(e) => setCustomTopic(e.target.value)}
                       placeholder="Ví dụ: Đời sống công sở, Mua sắm, Động vật, Môi trường..."
-                      className="w-full rounded-xl border border-gray-200 p-2.5 text-xs focus:outline-none -[#C81E45] shadow-3xs"
+                      className="w-full rounded-xl border border-gray-200 p-2.5 text-xs focus:outline-none focus:border-[#C81E45] shadow-3xs"
                     />
                   </div>
                 </div>
@@ -2082,7 +2082,7 @@ ${item.audioScript}。
                   <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
                     3. Chọn Mondai Ngữ pháp ({selectedLevel}) - Chọn 1:
                   </label>
-                  <span className="text-[10px] -[#C81E45] font-bold">
+                  <span className="text-[10px] text-[#C81E45] font-bold">
                     Mondai {selectedGrammarMondai}
                   </span>
                 </div>
@@ -2096,7 +2096,7 @@ ${item.audioScript}。
                         onClick={() => setSelectedGrammarMondai(m.mondaiNumber)}
                         className={`px-3.5 py-2.5 rounded-2xl text-left text-xs font-bold border transition-all cursor-pointer flex items-center justify-between ${
                           isSelected
-                            ? "bg-[#C81E45] -[#C81E45] text-white shadow-xs ring-2 -[#FBD5DC]"
+                            ? "bg-[#C81E45] border-[#C81E45] text-white shadow-xs ring-2 ring-[#FBD5DC]"
                             : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
                         }`}
                       >
@@ -2123,7 +2123,7 @@ ${item.audioScript}。
                     <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
                       4. Chọn chủ đề luyện tập:
                     </label>
-                    <span className="text-[10px] -[#C81E45] font-bold -[#FFF1F3] px-2 py-0.5 rounded-lg border -[#FBD5DC]">
+                    <span className="text-[10px] text-[#C81E45] font-bold bg-[#FFF1F3] px-2 py-0.5 rounded-lg border border-[#FBD5DC]">
                       {activeTopic}
                     </span>
                   </div>
@@ -2138,7 +2138,7 @@ ${item.audioScript}。
                         }}
                         className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
                           selectedTopic === t.name && !customTopic
-                            ? "bg-[#C81E45] -[#C81E45] text-white shadow-xs"
+                            ? "bg-[#C81E45] border-[#C81E45] text-white shadow-xs"
                             : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
                         }`}
                       >
@@ -2156,7 +2156,7 @@ ${item.audioScript}。
                       value={customTopic}
                       onChange={(e) => setCustomTopic(e.target.value)}
                       placeholder="Ví dụ: Quan điểm cá nhân, Nhờ vả, Xin lỗi, Giải thích..."
-                      className="w-full rounded-xl border border-gray-200 p-2.5 text-xs focus:outline-none -[#C81E45] shadow-3xs"
+                      className="w-full rounded-xl border border-gray-200 p-2.5 text-xs focus:outline-none focus:border-[#C81E45] shadow-3xs"
                     />
                   </div>
                 </div>
@@ -2202,7 +2202,7 @@ ${item.audioScript}。
                         className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
                           selectedTopic === t.name && !customTopic
                             ? selectedLang === "en" 
-                              ? "bg-[#C81E45] -[#C81E45] text-white shadow-xs"
+                              ? "bg-[#C81E45] border-[#C81E45] text-white shadow-xs"
                               : selectedLang === "de"
                               ? "bg-amber-600 border-amber-600 text-white shadow-xs"
                               : "bg-teal-600 border-teal-600 text-white shadow-xs"
@@ -2268,14 +2268,14 @@ ${item.audioScript}。
                 <div className="bg-white rounded-3xl p-4 sm:p-5 border border-gray-100 shadow-2xs flex flex-wrap items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`px-3 py-1 text-xs font-black rounded-xl border ${
-                      selectedLang === "en" ? "-[#FFE4E8] -[#C81E45] -[#FBD5DC]" :
+                      selectedLang === "en" ? "bg-[#FFE4E8] text-[#C81E45] border-[#FBD5DC]" :
                       selectedLang === "de" ? "bg-amber-100 text-amber-800 border-amber-200" :
                       "bg-teal-100 text-teal-800 border-teal-200"
                     }`}>
                       {selectedLevel}
                     </span>
                     <span className="text-xs sm:text-sm font-bold text-gray-800">
-                      Chủ đề: <span className="-[#C81E45] font-extrabold">{activeTopic}</span>
+                      Chủ đề: <span className="text-[#C81E45] font-extrabold">{activeTopic}</span>
                     </span>
                   </div>
 
@@ -2341,7 +2341,7 @@ ${item.audioScript}。
                     <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
                       {/* Speakers */}
                       <div className="flex items-center gap-2">
-                        <span className="px-3 py-1.5 rounded-xl -[#FFF1F3] border -[#FBD5DC] -[#C81E45] font-bold flex items-center gap-1.5">
+                        <span className="px-3 py-1.5 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] font-bold flex items-center gap-1.5">
                           <span>👨‍💼</span>
                           <span>A: {kaiwaData.speakerA}</span>
                         </span>
@@ -2426,7 +2426,7 @@ ${item.audioScript}。
                         >
                           {/* Speaker A Avatar */}
                           {isSpeakerA && (
-                            <div className="w-10 h-10 rounded-2xl -[#FFE4E8] border -[#FBD5DC] -[#C81E45] font-extrabold flex flex-col items-center justify-center shrink-0 shadow-3xs">
+                            <div className="w-10 h-10 rounded-2xl bg-[#FFE4E8] border border-[#FBD5DC] text-[#C81E45] font-extrabold flex flex-col items-center justify-center shrink-0 shadow-3xs">
                               <span className="text-sm">👨‍💼</span>
                               <span className="text-[9px] leading-none font-mono">A</span>
                             </div>
@@ -2438,7 +2438,7 @@ ${item.audioScript}。
                               isPlayingThis
                                 ? "ring-2 ring-teal-500 bg-teal-50/80 border-teal-300 shadow-md scale-[1.01]"
                                 : isSpeakerA
-                                ? "bg-white -[#FBD5DC] shadow-2xs -[#FBD5DC]"
+                                ? "bg-white border-[#FBD5DC] shadow-2xs hover:border-[#FBD5DC]"
                                 : "bg-white border-emerald-100 shadow-2xs hover:border-emerald-200"
                             }`}
                           >
@@ -2447,7 +2447,7 @@ ${item.audioScript}。
                               <span
                                 className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                                   isSpeakerA
-                                    ? "-[#FFF1F3] -[#C81E45] border -[#FBD5DC]"
+                                    ? "bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]"
                                     : "bg-emerald-50 text-emerald-700 border border-emerald-100"
                                 }`}
                               >
@@ -2540,11 +2540,11 @@ ${item.audioScript}。
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {kaiwaData.key_grammar.map((g, gIdx) => (
-                          <div key={gIdx} className="p-3.5 rounded-2xl -[#FFF1F3] border -[#FBD5DC] space-y-1">
+                          <div key={gIdx} className="p-3.5 rounded-2xl bg-[#FFF1F3]/40 border border-[#FBD5DC] space-y-1">
                             <div className="text-xs font-extrabold text-[#881337] font-mono">
                               {g.structure}
                             </div>
-                            <div className="text-[11px] -[#C81E45] font-medium">
+                            <div className="text-[11px] text-[#C81E45] font-medium">
                               {g.meaning}
                             </div>
                             <div className="text-[10px] text-gray-500 italic">
@@ -2658,7 +2658,7 @@ ${item.audioScript}。
                                         const prompt = `Nhờ Gia sư AI giải thích chi tiết câu hỏi sau trong bài hội thoại "${kaiwaData.title}":\n\nCâu hỏi: ${q.question} (${q.question_vietnamese || ""})\nCác lựa chọn:\n${q.options.map((o, idx) => `${idx + 1}. ${o.text}${o.isCorrect ? " (Đáp án đúng)" : ""}`).join("\n")}\n\nLựa chọn của tôi: ${selectedOpt?.text || "Chưa chọn"}\nĐáp án đúng: ${correctOpt?.text || ""}\nGiải thích: ${q.explanation}\n\nNhờ Gia sư AI giải thích kỹ hơn lý do chọn đáp án đúng và phân tích ngữ pháp liên quan.`;
                                         handleAiTutorReview(prompt);
                                       }}
-                                      className="px-3 py-1.5 bg-white -[#FFF1F3] -[#C81E45] border -[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 shadow-3xs"
+                                      className="px-3 py-1.5 bg-white hover:bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 shadow-3xs"
                                     >
                                       <span>🤖 Hỏi Gia sư AI về câu này</span>
                                     </button>
@@ -2741,7 +2741,7 @@ ${item.audioScript}。
                                 const prompt = `Hãy đóng vai Gia sư AI tiếng Nhật. Giải thích chi tiết từ vựng, ngữ pháp, ngữ điệu và ngắt câu của câu Shadowing sau:\n\nCâu tiếng Nhật: ${item.japanese}\nRomaji: ${item.romaji}\nDịch nghĩa: ${item.meaning}${scoreInfo}`;
                                 handleAiTutorReview(prompt);
                               }}
-                              className="w-10 h-10 rounded-full -[#FFF1F3] -[#FFE4E8] flex items-center justify-center text-lg -[#C81E45] transition-colors"
+                              className="w-10 h-10 rounded-full bg-[#FFF1F3] hover:bg-[#FFE4E8] flex items-center justify-center text-lg text-[#C81E45] transition-colors"
                               title="🤖 Hỏi Gia sư AI phân tích câu này"
                             >
                               🤖
@@ -2838,7 +2838,7 @@ ${item.audioScript}。
                         </div>
 
                         {item.hint && (
-                          <div className="text-[11px] -[#C81E45] -[#FFF1F3] p-2.5 rounded-lg border -[#FBD5DC]">
+                          <div className="text-[11px] text-[#C81E45] bg-[#FFF1F3]/40 p-2.5 rounded-lg border border-[#FBD5DC]">
                             💡 Gợi ý: {item.hint}
                           </div>
                         )}
@@ -2888,7 +2888,7 @@ ${item.audioScript}。
                                 <div className="text-[10px] text-gray-500">Đã lưu vào lịch sử chấm điểm</div>
                               </div>
                             </div>
-                            <span className="text-xs font-bold -[#C81E45]">Khớp {translationScores[idx].score}%</span>
+                            <span className="text-xs font-bold text-[#C81E45]">Khớp {translationScores[idx].score}%</span>
                           </div>
                         )}
 
@@ -3026,7 +3026,7 @@ ${item.audioScript}。
                               </div>
 
                               {/* Passage B */}
-                              <div className="-[#FFF1F3] p-5 rounded-2xl border -[#FBD5DC] space-y-3">
+                              <div className="bg-[#FFF1F3]/40 p-5 rounded-2xl border border-[#FBD5DC] space-y-3">
                                 <div className="flex items-center justify-between">
                                   <span className="px-2.5 py-1 bg-[#C81E45] text-white text-xs font-black rounded-lg">
                                     {readingData.passageB.title || "【文章 B】"}
@@ -3034,7 +3034,7 @@ ${item.audioScript}。
                                   <button
                                     type="button"
                                     onClick={() => playSentence(readingData.passageB!.text)}
-                                    className="text-xs text-[#881337] hover:text-[#881337] font-bold flex items-center gap-1 cursor-pointer bg-white px-2.5 py-1 rounded-lg border -[#FBD5DC] shadow-3xs"
+                                    className="text-xs text-[#881337] hover:text-[#881337] font-bold flex items-center gap-1 cursor-pointer bg-white px-2.5 py-1 rounded-lg border border-[#FBD5DC] shadow-3xs"
                                   >
                                     🔊 Nghe B
                                   </button>
@@ -3044,7 +3044,7 @@ ${item.audioScript}。
                                   dangerouslySetInnerHTML={{ __html: readingData.passageB.text_ruby || readingData.passageB.text }}
                                 />
                                 {showPassageTranslation && readingData.passageB.translation && (
-                                  <div className="mt-3 pt-2.5 border-t -[#FBD5DC] text-xs text-gray-700 leading-relaxed italic">
+                                  <div className="mt-3 pt-2.5 border-t border-[#FBD5DC] text-xs text-gray-700 leading-relaxed italic">
                                     <span className="font-extrabold text-[#881337] not-italic block mb-1">Dịch nghĩa B:</span>
                                     {readingData.passageB.translation}
                                   </div>
@@ -3119,7 +3119,7 @@ ${item.audioScript}。
                                       <div className="flex items-baseline gap-1.5 flex-wrap">
                                         <span className="text-xs font-bold text-gray-900">{vocabItem.kanji}</span>
                                         {vocabItem.kanji !== vocabItem.hiragana && (
-                                          <span className="text-[10px] -[#C81E45] font-semibold font-mono">({vocabItem.hiragana})</span>
+                                          <span className="text-[10px] text-[#C81E45] font-semibold font-mono">({vocabItem.hiragana})</span>
                                         )}
                                       </div>
                                       <div className="text-[10px] text-emerald-700 font-medium mt-0.5">{vocabItem.meaning}</div>
@@ -3146,7 +3146,7 @@ ${item.audioScript}。
                                           setSelectedWordForNotebook(vocabItem);
                                           setDuplicateError(null);
                                         }}
-                                        className="px-2 py-1 -[#FFF1F3] -[#FFE4E8] -[#C81E45] text-[10px] font-bold rounded-lg transition-all cursor-pointer"
+                                        className="px-2 py-1 bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] text-[10px] font-bold rounded-lg transition-all cursor-pointer"
                                       >
                                         + Sổ tay
                                       </button>
@@ -3277,7 +3277,7 @@ ${item.audioScript}。
                                                   const prompt = `Nhờ Gia sư AI giải thích chi tiết bài đọc hiểu và câu hỏi sau:\n\nTiêu đề/Mondai: ${readingData?.mondaiName || ""} - ${readingData?.title || ""}\nBài đọc:\n${passageContent}\n\nCâu hỏi: ${q.question} (${q.question_vietnamese || ""})\nCác lựa chọn:\n${q.options.map((o, idx) => `${idx + 1}. ${o.text}${o.isCorrect ? " (Đáp án đúng)" : ""}`).join("\n")}\n\nLựa chọn của tôi: ${userOpt?.text || "Chưa chọn"}\nĐáp án đúng: ${correctOpt?.text || ""}\nGiải thích: ${q.explanation}\n\nNhờ Gia sư AI giải thích chi tiết đoạn văn liên quan đến đáp án này.`;
                                                   handleAiTutorReview(prompt);
                                                 }}
-                                                className="px-3 py-1.5 bg-white -[#FFF1F3] -[#C81E45] border -[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 shadow-3xs"
+                                                className="px-3 py-1.5 bg-white hover:bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 shadow-3xs"
                                               >
                                                 <span>🤖 Hỏi Gia sư AI về câu này</span>
                                               </button>
@@ -3391,7 +3391,7 @@ ${item.audioScript}。
                                   <span className="px-2.5 py-1 bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-black rounded-lg">
                                     {p.mondaiName}: {p.mondaiSubtitle}
                                   </span>
-                                  <span className="px-2.5 py-1 -[#FFF1F3] -[#C81E45] text-[10px] font-bold rounded-lg">
+                                  <span className="px-2.5 py-1 bg-[#FFF1F3] text-[#C81E45] text-[10px] font-bold rounded-lg">
                                     {p.examTitle}
                                   </span>
                                   {p.passageTitle && (
@@ -3492,7 +3492,7 @@ ${item.audioScript}。
                                                     const prompt = `Nhờ Gia sư AI giải thích chi tiết bài đọc hiểu và câu hỏi sau:\n\nBài đọc:\n${p.passageText}\n\nCâu hỏi: ${q.question}\nCác lựa chọn:\n${q.options.map((optText, idx) => `${idx + 1}. ${optText}${q.answers.includes(idx) ? " (Đáp án đúng)" : ""}`).join("\n")}\n\nLựa chọn của tôi: ${userOptText}\nĐáp án đúng: ${correctOptTexts}\nGiải thích: ${q.explanation}\n\nNhờ Gia sư AI giải thích chi tiết lý do và phân tích bài đọc liên quan.`;
                                                     handleAiTutorReview(prompt);
                                                   }}
-                                                  className="px-3 py-1.5 bg-white -[#FFF1F3] -[#C81E45] border -[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 shadow-3xs"
+                                                  className="px-3 py-1.5 bg-white hover:bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 shadow-3xs"
                                                 >
                                                   <span>🤖 Hỏi Gia sư AI về câu này</span>
                                                 </button>
@@ -3665,7 +3665,7 @@ ${item.audioScript}。
                                     dangerouslySetInnerHTML={{ __html: corr.corrected_ruby }}
                                   />
                                 </div>
-                                <div className="text-[10px] text-gray-500 pl-4 border-l-2 -[#FBD5DC]">
+                                <div className="text-[10px] text-gray-500 pl-4 border-l-2 border-[#FBD5DC]">
                                   💡 {corr.reason}
                                 </div>
                               </div>
@@ -3678,7 +3678,7 @@ ${item.audioScript}。
                       {evaluation.exercises && evaluation.exercises.length > 0 && (
                         <div className="space-y-4 border-t border-gray-100 pt-4">
                           <div>
-                            <span className="px-2 py-0.5 -[#FFF1F3] -[#C81E45] text-[9px] font-bold rounded uppercase">
+                            <span className="px-2 py-0.5 bg-[#FFF1F3] text-[#C81E45] text-[9px] font-bold rounded uppercase">
                               Bài tập thực hành
                             </span>
                             <h4 className="text-xs font-extrabold text-gray-900 mt-1">💪 Luyện tập khắc phục lỗi sai:</h4>
@@ -3744,7 +3744,7 @@ ${item.audioScript}。
                             <button
                               onClick={() => setExerciseChecked(true)}
                               disabled={Object.keys(exerciseAnswers).length < evaluation.exercises.length}
-                              className="w-full py-2.5 bg-[#C81E45] -[#A61738] disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
+                              className="w-full py-2.5 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
                             >
                               Nộp đáp án bài tập
                             </button>
@@ -3843,7 +3843,7 @@ ${item.audioScript}。
                                   onClick={() => setShowGenListeningScript((prev) => !prev)}
                                   className={`text-xs font-bold flex items-center gap-1 px-3 py-2 rounded-xl transition-colors cursor-pointer border ${
                                     showGenListeningScript
-                                      ? "bg-[#C81E45] -[#C81E45] text-white"
+                                      ? "bg-[#C81E45] border-[#C81E45] text-white"
                                       : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
                                   }`}
                                 >
@@ -3876,17 +3876,17 @@ ${item.audioScript}。
 
                           {/* Script & Translation Accordion */}
                           {showGenListeningScript && (
-                            <div className="p-4 rounded-2xl -[#FFF1F3] border -[#FBD5DC] text-xs space-y-3 animate-in fade-in duration-150">
+                            <div className="p-4 rounded-2xl bg-[#FFF1F3]/50 border border-[#FBD5DC] text-xs space-y-3 animate-in fade-in duration-150">
                               <div>
                                 <div className="flex items-center justify-between mb-1">
-                                  <span className="text-[10px] -[#C81E45] font-bold uppercase tracking-wider">
+                                  <span className="text-[10px] text-[#C81E45] font-bold uppercase tracking-wider">
                                     🎙️ Lời thoại bài nghe (Audio Script):
                                   </span>
                                   {generatedListeningData.audioScript_ruby && (
                                     <button
                                       type="button"
                                       onClick={() => setShowGenListeningRuby((prev) => !prev)}
-                                      className="text-[10px] font-bold -[#C81E45] hover:underline cursor-pointer"
+                                      className="text-[10px] font-bold text-[#C81E45] hover:underline cursor-pointer"
                                     >
                                       🈳 {showGenListeningRuby ? "Tắt Furigana" : "Bật Furigana"}
                                     </button>
@@ -3894,22 +3894,22 @@ ${item.audioScript}。
                                 </div>
                                 {generatedListeningData.audioScript_ruby && showGenListeningRuby ? (
                                   <div
-                                    className="whitespace-pre-line text-gray-900 leading-loose font-medium pl-2 border-l-2 -[#FBD5DC] text-sm select-text"
+                                    className="whitespace-pre-line text-gray-900 leading-loose font-medium pl-2 border-l-2 border-[#FBD5DC] text-sm select-text"
                                     dangerouslySetInnerHTML={{ __html: generatedListeningData.audioScript_ruby }}
                                   />
                                 ) : (
-                                  <div className="whitespace-pre-line text-gray-900 leading-relaxed font-medium pl-2 border-l-2 -[#FBD5DC] select-text">
+                                  <div className="whitespace-pre-line text-gray-900 leading-relaxed font-medium pl-2 border-l-2 border-[#FBD5DC] select-text">
                                     {generatedListeningData.audioScript}
                                   </div>
                                 )}
                               </div>
 
                               {generatedListeningData.vietnameseTranslation && (
-                                <div className="pt-2 border-t -[#FBD5DC]">
-                                  <div className="text-[10px] -[#C81E45] font-bold uppercase tracking-wider mb-1">
+                                <div className="pt-2 border-t border-[#FBD5DC]">
+                                  <div className="text-[10px] text-[#C81E45] font-bold uppercase tracking-wider mb-1">
                                     🌐 Bản dịch tiếng Việt:
                                   </div>
-                                  <div className="whitespace-pre-line text-gray-700 leading-relaxed italic pl-2 border-l-2 -[#FBD5DC] select-text">
+                                  <div className="whitespace-pre-line text-gray-700 leading-relaxed italic pl-2 border-l-2 border-[#FBD5DC] select-text">
                                     {generatedListeningData.vietnameseTranslation}
                                   </div>
                                 </div>
@@ -3982,7 +3982,7 @@ ${item.audioScript}。
                                               onClick={() => setShowQuestionScripts(prev => ({ ...prev, [qItem.id]: !prev[qItem.id] }))}
                                               className={`text-xs font-bold flex items-center gap-1 px-3 py-2 rounded-xl transition-colors cursor-pointer border ${
                                                 showQuestionScripts[qItem.id]
-                                                  ? "bg-[#C81E45] -[#C81E45] text-white"
+                                                  ? "bg-[#C81E45] border-[#C81E45] text-white"
                                                   : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50"
                                               }`}
                                             >
@@ -3991,17 +3991,17 @@ ${item.audioScript}。
                                           </div>
 
                                           {showQuestionScripts[qItem.id] && (
-                                            <div className="p-3.5 rounded-xl -[#FFF1F3] border -[#FBD5DC] text-xs space-y-2 animate-in fade-in">
+                                            <div className="p-3.5 rounded-xl bg-[#FFF1F3]/50 border border-[#FBD5DC] text-xs space-y-2 animate-in fade-in">
                                               <div>
                                                 <div className="flex items-center justify-between mb-1">
-                                                  <span className="text-[10px] -[#C81E45] font-bold uppercase tracking-wider">
+                                                  <span className="text-[10px] text-[#C81E45] font-bold uppercase tracking-wider">
                                                     🎙️ Lời thoại câu {qIdx + 1}:
                                                   </span>
                                                   {qItem.audioScript_ruby && (
                                                     <button
                                                       type="button"
                                                       onClick={() => setShowQuestionRuby(prev => ({ ...prev, [qItem.id]: !prev[qItem.id] }))}
-                                                      className="text-[10px] font-bold -[#C81E45] hover:underline cursor-pointer"
+                                                      className="text-[10px] font-bold text-[#C81E45] hover:underline cursor-pointer"
                                                     >
                                                       🈳 {showQuestionRuby[qItem.id] ? "Tắt Furigana" : "Bật Furigana"}
                                                     </button>
@@ -4009,22 +4009,22 @@ ${item.audioScript}。
                                                 </div>
                                                 {qItem.audioScript_ruby && showQuestionRuby[qItem.id] ? (
                                                   <div
-                                                    className="whitespace-pre-line text-gray-900 leading-loose font-medium pl-2 border-l-2 -[#FBD5DC] text-xs select-text"
+                                                    className="whitespace-pre-line text-gray-900 leading-loose font-medium pl-2 border-l-2 border-[#FBD5DC] text-xs select-text"
                                                     dangerouslySetInnerHTML={{ __html: qItem.audioScript_ruby }}
                                                   />
                                                 ) : (
-                                                  <div className="whitespace-pre-line text-gray-900 leading-relaxed font-medium pl-2 border-l-2 -[#FBD5DC] select-text text-xs">
+                                                  <div className="whitespace-pre-line text-gray-900 leading-relaxed font-medium pl-2 border-l-2 border-[#FBD5DC] select-text text-xs">
                                                     {qItem.audioScript}
                                                   </div>
                                                 )}
                                               </div>
 
                                               {qItem.vietnameseTranslation && (
-                                                <div className="pt-1.5 border-t -[#FBD5DC]">
-                                                  <div className="text-[10px] -[#C81E45] font-bold uppercase tracking-wider mb-0.5">
+                                                <div className="pt-1.5 border-t border-[#FBD5DC]">
+                                                  <div className="text-[10px] text-[#C81E45] font-bold uppercase tracking-wider mb-0.5">
                                                     🌐 Bản dịch tiếng Việt:
                                                   </div>
-                                                  <div className="whitespace-pre-line text-gray-700 leading-relaxed italic pl-2 border-l-2 -[#FBD5DC] select-text text-[11px]">
+                                                  <div className="whitespace-pre-line text-gray-700 leading-relaxed italic pl-2 border-l-2 border-[#FBD5DC] select-text text-[11px]">
                                                     {qItem.vietnameseTranslation}
                                                   </div>
                                                 </div>
@@ -4118,7 +4118,7 @@ ${item.audioScript}。
                                               const prompt = `Nhờ Gia sư AI giải thích chi tiết câu hỏi Luyện nghe hiểu JLPT ${generatedListeningData.level} (${generatedListeningData.mondaiName}: ${generatedListeningData.mondaiSubtitle}):\n\nTình huống: ${activeSituation || ""}\nTiêu đề: ${generatedListeningData.title}${scriptText}\n\nCâu hỏi: ${qItem.question}\nCác lựa chọn:\n${qItem.options.map((optText, idx) => `${idx + 1}. ${optText}${idx === qItem.correctAnswer ? " (Đáp án đúng)" : ""}`).join("\n")}\n\nLựa chọn của tôi: ${userOptText}\nĐáp án đúng: Lựa chọn ${qItem.correctAnswer + 1} (${correctOptText})\nGiải thích: ${qItem.explanation || generatedListeningData.explanation}\n\nNhờ Gia sư AI phân tích từ vựng quan trọng, bẫy thông tin và mẹo nghe hiệu quả cho dạng bài này.`;
                                               handleAiTutorReview(prompt);
                                             }}
-                                            className="px-3 py-1.5 bg-white -[#FFF1F3] -[#C81E45] border -[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shadow-3xs"
+                                            className="px-3 py-1.5 bg-white hover:bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shadow-3xs"
                                           >
                                             <span>🤖 Hỏi Gia sư AI về câu này</span>
                                           </button>
@@ -4307,8 +4307,8 @@ ${item.audioScript}。
                                       onClick={() => setShowListeningScript((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
                                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                                         isScriptOpen
-                                          ? "bg-[#C81E45] -[#C81E45] text-white"
-                                          : "bg-white -[#C81E45] -[#FBD5DC] -[#FFF1F3]"
+                                          ? "bg-[#C81E45] border-[#C81E45] text-white"
+                                          : "bg-white text-[#C81E45] border-[#FBD5DC] hover:bg-[#FFF1F3]"
                                       }`}
                                     >
                                       📄 {isScriptOpen ? "Ẩn Kịch Bản (Script)" : "Hiện Kịch Bản (Script) & Dịch"}
@@ -4318,21 +4318,21 @@ ${item.audioScript}。
 
                                 {/* Script & Translation Accordion */}
                                 {isScriptOpen && (
-                                  <div className="p-4 rounded-2xl -[#FFF1F3] border -[#FBD5DC] text-xs space-y-3 animate-in fade-in duration-150">
+                                  <div className="p-4 rounded-2xl bg-[#FFF1F3]/50 border border-[#FBD5DC] text-xs space-y-3 animate-in fade-in duration-150">
                                     <div>
-                                      <div className="text-[10px] -[#C81E45] font-bold uppercase tracking-wider mb-1">
+                                      <div className="text-[10px] text-[#C81E45] font-bold uppercase tracking-wider mb-1">
                                         🎙️ Lời thoại bài nghe (Audio Script):
                                       </div>
-                                      <div className="whitespace-pre-line text-gray-900 leading-relaxed font-medium pl-2 border-l-2 -[#FBD5DC]">
+                                      <div className="whitespace-pre-line text-gray-900 leading-relaxed font-medium pl-2 border-l-2 border-[#FBD5DC]">
                                         {item.audioScript}
                                       </div>
                                     </div>
 
-                                    <div className="pt-2 border-t -[#FBD5DC]">
-                                      <div className="text-[10px] -[#C81E45] font-bold uppercase tracking-wider mb-1">
+                                    <div className="pt-2 border-t border-[#FBD5DC]">
+                                      <div className="text-[10px] text-[#C81E45] font-bold uppercase tracking-wider mb-1">
                                         🌐 Bản dịch tiếng Việt:
                                       </div>
-                                      <div className="whitespace-pre-line text-gray-700 leading-relaxed italic pl-2 border-l-2 -[#FBD5DC]">
+                                      <div className="whitespace-pre-line text-gray-700 leading-relaxed italic pl-2 border-l-2 border-[#FBD5DC]">
                                         {item.vietnameseTranslation}
                                       </div>
                                     </div>
@@ -4414,7 +4414,7 @@ ${item.audioScript}。
                                             const prompt = `Nhờ Gia sư AI giải thích chi tiết câu hỏi Luyện nghe hiểu JLPT ${item.level} (${item.mondaiName}: ${item.mondaiSubtitle}):\n\nTình huống: ${item.situation}\nTiêu đề/Bài nghe: ${item.title}${scriptText}\n\nCâu hỏi: ${item.question}\nCác lựa chọn:\n${item.options.map((optText, idx) => `${idx + 1}. ${optText}${idx === item.correctAnswer ? " (Đáp án đúng)" : ""}`).join("\n")}\n\nLựa chọn của tôi: ${userOptText}\nĐáp án đúng: Lựa chọn ${item.correctAnswer + 1} (${correctOptText})\nGiải thích: ${item.explanation}\n\nNhờ Gia sư AI phân tích từ vựng quan trọng, bẫy thông tin và mẹo nghe hiệu quả cho dạng bài này.`;
                                             handleAiTutorReview(prompt);
                                           }}
-                                          className="px-3 py-1.5 bg-white -[#FFF1F3] -[#C81E45] border -[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 shadow-3xs"
+                                          className="px-3 py-1.5 bg-white hover:bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 shadow-3xs"
                                         >
                                           <span>🤖 Hỏi Gia sư AI về câu này</span>
                                         </button>
@@ -4439,7 +4439,7 @@ ${item.audioScript}。
                     <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-2xs space-y-6">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
                         <div>
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold -[#FFF1F3] -[#C81E45] border -[#FBD5DC]">
+                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
                             🈁 Từ Vựng & Kanji JLPT {selectedLevel}
                           </span>
                           <h3 className="text-base font-extrabold text-gray-900 mt-1">
@@ -4450,7 +4450,7 @@ ${item.audioScript}。
                           type="button"
                           onClick={handleGenerate}
                           disabled={generating}
-                          className="px-4 py-2 rounded-2xl text-xs font-bold text-white bg-[#C81E45] -[#A61738] transition-all cursor-pointer shadow-xs"
+                          className="px-4 py-2 rounded-2xl text-xs font-bold text-white bg-[#C81E45] hover:bg-[#A61738] transition-all cursor-pointer shadow-xs"
                         >
                           🔄 Luyện bài khác
                         </button>
@@ -4465,10 +4465,10 @@ ${item.audioScript}。
                           const isCorrect = userAnsId !== undefined && userAnsId === correctOpt?.id;
 
                           return (
-                            <div key={q.id || qIdx} className="p-5 rounded-2xl -[#FFF1F3] border -[#FBD5DC] space-y-4">
+                            <div key={q.id || qIdx} className="p-5 rounded-2xl bg-[#FFF1F3]/30 border border-[#FBD5DC] space-y-4">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="space-y-1">
-                                  <span className="text-[10px] font-black uppercase -[#C81E45] tracking-wider">
+                                  <span className="text-[10px] font-black uppercase text-[#C81E45] tracking-wider">
                                     Câu {qIdx + 1} / {jlptVocabData.questions.length}
                                   </span>
                                   <div className="text-base font-extrabold text-gray-900 leading-relaxed">
@@ -4486,7 +4486,7 @@ ${item.audioScript}。
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 {q.options.map((opt, optIdx) => {
                                   const isSelected = userAnsId === opt.id;
-                                  let optStyle = "border-gray-200 bg-white text-gray-800 -[#FFF1F3]";
+                                  let optStyle = "border-gray-200 bg-white text-gray-800 hover:bg-[#FFF1F3]/50";
                                   if (isChecked) {
                                     if (opt.isCorrect) {
                                       optStyle = "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold ring-2 ring-emerald-300";
@@ -4496,7 +4496,7 @@ ${item.audioScript}。
                                       optStyle = "border-gray-100 bg-gray-50 text-gray-400 opacity-60";
                                     }
                                   } else if (isSelected) {
-                                    optStyle = "-[#C81E45] -[#FFF1F3] text-[#881337] font-bold ring-2 -[#FBD5DC]";
+                                    optStyle = "border-[#C81E45] bg-[#FFF1F3] text-[#881337] font-bold ring-2 ring-[#FBD5DC]";
                                   }
 
                                   return (
@@ -4523,7 +4523,7 @@ ${item.audioScript}。
                                     type="button"
                                     disabled={!userAnsId}
                                     onClick={() => checkJlptVocabAnswer(q)}
-                                    className="px-5 py-2.5 bg-[#C81E45] -[#A61738] disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+                                    className="px-5 py-2.5 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
                                   >
                                     Kiểm tra đáp án
                                   </button>
@@ -4565,7 +4565,7 @@ ${item.audioScript}。
                                   <div className="flex items-baseline gap-1.5 flex-wrap">
                                     <span className="text-xs font-bold text-gray-900">{vocabItem.kanji}</span>
                                     {vocabItem.kanji !== vocabItem.hiragana && (
-                                      <span className="text-[10px] -[#C81E45] font-semibold font-mono">({vocabItem.hiragana})</span>
+                                      <span className="text-[10px] text-[#C81E45] font-semibold font-mono">({vocabItem.hiragana})</span>
                                     )}
                                   </div>
                                   <div className="text-[10px] text-emerald-700 font-medium mt-0.5">{vocabItem.meaning}</div>
@@ -4591,7 +4591,7 @@ ${item.audioScript}。
                                       setSelectedWordForNotebook(vocabItem);
                                       setDuplicateError(null);
                                     }}
-                                    className="px-2 py-1 -[#FFF1F3] -[#FFE4E8] -[#C81E45] text-[10px] font-bold rounded-lg transition-all cursor-pointer"
+                                    className="px-2 py-1 bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] text-[10px] font-bold rounded-lg transition-all cursor-pointer"
                                   >
                                     + Sổ tay
                                   </button>
@@ -4631,7 +4631,7 @@ ${item.audioScript}。
                     <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-2xs space-y-6">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
                         <div>
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold -[#FFF1F3] -[#C81E45] border -[#FBD5DC]">
+                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
                             📐 Ngữ Pháp JLPT {selectedLevel}
                           </span>
                           <h3 className="text-base font-extrabold text-gray-900 mt-1">
@@ -4642,7 +4642,7 @@ ${item.audioScript}。
                           type="button"
                           onClick={handleGenerate}
                           disabled={generating}
-                          className="px-4 py-2 rounded-2xl text-xs font-bold text-white bg-[#C81E45] -[#A61738] transition-all cursor-pointer shadow-xs"
+                          className="px-4 py-2 rounded-2xl text-xs font-bold text-white bg-[#C81E45] hover:bg-[#A61738] transition-all cursor-pointer shadow-xs"
                         >
                           🔄 Luyện bài khác
                         </button>
@@ -4658,10 +4658,10 @@ ${item.audioScript}。
                           const isStarMondai = jlptGrammarData.mondaiNumber === 2 || q.question.includes("★");
 
                           return (
-                            <div key={q.id || qIdx} className="p-5 rounded-2xl -[#FFF1F3] border -[#FBD5DC] space-y-4">
+                            <div key={q.id || qIdx} className="p-5 rounded-2xl bg-[#FFF1F3]/30 border border-[#FBD5DC] space-y-4">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="space-y-1">
-                                  <span className="text-[10px] font-black uppercase -[#C81E45] tracking-wider">
+                                  <span className="text-[10px] font-black uppercase text-[#C81E45] tracking-wider">
                                     Câu {qIdx + 1} / {jlptGrammarData.questions.length} {isStarMondai && "⭐ (Dựng câu dấu ★)"}
                                   </span>
                                   <div className="text-base font-extrabold text-gray-900 leading-relaxed">
@@ -4673,7 +4673,7 @@ ${item.audioScript}。
                                     </div>
                                   )}
                                   {isChecked && q.fullSentence && (
-                                    <div className="mt-2 p-3 -[#FFE4E8] rounded-xl text-xs text-[#881337] font-bold border -[#FBD5DC]">
+                                    <div className="mt-2 p-3 bg-[#FFE4E8]/60 rounded-xl text-xs text-[#881337] font-bold border border-[#FBD5DC]">
                                       ✨ Câu hoàn chỉnh: {q.fullSentence}
                                     </div>
                                   )}
@@ -4684,7 +4684,7 @@ ${item.audioScript}。
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 {q.options.map((opt, optIdx) => {
                                   const isSelected = userAnsId === opt.id;
-                                  let optStyle = "border-gray-200 bg-white text-gray-800 -[#FFF1F3]";
+                                  let optStyle = "border-gray-200 bg-white text-gray-800 hover:bg-[#FFF1F3]/50";
                                   if (isChecked) {
                                     if (opt.isCorrect) {
                                       optStyle = "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold ring-2 ring-emerald-300";
@@ -4694,7 +4694,7 @@ ${item.audioScript}。
                                       optStyle = "border-gray-100 bg-gray-50 text-gray-400 opacity-60";
                                     }
                                   } else if (isSelected) {
-                                    optStyle = "-[#C81E45] -[#FFF1F3] text-[#881337] font-bold ring-2 -[#FBD5DC]";
+                                    optStyle = "border-[#C81E45] bg-[#FFF1F3] text-[#881337] font-bold ring-2 ring-[#FBD5DC]";
                                   }
 
                                   return (
@@ -4721,7 +4721,7 @@ ${item.audioScript}。
                                     type="button"
                                     disabled={!userAnsId}
                                     onClick={() => checkJlptGrammarAnswer(q)}
-                                    className="px-5 py-2.5 bg-[#C81E45] -[#A61738] disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+                                    className="px-5 py-2.5 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
                                   >
                                     Kiểm tra đáp án
                                   </button>
@@ -4748,7 +4748,7 @@ ${item.audioScript}。
                                             const prompt = `Nhờ Gia sư AI giải thích chi tiết câu hỏi Ngữ pháp JLPT ${selectedLevel} (${jlptGrammarData.mondaiName}):\n\nCâu hỏi: ${q.question} (${q.question_vietnamese || ""})${fullSent}\nCác lựa chọn:\n${q.options.map((o, idx) => `${idx + 1}. ${o.text}${o.isCorrect ? " (Đáp án đúng)" : ""}`).join("\n")}\n\nLựa chọn của tôi: ${userOpt?.text || "Chưa chọn"}\nĐáp án đúng: ${correctOpt?.text || ""}\nPhân tích có sẵn: ${q.explanation}\n\nNhờ Gia sư AI giải thích chi tiết cấu trúc ngữ pháp này, lý do vị trí sắp xếp câu và đưa ra thêm ví dụ tương tự.`;
                                             handleAiTutorReview(prompt);
                                           }}
-                                          className="px-3 py-1.5 bg-white -[#FFF1F3] -[#C81E45] border -[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 shadow-3xs"
+                                          className="px-3 py-1.5 bg-white hover:bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 shadow-3xs"
                                         >
                                           <span>🤖 Hỏi Gia sư AI về câu này</span>
                                         </button>
@@ -4775,7 +4775,7 @@ ${item.audioScript}。
                                   <div className="flex items-baseline gap-1.5 flex-wrap">
                                     <span className="text-xs font-bold text-gray-900">{vocabItem.kanji}</span>
                                     {vocabItem.kanji !== vocabItem.hiragana && (
-                                      <span className="text-[10px] -[#C81E45] font-semibold font-mono">({vocabItem.hiragana})</span>
+                                      <span className="text-[10px] text-[#C81E45] font-semibold font-mono">({vocabItem.hiragana})</span>
                                     )}
                                   </div>
                                   <div className="text-[10px] text-emerald-700 font-medium mt-0.5">{vocabItem.meaning}</div>
@@ -4801,7 +4801,7 @@ ${item.audioScript}。
                                       setSelectedWordForNotebook(vocabItem);
                                       setDuplicateError(null);
                                     }}
-                                    className="px-2 py-1 -[#FFF1F3] -[#FFE4E8] -[#C81E45] text-[10px] font-bold rounded-lg transition-all cursor-pointer"
+                                    className="px-2 py-1 bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] text-[10px] font-bold rounded-lg transition-all cursor-pointer"
                                   >
                                     + Sổ tay
                                   </button>
@@ -4922,13 +4922,13 @@ ${item.audioScript}。
                 </div>
                 <div className="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-3xs text-center">
                   <div className="text-[10px] text-gray-400 font-bold uppercase">🗣️ Shadowing / ✍️ Dịch</div>
-                  <div className="text-2xl font-black -[#C81E45] mt-1">
+                  <div className="text-2xl font-black text-[#C81E45] mt-1">
                     {modalFilteredHistory.filter((i: PracticeHistoryEntry) => i.type === "shadowing" || i.type === "translation").length}
                   </div>
                 </div>
                 <div className="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-3xs text-center">
                   <div className="text-[10px] text-gray-400 font-bold uppercase">💬 Kaiwa / 📚 Đọc / 🎤 Thuyết trình</div>
-                  <div className="text-2xl font-black -[#C81E45] mt-1">
+                  <div className="text-2xl font-black text-[#C81E45] mt-1">
                     {modalFilteredHistory.filter((i: PracticeHistoryEntry) => i.type === "kaiwa" || i.type === "reading" || i.type === "presentation").length}
                   </div>
                 </div>
@@ -4980,7 +4980,7 @@ ${item.audioScript}。
                         </div>
                       )}
                       {entry.feedback && (
-                        <div className="pt-1 text-[11px] -[#C81E45] italic">
+                        <div className="pt-1 text-[11px] text-[#C81E45] italic">
                           💡 Nhận xét: {entry.feedback}
                         </div>
                       )}

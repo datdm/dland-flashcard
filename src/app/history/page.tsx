@@ -833,7 +833,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
               <span>📚</span> Tiến độ Giáo trình
             </h2>
-            <span className="text-[10px] font-extrabold -[#C81E45] -[#FFF1F3] border -[#FBD5DC] px-2.5 py-0.5 rounded-full">
+            <span className="text-[10px] font-extrabold text-[#C81E45] bg-[#FFF1F3] border border-[#FBD5DC] px-2.5 py-0.5 rounded-full">
               Phân loại Cấp độ
             </span>
           </div>
@@ -844,11 +844,11 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
             <div className="space-y-4 flex-1 max-h-[460px] overflow-y-auto pr-1 no-scrollbar">
               {groupedCurriculumProgresses.map((group) => {
                 const badgeColor = 
-                  group.level === "N5" ? "-[#FFE4E8] -[#C81E45] -[#FBD5DC]" :
+                  group.level === "N5" ? "bg-[#FFE4E8] text-[#C81E45] border-[#FBD5DC]" :
                   group.level === "N4" ? "bg-emerald-100 text-emerald-700 border-emerald-200" :
                   group.level === "N3" ? "bg-amber-100 text-amber-800 border-amber-200" :
                   group.level === "N2" ? "bg-rose-100 text-rose-700 border-rose-200" :
-                  group.level === "N1" ? "-[#FFE4E8] -[#C81E45] -[#FBD5DC]" :
+                  group.level === "N1" ? "bg-[#FFE4E8] text-[#C81E45] border-[#FBD5DC]" :
                   group.level === "IELTS" ? "bg-amber-500 text-white" :
                   "bg-blue-100 text-blue-700 border-blue-200";
 
@@ -868,7 +868,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                         </span>
                       </div>
 
-                      <span className="text-xs font-extrabold -[#C81E45]">
+                      <span className="text-xs font-extrabold text-[#C81E45]">
                         {group.learnedVocab}/{group.totalVocab} từ ({group.percentage}%)
                       </span>
                     </div>
@@ -882,7 +882,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                               <span className="text-[10px] text-gray-400">📖</span>
                               {c.name}
                             </span>
-                            <span className="font-bold -[#C81E45] shrink-0 text-[11px]">
+                            <span className="font-bold text-[#C81E45] shrink-0 text-[11px]">
                               {c.learned}/{c.total} từ ({c.percentage}%)
                             </span>
                           </div>
@@ -918,16 +918,16 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                 <Link
                   key={nb.id}
                   href={`/notebooks/${nb.id}?tab=learned`}
-                  className="block p-2.5 rounded-xl -[#FFF1F3] border border-transparent -[#FBD5DC] transition-all group cursor-pointer"
+                  className="block p-2.5 rounded-xl hover:bg-[#FFF1F3]/70 border border-transparent hover:border-[#FBD5DC] transition-all group cursor-pointer"
                   title={`Xem danh sách các từ vựng đã học trong ${nb.name}`}
                 >
                   <div className="flex justify-between items-center text-xs mb-1.5">
-                    <span className="font-bold text-gray-700 -[#C81E45] truncate max-w-[200px]">
+                    <span className="font-bold text-gray-700 group-hover:text-[#C81E45] truncate max-w-[200px]">
                       {nb.name}
                     </span>
-                    <span className="font-bold -[#C81E45] shrink-0 flex items-center gap-1 group-hover:underline">
+                    <span className="font-bold text-[#C81E45] shrink-0 flex items-center gap-1 group-hover:underline">
                       <span>{nb.learned}/{nb.total} từ ({nb.percentage}%)</span>
-                      <span className="text-[10px] text-[#E11D48] -[#C81E45] group-hover:translate-x-0.5 transition-transform">→</span>
+                      <span className="text-[10px] text-[#E11D48] group-hover:text-[#C81E45] group-hover:translate-x-0.5 transition-transform">→</span>
                     </span>
                   </div>
                   <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
@@ -936,9 +936,9 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                       style={{ width: `${nb.percentage}%` }}
                     />
                   </div>
-                  <div className="text-[10px] text-gray-400 -[#C81E45] mt-1 flex items-center justify-between font-medium">
+                  <div className="text-[10px] text-gray-400 group-hover:text-[#C81E45] mt-1 flex items-center justify-between font-medium">
                     <span>{nb.learned > 0 ? "✨ Xem từ vựng đã học" : "Chưa có từ đã học (xem sổ)"}</span>
-                    <span className="text-[9px] -[#FFF1F3] group--[#FFE4E8] -[#C81E45] px-1.5 py-0.5 rounded font-bold">Đã học</span>
+                    <span className="text-[9px] bg-[#FFF1F3] group-hover:bg-[#FFE4E8] text-[#C81E45] px-1.5 py-0.5 rounded font-bold">Đã học</span>
                   </div>
                 </Link>
               ))}
@@ -971,7 +971,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                 onClick={() => setCurriculumTabFilter(tab.id as any)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                   curriculumTabFilter === tab.id
-                    ? "bg-white -[#C81E45] shadow-3xs"
+                    ? "bg-white text-[#C81E45] shadow-3xs"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
               >
@@ -1010,7 +1010,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                   className={`p-4 rounded-2xl border transition-all flex flex-col justify-between space-y-3 ${
                     item.isFinished
                       ? "bg-emerald-50/40 border-emerald-200/80 shadow-3xs"
-                      : "-[#FFF1F3] -[#FBD5DC] shadow-3xs"
+                      : "bg-[#FFF1F3]/30 border-[#FBD5DC] shadow-3xs"
                   }`}
                 >
                   <div className="space-y-1.5">
@@ -1018,17 +1018,17 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {item.level && (
                           <span className={`text-[10px] font-black px-2 py-0.5 rounded-md border ${
-                            item.level === "N5" ? "-[#FFE4E8] -[#C81E45] -[#FBD5DC]" :
+                            item.level === "N5" ? "bg-[#FFE4E8] text-[#C81E45] border-[#FBD5DC]" :
                             item.level === "N4" ? "bg-emerald-100 text-emerald-700 border-emerald-200" :
                             item.level === "N3" ? "bg-amber-100 text-amber-800 border-amber-200" :
                             item.level === "N2" ? "bg-rose-100 text-rose-700 border-rose-200" :
-                            item.level === "N1" ? "-[#FFE4E8] -[#C81E45] -[#FBD5DC]" :
+                            item.level === "N1" ? "bg-[#FFE4E8] text-[#C81E45] border-[#FBD5DC]" :
                             "bg-blue-100 text-blue-700 border-blue-200"
                           }`}>
                             {item.level}
                           </span>
                         )}
-                        <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-md bg-white border border-gray-200 -[#C81E45] shadow-3xs">
+                        <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-md bg-white border border-gray-200 text-[#C81E45] shadow-3xs">
                           📖 {item.curriculumName}
                         </span>
                       </div>
@@ -1049,7 +1049,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                     <div className="space-y-1 pt-1">
                       <div className="flex justify-between items-center text-[10px] font-bold text-gray-500">
                         <span>Tiến độ tổng thể bài:</span>
-                        <span className={item.isFinished ? "text-emerald-700 font-extrabold" : "-[#C81E45] font-extrabold"}>
+                        <span className={item.isFinished ? "text-emerald-700 font-extrabold" : "text-[#C81E45] font-extrabold"}>
                           {item.totalLearned}/{item.totalItems} mục ({item.percentage}%)
                         </span>
                       </div>
@@ -1091,7 +1091,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                     </span>
                     <Link
                       href={`/curriculum/${item.id}`}
-                      className="text-xs font-extrabold -[#C81E45] hover:text-[#881337] bg-white px-3 py-1.5 rounded-xl border border-gray-200 shadow-3xs transition-colors"
+                      className="text-xs font-extrabold text-[#C81E45] hover:text-[#881337] bg-white px-3 py-1.5 rounded-xl border border-gray-200 shadow-3xs transition-colors"
                     >
                       {item.isFinished ? "Xem lại bài →" : "Học tiếp bài này →"}
                     </Link>
@@ -1116,7 +1116,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
           </div>
           <Link
             href="/practice"
-            className="px-3.5 py-1.5 -[#FFF1F3] -[#FFE4E8] -[#C81E45] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors self-start sm:self-auto"
+            className="px-3.5 py-1.5 bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors self-start sm:self-auto"
           >
             <span>🚀</span>
             <span>Vào Trung Tâm Luyện Tập</span>
@@ -1163,7 +1163,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                     </div>
                   )}
                   {entry.feedback && (
-                    <div className="pt-1 text-[11px] -[#C81E45] italic">
+                    <div className="pt-1 text-[11px] text-[#C81E45] italic">
                       💡 {entry.feedback}
                     </div>
                   )}
@@ -1215,7 +1215,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
                     sourceTypeFilter === st.id
-                      ? "bg-[#C81E45] text-white -[#C81E45] shadow-3xs"
+                      ? "bg-[#C81E45] text-white border-[#C81E45] shadow-3xs"
                       : "bg-white text-gray-600 border-gray-200 hover:bg-gray-100"
                   }`}
                 >
@@ -1233,7 +1233,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                   setSpecificSourceFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-gray-200 text-gray-800 outline-none cursor-pointer focus:ring-2 -[#C81E45] max-w-[260px] truncate shadow-3xs"
+                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-gray-200 text-gray-800 outline-none cursor-pointer focus:ring-2 focus:ring-[#C81E45] max-w-[260px] truncate shadow-3xs"
               >
                 <option value="all">-- Tất cả Sổ tay & Giáo trình --</option>
                 {filteredSourceOptions.map((opt) => (
@@ -1270,7 +1270,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                   }}
                   className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
                     timeFilter === f.id && !selectedCustomDate
-                      ? "bg-[#C81E45] text-white -[#C81E45] shadow-3xs"
+                      ? "bg-[#C81E45] text-white border-[#C81E45] shadow-3xs"
                       : "bg-white text-gray-600 border-gray-200 hover:bg-gray-100"
                   }`}
                 >
@@ -1294,7 +1294,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                   }}
                   className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border outline-none cursor-pointer ${
                     typeof timeFilter === "number" && !selectedCustomDate
-                      ? "bg-[#C81E45] text-white -[#C81E45] shadow-3xs"
+                      ? "bg-[#C81E45] text-white border-[#C81E45] shadow-3xs"
                       : "bg-white text-gray-600 border-gray-200 hover:bg-gray-100"
                   }`}
                 >
@@ -1320,7 +1320,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                   setSelectedCustomDate(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-gray-200 text-gray-800 outline-none cursor-pointer focus:ring-2 -[#C81E45] shadow-3xs"
+                className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-gray-200 text-gray-800 outline-none cursor-pointer focus:ring-2 focus:ring-[#C81E45] shadow-3xs"
               />
               {selectedCustomDate && (
                 <button
@@ -1358,7 +1358,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                     <h3 className="font-extrabold text-xs text-gray-700 uppercase tracking-wider">
                       {date}
                     </h3>
-                    <span className="px-2.5 py-0.5 rounded-full -[#FFF1F3] -[#C81E45] text-[11px] font-black border -[#FBD5DC] shadow-3xs">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] text-[#C81E45] text-[11px] font-black border border-[#FBD5DC] shadow-3xs">
                       📊 {items.length} mục đã học
                     </span>
                   </div>
@@ -1380,8 +1380,8 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                           <span
                             className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold tracking-wider uppercase shrink-0 mt-0.5 ${
                               item.type === "vocab"
-                                ? "-[#FFF1F3] -[#C81E45] border -[#FBD5DC]"
-                                : "-[#FFF1F3] -[#C81E45] border -[#FBD5DC]"
+                                ? "bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]"
+                                : "bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]"
                             }`}
                           >
                             {item.type === "vocab" ? "Từ vựng" : "Ngữ pháp"}

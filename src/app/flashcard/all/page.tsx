@@ -165,7 +165,7 @@ export default function FlashCardAllPage() {
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-4 bg-white rounded-3xl border border-gray-100 shadow-2xs p-8 max-w-2xl mx-auto mt-8">
         <div className="text-5xl mb-2">📭</div>
         <p className="text-gray-500 font-medium">Chưa có từ vựng nào. Hãy thêm từ vựng hoặc đổi nguồn học.</p>
-        <Link href="/curriculum" className="px-6 py-3 bg-[#C81E45] text-white rounded-2xl font-bold text-sm shadow-md -[#A61738] transition-colors">
+        <Link href="/curriculum" className="px-6 py-3 bg-[#C81E45] text-white rounded-2xl font-bold text-sm shadow-md hover:bg-[#A61738] transition-colors">
           Đến trang Giáo trình
         </Link>
       </div>
@@ -314,7 +314,7 @@ export default function FlashCardAllPage() {
             <select
               value={source}
               onChange={(e) => setSource(e.target.value)}
-              className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 text-gray-700 text-xs font-bold rounded-2xl appearance-none pr-10 focus:outline-hidden -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all cursor-pointer shadow-xs"
+              className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 text-gray-700 text-xs font-bold rounded-2xl appearance-none pr-10 focus:outline-hidden focus:border-[#C81E45] focus:ring-2 focus:ring-[#FBD5DC] transition-all cursor-pointer shadow-xs"
             >
               <option value="all">🌟 Tất cả từ vựng (Toàn bộ Giáo trình & Sổ tay)</option>
               <option value="all_curriculums">📚 Tất cả Giáo trình ({totalCurriculumVocabCount} từ)</option>

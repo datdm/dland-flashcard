@@ -167,8 +167,8 @@ export default function LanguageSelectModal({
         </div>
 
         {isSaving ? (
-          <div className="flex items-center justify-center gap-2 text-xs font-bold -[#C81E45] animate-pulse pt-1">
-            <div className="w-4 h-4 border-2 -[#C81E45] border-t-transparent rounded-full animate-spin" />
+          <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#C81E45] animate-pulse pt-1">
+            <div className="w-4 h-4 border-2 border-[#C81E45] border-t-transparent rounded-full animate-spin" />
             <span>Đang lưu cài đặt ngôn ngữ...</span>
           </div>
         ) : (

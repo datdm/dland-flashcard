@@ -66,7 +66,7 @@ export default function FlashCardSettingsPanel({
         </div>
         <button
           onClick={onClose}
-          className="mt-6 w-full bg-[#C81E45] text-white py-2 rounded-xl font-semibold -[#A61738] transition-colors"
+          className="mt-6 w-full bg-[#C81E45] text-white py-2 rounded-xl font-semibold hover:bg-[#A61738] transition-colors"
         >
           Xong
         </button>

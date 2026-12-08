@@ -140,7 +140,7 @@ export default function ExamSectionSelectionModal({
               <button
                 type="button"
                 onClick={selectAll}
-                className="text-xs -[#C81E45] hover:underline font-bold cursor-pointer"
+                className="text-xs text-[#C81E45] hover:underline font-bold cursor-pointer"
               >
                 Chọn tất cả
               </button>
@@ -164,8 +164,8 @@ export default function ExamSectionSelectionModal({
                   onClick={() => toggleSection(sec.id)}
                   className={`p-3.5 rounded-2xl border transition-all flex items-center justify-between cursor-pointer select-none ${
                     isChecked
-                      ? "-[#FFF1F3] -[#C81E45] ring-2 -[#C81E45] shadow-xs"
-                      : "bg-white border-gray-200 -[#FBD5DC] hover:bg-gray-50/50"
+                      ? "bg-[#FFF1F3]/90 border-[#C81E45] ring-2 ring-[#C81E45] shadow-xs"
+                      : "bg-white border-gray-200 hover:border-[#FBD5DC] hover:bg-gray-50/50"
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -173,7 +173,7 @@ export default function ExamSectionSelectionModal({
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => {}} // handled by parent onClick
-                      className="w-4 h-4 rounded -[#C81E45] -[#C81E45] accent-[#C81E45] cursor-pointer shrink-0"
+                      className="w-4 h-4 rounded text-[#C81E45] focus:ring-[#C81E45] accent-[#C81E45] cursor-pointer shrink-0"
                     />
                     <span className="text-xl shrink-0">{sec.icon}</span>
                     <div className="min-w-0">
@@ -187,7 +187,7 @@ export default function ExamSectionSelectionModal({
                   </div>
 
                   <div className="text-right shrink-0 ml-2">
-                    <div className="text-xs font-bold -[#C81E45]">
+                    <div className="text-xs font-bold text-[#C81E45]">
                       {qCount} câu
                     </div>
                     <div className="text-[10px] text-gray-400 font-medium">
@@ -236,7 +236,7 @@ export default function ExamSectionSelectionModal({
             disabled={selectedIds.length === 0}
             className={`px-5 py-2.5 rounded-2xl font-extrabold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer active:scale-98 ${
               selectedIds.length > 0
-                ? "bg-[#C81E45] -[#A61738] text-white shadow-[#FBD5DC]/50"
+                ? "bg-[#C81E45] hover:bg-[#A61738] text-white shadow-[#FBD5DC]/50"
                 : "bg-gray-200 text-gray-400 cursor-not-allowed"
             }`}
           >
