@@ -74,8 +74,8 @@ export default function LanguageSelectModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Glow Effects */}
-        <div className="absolute -top-12 -right-12 w-36 h-36 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-12 -left-12 w-36 h-36 bg-purple-500/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute -top-12 -right-12 w-36 h-36 bg-[#C81E45]/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute -bottom-12 -left-12 w-36 h-36 bg-[#C81E45]/10 rounded-full blur-2xl pointer-events-none" />
 
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -167,8 +167,8 @@ export default function LanguageSelectModal({
         </div>
 
         {isSaving ? (
-          <div className="flex items-center justify-center gap-2 text-xs font-bold text-indigo-600 animate-pulse pt-1">
-            <div className="w-4 h-4 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+          <div className="flex items-center justify-center gap-2 text-xs font-bold -[#C81E45] animate-pulse pt-1">
+            <div className="w-4 h-4 border-2 -[#C81E45] border-t-transparent rounded-full animate-spin" />
             <span>Đang lưu cài đặt ngôn ngữ...</span>
           </div>
         ) : (

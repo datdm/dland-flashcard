@@ -162,7 +162,7 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 -[#C81E45]"
                   placeholder="username"
                   onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
                 />
@@ -175,7 +175,7 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 -[#C81E45]"
                   placeholder="••••••"
                   onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
                 />
@@ -191,7 +191,7 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
             <div className="flex gap-3">
               <button
                 onClick={handleLogin}
-                className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium"
+                className="flex-1 px-4 py-2 bg-[#C81E45] text-white rounded-lg -[#A61738] transition font-medium"
               >
                 Đăng nhập
               </button>
@@ -222,7 +222,7 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 -[#C81E45]"
                   placeholder="username"
                 />
               </div>
@@ -234,7 +234,7 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 -[#C81E45]"
                   placeholder="••••••"
                   onKeyPress={(e) => e.key === 'Enter' && handleRegister()}
                 />
@@ -250,7 +250,7 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
             <div className="flex gap-3">
               <button
                 onClick={handleRegister}
-                className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium"
+                className="flex-1 px-4 py-2 bg-[#C81E45] text-white rounded-lg -[#A61738] transition font-medium"
               >
                 Đăng ký
               </button>
@@ -321,7 +321,7 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
         {state === 'syncing' && (
           <div className="text-center py-8">
             <div className="inline-block">
-              <div className="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+              <div className="w-12 h-12 border-4 -[#FBD5DC] border-t-indigo-600 rounded-full animate-spin"></div>
             </div>
             <p className="text-gray-600 font-medium mt-4">Đang đồng bộ dữ liệu...</p>
           </div>
@@ -347,7 +347,7 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
             <div className="flex gap-3">
               <button
                 onClick={() => setState('choose-direction')}
-                className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium"
+                className="flex-1 px-4 py-2 bg-[#C81E45] text-white rounded-lg -[#A61738] transition font-medium"
               >
                 Thử lại
               </button>

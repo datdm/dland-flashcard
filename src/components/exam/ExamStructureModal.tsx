@@ -81,7 +81,7 @@ export default function ExamStructureModal({
               className="border border-gray-200 rounded-2xl overflow-hidden shadow-2xs"
             >
               {/* Exam Section Title Header */}
-              <div className="bg-indigo-950 text-white px-4 py-3 flex items-center justify-between">
+              <div className="bg-[#881337] text-white px-4 py-3 flex items-center justify-between">
                 <span className="font-extrabold text-sm sm:text-base flex items-center gap-2">
                   <span>🎯</span>
                   <span>{sec.name}</span>
@@ -118,7 +118,7 @@ export default function ExamStructureModal({
                       major.mondais.map((m, mIdx) => (
                         <tr
                           key={m.mondaiNumber}
-                          className="hover:bg-indigo-50/40 transition-colors"
+                          className="-[#FFF1F3] transition-colors"
                         >
                           {/* Major Section Col (merged) */}
                           {mIdx === 0 && (
@@ -142,7 +142,7 @@ export default function ExamStructureModal({
 
                           {/* Mondai Title */}
                           <td className="p-3 border-r border-gray-200">
-                            <div className="font-extrabold text-indigo-950">
+                            <div className="font-extrabold text-[#881337]">
                               {m.title}
                             </div>
                             <div className="text-[11px] text-gray-500 font-medium">
@@ -151,7 +151,7 @@ export default function ExamStructureModal({
                           </td>
 
                           {/* Question Count */}
-                          <td className="p-3 border-r border-gray-200 text-center font-black text-indigo-600 bg-gray-50/50">
+                          <td className="p-3 border-r border-gray-200 text-center font-black -[#C81E45] bg-gray-50/50">
                             {m.questionCount}
                           </td>
 
@@ -204,7 +204,7 @@ export default function ExamStructureModal({
         <div className="px-6 py-3.5 bg-gray-50 border-t border-gray-200 flex items-center justify-end shrink-0">
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
+            className="px-5 py-2 bg-[#C81E45] -[#A61738] text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
           >
             Đã hiểu & Đóng
           </button>

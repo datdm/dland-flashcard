@@ -64,7 +64,7 @@ export default function LanguageStatusSettingsPanel() {
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
               <span>🌐</span> Quản Lý Trạng Thái Ngôn Ngữ (Hoạt động / Sắp có)
             </h2>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-700 border border-purple-200">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black -[#FFE4E8] -[#C81E45] border -[#FBD5DC]">
               🛡️ Dành cho Admin
             </span>
           </div>
@@ -82,7 +82,7 @@ export default function LanguageStatusSettingsPanel() {
               type="button"
               onClick={handleReset}
               disabled={isResetting || savingCode !== null}
-              className="text-xs text-indigo-600 font-bold hover:underline cursor-pointer disabled:opacity-50"
+              className="text-xs -[#C81E45] font-bold hover:underline cursor-pointer disabled:opacity-50"
             >
               {isResetting ? "Đang đặt lại..." : "Đặt lại mặc định"}
             </button>
@@ -133,7 +133,7 @@ export default function LanguageStatusSettingsPanel() {
                 <div
                   className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border ${
                     isActive
-                      ? "bg-indigo-50 border-indigo-200/80"
+                      ? "-[#FFF1F3] -[#FBD5DC]"
                       : "bg-gray-100 border-gray-200 opacity-70"
                   }`}
                 >

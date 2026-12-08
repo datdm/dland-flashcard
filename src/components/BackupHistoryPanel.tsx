@@ -145,7 +145,7 @@ export default function BackupHistoryPanel() {
           <button
             onClick={handleCreateBackup}
             disabled={loading || isCreatingBackup}
-            className="text-xs px-3.5 py-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white font-bold rounded-xl shadow-md shadow-indigo-200 transition-all disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+            className="text-xs px-3.5 py-1.5 bg-gradient-to-r from-[#C81E45] to-[#A61738] hover:opacity-95 text-white font-bold rounded-xl shadow-md shadow-[#FBD5DC]/50 transition-all disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
           >
             <span>{isCreatingBackup ? "⏳" : "💾"}</span>
             <span>{isCreatingBackup ? "Đang sao lưu..." : "Sao lưu ngay"}</span>
@@ -198,7 +198,7 @@ export default function BackupHistoryPanel() {
           {backups.map((backup) => (
             <div
               key={backup.id}
-              className="border border-gray-200 rounded-xl p-3 hover:border-indigo-300 transition-colors"
+              className="border border-gray-200 rounded-xl p-3 -[#FBD5DC] transition-colors"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
@@ -218,7 +218,7 @@ export default function BackupHistoryPanel() {
                         {backup.data_keys.map((key, idx) => (
                           <span
                             key={idx}
-                            className="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded text-xs"
+                            className="px-2 py-0.5 -[#FFF1F3] -[#C81E45] rounded text-xs"
                           >
                             {key.replace("flashcash-", "")}
                           </span>
@@ -235,7 +235,7 @@ export default function BackupHistoryPanel() {
                   <button
                     onClick={() => handleRestore(backup.id)}
                     disabled={restoring === backup.id}
-                    className="text-xs px-3 py-1 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 whitespace-nowrap"
+                    className="text-xs px-3 py-1 bg-[#C81E45] text-white rounded-lg -[#A61738] transition-colors disabled:opacity-50 whitespace-nowrap"
                   >
                     {restoring === backup.id ? "⏳" : "↩️ Khôi phục"}
                   </button>

@@ -14,7 +14,7 @@ export default function FlashCardNotebookPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-64 gap-4 p-4">
         <p className="text-gray-500">Không tìm thấy sổ tay.</p>
-        <Link href="/notebooks" className="text-indigo-600 underline text-sm">← Sổ tay</Link>
+        <Link href="/notebooks" className="-[#C81E45] underline text-sm">← Sổ tay</Link>
       </div>
     );
   }
@@ -23,7 +23,7 @@ export default function FlashCardNotebookPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-64 gap-4 p-4">
         <p className="text-gray-500">Sổ tay này chưa có từ nào.</p>
-        <Link href={`/notebooks/${id}`} className="text-indigo-600 underline text-sm">← Thêm từ</Link>
+        <Link href={`/notebooks/${id}`} className="-[#C81E45] underline text-sm">← Thêm từ</Link>
       </div>
     );
   }
@@ -35,7 +35,7 @@ export default function FlashCardNotebookPage() {
   return (
     <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5">
       <div className="mb-4 flex items-center justify-between flex-wrap gap-3">
-        <Link href={`/notebooks/${id}`} className="text-xs text-indigo-600 font-bold hover:underline flex items-center gap-1.5">
+        <Link href={`/notebooks/${id}`} className="text-xs -[#C81E45] font-bold hover:underline flex items-center gap-1.5">
           <span>←</span>
           <span>{notebook.name} (Quay lại danh sách từ)</span>
         </Link>
@@ -45,7 +45,7 @@ export default function FlashCardNotebookPage() {
             {prevNotebook && (
               <Link
                 href={`/flashcard/notebook/${prevNotebook.id}`}
-                className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-bold text-gray-700 hover:text-indigo-600 shadow-3xs flex items-center gap-1"
+                className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-bold text-gray-700 -[#C81E45] shadow-3xs flex items-center gap-1"
                 title={`Flashcard sổ trước: ${prevNotebook.name}`}
               >
                 <span>←</span>
@@ -61,7 +61,7 @@ export default function FlashCardNotebookPage() {
             {nextNotebook && (
               <Link
                 href={`/flashcard/notebook/${nextNotebook.id}`}
-                className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-bold text-gray-700 hover:text-indigo-600 shadow-3xs flex items-center gap-1"
+                className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-bold text-gray-700 -[#C81E45] shadow-3xs flex items-center gap-1"
                 title={`Flashcard sổ sau: ${nextNotebook.name}`}
               >
                 <span className="hidden sm:inline">Sổ sau:</span>

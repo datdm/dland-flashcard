@@ -16,7 +16,7 @@ import { useAuth } from "@/context/AuthContext";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
 
 const LEVEL_COLORS: Record<string, { badge: string; border: string }> = {
-  N1: { badge: "bg-purple-100 text-purple-800 border-purple-200", border: "hover:border-purple-300" },
+  N1: { badge: "-[#FFE4E8] text-[#881337] -[#FBD5DC]", border: "-[#FBD5DC]" },
   N2: { badge: "bg-rose-100 text-rose-800 border-rose-200", border: "hover:border-rose-300" },
   N3: { badge: "bg-amber-100 text-amber-800 border-amber-200", border: "hover:border-amber-300" },
   N4: { badge: "bg-emerald-100 text-emerald-800 border-emerald-200", border: "hover:border-emerald-300" },
@@ -86,109 +86,78 @@ export default function ExamHubPage() {
       featureName="Luyện Thi & Thi Thử JLPT"
       description="Đăng nhập để làm các đề thi thử JLPT chuẩn cấu trúc N5 - N1, bấm giờ làm bài, chấm điểm và lưu lịch sử kết quả."
     >
-      <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
-        {/* Breadcrumb Bar */}
-        <BreadcrumbNav items={[{ label: "Luyện Thi JLPT", icon: "📝" }]} />
+      <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+        <BreadcrumbNav items={[{ label: "Luyện Thi JLPT" }]} />
 
-        {/* Header Hero Banner (Clean Editorial Style) */}
-        <div className="rounded-2xl bg-white px-4 py-3.5 sm:px-5 sm:py-4 border border-[#EAECEF]">
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold tracking-wider uppercase shrink-0 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
-                {activeLanguage.name} ({activeLanguage.code.toUpperCase()})
-              </span>
-              <span className="px-2 py-0.5 bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] rounded-lg text-[10px] font-bold shrink-0 hidden sm:inline">
-                N1 ➔ N5
-              </span>
-              <div className="min-w-0">
-                <h1 className="text-sm sm:text-base font-bold text-[#111827] truncate">
-                  Luyện Thi & Thi Thử JLPT Trực Tuyến
-                </h1>
-                <p className="text-[11px] text-[#6B7280] truncate hidden lg:block">
-                  Thi thử thời gian thực, đề chính thức các năm, chấm điểm & giải thích chi tiết
-                </p>
-              </div>
-            </div>
+        {/* Page Title Row (Curriculum Editorial Style) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
+              Luyện thi & Thi thử JLPT (N5–N1)
+            </h1>
+            <p className="text-xs sm:text-[13px] text-[#6B7280] mt-0.5">
+              Thi thử thời gian thực, đề chuẩn các năm, chấm điểm tự động và giải thích chi tiết.
+            </p>
+          </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap shrink-0">
+          <div className="flex items-center gap-2 flex-wrap shrink-0">
+            <button
+              type="button"
+              onClick={() => setHistoryModalConfig({ isOpen: true, exam: null })}
+              className="px-3.5 py-1.5 rounded-full bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] font-bold text-xs border border-[#FBD5DC] transition-colors cursor-pointer"
+            >
+              Lịch sử ({results.length})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowStructureModal(true)}
+              className="px-3.5 py-1.5 rounded-full bg-white hover:bg-gray-50 text-[#374151] font-semibold text-xs border border-[#EAECEF] transition-colors cursor-pointer"
+            >
+              Cấu trúc đề
+            </button>
+
+            {user?.isAdmin && (
               <button
                 type="button"
-                onClick={() => setHistoryModalConfig({ isOpen: true, exam: null })}
-                className="px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 text-[#92400E] font-semibold text-xs border border-[#FDE68A] transition-all flex items-center gap-1 cursor-pointer"
+                onClick={() => setShowUploadModal(true)}
+                className="px-3.5 py-1.5 rounded-full bg-[#C81E45] hover:bg-[#A61738] text-white font-semibold text-xs transition-colors cursor-pointer"
               >
-                <span>Lịch sử ({results.length})</span>
+                + Nhập đề
               </button>
-
-              <button
-                type="button"
-                onClick={() => setShowStructureModal(true)}
-                className="px-3 py-1.5 rounded-xl bg-white hover:bg-gray-50 text-[#374151] font-semibold text-xs border border-[#E5E7EB] transition-all flex items-center gap-1 cursor-pointer"
-              >
-                <span>Cấu trúc đề</span>
-              </button>
-
-              {user?.isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => setShowUploadModal(true)}
-                  className="px-3 py-1.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-semibold text-xs transition-all flex items-center gap-1 cursor-pointer"
-                >
-                  <span>Nhập đề</span>
-                </button>
-              )}
-            </div>
+            )}
           </div>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-100 shadow-xs flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-xl">
-              📚
-            </div>
-            <div>
-              <div className="text-gray-400 text-xs font-bold uppercase tracking-wider">
-                Tổng số đề thi
-              </div>
-              <div className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">
-                {exams.length} <span className="text-xs font-medium text-gray-400">bộ đề</span>
+        {/* Blush Summary Hero with 3 White Stat Cards */}
+        <div className="rounded-2xl bg-gradient-to-r from-[#FFF6F8] via-[#FFF1F4] to-[#FFE9EE] border border-[#FBD5DC] p-4 sm:p-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="bg-white/95 rounded-xl px-4 py-3.5 border border-white shadow-2xs">
+              <div className="text-[11px] font-medium text-[#6B7280]">Tổng số đề thi</div>
+              <div className="text-lg sm:text-xl font-bold text-[#111827] mt-0.5 tabular-nums">
+                {exams.length} <span className="text-xs font-medium text-[#6B7280]">bộ đề</span>
               </div>
             </div>
-          </div>
 
-          <div
-            onClick={() => setHistoryModalConfig({ isOpen: true, exam: null })}
-            className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-100 shadow-xs flex items-center justify-between gap-3.5 cursor-pointer hover:border-emerald-200 transition-all"
-          >
-            <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-xl">
-                🏆
-              </div>
+            <button
+              type="button"
+              onClick={() => setHistoryModalConfig({ isOpen: true, exam: null })}
+              className="text-left bg-white/95 hover:bg-white rounded-xl px-4 py-3.5 border border-white hover:border-[#FBD5DC] shadow-2xs flex items-center justify-between gap-2 transition-colors cursor-pointer"
+            >
               <div>
-                <div className="text-gray-400 text-xs font-bold uppercase tracking-wider">
-                  Lượt làm bài thi
-                </div>
-                <div className="text-xl sm:text-2xl font-black text-emerald-600 mt-0.5">
-                  {totalAttempts} <span className="text-xs font-medium text-gray-400">lần thi</span>
+                <div className="text-[11px] font-medium text-[#6B7280]">Lượt làm bài thi</div>
+                <div className="text-lg sm:text-xl font-bold text-[#C81E45] mt-0.5 tabular-nums">
+                  {totalAttempts} <span className="text-xs font-medium text-[#6B7280]">lần thi</span>
                 </div>
               </div>
-            </div>
-            <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200 shrink-0">
-              Xem hết ➔
-            </span>
-          </div>
+              <span className="text-xs font-bold text-[#C81E45]">Xem →</span>
+            </button>
 
-          <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-100 shadow-xs flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-xl">
-              📈
-            </div>
-            <div>
-              <div className="text-gray-400 text-xs font-bold uppercase tracking-wider">
-                Tỷ lệ thông qua (Đạt)
-              </div>
-              <div className="text-xl sm:text-2xl font-black text-amber-600 mt-0.5">
+            <div className="bg-white/95 rounded-xl px-4 py-3.5 border border-white shadow-2xs">
+              <div className="text-[11px] font-medium text-[#6B7280]">Tỷ lệ đạt chuẩn</div>
+              <div className="text-lg sm:text-xl font-bold text-[#111827] mt-0.5 tabular-nums">
                 {passRate}%{" "}
-                <span className="text-xs font-medium text-gray-400">
+                <span className="text-xs font-medium text-[#6B7280]">
                   ({passedAttempts}/{totalAttempts})
                 </span>
               </div>
@@ -196,35 +165,42 @@ export default function ExamHubPage() {
           </div>
         </div>
 
-        {/* Level Filters & Search */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 sm:p-3.5 rounded-2xl border border-gray-100 shadow-xs">
-          {/* Level Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-            {["all", "N1", "N2", "N3", "N4", "N5"].map((lvl) => (
-              <button
-                key={lvl}
-                onClick={() => setSelectedLevel(lvl)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all shrink-0 cursor-pointer ${
-                  selectedLevel === lvl
-                    ? "bg-indigo-600 text-white shadow-xs"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                {lvl === "all" ? "🌟 Tất cả cấp độ" : `Cấp độ ${lvl}`}
-              </button>
-            ))}
-          </div>
-
-          {/* Search Box */}
-          <div className="relative w-full sm:w-72">
+        {/* Search & Level Filter Pills (Curriculum Editorial Style) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="relative w-full sm:w-80">
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm kiếm đề thi..."
-              className="w-full pl-8 pr-3.5 py-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              placeholder="Tìm kiếm đề thi theo tên hoặc năm..."
+              className="w-full h-9 px-3.5 pr-8 bg-white border border-[#EAECEF] rounded-xl text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10"
             />
-            <span className="absolute left-2.5 top-2 text-xs text-gray-400">🔍</span>
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#4B5563] text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+            {["all", "N5", "N4", "N3", "N2", "N1"].map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => setSelectedLevel(lvl)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors shrink-0 cursor-pointer ${
+                  selectedLevel === lvl
+                    ? "bg-[#C81E45] text-white border-[#C81E45]"
+                    : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
+                }`}
+              >
+                {lvl === "all" ? "Tất cả" : lvl}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -235,8 +211,8 @@ export default function ExamHubPage() {
             const isReal = getExamCategory(exam) === "real";
             const levelStyle =
               LEVEL_COLORS[meta.level] || {
-                badge: "bg-indigo-100 text-indigo-800 border-indigo-200",
-                border: "hover:border-indigo-300",
+                badge: "-[#FFE4E8] text-[#881337] -[#FBD5DC]",
+                border: "-[#FBD5DC]",
               };
             const timeMins = Math.round(meta.timeLimit / 60);
 
@@ -271,7 +247,7 @@ export default function ExamHubPage() {
                         className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
                           isReal
                             ? "bg-amber-50 text-amber-900 border-amber-200"
-                            : "bg-purple-50 text-purple-900 border-purple-200"
+                            : "-[#FFF1F3] text-[#881337] -[#FBD5DC]"
                         }`}
                       >
                         {isReal ? "🏛️ Đề thi thật" : "📝 Đề thi thử"}
@@ -413,7 +389,7 @@ export default function ExamHubPage() {
                         className={`flex-1 w-full py-3 px-4 rounded-2xl text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 ${
                           isReal
                             ? "bg-amber-600 hover:bg-amber-700 shadow-amber-200"
-                            : "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-200"
+                            : "bg-[#C81E45] -[#A61738] shadow-[#FBD5DC]/50"
                         }`}
                       >
                         <span>✍️</span>
@@ -480,15 +456,15 @@ export default function ExamHubPage() {
               {/* Section 2: Mock Test (Thi thử) */}
               {mockExams.length > 0 && (
                 <div className="space-y-3.5">
-                  <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-indigo-500/10 via-purple-50/50 to-transparent p-3.5 sm:p-4 rounded-2xl border border-indigo-200/80">
+                  <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#C81E45]/10 via-[#FFF1F4] to-transparent p-3.5 sm:p-4 rounded-2xl border -[#FBD5DC]">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-xs font-black shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#C81E45] text-white flex items-center justify-center text-lg shadow-xs font-black shrink-0">
                         📝
                       </div>
                       <div>
                         <h2 className="text-base sm:text-lg font-black text-gray-900 flex items-center gap-2">
                           Mục Mock Test (Đề Thi Thử)
-                          <span className="px-2.5 py-0.5 bg-indigo-100 text-indigo-900 text-xs font-extrabold rounded-full border border-indigo-200">
+                          <span className="px-2.5 py-0.5 -[#FFE4E8] text-[#881337] text-xs font-extrabold rounded-full border -[#FBD5DC]">
                             {mockExams.length} bộ đề
                           </span>
                         </h2>

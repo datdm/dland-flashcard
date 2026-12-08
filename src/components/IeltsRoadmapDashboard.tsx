@@ -118,11 +118,11 @@ export default function IeltsRoadmapDashboard({
   return (
     <div className="space-y-6">
       {/* Header Strategy Banner */}
-      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 shadow-xl border border-indigo-500/20">
+      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 shadow-xl border -[#C81E45]/20">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="px-3 py-1 bg-indigo-500/20 border border-indigo-400/30 rounded-full text-xs font-bold text-indigo-300">
+              <span className="px-3 py-1 bg-[#C81E45]/20 border -[#FBD5DC] rounded-full text-xs font-bold text-[#FFE4E8]">
                 🇬🇧 MỤC TIÊU IELTS OVERALL 7.0
               </span>
               <span className="px-3 py-1 bg-emerald-500/20 border border-emerald-400/30 rounded-full text-xs font-bold text-emerald-300">
@@ -154,11 +154,11 @@ export default function IeltsRoadmapDashboard({
         {/* Phase Breakdown Progress Bar */}
         <div className="mt-6 pt-4 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div className="bg-white/5 p-3 rounded-xl border border-white/5">
-            <div className="text-[10px] text-indigo-300 font-semibold uppercase">GĐ 1: Foundation</div>
+            <div className="text-[10px] text-[#FFE4E8] font-semibold uppercase">GĐ 1: Foundation</div>
             <div className="font-bold text-white mt-0.5">{phase1Done} / 12 tuần ({Math.round((phase1Done/12)*100)}%)</div>
           </div>
           <div className="bg-white/5 p-3 rounded-xl border border-white/5">
-            <div className="text-[10px] text-purple-300 font-semibold uppercase">GĐ 2: Format</div>
+            <div className="text-[10px] text-[#FFE4E8] font-semibold uppercase">GĐ 2: Format</div>
             <div className="font-bold text-white mt-0.5">{phase2Done} / 14 tuần ({Math.round((phase2Done/14)*100)}%)</div>
           </div>
           <div className="bg-white/5 p-3 rounded-xl border border-white/5">
@@ -178,7 +178,7 @@ export default function IeltsRoadmapDashboard({
           onClick={() => setActiveTab("weeks")}
           className={`px-4 py-2.5 rounded-xl font-bold text-xs transition-all whitespace-nowrap flex items-center gap-2 ${
             activeTab === "weeks"
-              ? "bg-indigo-600 text-white shadow-md shadow-indigo-100"
+              ? "bg-[#C81E45] text-white shadow-md shadow-[#FBD5DC]/50"
               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
           }`}
         >
@@ -188,7 +188,7 @@ export default function IeltsRoadmapDashboard({
           onClick={() => setActiveTab("schedule")}
           className={`px-4 py-2.5 rounded-xl font-bold text-xs transition-all whitespace-nowrap flex items-center gap-2 ${
             activeTab === "schedule"
-              ? "bg-indigo-600 text-white shadow-md shadow-indigo-100"
+              ? "bg-[#C81E45] text-white shadow-md shadow-[#FBD5DC]/50"
               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
           }`}
         >
@@ -198,7 +198,7 @@ export default function IeltsRoadmapDashboard({
           onClick={() => setActiveTab("materials")}
           className={`px-4 py-2.5 rounded-xl font-bold text-xs transition-all whitespace-nowrap flex items-center gap-2 ${
             activeTab === "materials"
-              ? "bg-indigo-600 text-white shadow-md shadow-indigo-100"
+              ? "bg-[#C81E45] text-white shadow-md shadow-[#FBD5DC]/50"
               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
           }`}
         >
@@ -208,7 +208,7 @@ export default function IeltsRoadmapDashboard({
           onClick={() => setActiveTab("mock")}
           className={`px-4 py-2.5 rounded-xl font-bold text-xs transition-all whitespace-nowrap flex items-center gap-2 ${
             activeTab === "mock"
-              ? "bg-indigo-600 text-white shadow-md shadow-indigo-100"
+              ? "bg-[#C81E45] text-white shadow-md shadow-[#FBD5DC]/50"
               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
           }`}
         >
@@ -254,7 +254,7 @@ export default function IeltsRoadmapDashboard({
                   className={`bg-white rounded-2xl p-5 border transition-all flex flex-col justify-between ${
                     isChecked
                       ? "border-emerald-200 bg-emerald-50/20 shadow-xs"
-                      : "border-gray-100 shadow-sm hover:shadow-md hover:border-indigo-200"
+                      : "border-gray-100 shadow-sm hover:shadow-md -[#FBD5DC]"
                   }`}
                 >
                   <div>
@@ -267,7 +267,7 @@ export default function IeltsRoadmapDashboard({
                           onChange={() => toggleWeekCompleted(l.weekNumber)}
                           className="w-4 h-4 text-emerald-600 rounded-md border-gray-300 focus:ring-emerald-500 cursor-pointer"
                         />
-                        <span className="text-xs font-extrabold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md">
+                        <span className="text-xs font-extrabold -[#C81E45] -[#FFF1F3] px-2.5 py-0.5 rounded-md">
                           {l.month} • {l.phaseCode}
                         </span>
                       </div>
@@ -284,23 +284,23 @@ export default function IeltsRoadmapDashboard({
                     {/* Skills Grid */}
                     <div className="mt-3 bg-gray-50/80 rounded-xl p-3 text-xs space-y-1.5 border border-gray-100">
                       <div>
-                        <span className="font-bold text-indigo-700">🎧 Listening:</span>{" "}
+                        <span className="font-bold -[#C81E45]">🎧 Listening:</span>{" "}
                         <span className="text-gray-600">{l.skills.listening}</span>
                       </div>
                       <div>
-                        <span className="font-bold text-indigo-700">📖 Reading:</span>{" "}
+                        <span className="font-bold -[#C81E45]">📖 Reading:</span>{" "}
                         <span className="text-gray-600">{l.skills.reading}</span>
                       </div>
                       <div>
-                        <span className="font-bold text-indigo-700">✍️ Writing:</span>{" "}
+                        <span className="font-bold -[#C81E45]">✍️ Writing:</span>{" "}
                         <span className="text-gray-600">{l.skills.writing}</span>
                       </div>
                       <div>
-                        <span className="font-bold text-indigo-700">🗣️ Speaking:</span>{" "}
+                        <span className="font-bold -[#C81E45]">🗣️ Speaking:</span>{" "}
                         <span className="text-gray-600">{l.skills.speaking}</span>
                       </div>
                       <div>
-                        <span className="font-bold text-purple-700">🧠 Ngữ pháp & Từ vựng:</span>{" "}
+                        <span className="font-bold -[#C81E45]">🧠 Ngữ pháp & Từ vựng:</span>{" "}
                         <span className="text-gray-600">{l.skills.grammarVocab}</span>
                       </div>
                     </div>
@@ -318,7 +318,7 @@ export default function IeltsRoadmapDashboard({
                     </span>
                     <Link
                       href={`/curriculum/${l.id}`}
-                      className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+                      className="text-xs font-bold -[#C81E45] hover:text-[#881337] flex items-center gap-1"
                     >
                       Học từ vựng & bài tập →
                     </Link>
@@ -347,13 +347,13 @@ export default function IeltsRoadmapDashboard({
               <div key={idx} className="bg-gray-50 rounded-2xl p-4 border border-gray-100 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-black text-indigo-600 text-base">{t.day}</span>
-                    <span className="text-xs font-bold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">
+                    <span className="font-black -[#C81E45] text-base">{t.day}</span>
+                    <span className="text-xs font-bold -[#FFE4E8] -[#C81E45] px-2.5 py-0.5 rounded-full">
                       {t.time} ({t.duration})
                     </span>
                   </div>
                   <div className="text-xs font-bold text-gray-800 mb-2">
-                    🎯 Kỹ năng chính: <span className="text-indigo-600">{t.skill}</span>
+                    🎯 Kỹ năng chính: <span className="-[#C81E45]">{t.skill}</span>
                   </div>
                   <div className="text-xs text-gray-600 whitespace-pre-line leading-relaxed bg-white p-3 rounded-xl border border-gray-100">
                     {t.content}
@@ -385,7 +385,7 @@ export default function IeltsRoadmapDashboard({
               <div key={idx} className="p-4 rounded-2xl border border-gray-100 bg-gray-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700">
+                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-md -[#FFE4E8] -[#C81E45]">
                       {m.phase}
                     </span>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -440,10 +440,10 @@ export default function IeltsRoadmapDashboard({
                     <td className="p-3 font-bold text-gray-900">{t.testName}</td>
                     <td className="p-3 text-gray-500">{t.timing}</td>
                     <td className="p-3 text-gray-500">{t.source}</td>
-                    <td className="p-3 text-center font-semibold text-indigo-600">{t.listening || "-"}</td>
-                    <td className="p-3 text-center font-semibold text-indigo-600">{t.reading || "-"}</td>
-                    <td className="p-3 text-center font-semibold text-purple-600">{t.writing || "-"}</td>
-                    <td className="p-3 text-center font-semibold text-purple-600">{t.speaking || "-"}</td>
+                    <td className="p-3 text-center font-semibold -[#C81E45]">{t.listening || "-"}</td>
+                    <td className="p-3 text-center font-semibold -[#C81E45]">{t.reading || "-"}</td>
+                    <td className="p-3 text-center font-semibold -[#C81E45]">{t.writing || "-"}</td>
+                    <td className="p-3 text-center font-semibold -[#C81E45]">{t.speaking || "-"}</td>
                     <td className="p-3 text-center font-black text-emerald-600 text-sm bg-emerald-50/50">
                       {t.overall || "-"}
                     </td>

@@ -692,7 +692,7 @@ export default function UploadPanel() {
         <button
           onClick={() => { setPasteMode(false); setResult(null); }}
           className={`flex-1 py-2 rounded-xl border text-sm font-medium transition-colors ${
-            !pasteMode ? "bg-indigo-600 text-white border-indigo-600" : "border-gray-300 text-gray-600 hover:border-indigo-400"
+            !pasteMode ? "bg-[#C81E45] text-white -[#C81E45]" : "border-gray-300 text-gray-600 -[#FBD5DC]"
           }`}
         >
           📁 Chọn file / Kéo thả
@@ -700,7 +700,7 @@ export default function UploadPanel() {
         <button
           onClick={() => { setPasteMode(true); setResult(null); }}
           className={`flex-1 py-2 rounded-xl border text-sm font-medium transition-colors ${
-            pasteMode ? "bg-indigo-600 text-white border-indigo-600" : "border-gray-300 text-gray-600 hover:border-indigo-400"
+            pasteMode ? "bg-[#C81E45] text-white -[#C81E45]" : "border-gray-300 text-gray-600 -[#FBD5DC]"
           }`}
         >
           📋 Dán JSON (mobile)
@@ -715,11 +715,11 @@ export default function UploadPanel() {
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
           className={`border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-colors ${
-            dragOver ? "border-indigo-500 bg-indigo-50" : "border-gray-300 hover:border-indigo-400"
+            dragOver ? "-[#C81E45] -[#FFF1F3]" : "border-gray-300 -[#FBD5DC]"
           }`}
         >
           <input ref={fileInputRef} type="file" accept=".json,application/json" className="sr-only" onChange={handleFileChange} />
-          <p className="text-gray-500">Kéo thả file JSON vào đây hoặc <span className="text-indigo-600 underline">chọn file</span></p>
+          <p className="text-gray-500">Kéo thả file JSON vào đây hoặc <span className="-[#C81E45] underline">chọn file</span></p>
           <p className="text-xs text-gray-400 mt-1">Hỗ trợ định dạng Giáo trình, Sổ tay, hoặc Export All</p>
         </div>
       )}
@@ -731,12 +731,12 @@ export default function UploadPanel() {
             value={pasteText}
             onChange={(e) => setPasteText(e.target.value)}
             placeholder="Dán nội dung JSON vào đây..."
-            className="w-full h-48 rounded-2xl border border-gray-300 p-4 text-sm font-mono text-gray-700 focus:outline-none focus:border-indigo-400 resize-none"
+            className="w-full h-48 rounded-2xl border border-gray-300 p-4 text-sm font-mono text-gray-700 focus:outline-none -[#FBD5DC] resize-none"
           />
           <button
             onClick={handleParsePaste}
             disabled={!pasteText.trim()}
-            className="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 disabled:opacity-40 transition-colors"
+            className="w-full py-3 rounded-xl bg-[#C81E45] text-white font-semibold text-sm -[#A61738] disabled:opacity-40 transition-colors"
           >
             Kiểm tra JSON
           </button>

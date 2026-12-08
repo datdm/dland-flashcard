@@ -204,11 +204,11 @@ export default function AddToNotebookModal({
           {/* Preview & Audio Box */}
           <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <div className="text-2xl font-extrabold text-indigo-950 leading-tight truncate">
+              <div className="text-2xl font-extrabold text-[#881337] leading-tight truncate">
                 {displayTitle}
               </div>
               {displaySub && (
-                <div className="text-xs font-bold text-indigo-600 mt-0.5 truncate">
+                <div className="text-xs font-bold -[#C81E45] mt-0.5 truncate">
                   {displaySub}
                 </div>
               )}
@@ -216,7 +216,7 @@ export default function AddToNotebookModal({
             <button
               type="button"
               onClick={handlePlayAudio}
-              className="w-9 h-9 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-600 flex items-center justify-center text-base transition-all shrink-0 cursor-pointer shadow-3xs"
+              className="w-9 h-9 rounded-xl -[#FFF1F3] -[#FFE4E8] border -[#FBD5DC] -[#C81E45] flex items-center justify-center text-base transition-all shrink-0 cursor-pointer shadow-3xs"
               title="Phát âm"
             >
               🔊
@@ -243,7 +243,7 @@ export default function AddToNotebookModal({
                   ? "Ví dụ: 你好"
                   : "Ví dụ: 日本語"
               }
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all"
             />
           </div>
 
@@ -268,7 +268,7 @@ export default function AddToNotebookModal({
                     ? "Ví dụ: nǐ hǎo"
                     : "Ví dụ: にほんご"
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all"
               />
             </div>
 
@@ -291,7 +291,7 @@ export default function AddToNotebookModal({
                     ? "Ví dụ: AN NINH HÀ TIỂU"
                     : "Ví dụ: NHẬT BẢN NGỮ"
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all"
               />
             </div>
           </div>
@@ -305,7 +305,7 @@ export default function AddToNotebookModal({
               value={wordMeaning}
               onChange={(e) => setWordMeaning(e.target.value)}
               placeholder="Nhập nghĩa tiếng Việt của từ..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all min-h-[60px] resize-y"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all min-h-[60px] resize-y"
             />
           </div>
 
@@ -318,7 +318,7 @@ export default function AddToNotebookModal({
               <select
                 value={selectedWordType}
                 onChange={(e) => setSelectedWordType(e.target.value as WordType)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 cursor-pointer transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] cursor-pointer transition-all"
               >
                 {WORD_TYPES.map((wt) => (
                   <option key={wt} value={wt}>
@@ -342,7 +342,7 @@ export default function AddToNotebookModal({
                     setIsCreatingNew(false);
                   }
                 }}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 cursor-pointer transition-all truncate"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] cursor-pointer transition-all truncate"
               >
                 {notebooks.map((nb) => (
                   <option key={nb.id} value={nb.id}>
@@ -358,7 +358,7 @@ export default function AddToNotebookModal({
           {(isCreatingNew || targetNotebookId === "NEW") && (
             <div className="flex flex-col gap-1 animate-fadeIn">
               <div className="flex items-center justify-between">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
+                <label className="text-[11px] font-bold uppercase tracking-wider -[#C81E45]">
                   Tên Sổ tay mới ({activeLanguage.name})
                 </label>
                 {notebooks.length > 0 && (
@@ -380,7 +380,7 @@ export default function AddToNotebookModal({
                 onChange={(e) => setNewNotebookName(e.target.value)}
                 placeholder="Ví dụ: Từ vựng đọc báo, Sổ tay N3..."
                 autoFocus
-                className="w-full px-3.5 py-2.5 rounded-xl border border-indigo-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border -[#FBD5DC] text-xs font-semibold text-slate-900 bg-white focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all"
               />
             </div>
           )}
@@ -400,7 +400,7 @@ export default function AddToNotebookModal({
             type="button"
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#C81E45] -[#A61738] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             {submitting ? "⏳ Đang lưu..." : "💾 Lưu vào Sổ tay"}
           </button>

@@ -12,9 +12,9 @@ export default function TermsOfServicePage() {
       {/* Header */}
       <div className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-100 shadow-xl">
         <div className="flex items-center gap-3 mb-4">
-          <span className="p-3 bg-indigo-50 border border-indigo-100 rounded-2xl text-2xl">📜</span>
+          <span className="p-3 -[#FFF1F3] border -[#FBD5DC] rounded-2xl text-2xl">📜</span>
           <div>
-            <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider">Văn bản Pháp lý</span>
+            <span className="text-xs font-bold -[#C81E45] uppercase tracking-wider">Văn bản Pháp lý</span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
               Điều Khoản Sử Dụng
             </h1>
@@ -31,7 +31,7 @@ export default function TermsOfServicePage() {
         
         {/* Section 1 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 border-indigo-600 pl-3">
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 -[#C81E45] pl-3">
             1. Chấp nhận điều khoản
           </h2>
           <p>
@@ -41,7 +41,7 @@ export default function TermsOfServicePage() {
 
         {/* Section 2 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 border-indigo-600 pl-3">
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 -[#C81E45] pl-3">
             2. Tài khoản & Bảo mật
           </h2>
           <p>
@@ -56,7 +56,7 @@ export default function TermsOfServicePage() {
 
         {/* Section 3 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 border-indigo-600 pl-3">
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 -[#C81E45] pl-3">
             3. Quyền sở hữu trí tuệ
           </h2>
           <p>
@@ -69,7 +69,7 @@ export default function TermsOfServicePage() {
 
         {/* Section 4 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 border-indigo-600 pl-3">
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 -[#C81E45] pl-3">
             4. Tuyên bố miễn trừ trách nhiệm đối với AI & Dịch tự động
           </h2>
           <p>
@@ -79,7 +79,7 @@ export default function TermsOfServicePage() {
 
         {/* Section 5 */}
         <section className="space-y-3 border-t border-gray-100 pt-6">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 border-indigo-600 pl-3">
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 -[#C81E45] pl-3">
             5. Thay đổi điều khoản
           </h2>
           <p>

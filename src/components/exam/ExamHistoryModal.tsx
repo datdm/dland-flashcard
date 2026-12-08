@@ -63,7 +63,7 @@ export default function ExamHistoryModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-gray-100 animate-in zoom-in-95 duration-200 overflow-hidden">
         {/* Modal Header */}
-        <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-indigo-50/50 via-white to-purple-50/50">
+        <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-[#FFF6F8] via-white to-[#FFE9EE]">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xl">📜</span>
@@ -114,7 +114,7 @@ export default function ExamHistoryModal({
                   onClose();
                   onRetakeExam(exam.id);
                 }}
-                className="w-full py-1.5 px-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-extrabold text-xs shadow-xs transition-all active:scale-95"
+                className="w-full py-1.5 px-2 bg-[#C81E45] -[#A61738] text-white rounded-lg font-extrabold text-xs shadow-xs transition-all active:scale-95"
               >
                 ✍️ Thi lại ngay
               </button>
@@ -135,7 +135,7 @@ export default function ExamHistoryModal({
                 onClick={() => setFilterLevel(lvl)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all shrink-0 ${
                   filterLevel === lvl
-                    ? "bg-indigo-600 text-white shadow-3xs"
+                    ? "bg-[#C81E45] text-white shadow-3xs"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                 }`}
               >
@@ -171,7 +171,7 @@ export default function ExamHistoryModal({
               return (
                 <div
                   key={item.id}
-                  className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200/80 shadow-2xs hover:border-indigo-200 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+                  className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200/80 shadow-2xs -[#FBD5DC] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
                 >
                   <div className="flex items-start gap-3">
                     <div
@@ -216,7 +216,7 @@ export default function ExamHistoryModal({
                     <Link
                       href={`/exam/result/${item.id}`}
                       onClick={onClose}
-                      className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs transition-colors flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl -[#FFF1F3] -[#FFE4E8] -[#C81E45] font-extrabold text-xs transition-colors flex items-center gap-1 cursor-pointer"
                     >
                       <span>👁️ Xem chi tiết</span>
                     </Link>

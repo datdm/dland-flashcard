@@ -10,7 +10,7 @@ export default function AboutPage() {
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white rounded-3xl p-8 sm:p-12 shadow-2xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-[#C81E45] via-[#B91C3F] to-[#A61738] text-white rounded-3xl p-8 sm:p-12 shadow-2xl relative overflow-hidden">
         <div className="relative z-10 max-w-2xl space-y-4">
           <span className="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-bold tracking-wide border border-white/30">
             💡 Về Dự Án Dland Language
@@ -18,7 +18,7 @@ export default function AboutPage() {
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
             Nền Tảng Học Ngoại Ngữ Đa Năng & Thông Minh
           </h1>
-          <p className="text-sm text-indigo-100 leading-relaxed">
+          <p className="text-sm text-[#FFE4E8] leading-relaxed">
             Sứ mệnh của chúng tôi là mang đến cho người học một công cụ học tiếng Nhật và các ngôn ngữ hiệu quả nhất, kết hợp giữa khoa học ghi nhớ SRS và công nghệ AI hiện đại.
           </p>
         </div>
@@ -28,7 +28,7 @@ export default function AboutPage() {
       <div className="space-y-8">
         {/* Value Proposition */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-xl space-y-4">
-          <h2 className="text-xl font-extrabold text-gray-900 border-l-4 border-indigo-600 pl-3">
+          <h2 className="text-xl font-extrabold text-gray-900 border-l-4 -[#C81E45] pl-3">
             🌟 Câu Chuyện & Tầm Nhìn
           </h2>
           <p className="text-sm text-gray-700 leading-relaxed">
@@ -42,7 +42,7 @@ export default function AboutPage() {
         {/* Feature Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-lg space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-2xl">
+            <div className="w-12 h-12 rounded-2xl -[#FFF1F3] border -[#FBD5DC] flex items-center justify-center text-2xl">
               🗂️
             </div>
             <h3 className="font-extrabold text-base text-gray-900">Flashcard Thuật Toán SRS</h3>
@@ -72,7 +72,7 @@ export default function AboutPage() {
           </div>
 
           <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-lg space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-center text-2xl">
+            <div className="w-12 h-12 rounded-2xl -[#FFF1F3] border -[#FBD5DC] flex items-center justify-center text-2xl">
               🤖
             </div>
             <h3 className="font-extrabold text-base text-gray-900">Trợ Lý AI & Shadowing</h3>
@@ -91,7 +91,7 @@ export default function AboutPage() {
           <div className="flex items-center justify-center gap-3 pt-2">
             <Link
               href="/curriculums"
-              className="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs tracking-wide shadow-lg shadow-indigo-500/30 transition-all active:scale-95"
+              className="px-6 py-3 rounded-2xl bg-[#C81E45] -[#A61738] text-white font-bold text-xs tracking-wide shadow-lg shadow-indigo-500/30 transition-all active:scale-95"
             >
               🚀 Khám phá Bài Học →
             </Link>

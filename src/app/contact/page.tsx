@@ -28,9 +28,9 @@ export default function ContactPage() {
       {/* Header */}
       <div className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-100 shadow-xl">
         <div className="flex items-center gap-3 mb-2">
-          <span className="p-3 bg-indigo-50 border border-indigo-100 rounded-2xl text-2xl">📬</span>
+          <span className="p-3 -[#FFF1F3] border -[#FBD5DC] rounded-2xl text-2xl">📬</span>
           <div>
-            <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider">Hỗ trợ 24/7</span>
+            <span className="text-xs font-bold -[#C81E45] uppercase tracking-wider">Hỗ trợ 24/7</span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
               Liên Hệ & Phản Hồi
             </h1>
@@ -45,7 +45,7 @@ export default function ContactPage() {
         {/* Left Info Column */}
         <div className="md:col-span-1 space-y-6">
           <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-xl space-y-4">
-            <h2 className="text-base font-extrabold text-gray-900 border-l-4 border-indigo-600 pl-3">
+            <h2 className="text-base font-extrabold text-gray-900 border-l-4 -[#C81E45] pl-3">
               Thông Tin Liên Hệ
             </h2>
 
@@ -54,7 +54,7 @@ export default function ContactPage() {
                 <span className="text-base">📧</span>
                 <div>
                   <strong className="block text-gray-900">Email Hỗ Trợ:</strong>
-                  <a href="mailto:dangminhdat.qnam@gmail.com" className="text-indigo-600 font-medium hover:underline">
+                  <a href="mailto:dangminhdat.qnam@gmail.com" className="-[#C81E45] font-medium hover:underline">
                     dangminhdat.qnam@gmail.com
                   </a>
                 </div>
@@ -79,11 +79,11 @@ export default function ContactPage() {
           </div>
 
           {/* Quick FAQ Box */}
-          <div className="bg-indigo-50/60 rounded-3xl p-6 border border-indigo-100 space-y-3">
-            <h3 className="text-xs font-extrabold text-indigo-950 uppercase tracking-wider">
+          <div className="-[#FFF1F3] rounded-3xl p-6 border -[#FBD5DC] space-y-3">
+            <h3 className="text-xs font-extrabold text-[#881337] uppercase tracking-wider">
               💡 Câu hỏi thường gặp
             </h3>
-            <div className="space-y-2 text-xs text-indigo-900">
+            <div className="space-y-2 text-xs text-[#881337]">
               <p><strong>Q: Làm sao để cài Chrome Extension?</strong></p>
               <p className="text-gray-600">Vào thư mục `chrome-extension`, bật Chế độ nhà phát triển trên Chrome và chọn `Load unpacked`.</p>
               
@@ -115,7 +115,7 @@ export default function ContactPage() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Ví dụ: Nguyễn Văn A"
-                    className="w-full px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 transition-all outline-none"
+                    className="w-full px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 focus:bg-white -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all outline-none"
                   />
                 </div>
 
@@ -127,7 +127,7 @@ export default function ContactPage() {
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="name@example.com"
-                    className="w-full px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 transition-all outline-none"
+                    className="w-full px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 focus:bg-white -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all outline-none"
                   />
                 </div>
               </div>
@@ -137,7 +137,7 @@ export default function ContactPage() {
                 <select
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                  className="w-full px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 transition-all outline-none font-medium"
+                  className="w-full px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 focus:bg-white -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all outline-none font-medium"
                 >
                   <option value="Góp ý & Hỗ trợ kỹ thuật">Góp ý & Hỗ trợ kỹ thuật</option>
                   <option value="Báo lỗi tính năng">Báo lỗi tính năng (Bug Report)</option>
@@ -154,14 +154,14 @@ export default function ContactPage() {
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Mô tả chi tiết thắc mắc hoặc câu hỏi của bạn..."
-                  className="w-full px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 transition-all outline-none resize-y"
+                  className="w-full px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 focus:bg-white -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all outline-none resize-y"
                 ></textarea>
               </div>
 
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-extrabold text-xs tracking-wide shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2 active:scale-98"
+                className="w-full py-3.5 rounded-2xl bg-[#C81E45] -[#A61738] disabled:opacity-50 text-white font-extrabold text-xs tracking-wide shadow-md shadow-[#FBD5DC]/50 transition-all flex items-center justify-center gap-2 active:scale-98"
               >
                 {status === "sending" ? "⏳ Đang gửi tin nhắn..." : "✉️ Gửi Tin Nhắn Ngay →"}
               </button>

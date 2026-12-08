@@ -22,7 +22,7 @@ export default function FlashCardLevelPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-64 gap-4 p-4">
         <p className="text-gray-500">Chưa có dữ liệu. Hãy upload từ vựng trước.</p>
-        <Link href="/upload" className="text-indigo-600 underline text-sm">
+        <Link href="/upload" className="-[#C81E45] underline text-sm">
           Đến trang Upload
         </Link>
       </div>
@@ -33,7 +33,7 @@ export default function FlashCardLevelPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-64 gap-4 p-4">
         <p className="text-gray-500">Không có từ vựng nào cho cấp độ {level.toUpperCase()}.</p>
-        <Link href="/" className="text-indigo-600 underline text-sm">
+        <Link href="/" className="-[#C81E45] underline text-sm">
           Về trang chủ
         </Link>
       </div>
@@ -43,7 +43,7 @@ export default function FlashCardLevelPage() {
   return (
     <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5">
       <div className="mb-4">
-        <Link href="/" className="text-sm text-indigo-600 hover:underline">
+        <Link href="/" className="text-sm -[#C81E45] hover:underline">
           ← Trang chủ
         </Link>
       </div>

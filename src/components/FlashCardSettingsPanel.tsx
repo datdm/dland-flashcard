@@ -52,7 +52,7 @@ export default function FlashCardSettingsPanel({
                 type="button"
                 onClick={() => onSave({ ...settings, hideSuperMasterN5: !settings.hideSuperMasterN5 })}
                 className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                  settings.hideSuperMasterN5 ? "bg-indigo-600" : "bg-gray-200"
+                  settings.hideSuperMasterN5 ? "bg-[#C81E45]" : "bg-gray-200"
                 }`}
               >
                 <span
@@ -66,7 +66,7 @@ export default function FlashCardSettingsPanel({
         </div>
         <button
           onClick={onClose}
-          className="mt-6 w-full bg-indigo-600 text-white py-2 rounded-xl font-semibold hover:bg-indigo-700 transition-colors"
+          className="mt-6 w-full bg-[#C81E45] text-white py-2 rounded-xl font-semibold -[#A61738] transition-colors"
         >
           Xong
         </button>

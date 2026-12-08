@@ -34,11 +34,11 @@ export default function GrammarCard({ grammar, progress, onToggleLearned, onTogg
       <div className="flex items-start justify-between gap-4 flex-wrap sm:flex-nowrap">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-base sm:text-lg font-extrabold text-indigo-700 font-mono tracking-wide">
+            <h3 className="text-base sm:text-lg font-extrabold -[#C81E45] font-mono tracking-wide">
               {grammar.structure}
             </h3>
             {grammar.level && (
-              <span className="px-2.5 py-0.5 text-xs font-bold rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-3xs">
+              <span className="px-2.5 py-0.5 text-xs font-bold rounded-lg -[#FFF1F3] -[#C81E45] border -[#FBD5DC] shadow-3xs">
                 {grammar.level}
               </span>
             )}
@@ -85,7 +85,7 @@ export default function GrammarCard({ grammar, progress, onToggleLearned, onTogg
           {onAddToCollection && (
             <button
               onClick={() => onAddToCollection(grammar)}
-              className="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shadow-3xs"
+              className="px-2.5 py-1.5 -[#FFF1F3] -[#FFE4E8] border -[#FBD5DC] -[#C81E45] rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shadow-3xs"
               title="Lưu vào bộ sưu tập cá nhân"
             >
               <span>➕</span>
@@ -96,7 +96,7 @@ export default function GrammarCard({ grammar, progress, onToggleLearned, onTogg
           {grammar.examples && grammar.examples.length > 0 && (
             <button
               onClick={() => setShowExamples(!showExamples)}
-              className="text-xs text-indigo-600 hover:text-indigo-800 font-bold px-3 py-1.5 bg-gray-50 hover:bg-indigo-50 border border-gray-200 hover:border-indigo-200 rounded-xl transition-all cursor-pointer"
+              className="text-xs -[#C81E45] hover:text-[#881337] font-bold px-3 py-1.5 bg-gray-50 -[#FFF1F3] border border-gray-200 -[#FBD5DC] rounded-xl transition-all cursor-pointer"
             >
               {showExamples ? "Ẩn ví dụ" : "Ví dụ"} ({grammar.examples.length})
             </button>
@@ -126,19 +126,19 @@ export default function GrammarCard({ grammar, progress, onToggleLearned, onTogg
             {grammar.examples.map((eg) => (
               <div
                 key={eg.id}
-                className="p-3 rounded-2xl bg-indigo-50/40 hover:bg-indigo-50/70 border border-indigo-100/60 transition-colors flex items-start justify-between gap-3"
+                className="p-3 rounded-2xl -[#FFF1F3] -[#FFF1F3] border -[#FBD5DC] transition-colors flex items-start justify-between gap-3"
               >
                 <div className="space-y-0.5 flex-1">
                   <p className="text-sm font-bold text-gray-900 leading-snug">{eg.sentence}</p>
                   {eg.romaji && (
                     <p className="text-[10px] text-gray-400 font-mono italic">{eg.romaji}</p>
                   )}
-                  <p className="text-xs text-indigo-700 font-medium">{eg.meaning}</p>
+                  <p className="text-xs -[#C81E45] font-medium">{eg.meaning}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => speakText(eg.sentence)}
-                  className="w-8 h-8 rounded-xl bg-white hover:bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm transition-colors border border-indigo-100 shrink-0 cursor-pointer shadow-3xs"
+                  className="w-8 h-8 rounded-xl bg-white -[#FFE4E8] -[#C81E45] flex items-center justify-center text-sm transition-colors border -[#FBD5DC] shrink-0 cursor-pointer shadow-3xs"
                   title="Nghe phát âm chuẩn"
                 >
                   🔊

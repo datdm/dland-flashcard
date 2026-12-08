@@ -659,7 +659,7 @@ export default function LessonExerciseSection({
       {/* Exercise Banner */}
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 text-white shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="px-3 py-1 bg-indigo-500/20 border border-indigo-400/30 rounded-full text-[10px] font-bold uppercase tracking-wider text-indigo-300">
+          <span className="px-3 py-1 bg-[#C81E45]/20 border -[#FBD5DC] rounded-full text-[10px] font-bold uppercase tracking-wider text-[#FFE4E8]">
             ✏️ BÀI TẬP BẮT BUỘC HOÀN THÀNH BÀI HỌC
           </span>
           <h2 className="text-xl font-black mt-2">Bài Tập Tổng Hợp Bài Học</h2>
@@ -698,7 +698,7 @@ export default function LessonExerciseSection({
           <div className="pt-2 flex justify-center gap-3">
             <button
               onClick={generateQuestions}
-              className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl shadow-md transition-all"
+              className="px-5 py-2.5 bg-[#C81E45] -[#A61738] text-white font-extrabold text-xs rounded-xl shadow-md transition-all"
             >
               🔄 Làm lại bài tập
             </button>
@@ -716,7 +716,7 @@ export default function LessonExerciseSection({
             <div key={q.id} className="bg-white rounded-3xl p-6 border border-gray-100 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                 <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase ${
-                  q.type === "vocab" ? "bg-indigo-50 text-indigo-700 border border-indigo-100" : "bg-purple-50 text-purple-700 border border-purple-100"
+                  q.type === "vocab" ? "-[#FFF1F3] -[#C81E45] border -[#FBD5DC]" : "-[#FFF1F3] -[#C81E45] border -[#FBD5DC]"
                 }`}>
                   Câu {idx + 1} • {q.title}
                 </span>
@@ -749,8 +749,8 @@ export default function LessonExerciseSection({
                       onClick={() => toggleTranslation(q.id)}
                       className={`px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-3xs border ${
                         showTranslation[q.id]
-                          ? "bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700"
-                          : "bg-white text-slate-700 border-slate-200 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200"
+                          ? "bg-[#C81E45] text-white -[#C81E45] -[#A61738]"
+                          : "bg-white text-slate-700 border-slate-200 -[#FFF1F3] -[#C81E45] -[#FBD5DC]"
                       }`}
                       title={`Bấm để chuyển đổi giữa ${langMeta.name} và Tiếng Việt`}
                     >
@@ -782,7 +782,7 @@ export default function LessonExerciseSection({
                           <button
                             type="button"
                             onClick={() => playSpeech(line.textJa)}
-                            className="text-xs text-slate-400 hover:text-indigo-600 p-1 rounded-lg hover:bg-white transition-colors cursor-pointer shrink-0"
+                            className="text-xs text-slate-400 -[#C81E45] p-1 rounded-lg hover:bg-white transition-colors cursor-pointer shrink-0"
                             title="Nghe phát âm câu này"
                           >
                             🔊
@@ -800,7 +800,7 @@ export default function LessonExerciseSection({
                   const isSelected = selectedOpt === optIdx;
                   const isCorrect = optIdx === q.correctIndex;
 
-                  let style = "bg-gray-50/60 border-gray-150 text-gray-800 hover:bg-indigo-50/40 hover:border-indigo-200 cursor-pointer";
+                  let style = "bg-gray-50/60 border-gray-150 text-gray-800 -[#FFF1F3] -[#FBD5DC] cursor-pointer";
 
                   if (submitted) {
                     if (isCorrect) {
@@ -811,7 +811,7 @@ export default function LessonExerciseSection({
                       style = "bg-gray-50 border-gray-100 text-gray-400 opacity-60";
                     }
                   } else if (isSelected) {
-                    style = "bg-indigo-50 border-indigo-500 text-indigo-950 font-bold ring-2 ring-indigo-200";
+                    style = "-[#FFF1F3] -[#C81E45] text-[#881337] font-bold ring-2 -[#FBD5DC]";
                   }
 
                   return (
@@ -837,7 +837,7 @@ export default function LessonExerciseSection({
               {/* Explanation on submit */}
               {submitted && (
                 <div className="pt-2 text-xs text-gray-600 bg-gray-50 p-3 rounded-2xl border border-gray-100">
-                  <span className="font-bold text-indigo-700">💡 Giải thích:</span> {q.explanation}
+                  <span className="font-bold -[#C81E45]">💡 Giải thích:</span> {q.explanation}
                 </div>
               )}
             </div>
@@ -849,13 +849,13 @@ export default function LessonExerciseSection({
       {!submitted && (
         <div className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <span className="text-xs text-gray-500 font-medium">
-            Đã trả lời <strong className="text-indigo-600 font-extrabold">{answeredCount} / {questions.length}</strong> câu
+            Đã trả lời <strong className="-[#C81E45] font-extrabold">{answeredCount} / {questions.length}</strong> câu
           </span>
 
           <button
             onClick={handleSubmit}
             disabled={!isAllAnswered}
-            className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black text-xs rounded-2xl shadow-md shadow-indigo-200 hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+            className="px-8 py-3 bg-gradient-to-r from-[#C81E45] to-[#A61738] text-white font-black text-xs rounded-2xl shadow-md shadow-[#FBD5DC]/50 hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
           >
             🚀 Nộp Bài Tập & Tính Điểm
           </button>

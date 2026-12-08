@@ -18,7 +18,7 @@ export default function UploadPage() {
           </p>
           <Link
             href="/"
-            className="inline-block mt-5 px-6 py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl hover:bg-indigo-700 transition-all shadow-md shadow-indigo-200"
+            className="inline-block mt-5 px-6 py-2.5 bg-[#C81E45] text-white font-bold text-xs rounded-xl -[#A61738] transition-all shadow-md shadow-[#FBD5DC]/50"
           >
             ← Quay về Trang Chủ
           </Link>
@@ -31,7 +31,7 @@ export default function UploadPage() {
     <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold text-gray-800">📤 Upload từ vựng</h1>
-        <Link href="/" className="text-sm text-indigo-600 hover:underline">← Trang chủ</Link>
+        <Link href="/" className="text-sm -[#C81E45] hover:underline">← Trang chủ</Link>
       </div>
 
       {/* Upload Panel */}
@@ -45,7 +45,7 @@ export default function UploadPage() {
 
         <div className="space-y-3">
           <details className="group">
-            <summary className="cursor-pointer font-medium text-gray-700 hover:text-indigo-600">
+            <summary className="cursor-pointer font-medium text-gray-700 -[#C81E45]">
               📚 Giáo trình (Curriculum)
             </summary>
             <pre className="mt-2 text-xs bg-gray-50 p-3 rounded-xl overflow-x-auto text-gray-700">{`{
@@ -68,7 +68,7 @@ export default function UploadPage() {
           </details>
 
           <details className="group">
-            <summary className="cursor-pointer font-medium text-gray-700 hover:text-indigo-600">
+            <summary className="cursor-pointer font-medium text-gray-700 -[#C81E45]">
               📓 Sổ tay đơn (Single Notebook)
             </summary>
             <pre className="mt-2 text-xs bg-gray-50 p-3 rounded-xl overflow-x-auto text-gray-700">{`{
@@ -88,7 +88,7 @@ export default function UploadPage() {
           </details>
 
           <details className="group">
-            <summary className="cursor-pointer font-medium text-gray-700 hover:text-indigo-600">
+            <summary className="cursor-pointer font-medium text-gray-700 -[#C81E45]">
               📚 Nhiều sổ tay (Multiple Notebooks)
             </summary>
             <pre className="mt-2 text-xs bg-gray-50 p-3 rounded-xl overflow-x-auto text-gray-700">{`{
@@ -118,7 +118,7 @@ export default function UploadPage() {
           </details>
 
           <details className="group">
-            <summary className="cursor-pointer font-medium text-gray-700 hover:text-indigo-600">
+            <summary className="cursor-pointer font-medium text-gray-700 -[#C81E45]">
               📖 Ngữ pháp (Grammar Collection)
             </summary>
             <pre className="mt-2 text-xs bg-gray-50 p-3 rounded-xl overflow-x-auto text-gray-700">{`{
@@ -148,7 +148,7 @@ export default function UploadPage() {
           </details>
 
           <details className="group">
-            <summary className="cursor-pointer font-medium text-gray-700 hover:text-indigo-600">
+            <summary className="cursor-pointer font-medium text-gray-700 -[#C81E45]">
               📚 Nhiều bộ ngữ pháp (Multiple Grammar Collections)
             </summary>
             <pre className="mt-2 text-xs bg-gray-50 p-3 rounded-xl overflow-x-auto text-gray-700">{`{

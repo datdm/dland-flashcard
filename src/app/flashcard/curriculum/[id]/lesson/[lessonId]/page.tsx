@@ -15,7 +15,7 @@ export default function LessonFlashcardPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-64 gap-4 p-4">
         <p className="text-gray-500">Không tìm thấy bài.</p>
-        <Link href="/curriculums" className="text-indigo-600 underline text-sm">
+        <Link href="/curriculums" className="-[#C81E45] underline text-sm">
           ← Giáo trình
         </Link>
       </div>
@@ -26,7 +26,7 @@ export default function LessonFlashcardPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-64 gap-4 p-4">
         <p className="text-gray-500">Chưa có từ vựng nào trong bài này.</p>
-        <Link href={`/curriculums/${id}/lesson/${lessonId}`} className="text-indigo-600 underline text-sm">
+        <Link href={`/curriculums/${id}/lesson/${lessonId}`} className="-[#C81E45] underline text-sm">
           ← {lesson.name}
         </Link>
       </div>
@@ -36,7 +36,7 @@ export default function LessonFlashcardPage() {
   return (
     <div className="w-full h-screen flex flex-col">
       <div className="p-4 border-b border-gray-200 bg-white">
-        <Link href={`/curriculums/${id}/lesson/${lessonId}`} className="text-sm text-indigo-600 hover:underline">
+        <Link href={`/curriculums/${id}/lesson/${lessonId}`} className="text-sm -[#C81E45] hover:underline">
           ← {lesson.name}
         </Link>
         <h1 className="text-lg font-bold text-gray-800 mt-2">Ôn tập {lesson.name}</h1>

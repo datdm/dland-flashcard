@@ -22,7 +22,7 @@ export default function LessonCard({ lesson, progress }: LessonCardProps) {
             <p className="text-sm text-gray-500 mt-0.5 line-clamp-2">{lesson.description}</p>
           )}
         </div>
-        <span className="text-xs bg-indigo-50 text-indigo-600 rounded-full px-2.5 py-1 whitespace-nowrap font-medium">
+        <span className="text-xs -[#FFF1F3] -[#C81E45] rounded-full px-2.5 py-1 whitespace-nowrap font-medium">
           {total} từ
         </span>
       </div>
@@ -47,13 +47,13 @@ export default function LessonCard({ lesson, progress }: LessonCardProps) {
       <div className="flex gap-2 mt-4">
         <Link
           href={`/lessons/${lesson.id}`}
-          className="flex-1 text-center py-2 rounded-xl border border-gray-300 text-sm text-gray-600 hover:border-indigo-400 hover:text-indigo-600 transition-colors"
+          className="flex-1 text-center py-2 rounded-xl border border-gray-300 text-sm text-gray-600 -[#FBD5DC] -[#C81E45] transition-colors"
         >
           Danh sách
         </Link>
         <Link
           href={`/flashcard/lesson/${lesson.id}`}
-          className="flex-1 text-center py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors"
+          className="flex-1 text-center py-2 rounded-xl bg-[#C81E45] text-white text-sm font-medium -[#A61738] transition-colors"
         >
           Flashcard
         </Link>

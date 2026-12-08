@@ -352,57 +352,46 @@ export default function TranslatePage() {
   };
 
   return (
-    <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-12">
-      {/* Breadcrumb Bar */}
-      <BreadcrumbNav items={[{ label: "Dịch Văn Bản AI", icon: "🌐" }]} />
+    <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 pb-12">
+      <BreadcrumbNav items={[{ label: "Dịch Văn Bản" }]} />
 
-      {/* Top Banner & Control Bar */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAECEF] flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC] flex items-center justify-center text-[#C81E45] text-sm font-bold shrink-0">
-            AI
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-bold text-[#111827] tracking-tight">
-                Dịch Văn Bản Song Ngữ
-              </h1>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
-                PRO
-              </span>
-            </div>
-            <p className="text-xs text-[#6B7280] mt-0.5">
-              Tự động dịch tức thì khi gõ, hỗ trợ phát âm chuẩn bản xứ và phân tích từ vựng chi tiết
-            </p>
-          </div>
+      {/* Page Title Row (Curriculum Editorial Style) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
+            Dịch văn bản song ngữ
+          </h1>
+          <p className="text-xs sm:text-[13px] text-[#6B7280] mt-0.5">
+            Tự động dịch tức thì khi gõ, hỗ trợ phát âm chuẩn bản xứ và phân tích từ vựng chi tiết.
+          </p>
         </div>
 
         {/* Feature Switches */}
-        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <label className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50/60 hover:bg-gray-100/80 cursor-pointer transition-colors text-xs font-bold text-gray-700 select-none">
+        <div className="flex items-center gap-2 flex-wrap shrink-0">
+          <label className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#EAECEF] bg-white hover:border-[#FBD5DC] cursor-pointer transition-colors text-xs font-semibold text-[#374151] select-none">
             <input
               type="checkbox"
               checked={autoTranslate}
               onChange={(e) => setAutoTranslate(e.target.checked)}
-              className="w-3.5 h-3.5 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+              className="w-3.5 h-3.5 rounded accent-[#C81E45] cursor-pointer"
             />
-            <span>⚡ Tự động dịch khi gõ</span>
+            <span>Tự động dịch</span>
           </label>
 
-          <label className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50/60 hover:bg-gray-100/80 cursor-pointer transition-colors text-xs font-bold text-gray-700 select-none">
+          <label className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#EAECEF] bg-white hover:border-[#FBD5DC] cursor-pointer transition-colors text-xs font-semibold text-[#374151] select-none">
             <input
               type="checkbox"
               checked={showBreakdown}
               onChange={(e) => setShowBreakdown(e.target.checked)}
-              className="w-3.5 h-3.5 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+              className="w-3.5 h-3.5 rounded accent-[#C81E45] cursor-pointer"
             />
-            <span>🔍 Phân tích từ vựng</span>
+            <span>Phân tích từ vựng</span>
           </label>
         </div>
       </div>
 
       {/* Main Translation Container */}
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden divide-y divide-gray-100">
+      <div className="bg-white rounded-2xl border border-[#EAECEF] overflow-hidden divide-y divide-[#EAECEF]">
         {/* Language Selector Header Bar */}
         <div className="bg-slate-50/80 p-2.5 sm:p-3.5 border-b border-gray-100">
           <div className="flex items-center justify-between gap-2 sm:gap-4 max-w-4xl mx-auto">
@@ -415,7 +404,7 @@ export default function TranslatePage() {
                 <select
                   value={sourceLang}
                   onChange={(e) => setSourceLang(e.target.value)}
-                  className="w-full bg-white border border-gray-200 hover:border-indigo-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-150 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-gray-800 transition-all cursor-pointer shadow-3xs outline-none appearance-none pr-8 truncate"
+                  className="w-full bg-white border border-gray-200 -[#FBD5DC] -[#C81E45] focus:ring-2 focus:ring-indigo-150 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-gray-800 transition-all cursor-pointer shadow-3xs outline-none appearance-none pr-8 truncate"
                 >
                   {ALL_LANGUAGES.map((l) => (
                     <option key={l.code} value={l.code}>
@@ -434,7 +423,7 @@ export default function TranslatePage() {
               <button
                 type="button"
                 onClick={swapLanguages}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white border border-gray-200 hover:border-indigo-400 hover:bg-indigo-50/70 text-gray-600 hover:text-indigo-600 flex items-center justify-center shadow-3xs transition-all cursor-pointer active:scale-95 text-base active:rotate-180 duration-200"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white border border-gray-200 -[#FBD5DC] -[#FFF1F3] text-gray-600 -[#C81E45] flex items-center justify-center shadow-3xs transition-all cursor-pointer active:scale-95 text-base active:rotate-180 duration-200"
                 title="Hoán đổi ngôn ngữ nguồn và đích"
               >
                 ⇄
@@ -450,7 +439,7 @@ export default function TranslatePage() {
                 <select
                   value={targetLang}
                   onChange={(e) => setTargetLang(e.target.value)}
-                  className="w-full bg-white border border-gray-200 hover:border-indigo-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-150 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-gray-800 transition-all cursor-pointer shadow-3xs outline-none appearance-none pr-8 truncate"
+                  className="w-full bg-white border border-gray-200 -[#FBD5DC] -[#C81E45] focus:ring-2 focus:ring-indigo-150 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-gray-800 transition-all cursor-pointer shadow-3xs outline-none appearance-none pr-8 truncate"
                 >
                   {ALL_LANGUAGES.filter((l) => l.code !== "auto").map((l) => (
                     <option key={l.code} value={l.code}>
@@ -481,8 +470,8 @@ export default function TranslatePage() {
                     : getLanguageName(sourceLang)}
                 </span>
                 {loading && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 animate-pulse">
-                    <span className="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold -[#C81E45] animate-pulse">
+                    <span className="w-2 h-2 rounded-full bg-[#C81E45] animate-ping"></span>
                     Đang dịch...
                   </span>
                 )}
@@ -543,7 +532,7 @@ export default function TranslatePage() {
                   type="button"
                   disabled={!sourceText.trim()}
                   onClick={() => playSpeech(sourceText, detectedSource || sourceLang)}
-                  className="p-2 rounded-xl border border-gray-200 bg-white hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-300 text-gray-600 text-sm transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer shadow-3xs"
+                  className="p-2 rounded-xl border border-gray-200 bg-white -[#FFF1F3] -[#C81E45] -[#FBD5DC] text-gray-600 text-sm transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer shadow-3xs"
                   title="Nghe phát âm bản gốc (TTS)"
                 >
                   🔊
@@ -558,7 +547,7 @@ export default function TranslatePage() {
                   type="button"
                   onClick={() => executeTranslate(sourceText, sourceLang, targetLang, showBreakdown)}
                   disabled={!sourceText.trim() || loading}
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl shadow-md transition-all disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2 bg-[#C81E45] -[#A61738] text-white font-extrabold text-xs rounded-xl shadow-md transition-all disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                 >
                   {loading ? "Đang dịch..." : "Dịch ngay"}
                 </button>
@@ -592,7 +581,7 @@ export default function TranslatePage() {
                         hiragana: romanization || "",
                       });
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 font-extrabold text-[11px] transition-colors cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg -[#FFF1F3] -[#FFE4E8] -[#C81E45] font-extrabold text-[11px] transition-colors cursor-pointer flex items-center gap-1"
                     title="Lưu bản dịch vào Sổ tay từ vựng"
                   >
                     ⭐ Lưu Sổ tay
@@ -605,8 +594,8 @@ export default function TranslatePage() {
             <div className="flex-1 flex flex-col justify-start">
               {loading && !translatedText ? (
                 <div className="h-44 flex flex-col items-center justify-center space-y-3 text-gray-400">
-                  <div className="w-7 h-7 border-3 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
-                  <p className="text-xs font-semibold text-indigo-500">Đang tạo bản dịch AI...</p>
+                  <div className="w-7 h-7 border-3 -[#FBD5DC] border-t-indigo-600 rounded-full animate-spin"></div>
+                  <p className="text-xs font-semibold -[#C81E45]">Đang tạo bản dịch AI...</p>
                 </div>
               ) : error ? (
                 <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-2">
@@ -637,7 +626,7 @@ export default function TranslatePage() {
                   type="button"
                   disabled={!translatedText}
                   onClick={() => playSpeech(translatedText, targetLang)}
-                  className="p-2 rounded-xl border border-gray-200 bg-white hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-300 text-gray-600 text-sm transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer shadow-3xs"
+                  className="p-2 rounded-xl border border-gray-200 bg-white -[#FFF1F3] -[#C81E45] -[#FBD5DC] text-gray-600 text-sm transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer shadow-3xs"
                   title="Nghe phát âm bản dịch (TTS)"
                 >
                   🔊
@@ -650,7 +639,7 @@ export default function TranslatePage() {
                   className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-3xs ${
                     copied
                       ? "bg-emerald-600 text-white border-emerald-600"
-                      : "bg-white text-gray-700 border-gray-200 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-300"
+                      : "bg-white text-gray-700 border-gray-200 -[#FFF1F3] -[#C81E45] -[#FBD5DC]"
                   }`}
                   title="Sao chép bản dịch vào bộ nhớ tạm"
                 >
@@ -664,7 +653,7 @@ export default function TranslatePage() {
                   type="button"
                   onClick={fetchWordBreakdown}
                   disabled={breakdownLoading}
-                  className="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 text-xs font-extrabold transition-all cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl -[#FFF1F3] -[#C81E45] -[#FFE4E8] border -[#FBD5DC] text-xs font-extrabold transition-all cursor-pointer"
                 >
                   {breakdownLoading ? "Đang phân tích..." : "🔍 Phân tích từ trong câu"}
                 </button>
@@ -696,7 +685,7 @@ export default function TranslatePage() {
             {words.map((item, idx) => (
               <div
                 key={idx}
-                className="p-3.5 rounded-2xl border border-gray-200/80 bg-slate-50/60 hover:bg-white hover:border-indigo-300 hover:shadow-md transition-all flex flex-col justify-between space-y-2 group"
+                className="p-3.5 rounded-2xl border border-gray-200/80 bg-slate-50/60 hover:bg-white -[#FBD5DC] hover:shadow-md transition-all flex flex-col justify-between space-y-2 group"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -705,7 +694,7 @@ export default function TranslatePage() {
                         {item.word}
                       </div>
                       {item.reading && (
-                        <div className="text-xs font-bold text-indigo-600 font-mono mt-0.5">
+                        <div className="text-xs font-bold -[#C81E45] font-mono mt-0.5">
                           {item.reading}
                         </div>
                       )}
@@ -739,7 +728,7 @@ export default function TranslatePage() {
                   <button
                     type="button"
                     onClick={() => playSpeech(item.word, detectedSource || sourceLang)}
-                    className="p-1.5 rounded-lg hover:bg-indigo-50 text-gray-500 hover:text-indigo-600 text-xs transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg -[#FFF1F3] text-gray-500 -[#C81E45] text-xs transition-colors cursor-pointer"
                     title="Nghe phát âm từ này"
                   >
                     🔊 Nghe
@@ -754,7 +743,7 @@ export default function TranslatePage() {
                         meaning: item.meaning,
                       });
                     }}
-                    className="px-2.5 py-1 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1 shadow-3xs"
+                    className="px-2.5 py-1 rounded-xl -[#FFF1F3] -[#FFE4E8] -[#C81E45] text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1 shadow-3xs"
                     title="Lưu từ này vào Sổ tay"
                   >
                     <span>➕</span>
@@ -782,7 +771,7 @@ export default function TranslatePage() {
                 setSourceLang("auto");
                 executeTranslate(sample, "auto", targetLang, showBreakdown);
               }}
-              className="px-3 py-1.5 bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50/50 rounded-xl text-xs font-medium text-slate-700 transition-all cursor-pointer shrink-0 truncate max-w-[280px]"
+              className="px-3 py-1.5 bg-white border border-slate-200 -[#FBD5DC] -[#C81E45] -[#FFF1F3] rounded-xl text-xs font-medium text-slate-700 transition-all cursor-pointer shrink-0 truncate max-w-[280px]"
             >
               {sample}
             </button>
@@ -822,7 +811,7 @@ export default function TranslatePage() {
                   setSourceLang(item.sourceLang);
                   setTargetLang(item.targetLang);
                 }}
-                className="p-3 rounded-2xl bg-gray-50/80 hover:bg-indigo-50/50 border border-gray-200/70 hover:border-indigo-300 transition-all cursor-pointer text-left space-y-1 group"
+                className="p-3 rounded-2xl bg-gray-50/80 -[#FFF1F3] border border-gray-200/70 -[#FBD5DC] transition-all cursor-pointer text-left space-y-1 group"
               >
                 <div className="flex items-center justify-between text-[10px] font-bold text-gray-400">
                   <span className="uppercase tracking-wider">
@@ -830,7 +819,7 @@ export default function TranslatePage() {
                   </span>
                   <span>{new Date(item.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                 </div>
-                <div className="text-xs font-bold text-gray-800 line-clamp-1 group-hover:text-indigo-600">
+                <div className="text-xs font-bold text-gray-800 line-clamp-1 -[#C81E45]">
                   {item.sourceText}
                 </div>
                 <div className="text-xs text-gray-500 line-clamp-1">

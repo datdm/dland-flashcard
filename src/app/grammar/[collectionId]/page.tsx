@@ -127,10 +127,10 @@ export default function CollectionDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-[#FFE9EE] p-6">
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-block">
-            <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+            <div className="w-8 h-8 border-4 -[#FBD5DC] border-t-indigo-600 rounded-full animate-spin"></div>
           </div>
           <p className="text-gray-600 font-medium mt-4">Đang tải...</p>
         </div>
@@ -140,10 +140,10 @@ export default function CollectionDetailPage() {
 
   if (!collection) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-[#FFE9EE] p-6">
         <div className="max-w-4xl mx-auto text-center">
           <p className="text-gray-600">Không tìm thấy bộ ngữ pháp</p>
-          <Link href="/grammar" className="text-indigo-600 hover:underline mt-4 inline-block">
+          <Link href="/grammar" className="-[#C81E45] hover:underline mt-4 inline-block">
             ← Quay lại
           </Link>
         </div>
@@ -152,7 +152,7 @@ export default function CollectionDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-3.5 sm:p-6 lg:p-8 pb-28">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-[#FFE9EE] p-3.5 sm:p-6 lg:p-8 pb-28">
       <div className="w-full space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between gap-4 mb-8">
@@ -170,7 +170,7 @@ export default function CollectionDetailPage() {
           </div>
           <Link
             href={`/grammar/practice/${collectionId}`}
-            className="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium whitespace-nowrap"
+            className="px-6 py-3 bg-[#C81E45] text-white rounded-lg -[#A61738] transition font-medium whitespace-nowrap"
           >
             🎯 Luyện tập
           </Link>
@@ -183,7 +183,7 @@ export default function CollectionDetailPage() {
               setEditingPointId(null);
               setShowAddPoint(true);
             }}
-            className="w-full mb-6 px-6 py-4 border-2 border-dashed border-indigo-300 rounded-2xl hover:border-indigo-500 hover:bg-indigo-50 transition text-indigo-600 font-medium flex items-center justify-center gap-2"
+            className="w-full mb-6 px-6 py-4 border-2 border-dashed -[#FBD5DC] rounded-2xl -[#C81E45] -[#FFF1F3] transition -[#C81E45] font-medium flex items-center justify-center gap-2"
           >
             <span className="text-2xl">+</span> Thêm điểm ngữ pháp
           </button>
@@ -204,7 +204,7 @@ export default function CollectionDetailPage() {
                     value={pointForm.structure}
                     onChange={(e) => setPointForm({ ...pointForm, structure: e.target.value })}
                     placeholder="Ví dụ: ～ている, ～はずだ"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 -[#C81E45]"
                   />
                 </div>
                 <div>
@@ -212,7 +212,7 @@ export default function CollectionDetailPage() {
                   <select
                     value={pointForm.level}
                     onChange={(e) => setPointForm({ ...pointForm, level: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 -[#C81E45]"
                   >
                     <option value="N5">N5</option>
                     <option value="N4">N4</option>
@@ -229,7 +229,7 @@ export default function CollectionDetailPage() {
                   value={pointForm.meaning}
                   onChange={(e) => setPointForm({ ...pointForm, meaning: e.target.value })}
                   placeholder="Ý nghĩa chính của cấu trúc"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 -[#C81E45]"
                 />
               </div>
               <div>
@@ -238,7 +238,7 @@ export default function CollectionDetailPage() {
                   value={pointForm.explanation}
                   onChange={(e) => setPointForm({ ...pointForm, explanation: e.target.value })}
                   placeholder="Giải thích chi tiết về cấu trúc này..."
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none h-20"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 -[#C81E45] resize-none h-20"
                 />
               </div>
               <div>
@@ -248,7 +248,7 @@ export default function CollectionDetailPage() {
                   value={pointForm.mnemonic}
                   onChange={(e) => setPointForm({ ...pointForm, mnemonic: e.target.value })}
                   placeholder="Cách ghi nhớ dễ dàng..."
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 -[#C81E45]"
                 />
               </div>
               <div>
@@ -257,14 +257,14 @@ export default function CollectionDetailPage() {
                   value={pointForm.notes}
                   onChange={(e) => setPointForm({ ...pointForm, notes: e.target.value })}
                   placeholder="Ghi chú thêm..."
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none h-16"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 -[#C81E45] resize-none h-16"
                 />
               </div>
               <div className="flex gap-3">
                 <button
                   onClick={handleSubmitPoint}
                   disabled={!pointForm.structure.trim() || !pointForm.meaning.trim()}
-                  className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 px-4 py-2 bg-[#C81E45] text-white rounded-lg -[#A61738] transition font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {editingPointId ? 'Lưu thay đổi' : 'Thêm'}
                 </button>
@@ -288,7 +288,7 @@ export default function CollectionDetailPage() {
                 setEditingPointId(null);
                 setShowAddPoint(true);
               }}
-              className="text-indigo-600 hover:underline font-medium"
+              className="-[#C81E45] hover:underline font-medium"
             >
               Thêm điểm ngữ pháp đầu tiên
             </button>
@@ -304,7 +304,7 @@ export default function CollectionDetailPage() {
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
                         <h3 className="text-2xl font-bold text-gray-900 font-serif">{point.structure}</h3>
-                        <span className="text-xs font-semibold px-2 py-1 bg-indigo-100 text-indigo-700 rounded">
+                        <span className="text-xs font-semibold px-2 py-1 -[#FFE4E8] -[#C81E45] rounded">
                           {point.level || 'N5'}
                         </span>
                       </div>
@@ -332,7 +332,7 @@ export default function CollectionDetailPage() {
 
                   {/* Examples */}
                   {point.examples && point.examples.length > 0 && (
-                    <div className="mb-4 pl-4 border-l-4 border-indigo-200">
+                    <div className="mb-4 pl-4 border-l-4 -[#FBD5DC]">
                       <p className="text-sm font-semibold text-gray-700 mb-2">Ví dụ:</p>
                       <div className="space-y-3">
                         {point.examples.map((example) => (
@@ -368,7 +368,7 @@ export default function CollectionDetailPage() {
                             value={exampleForm.sentence}
                             onChange={(e) => setExampleForm({ ...exampleForm, sentence: e.target.value })}
                             placeholder="Câu ví dụ tiếng Nhật"
-                            className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 -[#C81E45]"
                           />
                         </div>
                         <div>
@@ -378,7 +378,7 @@ export default function CollectionDetailPage() {
                             value={exampleForm.romaji}
                             onChange={(e) => setExampleForm({ ...exampleForm, romaji: e.target.value })}
                             placeholder="Cách đọc romaji (không bắt buộc)"
-                            className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 -[#C81E45]"
                           />
                         </div>
                         <div>
@@ -388,7 +388,7 @@ export default function CollectionDetailPage() {
                             value={exampleForm.meaning}
                             onChange={(e) => setExampleForm({ ...exampleForm, meaning: e.target.value })}
                             placeholder="Ý nghĩa tiếng Việt"
-                            className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 -[#C81E45]"
                           />
                         </div>
                         <div>
@@ -398,7 +398,7 @@ export default function CollectionDetailPage() {
                             value={exampleForm.breakdown}
                             onChange={(e) => setExampleForm({ ...exampleForm, breakdown: e.target.value })}
                             placeholder="Phân tích thành phần (không bắt buộc)"
-                            className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 -[#C81E45]"
                           />
                         </div>
                       </div>
@@ -406,7 +406,7 @@ export default function CollectionDetailPage() {
                         <button
                           onClick={() => handleAddExample(point.id)}
                           disabled={!exampleForm.sentence.trim() || !exampleForm.meaning.trim()}
-                          className="px-3 py-1 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700 transition disabled:opacity-50"
+                          className="px-3 py-1 bg-[#C81E45] text-white rounded text-sm -[#A61738] transition disabled:opacity-50"
                         >
                           Thêm
                         </button>
@@ -429,7 +429,7 @@ export default function CollectionDetailPage() {
                   ) : (
                     <button
                       onClick={() => setAddingExampleTo(point.id)}
-                      className="text-sm text-indigo-600 hover:underline mb-4 font-medium"
+                      className="text-sm -[#C81E45] hover:underline mb-4 font-medium"
                     >
                       + Thêm ví dụ
                     </button>

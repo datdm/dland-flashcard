@@ -50,14 +50,14 @@ export default function FullScreenLoading({
   return (
     <div className="fixed inset-0 z-[99999] bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-white transition-opacity duration-300 animate-in fade-in">
       {/* Glow Effect Background */}
-      <div className="absolute w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none animate-pulse" />
-      <div className="absolute w-72 h-72 bg-purple-600/20 rounded-full blur-2xl pointer-events-none animate-pulse delay-700" />
+      <div className="absolute w-96 h-96 bg-[#C81E45]/20 rounded-full blur-3xl pointer-events-none animate-pulse" />
+      <div className="absolute w-72 h-72 bg-[#C81E45]/20 rounded-full blur-2xl pointer-events-none animate-pulse delay-700" />
 
       <div className="relative z-10 flex flex-col items-center text-center max-w-md space-y-6">
         {/* Animated Rings & Icon */}
         <div className="relative flex items-center justify-center">
           <div className="w-24 h-24 rounded-full border-4 border-t-indigo-500 border-r-purple-500 border-b-cyan-400 border-l-transparent animate-spin" />
-          <div className="absolute w-16 h-16 rounded-full border-4 border-dashed border-indigo-400/40 animate-spin-slow" />
+          <div className="absolute w-16 h-16 rounded-full border-4 border-dashed -[#FBD5DC] animate-spin-slow" />
           <span className="absolute text-3xl animate-bounce">⚡</span>
         </div>
 
@@ -81,7 +81,7 @@ export default function FullScreenLoading({
           {onRetry && (
             <button
               onClick={onRetry}
-              className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg transition-all cursor-pointer border border-indigo-400/30"
+              className="px-5 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs rounded-xl shadow-lg transition-all cursor-pointer border -[#FBD5DC]"
             >
               🔄 Thử tải lại API
             </button>

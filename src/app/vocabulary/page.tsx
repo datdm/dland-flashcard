@@ -187,64 +187,37 @@ export default function VocabularyPage() {
   };
 
   return (
-    <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
-      {/* Breadcrumb Bar */}
-      <BreadcrumbNav items={[{ label: "Kho Từ Vựng", icon: "📖" }]} />
+    <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+      <BreadcrumbNav items={[{ label: "Kho Từ Vựng" }]} />
 
-      {/* Header Banner (Compact Minimalist - Light Theme matching background) */}
-      <div className={`rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-2xs border transition-all duration-300 bg-gradient-to-r ${
-        activeLanguage.code === "en"
-          ? "from-white via-blue-50/40 to-indigo-50/30 border-blue-100/80"
-          : activeLanguage.code === "de"
-          ? "from-white via-amber-50/40 to-orange-50/30 border-amber-100/80"
-          : activeLanguage.code === "ko"
-          ? "from-white via-rose-50/40 to-pink-50/30 border-rose-100/80"
-          : activeLanguage.code === "zh"
-          ? "from-white via-red-50/40 to-amber-50/30 border-red-100/80"
-          : "from-white via-teal-50/40 to-indigo-50/30 border-teal-100/80"
-      }`}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold tracking-wider uppercase shrink-0 border ${
-              activeLanguage.code === "en"
-                ? "bg-blue-50 text-blue-700 border-blue-200/80"
-                : activeLanguage.code === "de"
-                ? "bg-amber-50 text-amber-800 border-amber-200/80"
-                : activeLanguage.code === "ko"
-                ? "bg-rose-50 text-rose-700 border-rose-200/80"
-                : activeLanguage.code === "zh"
-                ? "bg-red-50 text-red-700 border-red-200/80"
-                : "bg-teal-50 text-teal-700 border-teal-200/80"
-            }`}>
-              {activeLanguage.name} ({activeLanguage.code.toUpperCase()})
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-sm sm:text-base font-bold text-gray-900 truncate">Kho Từ Vựng & Sổ Tay</h1>
-              <p className="text-[11px] text-gray-500 truncate hidden md:block">
-                {langCode === "en"
-                  ? "Quản lý từ vựng bài học IELTS 7.0 và các Sổ tay cá nhân"
-                  : langCode === "de"
-                  ? "Quản lý từ vựng bài học Goethe A1 và các Sổ tay cá nhân"
-                  : "Quản lý từ vựng bài học Minna no Nihongo, Soumatome và các Sổ tay cá nhân"}
-              </p>
-            </div>
-          </div>
+      {/* Page Title Row (Curriculum Editorial Style) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
+            Kho từ vựng {activeLanguage.name}
+          </h1>
+          <p className="text-xs sm:text-[13px] text-[#6B7280] mt-0.5">
+            {langCode === "en"
+              ? "Quản lý từ vựng bài học IELTS 7.0 và các sổ tay cá nhân của bạn."
+              : langCode === "de"
+              ? "Quản lý từ vựng bài học Goethe A1 và các sổ tay cá nhân của bạn."
+              : "Quản lý từ vựng bài học Minna no Nihongo, Soumatome và các sổ tay cá nhân."}
+          </p>
+        </div>
 
-          {/* Quick Action Links */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <Link
-              href="/notebooks"
-              className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg sm:rounded-xl text-xs transition-colors shadow-xs flex items-center gap-1"
-            >
-              <span>📓 Sổ tay</span>
-            </Link>
-            <Link
-              href="/search"
-              className="px-3 py-1.5 bg-white hover:bg-gray-50 text-gray-700 font-semibold rounded-lg sm:rounded-xl border border-gray-200 shadow-3xs text-xs transition-colors flex items-center gap-1"
-            >
-              <span>🔍 Tra từ mới</span>
-            </Link>
-          </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href="/notebooks"
+            className="px-3.5 py-1.5 bg-[#C81E45] hover:bg-[#A61738] text-white font-semibold rounded-full text-xs transition-colors"
+          >
+            Sổ tay cá nhân
+          </Link>
+          <Link
+            href="/search"
+            className="px-3.5 py-1.5 bg-white hover:bg-gray-50 text-[#374151] font-semibold rounded-full border border-[#EAECEF] text-xs transition-colors"
+          >
+            Tra từ mới
+          </Link>
         </div>
       </div>
 
@@ -256,7 +229,7 @@ export default function VocabularyPage() {
           <div className="flex justify-center gap-2.5">
             <Link
               href="/notebooks"
-              className="px-3.5 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700"
+              className="px-3.5 py-1.5 bg-[#C81E45] text-white rounded-xl text-xs font-bold -[#A61738]"
             >
               + Tạo Sổ tay mới
             </Link>
@@ -280,7 +253,7 @@ export default function VocabularyPage() {
                   setSelectedCurriculum(e.target.value);
                   if (e.target.value !== "all") setSelectedNotebook("all");
                 }}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:outline-none focus:border-indigo-500 shadow-3xs"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:outline-none -[#C81E45] shadow-3xs"
               >
                 <option value="all">
                   {langCode === "en"
@@ -304,7 +277,7 @@ export default function VocabularyPage() {
                   setSelectedNotebook(e.target.value);
                   if (e.target.value !== "all") setSelectedCurriculum("all");
                 }}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:outline-none focus:border-indigo-500 shadow-3xs"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:outline-none -[#C81E45] shadow-3xs"
               >
                 <option value="all">Tất cả sổ tay ({langNotebooks.length})</option>
                 {langNotebooks.map((nb) => (
@@ -330,7 +303,7 @@ export default function VocabularyPage() {
                     ? "Tìm kiếm từ vựng (vd: Hallo, Danke, Xin chào...)..."
                     : "Tìm kiếm từ vựng (vd: 日本語, にほん, tieng nhat...)..."
                 }
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-9 text-xs focus:outline-none focus:border-indigo-500 shadow-3xs"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-9 text-xs focus:outline-none -[#C81E45] shadow-3xs"
               />
               {searchQuery && (
                 <button
@@ -346,7 +319,7 @@ export default function VocabularyPage() {
               <button
                 onClick={() => setViewMode("card")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  viewMode === "card" ? "bg-indigo-600 text-white shadow-3xs" : "text-gray-500 hover:text-gray-700"
+                  viewMode === "card" ? "bg-[#C81E45] text-white shadow-3xs" : "text-gray-500 hover:text-gray-700"
                 }`}
                 title="Dạng Thẻ (Grid Card)"
               >
@@ -355,7 +328,7 @@ export default function VocabularyPage() {
               <button
                 onClick={() => setViewMode("list")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  viewMode === "list" ? "bg-indigo-600 text-white shadow-3xs" : "text-gray-500 hover:text-gray-700"
+                  viewMode === "list" ? "bg-[#C81E45] text-white shadow-3xs" : "text-gray-500 hover:text-gray-700"
                 }`}
                 title="Dạng Danh Sách (List)"
               >
@@ -438,7 +411,7 @@ export default function VocabularyPage() {
                         onClick={() => setCurrentPage(page)}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
                           currentPage === page
-                            ? "bg-indigo-600 text-white shadow-xs"
+                            ? "bg-[#C81E45] text-white shadow-xs"
                             : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
                         }`}
                       >
@@ -450,7 +423,7 @@ export default function VocabularyPage() {
                   <button
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage === totalPages}
-                    className="px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 disabled:opacity-50 text-xs font-bold shadow-xs"
+                    className="px-4 py-2 bg-[#C81E45] text-white rounded-xl -[#A61738] disabled:opacity-50 text-xs font-bold shadow-xs"
                   >
                     Trang sau →
                   </button>

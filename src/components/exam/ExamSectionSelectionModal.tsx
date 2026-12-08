@@ -125,7 +125,7 @@ export default function ExamSectionSelectionModal({
           <h2 className="text-base sm:text-lg font-black tracking-tight leading-snug text-white">
             {exam.data.meta.title}
           </h2>
-          <p className="text-xs text-indigo-200 mt-1">
+          <p className="text-xs text-[#FFE4E8] mt-1">
             Chọn các phần thi bạn muốn thực hiện trong đợt thi này:
           </p>
         </div>
@@ -140,7 +140,7 @@ export default function ExamSectionSelectionModal({
               <button
                 type="button"
                 onClick={selectAll}
-                className="text-xs text-indigo-600 hover:underline font-bold cursor-pointer"
+                className="text-xs -[#C81E45] hover:underline font-bold cursor-pointer"
               >
                 Chọn tất cả
               </button>
@@ -164,8 +164,8 @@ export default function ExamSectionSelectionModal({
                   onClick={() => toggleSection(sec.id)}
                   className={`p-3.5 rounded-2xl border transition-all flex items-center justify-between cursor-pointer select-none ${
                     isChecked
-                      ? "bg-indigo-50/90 border-indigo-500 ring-2 ring-indigo-500/20 shadow-xs"
-                      : "bg-white border-gray-200 hover:border-indigo-200 hover:bg-gray-50/50"
+                      ? "-[#FFF1F3] -[#C81E45] ring-2 -[#C81E45] shadow-xs"
+                      : "bg-white border-gray-200 -[#FBD5DC] hover:bg-gray-50/50"
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -173,7 +173,7 @@ export default function ExamSectionSelectionModal({
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => {}} // handled by parent onClick
-                      className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer shrink-0"
+                      className="w-4 h-4 rounded -[#C81E45] -[#C81E45] accent-[#C81E45] cursor-pointer shrink-0"
                     />
                     <span className="text-xl shrink-0">{sec.icon}</span>
                     <div className="min-w-0">
@@ -187,7 +187,7 @@ export default function ExamSectionSelectionModal({
                   </div>
 
                   <div className="text-right shrink-0 ml-2">
-                    <div className="text-xs font-bold text-indigo-600">
+                    <div className="text-xs font-bold -[#C81E45]">
                       {qCount} câu
                     </div>
                     <div className="text-[10px] text-gray-400 font-medium">
@@ -205,7 +205,7 @@ export default function ExamSectionSelectionModal({
               <div className="text-[10px] font-bold text-slate-400 uppercase">
                 Phần thi đã chọn
               </div>
-              <div className="font-black text-sm text-indigo-200 mt-0.5">
+              <div className="font-black text-sm text-[#FFE4E8] mt-0.5">
                 {selectedIds.length}/{majorSections.length} phần ({selectedQCount} câu hỏi)
               </div>
             </div>
@@ -236,7 +236,7 @@ export default function ExamSectionSelectionModal({
             disabled={selectedIds.length === 0}
             className={`px-5 py-2.5 rounded-2xl font-extrabold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer active:scale-98 ${
               selectedIds.length > 0
-                ? "bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-200"
+                ? "bg-[#C81E45] -[#A61738] text-white shadow-[#FBD5DC]/50"
                 : "bg-gray-200 text-gray-400 cursor-not-allowed"
             }`}
           >

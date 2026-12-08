@@ -28,8 +28,8 @@ export default function ShadowingSubtitleCard({
   const tokens: FuriganaToken[] = chunk.furiganaTokens || [{ surface: chunk.japanese }];
 
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-indigo-100 shadow-md relative overflow-hidden transition-all duration-300">
-      <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-indigo-50/80 to-transparent rounded-bl-full pointer-events-none" />
+    <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 -[#FBD5DC] shadow-md relative overflow-hidden transition-all duration-300">
+      <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-[#FFF6F8] to-transparent rounded-bl-full pointer-events-none" />
 
       <div className="text-center sm:text-left py-2">
         <div className="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-[2.6] tracking-wide text-gray-900 select-text flex flex-wrap items-end justify-center sm:justify-start gap-x-1.5 gap-y-3">
@@ -45,15 +45,15 @@ export default function ShadowingSubtitleCard({
                 onClick={() => onOpenMazii && onOpenMazii(token.surface)}
                 onMouseEnter={() => setHoveredWord(token.meaning || token.surface)}
                 onMouseLeave={() => setHoveredWord(null)}
-                className={`relative inline-flex flex-col items-center cursor-pointer transition-all duration-150 rounded-lg px-1 hover:bg-indigo-50 hover:text-indigo-700 active:scale-95 ${
-                  isHighlighted ? "text-indigo-600 font-black border-b-2 border-indigo-500 pb-0.5" : ""
+                className={`relative inline-flex flex-col items-center cursor-pointer transition-all duration-150 rounded-lg px-1 -[#FFF1F3] -[#C81E45] active:scale-95 ${
+                  isHighlighted ? "-[#C81E45] font-black border-b-2 -[#C81E45] pb-0.5" : ""
                 }`}
                 title={token.meaning ? `${token.surface}: ${token.meaning}` : "Bấm để tra từ điển"}
               >
                 {hasRuby ? (
                   <ruby className="ruby-text">
                     <span className="text-gray-900">{token.surface}</span>
-                    <rt className="text-xs sm:text-sm font-semibold text-indigo-500 select-none pb-0.5">
+                    <rt className="text-xs sm:text-sm font-semibold -[#C81E45] select-none pb-0.5">
                       {token.reading}
                     </rt>
                   </ruby>
@@ -67,7 +67,7 @@ export default function ShadowingSubtitleCard({
 
         {showTranslation && (
           <div className="mt-4 pt-3 border-t border-gray-100/90 text-sm sm:text-base text-gray-600 font-medium leading-relaxed italic select-text flex items-center justify-center sm:justify-start gap-2">
-            <span className="text-xs text-indigo-500 font-bold uppercase tracking-wider not-italic bg-indigo-50 px-2 py-0.5 rounded-md">
+            <span className="text-xs -[#C81E45] font-bold uppercase tracking-wider not-italic -[#FFF1F3] px-2 py-0.5 rounded-md">
               Dịch
             </span>
             <span>{chunk.vietnamese}</span>
@@ -82,7 +82,7 @@ export default function ShadowingSubtitleCard({
             {chunk.highlightPhrases.map((hp: { phrase: string; meaning?: string }, hIdx: number) => (
               <span
                 key={hIdx}
-                className="px-2.5 py-1 bg-indigo-50/80 border border-indigo-100 text-indigo-700 rounded-xl text-xs font-bold flex items-center gap-1 shadow-3xs"
+                className="px-2.5 py-1 -[#FFF1F3] border -[#FBD5DC] -[#C81E45] rounded-xl text-xs font-bold flex items-center gap-1 shadow-3xs"
               >
                 <span>✨ {hp.phrase}</span>
                 {hp.meaning && <span className="text-gray-500 font-normal">({hp.meaning})</span>}
@@ -93,11 +93,11 @@ export default function ShadowingSubtitleCard({
       </div>
 
       {(isRecording || speechScore !== null || speechTranscript) && (
-        <div className="mt-6 p-4 rounded-2xl bg-indigo-950 text-white shadow-inner flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in">
+        <div className="mt-6 p-4 rounded-2xl bg-[#881337] text-white shadow-inner flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-200">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#FFE4E8]">
                 {isRecording ? "Đang lắng nghe giọng nói của bạn..." : "Kết quả phát âm của bạn"}
               </span>
             </div>

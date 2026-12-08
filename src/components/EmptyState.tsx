@@ -25,7 +25,7 @@ export default function EmptyState({
       {actionLabel && onAction && (
         <button
           onClick={onAction}
-          className="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium"
+          className="px-6 py-3 bg-[#C81E45] text-white rounded-lg -[#A61738] transition font-medium"
         >
           {actionLabel}
         </button>

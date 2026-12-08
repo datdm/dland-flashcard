@@ -504,7 +504,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
                 onClick={() => setAiSubTab("shadowing")}
                 className={`px-4 py-2 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center gap-1.5 ${
                   aiSubTab === "shadowing"
-                    ? "bg-white text-indigo-700 shadow-2xs"
+                    ? "bg-white -[#C81E45] shadow-2xs"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
               >
@@ -515,7 +515,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
                 onClick={() => setAiSubTab("translation")}
                 className={`px-4 py-2 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center gap-1.5 ${
                   aiSubTab === "translation"
-                    ? "bg-white text-indigo-700 shadow-2xs"
+                    ? "bg-white -[#C81E45] shadow-2xs"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
               >
@@ -526,7 +526,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
                 onClick={() => setAiSubTab("reading")}
                 className={`px-4 py-2 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center gap-1.5 ${
                   aiSubTab === "reading"
-                    ? "bg-white text-indigo-700 shadow-2xs"
+                    ? "bg-white -[#C81E45] shadow-2xs"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
               >
@@ -538,7 +538,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             {aiSubTab === "shadowing" && (
               <div className="space-y-4">
                 {loadingActivities ? (
-                  <div className="text-center py-20 text-indigo-600 animate-pulse font-medium">
+                  <div className="text-center py-20 -[#C81E45] animate-pulse font-medium">
                     🤖 AI đang biên soạn các mẫu câu Shadowing cho bài học...
                   </div>
                 ) : activitiesError ? (
@@ -551,8 +551,8 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
                 ) : (
                   <div>
                     {/* Playback Controls */}
-                    <div className="bg-indigo-50/50 rounded-2xl p-4 mb-4 flex items-center justify-between border border-indigo-100 text-xs">
-                      <span className="font-bold text-indigo-800">Tốc độ phát âm:</span>
+                    <div className="-[#FFF1F3] rounded-2xl p-4 mb-4 flex items-center justify-between border -[#FBD5DC] text-xs">
+                      <span className="font-bold text-[#881337]">Tốc độ phát âm:</span>
                       <div className="flex gap-2">
                         {([0.6, 0.8, 1.0, 1.2] as const).map((rate) => (
                           <button
@@ -560,7 +560,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
                             onClick={() => setPlaybackRate(rate)}
                             className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                               playbackRate === rate
-                                ? "bg-indigo-600 text-white shadow-xs"
+                                ? "bg-[#C81E45] text-white shadow-xs"
                                 : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
                             }`}
                           >
@@ -598,7 +598,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
                             <div className="flex flex-col gap-2 shrink-0">
                               <button
                                 onClick={() => playSentence(item.japanese)}
-                                className="w-10 h-10 rounded-full bg-indigo-50 hover:bg-indigo-100 flex items-center justify-center text-lg text-indigo-600 transition-colors cursor-pointer"
+                                className="w-10 h-10 rounded-full -[#FFF1F3] -[#FFE4E8] flex items-center justify-center text-lg -[#C81E45] transition-colors cursor-pointer"
                                 title="Nghe phát âm"
                               >
                                 🔊
@@ -643,7 +643,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             {aiSubTab === "translation" && (
               <div className="space-y-4">
                 {loadingActivities ? (
-                  <div className="text-center py-20 text-indigo-600 animate-pulse font-medium">
+                  <div className="text-center py-20 -[#C81E45] animate-pulse font-medium">
                     🤖 AI đang chuẩn bị câu bài tập Luyện dịch cho bài học này...
                   </div>
                 ) : activitiesError ? (
@@ -665,7 +665,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
                             </span>
                             <button
                               onClick={() => playSentence(item.japanese)}
-                              className="text-xs text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1 cursor-pointer"
+                              className="text-xs -[#C81E45] hover:text-[#881337] font-semibold flex items-center gap-1 cursor-pointer"
                             >
                               🔊 Nghe phát âm
                             </button>
@@ -684,12 +684,12 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
                                 setTranslationInputs((prev) => ({ ...prev, [item.id || idx]: e.target.value }))
                               }
                               placeholder="Nhập nghĩa tiếng Việt cho câu này..."
-                              className="w-full rounded-xl border border-gray-200 p-3 text-xs focus:outline-none focus:border-indigo-500 shadow-3xs"
+                              className="w-full rounded-xl border border-gray-200 p-3 text-xs focus:outline-none -[#C81E45] shadow-3xs"
                             />
                           </div>
 
                           {item.hint && (
-                            <p className="text-[11px] text-indigo-600 bg-indigo-50/40 p-2.5 rounded-lg border border-indigo-100/50">
+                            <p className="text-[11px] -[#C81E45] -[#FFF1F3] p-2.5 rounded-lg border -[#FBD5DC]">
                               ℹ️ Gợi ý: {item.hint}
                             </p>
                           )}
@@ -699,7 +699,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
                               onClick={() =>
                                 setShowAnswers((prev) => ({ ...prev, [item.id || idx]: !prev[item.id || idx] }))
                               }
-                              className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 shadow-2xs transition-colors cursor-pointer"
+                              className="px-4 py-2 bg-[#C81E45] text-white rounded-xl text-xs font-bold -[#A61738] shadow-2xs transition-colors cursor-pointer"
                             >
                               {isShown ? "Ẩn đáp án" : "Xem đáp án chuẩn"}
                             </button>
@@ -730,7 +730,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             {aiSubTab === "reading" && (
               <div className="space-y-4">
                 {loadingActivities ? (
-                  <div className="text-center py-20 text-indigo-600 animate-pulse font-medium">
+                  <div className="text-center py-20 -[#C81E45] animate-pulse font-medium">
                     🤖 AI đang soạn thảo 2 đoạn văn đọc hiểu & câu hỏi tương tác...
                   </div>
                 ) : activitiesError ? (
@@ -748,27 +748,27 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
 
                       return (
                         <div key={item.id || idx} className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs space-y-4">
-                          <span className="px-2 py-0.5 bg-purple-100 text-purple-800 text-[10px] font-bold rounded-md">
+                          <span className="px-2 py-0.5 -[#FFE4E8] text-[#881337] text-[10px] font-bold rounded-md">
                             Đọc hiểu Bài {idx + 1}
                           </span>
 
                           {/* Reading passage box */}
-                          <div className="bg-indigo-50/40 p-5 rounded-2xl border border-indigo-100/50 leading-relaxed text-sm font-semibold text-gray-800 space-y-2">
+                          <div className="-[#FFF1F3] p-5 rounded-2xl border -[#FBD5DC] leading-relaxed text-sm font-semibold text-gray-800 space-y-2">
                             <div className="flex justify-between items-center flex-wrap gap-2 mb-1">
                               <div className="flex items-center gap-2">
-                                <span className="text-[10px] text-indigo-500 uppercase tracking-widest font-bold">Đoạn văn (Passage):</span>
-                                <span className="text-[10px] text-indigo-700 bg-indigo-100/80 px-2 py-0.5 rounded-full font-bold">
+                                <span className="text-[10px] -[#C81E45] uppercase tracking-widest font-bold">Đoạn văn (Passage):</span>
+                                <span className="text-[10px] -[#C81E45] -[#FFE4E8] px-2 py-0.5 rounded-full font-bold">
                                   💡 Chọn từ bất kỳ để tra Mazii
                                 </span>
                               </div>
                               <button
                                 onClick={() => playSentence(item.passage)}
-                                className="text-xs text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1 cursor-pointer"
+                                className="text-xs -[#C81E45] hover:text-[#881337] font-bold flex items-center gap-1 cursor-pointer"
                               >
                                 🔊 Đọc to
                               </button>
                             </div>
-                            <p className="whitespace-pre-line text-gray-900 leading-loose select-text hover:text-indigo-950 transition-colors">
+                            <p className="whitespace-pre-line text-gray-900 leading-loose select-text hover:text-[#881337] transition-colors">
                               {item.passage}
                             </p>
                           </div>
@@ -812,7 +812,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
                           {/* Answer Explanation */}
                           {isAnswered && (
                             <div className="mt-3 p-4 bg-gray-50 rounded-xl border border-gray-100 text-xs leading-relaxed space-y-1">
-                              <div className="font-extrabold text-indigo-700">💡 Giải thích đáp án:</div>
+                              <div className="font-extrabold -[#C81E45]">💡 Giải thích đáp án:</div>
                               <p className="text-gray-700">{item.explanation}</p>
                             </div>
                           )}

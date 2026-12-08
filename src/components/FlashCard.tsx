@@ -56,7 +56,7 @@ function FlashCardFace({ vocab, settings, langCode }: FlashCardFaceProps) {
       {mainWord && (
         <button
           onClick={(e) => speakText(e, mainWord)}
-          className="absolute top-4 right-4 w-9 h-9 rounded-xl bg-indigo-50/80 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition-colors text-base"
+          className="absolute top-4 right-4 w-9 h-9 rounded-xl -[#FFF1F3] -[#FFE4E8] -[#C81E45] flex items-center justify-center transition-colors text-base"
           title="Nghe phát âm"
         >
           🔊
@@ -76,9 +76,9 @@ function FlashCardFace({ vocab, settings, langCode }: FlashCardFaceProps) {
                 field === "kanji"
                   ? "text-4xl sm:text-5xl font-extrabold text-gray-900 tracking-tight"
                   : field === "hiragana"
-                  ? "text-2xl font-bold text-indigo-600 font-mono"
+                  ? "text-2xl font-bold -[#C81E45] font-mono"
                   : field === "onyomi"
-                  ? "text-lg font-semibold text-purple-600"
+                  ? "text-lg font-semibold -[#C81E45]"
                   : field === "meaning"
                   ? "text-2xl font-extrabold text-emerald-700"
                   : "text-base text-gray-500 italic"
@@ -131,22 +131,22 @@ export default function FlashCard({
           <FlashCardFace vocab={vocab} settings={frontSettings} langCode={langCode} />
           <div className="bg-gray-50/80 px-4 py-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400">
             <span>Mặt trước (Front)</span>
-            <span className="font-semibold text-indigo-600">Nhấn để lật thẻ ↻</span>
+            <span className="font-semibold -[#C81E45]">Nhấn để lật thẻ ↻</span>
           </div>
         </div>
 
         {/* Back Side */}
         <div
-          className="absolute inset-0 rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-50/90 to-purple-50/90 shadow-lg flex flex-col justify-between overflow-hidden"
+          className="absolute inset-0 rounded-3xl border -[#FBD5DC] bg-gradient-to-br from-[#FFF6F8] to-[#FFE9EE] shadow-lg flex flex-col justify-between overflow-hidden"
           style={{
             backfaceVisibility: "hidden",
             transform: "rotateY(180deg)",
           }}
         >
           <FlashCardFace vocab={vocab} settings={backSettings} langCode={langCode} />
-          <div className="bg-indigo-100/50 px-4 py-2 border-t border-indigo-100 flex items-center justify-between text-[11px] text-indigo-600">
+          <div className="-[#FFE4E8] px-4 py-2 border-t -[#FBD5DC] flex items-center justify-between text-[11px] -[#C81E45]">
             <span>Mặt sau (Back)</span>
-            <span className="font-semibold text-purple-600">Nhấn để lật thẻ ↺</span>
+            <span className="font-semibold -[#C81E45]">Nhấn để lật thẻ ↺</span>
           </div>
         </div>
       </div>

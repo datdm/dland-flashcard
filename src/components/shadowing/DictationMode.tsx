@@ -42,7 +42,7 @@ export default function DictationMode({
         </span>
         <button
           onClick={onPlayAudio}
-          className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+          className="px-4 py-2 -[#FFF1F3] -[#FFE4E8] -[#C81E45] font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
         >
           <span>🔊</span>
           <span>Nghe lại câu này</span>
@@ -75,7 +75,7 @@ export default function DictationMode({
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <button
             onClick={() => setShowHint((prev) => !prev)}
-            className="text-xs font-bold text-gray-500 hover:text-indigo-600 underline cursor-pointer"
+            className="text-xs font-bold text-gray-500 -[#C81E45] underline cursor-pointer"
           >
             {showHint ? "Ẩn gợi ý chữ cái đầu" : "💡 Xem gợi ý ký tự"}
           </button>

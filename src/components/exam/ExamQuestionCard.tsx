@@ -52,7 +52,7 @@ export default function ExamQuestionCard({
       id={`question-${question.id}`}
       className={`p-3.5 sm:p-4 rounded-2xl mb-3 border transition-all duration-300 scroll-mt-28 ${
         isFocused
-          ? "ring-2 ring-indigo-500 border-indigo-500 shadow-md bg-indigo-50/40"
+          ? "ring-2 -[#C81E45] -[#C81E45] shadow-md -[#FFF1F3]"
           : showResult
           ? isCorrect
             ? "bg-emerald-50/60 border-emerald-200 shadow-xs"
@@ -60,12 +60,12 @@ export default function ExamQuestionCard({
             ? "bg-rose-50/60 border-rose-200 shadow-xs"
             : "bg-gray-50 border-gray-200"
           : hasAnswered
-          ? "bg-indigo-50/40 border-indigo-200/80 shadow-xs"
+          ? "-[#FFF1F3] -[#FBD5DC] shadow-xs"
           : "bg-white border-gray-100 shadow-2xs hover:border-gray-200"
       }`}>
       {/* Optional standalone Mondai header if requested */}
       {showMondaiBadge && "mondai" in question && question.mondai && (
-        <div className="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100/80 px-3 py-1 rounded-xl mb-3 inline-block">
+        <div className="text-[11px] font-bold -[#C81E45] -[#FFF1F3] border -[#FBD5DC] px-3 py-1 rounded-xl mb-3 inline-block">
           {question.mondai}
         </div>
       )}
@@ -79,7 +79,7 @@ export default function ExamQuestionCard({
                 ? "bg-emerald-600 text-white"
                 : "bg-rose-600 text-white"
               : hasAnswered
-              ? "bg-indigo-600 text-white"
+              ? "bg-[#C81E45] text-white"
               : "bg-gray-100 text-gray-700 border border-gray-200"
           }`}
         >
@@ -97,7 +97,7 @@ export default function ExamQuestionCard({
                 .replace(
                   /\[([^\]]+)\]|【([^】]+)】/g,
                   (_match, p1, p2) =>
-                    `<span class="font-black text-indigo-700 underline decoration-2 decoration-indigo-500 underline-offset-4 px-0.5">${p1 || p2}</span>`
+                    `<span class="font-black -[#C81E45] underline decoration-2 decoration-indigo-500 underline-offset-4 px-0.5">${p1 || p2}</span>`
                 )
                 // Highlight star in Mondai 8
                 .replace(
@@ -151,7 +151,7 @@ export default function ExamQuestionCard({
           const isRightAnswer = showResult && question.answers.includes(idx);
           const isWrongSelection = showResult && isSelected && !isRightAnswer;
 
-          let optionStyle = "bg-gray-50/80 border-gray-200 text-gray-800 hover:bg-indigo-50/50 hover:border-indigo-200";
+          let optionStyle = "bg-gray-50/80 border-gray-200 text-gray-800 -[#FFF1F3] -[#FBD5DC]";
 
           if (showResult) {
             if (isRightAnswer) {
@@ -162,7 +162,7 @@ export default function ExamQuestionCard({
               optionStyle = "bg-gray-50 border-gray-200 text-gray-500 opacity-60";
             }
           } else if (isSelected) {
-            optionStyle = "bg-indigo-600 border-indigo-600 text-white font-bold shadow-sm ring-2 ring-indigo-200";
+            optionStyle = "bg-[#C81E45] -[#C81E45] text-white font-bold shadow-sm ring-2 -[#FBD5DC]";
           }
 
           return (

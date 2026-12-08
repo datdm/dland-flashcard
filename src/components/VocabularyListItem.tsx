@@ -61,7 +61,7 @@ export default function VocabularyListItem({
                   {vocab.kanji || vocab.hiragana}
                 </span>
                 {vocab.kanji && vocab.hiragana && (
-                  <span className="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-md font-mono">
+                  <span className="text-xs font-bold -[#C81E45] -[#FFF1F3] border -[#FBD5DC] px-2 py-0.5 rounded-md font-mono">
                     🗣️ {vocab.hiragana}
                   </span>
                 )}
@@ -78,7 +78,7 @@ export default function VocabularyListItem({
                 })()}
               </div>
               {vocab.onyomi && (
-                <p className="text-[11px] text-purple-600 font-medium mt-0.5">
+                <p className="text-[11px] -[#C81E45] font-medium mt-0.5">
                   {labels.onyomi}: {vocab.onyomi}
                 </p>
               )}
@@ -88,7 +88,7 @@ export default function VocabularyListItem({
               {mainWord && (
                 <button
                   onClick={() => speakText(mainWord)}
-                  className="w-7 h-7 rounded-lg bg-gray-50 hover:bg-indigo-50 text-gray-400 hover:text-indigo-600 flex items-center justify-center transition-colors text-xs"
+                  className="w-7 h-7 rounded-lg bg-gray-50 -[#FFF1F3] text-gray-400 -[#C81E45] flex items-center justify-center transition-colors text-xs"
                   title="Nghe phát âm"
                 >
                   🔊
@@ -135,7 +135,7 @@ export default function VocabularyListItem({
           {notebookInfo ? (
             <Link
               href={`/notebooks/${notebookInfo.id}`}
-              className="text-purple-600 font-semibold hover:underline flex items-center gap-1 truncate"
+              className="-[#C81E45] font-semibold hover:underline flex items-center gap-1 truncate"
             >
               <span>📓</span>
               <span className="truncate">{notebookInfo.name}</span>
@@ -149,7 +149,7 @@ export default function VocabularyListItem({
           {onAddToNotebook && (
             <button
               onClick={() => onAddToNotebook(vocab)}
-              className="text-indigo-600 font-semibold hover:text-indigo-800 transition-colors ml-auto"
+              className="-[#C81E45] font-semibold hover:text-[#881337] transition-colors ml-auto"
             >
               + Sổ tay
             </button>
@@ -177,13 +177,13 @@ export default function VocabularyListItem({
         {vocab.hiragana && vocab.kanji && (
           <div>
             <span className="text-[10px] text-gray-400 uppercase font-semibold">{labels.hiragana}</span>
-            <p className="text-sm font-semibold text-indigo-700 leading-none mt-0.5">{vocab.hiragana}</p>
+            <p className="text-sm font-semibold -[#C81E45] leading-none mt-0.5">{vocab.hiragana}</p>
           </div>
         )}
         {vocab.onyomi && (
           <div>
             <span className="text-[10px] text-gray-400 uppercase font-semibold">{labels.onyomi}</span>
-            <p className="text-xs font-semibold text-purple-600 leading-none mt-0.5">{vocab.onyomi}</p>
+            <p className="text-xs font-semibold -[#C81E45] leading-none mt-0.5">{vocab.onyomi}</p>
           </div>
         )}
         {vocab.meaning && (
@@ -211,7 +211,7 @@ export default function VocabularyListItem({
       {notebookInfo && (
         <Link
           href={`/notebooks/${notebookInfo.id}`}
-          className="hidden lg:flex items-center gap-1 text-xs text-purple-600 bg-purple-50 px-2.5 py-1 rounded-xl font-semibold hover:bg-purple-100 transition-colors"
+          className="hidden lg:flex items-center gap-1 text-xs -[#C81E45] -[#FFF1F3] px-2.5 py-1 rounded-xl font-semibold -[#FFE4E8] transition-colors"
         >
           <span>📓</span>
           <span className="max-w-[100px] truncate">{notebookInfo.name}</span>
@@ -223,7 +223,7 @@ export default function VocabularyListItem({
         {mainWord && (
           <button
             onClick={() => speakText(mainWord)}
-            className="w-9 h-9 rounded-xl bg-gray-50 hover:bg-indigo-50 text-gray-400 hover:text-indigo-600 flex items-center justify-center transition-colors text-base"
+            className="w-9 h-9 rounded-xl bg-gray-50 -[#FFF1F3] text-gray-400 -[#C81E45] flex items-center justify-center transition-colors text-base"
             title="Nghe đọc"
           >
             🔊
@@ -253,7 +253,7 @@ export default function VocabularyListItem({
         {onAddToNotebook && (
           <button
             onClick={() => onAddToNotebook(vocab)}
-            className="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-semibold transition-colors"
+            className="px-2.5 py-1.5 rounded-xl -[#FFF1F3] -[#FFE4E8] -[#C81E45] text-xs font-semibold transition-colors"
             title="Thêm vào sổ tay"
           >
             + Sổ tay
@@ -263,7 +263,7 @@ export default function VocabularyListItem({
         {onEdit && (
           <button
             onClick={() => onEdit(vocab)}
-            className="w-9 h-9 rounded-xl text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-xl text-[#E11D48] -[#C81E45] -[#FFF1F3] flex items-center justify-center transition-colors"
             title="Sửa"
           >
             ✎

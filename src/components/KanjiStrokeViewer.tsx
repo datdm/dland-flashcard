@@ -60,13 +60,13 @@ export default function KanjiStrokeViewer({ kanji, progress, onToggleLearned, on
     <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-3xl font-extrabold shadow-md shrink-0">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#C81E45] to-[#A61738] flex items-center justify-center text-white text-3xl font-extrabold shadow-md shrink-0">
             {kanji.kanji}
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xl font-bold text-gray-900">{kanji.hanViet}</span>
-              <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-indigo-100 text-indigo-700">
+              <span className="px-2 py-0.5 text-xs font-semibold rounded-md -[#FFE4E8] -[#C81E45]">
                 {kanji.level}
               </span>
             </div>
@@ -110,7 +110,7 @@ export default function KanjiStrokeViewer({ kanji, progress, onToggleLearned, on
             <button
               onClick={() => setActiveTab("info")}
               className={`px-3 py-1 rounded-lg transition-colors ${
-                activeTab === "info" ? "bg-white text-indigo-700 shadow-xs font-semibold" : "text-gray-500 hover:text-gray-700"
+                activeTab === "info" ? "bg-white -[#C81E45] shadow-xs font-semibold" : "text-gray-500 hover:text-gray-700"
               }`}
             >
               Đọc & Từ ghép
@@ -119,7 +119,7 @@ export default function KanjiStrokeViewer({ kanji, progress, onToggleLearned, on
               <button
                 onClick={() => setActiveTab("strokes")}
                 className={`px-3 py-1 rounded-lg transition-colors ${
-                  activeTab === "strokes" ? "bg-white text-indigo-700 shadow-xs font-semibold" : "text-gray-500 hover:text-gray-700"
+                  activeTab === "strokes" ? "bg-white -[#C81E45] shadow-xs font-semibold" : "text-gray-500 hover:text-gray-700"
                 }`}
               >
                 {fetchingStrokes ? "Đang tải nét..." : "Nét vẽ SVG"}
@@ -135,7 +135,7 @@ export default function KanjiStrokeViewer({ kanji, progress, onToggleLearned, on
             <h4 className="font-semibold text-gray-500 mb-1">Âm Đọc (Readings)</h4>
             <div className="space-y-1">
               <p>
-                <span className="text-purple-600 font-medium">Âm On (音読み):</span>{" "}
+                <span className="-[#C81E45] font-medium">Âm On (音読み):</span>{" "}
                 {kanji.onyomi.length > 0 ? kanji.onyomi.join(", ") : "-"}
               </p>
               <p>
@@ -152,7 +152,7 @@ export default function KanjiStrokeViewer({ kanji, progress, onToggleLearned, on
                 {kanji.compounds.map((c, idx) => (
                   <div key={idx} className="flex items-center gap-2">
                     <span className="font-bold text-gray-800">{c.kanji}</span>
-                    <span className="text-indigo-600 font-mono">({c.hiragana})</span>
+                    <span className="-[#C81E45] font-mono">({c.hiragana})</span>
                     <span className="text-gray-600">: {c.meaning}</span>
                   </div>
                 ))}
@@ -166,7 +166,7 @@ export default function KanjiStrokeViewer({ kanji, progress, onToggleLearned, on
         <div className="mt-4 pt-4 border-t border-gray-100">
           <h4 className="font-semibold text-gray-500 text-xs mb-2">Thứ tự các nét vẽ (Stroke Order)</h4>
           {fetchingStrokes ? (
-            <div className="text-xs text-indigo-600 animate-pulse py-2">
+            <div className="text-xs -[#C81E45] animate-pulse py-2">
               Đang tải nét vẽ động từ KanjiVG...
             </div>
           ) : (
@@ -175,7 +175,7 @@ export default function KanjiStrokeViewer({ kanji, progress, onToggleLearned, on
                 <div key={idx} className="flex flex-col items-center">
                   <svg
                     viewBox="0 0 100 100"
-                    className="w-14 h-14 border border-indigo-200 bg-indigo-50/50 rounded-xl p-1 shadow-2xs"
+                    className="w-14 h-14 border -[#FBD5DC] -[#FFF1F3] rounded-xl p-1 shadow-2xs"
                   >
                     {/* Grid background */}
                     <line x1="50" y1="0" x2="50" y2="100" stroke="#e5e7eb" strokeDasharray="3 3" />

@@ -32,7 +32,7 @@ export default function GrammarPointCard({
             <div className="flex items-center gap-2 mb-1">
               <h3 className="text-lg font-bold text-gray-900 font-serif">{point.structure}</h3>
               {point.level && (
-                <span className="text-xs font-semibold px-2 py-1 bg-indigo-100 text-indigo-700 rounded whitespace-nowrap">
+                <span className="text-xs font-semibold px-2 py-1 -[#FFE4E8] -[#C81E45] rounded whitespace-nowrap">
                   {point.level}
                 </span>
               )}
@@ -61,7 +61,7 @@ export default function GrammarPointCard({
           <div className="flex items-center gap-3 mb-2">
             <h3 className="text-2xl font-bold text-gray-900 font-serif">{point.structure}</h3>
             {point.level && (
-              <span className="text-xs font-semibold px-2 py-1 bg-indigo-100 text-indigo-700 rounded">
+              <span className="text-xs font-semibold px-2 py-1 -[#FFE4E8] -[#C81E45] rounded">
                 {point.level}
               </span>
             )}
@@ -90,7 +90,7 @@ export default function GrammarPointCard({
 
       {/* Examples */}
       {point.examples && point.examples.length > 0 && (
-        <div className="mb-4 pl-4 border-l-4 border-indigo-200">
+        <div className="mb-4 pl-4 border-l-4 -[#FBD5DC]">
           <p className="text-sm font-semibold text-gray-700 mb-2">Ví dụ:</p>
           <div className="space-y-2 text-sm">
             {point.examples.map((example) => (
@@ -134,7 +134,7 @@ export default function GrammarPointCard({
           {onEdit && (
             <button
               onClick={() => onEdit(point.id)}
-              className="px-3 py-2 bg-indigo-100 text-indigo-700 rounded-lg text-sm font-medium hover:bg-indigo-200 transition"
+              className="px-3 py-2 -[#FFE4E8] -[#C81E45] rounded-lg text-sm font-medium hover:bg-[#FBD5DC] transition"
             >
               ✏️ Sửa
             </button>

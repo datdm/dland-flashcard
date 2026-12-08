@@ -45,7 +45,7 @@ export default function CurriculumsPage() {
     <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-6">
       {/* Header */}
       <div className="mb-4">
-        <Link href="/" className="text-sm text-indigo-600 hover:underline">
+        <Link href="/" className="text-sm -[#C81E45] hover:underline">
           ← Trang chủ
         </Link>
       </div>
@@ -75,7 +75,7 @@ export default function CurriculumsPage() {
           )}
           <button
             onClick={() => setShowAddModal(true)}
-            className="text-sm bg-indigo-600 text-white rounded-xl px-3 py-1.5 font-semibold hover:bg-indigo-700 transition-colors"
+            className="text-sm bg-[#C81E45] text-white rounded-xl px-3 py-1.5 font-semibold -[#A61738] transition-colors"
           >
             + Thêm giáo trình
           </button>
@@ -90,7 +90,7 @@ export default function CurriculumsPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm kiếm giáo trình..."
-            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 pr-10 text-sm focus:outline-none focus:border-indigo-400"
+            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 pr-10 text-sm focus:outline-none -[#FBD5DC]"
           />
           {searchQuery && (
             <button
@@ -109,7 +109,7 @@ export default function CurriculumsPage() {
           <p className="text-gray-400">Chưa có giáo trình nào</p>
           <button
             onClick={() => setShowAddModal(true)}
-            className="text-indigo-600 underline text-sm font-semibold"
+            className="-[#C81E45] underline text-sm font-semibold"
           >
             Tạo giáo trình đầu tiên
           </button>
@@ -138,7 +138,7 @@ export default function CurriculumsPage() {
               onKeyDown={(e) => e.key === "Enter" && handleAdd()}
               placeholder="Tên giáo trình"
               autoFocus
-              className="w-full rounded-xl border border-gray-300 px-4 py-2 mb-4 focus:outline-none focus:border-indigo-400"
+              className="w-full rounded-xl border border-gray-300 px-4 py-2 mb-4 focus:outline-none -[#FBD5DC]"
             />
             <div className="flex gap-2 justify-end">
               <button
@@ -149,7 +149,7 @@ export default function CurriculumsPage() {
               </button>
               <button
                 onClick={handleAdd}
-                className="px-4 py-2 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors"
+                className="px-4 py-2 rounded-xl bg-[#C81E45] text-white font-medium -[#A61738] transition-colors"
               >
                 Thêm
               </button>
@@ -169,7 +169,7 @@ export default function CurriculumsPage() {
               onChange={(e) => setEditName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSaveEdit()}
               autoFocus
-              className="w-full rounded-xl border border-gray-300 px-4 py-2 mb-4 focus:outline-none focus:border-indigo-400"
+              className="w-full rounded-xl border border-gray-300 px-4 py-2 mb-4 focus:outline-none -[#FBD5DC]"
             />
             <div className="flex gap-2 justify-end">
               <button
@@ -180,7 +180,7 @@ export default function CurriculumsPage() {
               </button>
               <button
                 onClick={handleSaveEdit}
-                className="px-4 py-2 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors"
+                className="px-4 py-2 rounded-xl bg-[#C81E45] text-white font-medium -[#A61738] transition-colors"
               >
                 Lưu
               </button>

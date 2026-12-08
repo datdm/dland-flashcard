@@ -278,7 +278,7 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
             type="button"
             onClick={() => setActiveTab("scope")}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeTab === "scope" ? "bg-white text-indigo-900 shadow-3xs" : "text-gray-600 hover:text-gray-900"
+              activeTab === "scope" ? "bg-white text-[#881337] shadow-3xs" : "text-gray-600 hover:text-gray-900"
             }`}
           >
             🌐 Theo Ngôn Ngữ
@@ -287,7 +287,7 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
             type="button"
             onClick={() => setActiveTab("full_db")}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeTab === "full_db" ? "bg-indigo-600 text-white shadow-3xs" : "text-gray-600 hover:text-gray-900"
+              activeTab === "full_db" ? "bg-[#C81E45] text-white shadow-3xs" : "text-gray-600 hover:text-gray-900"
             }`}
           >
             📦 Toàn Bộ Database
@@ -312,8 +312,8 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
                     onClick={() => setSelectedScope(opt.id)}
                     className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
                       isSelected
-                        ? "border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-300 shadow-3xs"
-                        : "border-gray-200 bg-white hover:border-indigo-200 hover:bg-gray-50/50"
+                        ? "-[#C81E45] -[#FFF1F3] ring-2 -[#FBD5DC] shadow-3xs"
+                        : "border-gray-200 bg-white -[#FBD5DC] hover:bg-gray-50/50"
                     }`}
                   >
                     <div className="flex items-center gap-1.5 font-bold text-xs text-gray-900">
@@ -332,13 +332,13 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   onClick={handleExportScope}
-                  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold hover:opacity-95 transition-all shadow-md shadow-indigo-200 cursor-pointer"
+                  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#C81E45] to-[#A61738] text-white text-xs font-bold hover:opacity-95 transition-all shadow-md shadow-[#FBD5DC]/50 cursor-pointer"
                 >
                   <span>↓</span>
                   <span>Xuất Dữ Liệu: {activeOption.name}</span>
                 </button>
 
-                <label className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold cursor-pointer hover:border-indigo-500 hover:text-indigo-600 transition-all bg-white shadow-3xs">
+                <label className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold cursor-pointer -[#C81E45] -[#C81E45] transition-all bg-white shadow-3xs">
                   <span>↑</span>
                   <span>Nạp File Backup (Import)</span>
                   <input
@@ -357,7 +357,7 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
                   type="button"
                   onClick={() => setImportMode("merge")}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    importMode === "merge" ? "bg-indigo-600 text-white shadow-3xs" : "text-gray-600 hover:text-gray-900"
+                    importMode === "merge" ? "bg-[#C81E45] text-white shadow-3xs" : "text-gray-600 hover:text-gray-900"
                   }`}
                 >
                   Gộp dữ liệu
@@ -407,9 +407,9 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
       {/* TAB 2: FULL DATABASE BACKUP & SYNC */}
       {activeTab === "full_db" && (
         <div className="space-y-4 animate-in fade-in duration-150">
-          <div className="p-4 bg-indigo-50/60 border border-indigo-100 rounded-2xl text-xs text-indigo-900 leading-relaxed">
+          <div className="p-4 -[#FFF1F3] border -[#FBD5DC] rounded-2xl text-xs text-[#881337] leading-relaxed">
             <p className="font-bold mb-1">📦 Tính năng Sao lưu Toàn bộ Database (Full Database Dump):</p>
-            <p className="text-indigo-800">
+            <p className="text-[#881337]">
               Xuất hoặc nhập toàn bộ dữ liệu máy chủ PostgreSQL và LocalStorage gồm: toàn bộ sổ tay mọi ngôn ngữ, kho từ vựng, tiến độ lộ trình IELTS / JLPT / Goethe, lịch sử luyện tập, chuỗi streak và lịch sử sao lưu.
             </p>
           </div>
@@ -420,7 +420,7 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
                 type="button"
                 onClick={handleMigrateLocalStorage}
                 disabled={isProcessing}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-black shadow-md shadow-blue-200 transition-all cursor-pointer disabled:opacity-50"
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-[#A61738] hover:from-blue-700 hover:to-[#A61738] text-white text-xs font-black shadow-md shadow-blue-200 transition-all cursor-pointer disabled:opacity-50"
                 title="Quét và tải toàn bộ mọi dữ liệu trong LocalStorage lên máy chủ PostgreSQL"
               >
                 <span>🚀</span>
@@ -431,13 +431,13 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
                 type="button"
                 onClick={handleExportFullDatabase}
                 disabled={isProcessing}
-                className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-800 hover:to-purple-800 text-white text-xs font-extrabold shadow-md shadow-indigo-200 transition-all cursor-pointer disabled:opacity-50"
+                className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#C81E45] to-[#A61738] hover:from-indigo-800 hover:to-purple-800 text-white text-xs font-extrabold shadow-md shadow-[#FBD5DC]/50 transition-all cursor-pointer disabled:opacity-50"
               >
                 <span>📥</span>
                 <span>Xuất File Database (.json)</span>
               </button>
 
-              <label className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50 text-xs font-extrabold cursor-pointer transition-all shadow-3xs">
+              <label className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border -[#FBD5DC] bg-white -[#C81E45] -[#FFF1F3] text-xs font-extrabold cursor-pointer transition-all shadow-3xs">
                 <span>📤</span>
                 <span>Nạp Full Database</span>
                 <input

@@ -248,12 +248,12 @@ export default function YouTubeShadowingPlayer({ video, initialMode = "shadowing
         <div className="flex items-center gap-3">
           <Link
             href="/shadowing"
-            className="text-xs font-bold text-gray-500 hover:text-indigo-600 transition-colors flex items-center gap-1"
+            className="text-xs font-bold text-gray-500 -[#C81E45] transition-colors flex items-center gap-1"
           >
             <span>‹</span>
             <span>Quay lại</span>
           </Link>
-          <span className="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-extrabold border border-indigo-100">
+          <span className="px-3 py-1 -[#FFF1F3] -[#C81E45] rounded-full text-xs font-extrabold border -[#FBD5DC]">
             {video.level}
           </span>
         </div>
@@ -290,7 +290,7 @@ export default function YouTubeShadowingPlayer({ video, initialMode = "shadowing
           <button
             onClick={() => setIsLooping((prev) => !prev)}
             className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm transition-all cursor-pointer ${
-              isLooping ? "bg-indigo-600 text-white shadow-xs" : "bg-gray-100 hover:bg-gray-200 text-gray-700"
+              isLooping ? "bg-[#C81E45] text-white shadow-xs" : "bg-gray-100 hover:bg-gray-200 text-gray-700"
             }`}
             title={isLooping ? "Đang bật lặp lại câu (🔁)" : "Bật lặp lại câu"}
           >
@@ -322,7 +322,7 @@ export default function YouTubeShadowingPlayer({ video, initialMode = "shadowing
             onClick={() => setAutoPause((prev) => !prev)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               autoPause
-                ? "bg-indigo-50 border border-indigo-200 text-indigo-700"
+                ? "-[#FFF1F3] border -[#FBD5DC] -[#C81E45]"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
@@ -333,7 +333,7 @@ export default function YouTubeShadowingPlayer({ video, initialMode = "shadowing
             onClick={() => setShowTranslation((prev) => !prev)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
               showTranslation
-                ? "bg-indigo-50 border border-indigo-200 text-indigo-700"
+                ? "-[#FFF1F3] border -[#FBD5DC] -[#C81E45]"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
@@ -345,7 +345,7 @@ export default function YouTubeShadowingPlayer({ video, initialMode = "shadowing
             onClick={() => setShowFurigana((prev) => !prev)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
               showFurigana
-                ? "bg-indigo-50 border border-indigo-200 text-indigo-700"
+                ? "-[#FFF1F3] border -[#FBD5DC] -[#C81E45]"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
@@ -386,7 +386,7 @@ export default function YouTubeShadowingPlayer({ video, initialMode = "shadowing
                   className={`px-6 py-3.5 rounded-2xl font-black text-sm transition-all shadow-lg flex items-center gap-2 cursor-pointer active:scale-95 ${
                     isRecording
                       ? "bg-rose-600 text-white animate-pulse shadow-rose-200"
-                      : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-blue-200"
+                      : "bg-gradient-to-r from-blue-600 to-[#A61738] hover:from-blue-700 hover:to-[#A61738] text-white shadow-blue-200"
                   }`}
                 >
                   <span className="text-lg">{isRecording ? "🔴" : "🎙️"}</span>
@@ -430,7 +430,7 @@ export default function YouTubeShadowingPlayer({ video, initialMode = "shadowing
               onClick={() => seekToChunk(idx, true)}
               className={`p-3 rounded-2xl transition-colors cursor-pointer flex items-start justify-between gap-3 ${
                 idx === currentChunkIndex
-                  ? "bg-indigo-50/80 text-indigo-950 font-bold"
+                  ? "-[#FFF1F3] text-[#881337] font-bold"
                   : "hover:bg-gray-50 text-gray-700"
               }`}
             >

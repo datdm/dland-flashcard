@@ -62,60 +62,43 @@ export default function KaiwaRoadmapPage() {
   const percentCompleted = Math.round((completedCount / totalWeeks) * 100);
 
   return (
-    <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
-      {/* Breadcrumb Bar */}
-      <BreadcrumbNav items={[{ label: "Luyện Kaiwa", icon: "💬" }]} />
+    <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+      <BreadcrumbNav items={[{ label: "Luyện Kaiwa" }]} />
 
-      {/* Hero Header (Clean Editorial Style) */}
-      <div className="rounded-2xl bg-white px-4 py-3.5 sm:px-5 sm:py-4 border border-[#EAECEF]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold tracking-wider uppercase shrink-0 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
-              {activeLanguage.name} ({activeLanguage.code.toUpperCase()})
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-sm sm:text-base font-bold text-[#111827] tracking-tight truncate">
-                Lộ Trình Học Kaiwa 3 Tháng
-              </h1>
-              <p className="text-[11px] text-[#6B7280] truncate hidden sm:block">
-                Luyện phản xạ giao tiếp tự nhiên từ số 0 đến tự tin nói chuyện đời thường
-              </p>
-            </div>
-          </div>
+      {/* Page Title Row (Curriculum Editorial Style) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
+            Lộ trình học Kaiwa 3 tháng
+          </h1>
+          <p className="text-xs sm:text-[13px] text-[#6B7280] mt-0.5">
+            Luyện phản xạ giao tiếp tự nhiên từ số 0 đến tự tin trò chuyện đời thường.
+          </p>
+        </div>
 
-          {/* Progress Widget (Slim) */}
-          <div className="bg-[#F8F9FA] rounded-xl px-3.5 py-1.5 border border-[#EAECEF] shrink-0 flex items-center gap-2.5">
-            <div className="text-xs font-semibold text-[#4B5563] shrink-0">
-              Tiến trình: <span className="text-[#C81E45] font-bold">{completedCount}/{totalWeeks} Tuần</span> ({percentCompleted}%)
-            </div>
-            <div className="w-20 sm:w-28 bg-[#E5ECF6] rounded-full h-1.5 overflow-hidden">
-              <div 
-                className="bg-[#2563EB] h-1.5 rounded-full transition-all duration-500" 
-                style={{ width: `${percentCompleted}%` }}
-              ></div>
-            </div>
-          </div>
+        <div className="inline-flex items-center self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold shrink-0">
+          Tiến độ: {completedCount}/{totalWeeks} tuần ({percentCompleted}%)
         </div>
       </div>
 
-      {/* Month Selector Tabs */}
-      <div className="flex border-b border-gray-200 mb-6 overflow-x-auto no-scrollbar gap-2 pb-1">
+      {/* Month Underline Tabs */}
+      <div className="flex items-center gap-6 border-b border-[#EAECEF] px-1 overflow-x-auto no-scrollbar">
         {[1, 2, 3].map((month) => (
           <button
             key={month}
+            type="button"
             onClick={() => {
               setSelectedMonth(month);
-              // Auto select first week of that month
               const firstWeekOfMonth = KAIWA_ROADMAP.find((w) => w.month === month);
               if (firstWeekOfMonth) setSelectedWeek(firstWeekOfMonth);
             }}
-            className={`px-6 py-3 font-bold text-sm transition-all whitespace-nowrap border-b-2 -mb-[2px] ${
+            className={`pb-2.5 text-xs sm:text-[13px] transition-colors whitespace-nowrap border-b-2 -mb-[1px] cursor-pointer ${
               selectedMonth === month
-                ? "border-indigo-600 text-indigo-600 bg-indigo-50/50 rounded-t-xl"
-                : "border-transparent text-gray-500 hover:text-gray-800"
+                ? "border-[#C81E45] text-[#C81E45] font-bold"
+                : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
             }`}
           >
-            🌙 Tháng {month}: {month === 1 ? "Phản xạ nền tảng" : month === 2 ? "Hội thoại đời sống" : "Giao tiếp nâng cao"}
+            Tháng {month}: {month === 1 ? "Phản xạ nền tảng" : month === 2 ? "Hội thoại đời sống" : "Giao tiếp nâng cao"}
           </button>
         ))}
       </div>
@@ -134,7 +117,7 @@ export default function KaiwaRoadmapPage() {
                   onClick={() => setSelectedWeek(w)}
                   className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between group ${
                     isSelected
-                      ? "bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-100"
+                      ? "bg-[#C81E45] text-white -[#C81E45] shadow-md shadow-[#FBD5DC]/50"
                       : "bg-white hover:bg-gray-50 border-gray-100 text-gray-800"
                   }`}
                 >
@@ -148,17 +131,17 @@ export default function KaiwaRoadmapPage() {
                       className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-colors shrink-0 ${
                         isCompleted
                           ? isSelected
-                            ? "bg-white text-indigo-600 border-white"
+                            ? "bg-white -[#C81E45] border-white"
                             : "bg-emerald-500 text-white border-emerald-500"
                           : isSelected
                           ? "border-white/40 hover:border-white"
-                          : "border-gray-300 hover:border-indigo-500"
+                          : "border-gray-300 -[#C81E45]"
                       }`}
                     >
                       {isCompleted && <span className="text-[10px] font-bold">✓</span>}
                     </button>
                     <div>
-                      <p className={`text-[10px] font-bold tracking-wider uppercase ${isSelected ? "text-indigo-200" : "text-indigo-600"}`}>
+                      <p className={`text-[10px] font-bold tracking-wider uppercase ${isSelected ? "text-[#FFE4E8]" : "-[#C81E45]"}`}>
                         Tuần {w.week}
                       </p>
                       <h3 className={`font-bold text-sm ${isSelected ? "text-white" : "text-gray-900"} mt-0.5`}>
@@ -166,7 +149,7 @@ export default function KaiwaRoadmapPage() {
                       </h3>
                     </div>
                   </div>
-                  <span className={`text-xs ${isSelected ? "text-white/60" : "text-gray-300 group-hover:text-indigo-500"} transition-colors font-bold`}>
+                  <span className={`text-xs ${isSelected ? "text-white/60" : "text-gray-300 -[#C81E45]"} transition-colors font-bold`}>
                     →
                   </span>
                 </div>
@@ -183,7 +166,7 @@ export default function KaiwaRoadmapPage() {
             {/* Header info */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-100 pb-4 gap-4">
               <div>
-                <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">
+                <span className="text-xs font-bold -[#C81E45] -[#FFF1F3] px-2.5 py-1 rounded-lg">
                   Tuần {selectedWeek.week} / Tháng {selectedWeek.month}
                 </span>
                 <h2 className="text-xl font-extrabold text-gray-900 mt-2">{selectedWeek.title}</h2>
@@ -201,8 +184,8 @@ export default function KaiwaRoadmapPage() {
             </div>
 
             {/* Objective */}
-            <div className="p-4 bg-indigo-50/50 rounded-2xl border border-indigo-100/30">
-              <h3 className="text-xs font-bold text-indigo-800 uppercase tracking-wide">🎯 Mục tiêu tuần này</h3>
+            <div className="p-4 -[#FFF1F3] rounded-2xl border -[#FBD5DC]">
+              <h3 className="text-xs font-bold text-[#881337] uppercase tracking-wide">🎯 Mục tiêu tuần này</h3>
               <p className="text-sm text-gray-700 mt-1 leading-relaxed">{selectedWeek.objective}</p>
             </div>
 
@@ -211,7 +194,7 @@ export default function KaiwaRoadmapPage() {
               {/* Category 1: Grammar */}
               {selectedWeek.patterns.filter(p => p.category === "grammar").length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="text-sm font-extrabold text-gray-900 flex items-center gap-2 border-l-4 border-indigo-600 pl-2">
+                  <h3 className="text-sm font-extrabold text-gray-900 flex items-center gap-2 border-l-4 -[#C81E45] pl-2">
                     <span>📖</span> Ngữ Pháp N2 Giao Tiếp
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -219,8 +202,8 @@ export default function KaiwaRoadmapPage() {
                       <div key={idx} className="p-4 rounded-2xl bg-gray-50 border border-gray-100 flex flex-col justify-between space-y-3">
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <h4 className="font-extrabold text-base text-indigo-700 leading-tight">{pat.structure}</h4>
-                            <span className="px-2 py-0.5 text-[9px] bg-indigo-100 text-indigo-700 font-bold rounded-md shrink-0">
+                            <h4 className="font-extrabold text-base -[#C81E45] leading-tight">{pat.structure}</h4>
+                            <span className="px-2 py-0.5 text-[9px] -[#FFE4E8] -[#C81E45] font-bold rounded-md shrink-0">
                               N2
                             </span>
                           </div>
@@ -230,10 +213,10 @@ export default function KaiwaRoadmapPage() {
                           </p>
                         </div>
                         {pat.examples.map((ex, exIdx) => (
-                          <div key={exIdx} className="bg-indigo-50/20 p-2.5 rounded-xl border border-indigo-100/30 text-xs space-y-0.5 mt-auto">
+                          <div key={exIdx} className="-[#FFF1F3] p-2.5 rounded-xl border -[#FBD5DC] text-xs space-y-0.5 mt-auto">
                             <p className="font-bold text-gray-800">{ex.japanese}</p>
-                            <p className="text-indigo-600/90 font-medium text-[10px]">{ex.kana}</p>
-                            <p className="text-gray-500 mt-1 pt-1 border-t border-indigo-100/10">💡 {ex.vietnamese}</p>
+                            <p className="-[#C81E45]/90 font-medium text-[10px]">{ex.kana}</p>
+                            <p className="text-gray-500 mt-1 pt-1 border-t -[#FBD5DC]">💡 {ex.vietnamese}</p>
                           </div>
                         ))}
                       </div>
@@ -318,9 +301,9 @@ export default function KaiwaRoadmapPage() {
               </h3>
               <div className="flex flex-wrap gap-2">
                 {selectedWeek.vocabulary.map((voc, idx) => (
-                  <div key={idx} className="bg-white px-3 py-2 border border-gray-100 hover:border-indigo-300 hover:shadow-xs rounded-xl transition-all text-xs flex flex-col items-center min-w-[90px]">
+                  <div key={idx} className="bg-white px-3 py-2 border border-gray-100 -[#FBD5DC] hover:shadow-xs rounded-xl transition-all text-xs flex flex-col items-center min-w-[90px]">
                     <span className="font-bold text-gray-800">{voc.word}</span>
-                    <span className="text-indigo-600 text-[10px] mt-0.5">{voc.kana}</span>
+                    <span className="-[#C81E45] text-[10px] mt-0.5">{voc.kana}</span>
                     <span className="text-gray-500 text-[10px] mt-1 border-t border-gray-100 w-full text-center pt-1 truncate max-w-[120px]">
                       {voc.meaning}
                     </span>
@@ -343,10 +326,10 @@ export default function KaiwaRoadmapPage() {
                       <div className={`max-w-[85%] rounded-2xl p-3.5 shadow-xs text-xs space-y-1 ${
                         isA 
                           ? "bg-white text-gray-800 rounded-tl-none border border-gray-100" 
-                          : "bg-indigo-50 text-indigo-900 rounded-tr-none border border-indigo-100/50"
+                          : "-[#FFF1F3] text-[#881337] rounded-tr-none border -[#FBD5DC]"
                       }`}>
                         <p className="font-bold">{line.japanese}</p>
-                        <p className="text-indigo-600/80 text-[10px] font-medium">{line.kana}</p>
+                        <p className="-[#C81E45]/80 text-[10px] font-medium">{line.kana}</p>
                         <p className="text-gray-500 border-t border-gray-100/80 pt-1 mt-1">💡 {line.vietnamese}</p>
                       </div>
                     </div>
@@ -370,7 +353,7 @@ export default function KaiwaRoadmapPage() {
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 px-5 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-md shadow-indigo-100 transition-all hover:scale-[1.01]"
+                    className="flex items-center justify-center gap-2 px-5 py-3.5 bg-gradient-to-r from-[#C81E45] to-[#A61738] hover:opacity-95 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-md shadow-[#FBD5DC]/50 transition-all hover:scale-[1.01]"
                   >
                     <span>🗣️</span> Nhập vai luyện theo kịch bản mẫu
                   </Link>
@@ -381,7 +364,7 @@ export default function KaiwaRoadmapPage() {
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 px-5 py-3.5 bg-white border border-purple-200 hover:border-purple-300 text-purple-700 hover:bg-purple-50/30 font-extrabold text-xs sm:text-sm rounded-2xl transition-all hover:scale-[1.01]"
+                    className="flex items-center justify-center gap-2 px-5 py-3.5 bg-white border -[#FBD5DC] -[#FBD5DC] -[#C81E45] -[#FFF1F3] font-extrabold text-xs sm:text-sm rounded-2xl transition-all hover:scale-[1.01]"
                   >
                     <span>🤖</span> Thử thách đàm thoại tự do N2
                   </Link>

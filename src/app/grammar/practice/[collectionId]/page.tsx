@@ -81,10 +81,10 @@ export default function GrammarPracticePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-[#FFE9EE] flex items-center justify-center p-6">
         <div className="text-center">
           <div className="inline-block">
-            <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+            <div className="w-8 h-8 border-4 -[#FBD5DC] border-t-indigo-600 rounded-full animate-spin"></div>
           </div>
           <p className="text-gray-600 font-medium mt-4">Đang tải...</p>
         </div>
@@ -94,10 +94,10 @@ export default function GrammarPracticePage() {
 
   if (!collection) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-[#FFE9EE] p-6">
         <div className="max-w-4xl mx-auto text-center">
           <p className="text-gray-600">Không tìm thấy bộ ngữ pháp</p>
-          <Link href="/grammar" className="text-indigo-600 hover:underline mt-4 inline-block">
+          <Link href="/grammar" className="-[#C81E45] hover:underline mt-4 inline-block">
             ← Quay lại
           </Link>
         </div>
@@ -106,14 +106,14 @@ export default function GrammarPracticePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-[#FFE9EE] flex flex-col">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 p-4 md:p-6">
         <div className="w-full flex items-center justify-between gap-4">
           <div className="flex-1">
             <Link
               href={`/grammar/${collectionId}`}
-              className="text-indigo-600 hover:text-indigo-700 font-medium flex items-center gap-2 mb-2"
+              className="-[#C81E45] -[#C81E45] font-medium flex items-center gap-2 mb-2"
             >
               ← {collection.name}
             </Link>
@@ -134,7 +134,7 @@ export default function GrammarPracticePage() {
               <p className="text-2xl text-gray-600 mb-4">Không có điểm ngữ pháp để hiển thị</p>
               <button
                 onClick={() => setFilter('all')}
-                className="text-indigo-600 hover:underline font-medium"
+                className="-[#C81E45] hover:underline font-medium"
               >
                 Xem tất cả
               </button>
@@ -166,7 +166,7 @@ export default function GrammarPracticePage() {
               <div className="flex-1">
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
-                    className="bg-indigo-600 h-2 rounded-full transition-all"
+                    className="bg-[#C81E45] h-2 rounded-full transition-all"
                     style={{
                       width: `${((currentIndex + 1) / displayPoints.length) * 100}%`,
                     }}
@@ -185,7 +185,7 @@ export default function GrammarPracticePage() {
               onClick={() => setFilter('all')}
               className={`px-4 py-2 rounded-lg font-medium transition ${
                 filter === 'all'
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-[#C81E45] text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
@@ -225,7 +225,7 @@ export default function GrammarPracticePage() {
               onClick={() => setIsShuffled(!isShuffled)}
               className={`px-4 py-2 rounded-lg font-medium transition ${
                 isShuffled
-                  ? 'bg-purple-600 text-white'
+                  ? 'bg-[#C81E45] text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >

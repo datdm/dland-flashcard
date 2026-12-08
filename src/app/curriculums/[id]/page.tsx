@@ -23,7 +23,7 @@ export default function CurriculumDetailPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-64 gap-4 p-4">
         <p className="text-gray-500">Không tìm thấy giáo trình.</p>
-        <Link href="/curriculums" className="text-indigo-600 underline text-sm">
+        <Link href="/curriculums" className="-[#C81E45] underline text-sm">
           ← Giáo trình
         </Link>
       </div>
@@ -58,13 +58,13 @@ export default function CurriculumDetailPage() {
     <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <Link href="/curriculums" className="text-sm text-indigo-600 hover:underline">
+        <Link href="/curriculums" className="text-sm -[#C81E45] hover:underline">
           ← Giáo trình
         </Link>
         {curriculum.lessons.length > 0 && (
           <Link
             href={`/flashcard/curriculum/${id}`}
-            className="bg-indigo-600 text-white px-4 py-1.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition-colors"
+            className="bg-[#C81E45] text-white px-4 py-1.5 rounded-xl text-sm font-semibold -[#A61738] transition-colors"
           >
             Flashcard →
           </Link>
@@ -76,7 +76,7 @@ export default function CurriculumDetailPage() {
         <div />
         <button
           onClick={() => setShowAddModal(true)}
-          className="text-sm bg-indigo-600 text-white rounded-xl px-3 py-1.5 font-semibold hover:bg-indigo-700 transition-colors"
+          className="text-sm bg-[#C81E45] text-white rounded-xl px-3 py-1.5 font-semibold -[#A61738] transition-colors"
         >
           + Thêm bài
         </button>
@@ -90,7 +90,7 @@ export default function CurriculumDetailPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm kiếm bài..."
-            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 pr-10 text-sm focus:outline-none focus:border-indigo-400"
+            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 pr-10 text-sm focus:outline-none -[#FBD5DC]"
           />
           {searchQuery && (
             <button
@@ -109,7 +109,7 @@ export default function CurriculumDetailPage() {
           <p className="text-gray-400">Chưa có bài nào</p>
           <button
             onClick={() => setShowAddModal(true)}
-            className="text-indigo-600 underline text-sm font-semibold"
+            className="-[#C81E45] underline text-sm font-semibold"
           >
             Tạo bài đầu tiên
           </button>
@@ -147,7 +147,7 @@ export default function CurriculumDetailPage() {
               value={lessonName}
               onChange={(e) => setLessonName(e.target.value)}
               placeholder="Tên bài"
-              className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm mb-4 focus:outline-none focus:border-indigo-400"
+              className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm mb-4 focus:outline-none -[#FBD5DC]"
               onKeyDown={(e) => e.key === "Enter" && handleAddLesson()}
             />
             <div className="flex gap-2">
@@ -162,7 +162,7 @@ export default function CurriculumDetailPage() {
               </button>
               <button
                 onClick={handleAddLesson}
-                className="flex-1 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors"
+                className="flex-1 rounded-xl bg-[#C81E45] px-4 py-2 text-sm font-semibold text-white -[#A61738] transition-colors"
               >
                 Thêm
               </button>
@@ -181,7 +181,7 @@ export default function CurriculumDetailPage() {
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
               placeholder="Tên bài"
-              className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm mb-4 focus:outline-none focus:border-indigo-400"
+              className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm mb-4 focus:outline-none -[#FBD5DC]"
               onKeyDown={(e) => e.key === "Enter" && handleSaveEdit()}
             />
             <div className="flex gap-2">
@@ -193,7 +193,7 @@ export default function CurriculumDetailPage() {
               </button>
               <button
                 onClick={handleSaveEdit}
-                className="flex-1 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors"
+                className="flex-1 rounded-xl bg-[#C81E45] px-4 py-2 text-sm font-semibold text-white -[#A61738] transition-colors"
               >
                 Lưu
               </button>

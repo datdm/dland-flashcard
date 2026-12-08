@@ -100,7 +100,7 @@ export default function PasswordChangeDialog({ isOpen, onClose }: PasswordChange
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="••••••"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 -[#C81E45]"
               disabled={loading}
             />
           </div>
@@ -114,7 +114,7 @@ export default function PasswordChangeDialog({ isOpen, onClose }: PasswordChange
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="••••••"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 -[#C81E45]"
               disabled={loading}
             />
           </div>
@@ -128,7 +128,7 @@ export default function PasswordChangeDialog({ isOpen, onClose }: PasswordChange
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 -[#C81E45]"
               disabled={loading}
             />
           </div>
@@ -137,7 +137,7 @@ export default function PasswordChangeDialog({ isOpen, onClose }: PasswordChange
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium disabled:opacity-50"
+              className="flex-1 px-4 py-2 bg-[#C81E45] text-white rounded-lg -[#A61738] transition font-medium disabled:opacity-50"
             >
               {loading ? '⏳ Đang xử lý...' : '✅ Đổi mật khẩu'}
             </button>

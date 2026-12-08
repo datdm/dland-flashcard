@@ -43,7 +43,7 @@ export default function FlashCardLessonPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-64 text-indigo-600 font-medium">
+      <div className="flex items-center justify-center min-h-64 -[#C81E45] font-medium">
         Đang tải bài học...
       </div>
     );
@@ -54,10 +54,10 @@ export default function FlashCardLessonPage() {
       <div className="flex flex-col items-center justify-center min-h-64 gap-4">
         <p className="text-gray-500">Không tìm thấy bài học hoặc chưa có dữ liệu.</p>
         <div className="flex gap-4">
-          <Link href="/upload" className="text-indigo-600 underline text-sm">
+          <Link href="/upload" className="-[#C81E45] underline text-sm">
             Đến trang Upload
           </Link>
-          <Link href="/curriculum" className="text-indigo-600 underline text-sm">
+          <Link href="/curriculum" className="-[#C81E45] underline text-sm">
             Xem Lộ trình
           </Link>
         </div>
@@ -71,7 +71,7 @@ export default function FlashCardLessonPage() {
   return (
     <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5">
       <div className="mb-4">
-        <Link href={backLink} className="text-sm text-indigo-600 hover:underline">
+        <Link href={backLink} className="text-sm -[#C81E45] hover:underline">
           ← Quay lại bài học: {lesson.name}
         </Link>
       </div>

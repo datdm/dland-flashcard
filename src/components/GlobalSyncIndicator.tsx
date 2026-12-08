@@ -92,10 +92,10 @@ export default function GlobalSyncIndicator() {
       {/* Top Progress Loading Bar & Floating Sync Badge */}
       {isLoading && (
         <>
-          <div className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-400 z-[99999] animate-pulse shadow-xs" />
+          <div className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#C81E45] via-[#B91C3F] to-cyan-400 z-[99999] animate-pulse shadow-xs" />
           
           <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[99999] bg-gray-900/90 text-white text-[11px] font-extrabold px-3.5 py-1.5 rounded-full shadow-2xl backdrop-blur-md border border-white/20 flex items-center gap-2 animate-in fade-in zoom-in-95 duration-150 pointer-events-none tracking-wide">
-            <div className="w-3.5 h-3.5 border-2 border-indigo-200 border-t-indigo-500 rounded-full animate-spin shrink-0" />
+            <div className="w-3.5 h-3.5 border-2 -[#FBD5DC] border-t-indigo-500 rounded-full animate-spin shrink-0" />
             <span>⚡ Đang kết nối & tải dữ liệu từ Server...</span>
           </div>
         </>
@@ -119,7 +119,7 @@ export default function GlobalSyncIndicator() {
             bgClass = "bg-emerald-50 border-emerald-250 text-emerald-800";
             icon = "✅";
           } else if (toast.type === "loading") {
-            bgClass = "bg-indigo-50 border-indigo-200 text-indigo-800";
+            bgClass = "-[#FFF1F3] -[#FBD5DC] text-[#881337]";
             icon = "⏳";
           }
 
@@ -130,7 +130,7 @@ export default function GlobalSyncIndicator() {
             >
               <div className="flex items-center gap-2">
                 {toast.type === "loading" ? (
-                  <div className="w-4 h-4 border-2 border-indigo-200 border-t-indigo-600 rounded-full animate-spin shrink-0"></div>
+                  <div className="w-4 h-4 border-2 -[#FBD5DC] border-t-indigo-600 rounded-full animate-spin shrink-0"></div>
                 ) : (
                   <span className="text-base shrink-0">{icon}</span>
                 )}

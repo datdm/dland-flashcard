@@ -329,7 +329,7 @@ export default function FlashCardViewer({
             onClick={() => setViewMode("flashcard")}
             className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
               viewMode === "flashcard"
-                ? "bg-white text-indigo-700 shadow-xs font-extrabold"
+                ? "bg-white -[#C81E45] shadow-xs font-extrabold"
                 : "text-gray-500 hover:text-gray-900"
             }`}
           >
@@ -411,7 +411,7 @@ export default function FlashCardViewer({
                       onClick={() => {
                         setSessionOffset((prev) => prev + 1);
                       }}
-                      className="px-5 py-3 bg-indigo-600 text-white rounded-2xl font-bold text-sm shadow-md hover:bg-indigo-700 transition-colors"
+                      className="px-5 py-3 bg-[#C81E45] text-white rounded-2xl font-bold text-sm shadow-md -[#A61738] transition-colors"
                     >
                       ⏭️ Luyện tiếp 50 từ mới
                     </button>
@@ -426,7 +426,7 @@ export default function FlashCardViewer({
                     </button>
                     <button
                       onClick={toggleFilter}
-                      className="px-6 py-3 bg-indigo-600 text-white rounded-2xl font-bold text-sm shadow-md hover:bg-indigo-700 transition-colors"
+                      className="px-6 py-3 bg-[#C81E45] text-white rounded-2xl font-bold text-sm shadow-md -[#A61738] transition-colors"
                     >
                       Ôn tập lại tất cả
                     </button>
@@ -440,7 +440,7 @@ export default function FlashCardViewer({
               <div className="bg-white rounded-3xl p-5 sm:p-6 border border-gray-100 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="px-2.5 py-0.5 bg-indigo-50 text-indigo-700 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                    <span className="px-2.5 py-0.5 -[#FFF1F3] -[#C81E45] rounded-full text-[10px] font-bold uppercase tracking-wider">
                       {dailyLimit ? "Mục tiêu 50 từ mỗi ngày" : "Phiên ôn tập"}
                     </span>
                   </div>
@@ -464,7 +464,7 @@ export default function FlashCardViewer({
                     title={shuffled ? "Đang bật trộn ngẫu nhiên (Nhấn để chuyển sang thứ tự gốc)" : "Bật trộn ngẫu nhiên"}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       shuffled
-                        ? "bg-indigo-600 text-white shadow-xs hover:bg-indigo-700 font-extrabold"
+                        ? "bg-[#C81E45] text-white shadow-xs -[#A61738] font-extrabold"
                         : "bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100 hover:text-gray-900"
                     }`}
                   >
@@ -474,7 +474,7 @@ export default function FlashCardViewer({
                     <button
                       onClick={handleReshuffle}
                       title="Xáo trộn lại một lượt ngẫu nhiên mới hoàn toàn"
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition-all cursor-pointer shadow-3xs"
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold -[#FFF1F3] -[#C81E45] -[#FFE4E8] border -[#FBD5DC] transition-all cursor-pointer shadow-3xs"
                     >
                       <span>🔄 Trộn lại</span>
                     </button>
@@ -502,7 +502,7 @@ export default function FlashCardViewer({
                       </span>
                     )}
                   </div>
-                  <span className="text-sm font-bold text-indigo-600">
+                  <span className="text-sm font-bold -[#C81E45]">
                     {dailyLimit
                       ? `${originalSessionWords.length > 0 ? Math.max(0, originalSessionWords.length - deck.length) : 0} / ${originalSessionWords.length || dailyLimit} từ (còn ${deck.length} từ)`
                       : `${index + 1} / ${deck.length}`}
@@ -510,7 +510,7 @@ export default function FlashCardViewer({
                 </div>
                 <div className="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
                   <div
-                    className="bg-gradient-to-r from-indigo-500 to-purple-500 h-2.5 rounded-full transition-all duration-300 ease-out"
+                    className="bg-gradient-to-r from-[#C81E45] to-[#A61738] h-2.5 rounded-full transition-all duration-300 ease-out"
                     style={{
                       width: `${
                         dailyLimit
@@ -602,7 +602,7 @@ export default function FlashCardViewer({
                       setIndex(0);
                       setFlipped(false);
                     }}
-                    className="p-3.5 sm:p-3 rounded-2xl bg-white border border-gray-200 text-gray-500 hover:text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50 transition-all shadow-xs"
+                    className="p-3.5 sm:p-3 rounded-2xl bg-white border border-gray-200 text-gray-500 -[#C81E45] -[#FBD5DC] -[#FFF1F3] transition-all shadow-xs"
                     title="Bắt đầu lại"
                   >
                     🔄
@@ -611,7 +611,7 @@ export default function FlashCardViewer({
                   <button
                     onClick={() => go(1)}
                     disabled={index === deck.length - 1}
-                    className="flex-1 flex items-center justify-center gap-2 py-3.5 sm:py-3 rounded-2xl bg-indigo-600 border border-transparent text-white disabled:opacity-40 disabled:bg-gray-300 disabled:border-transparent hover:bg-indigo-700 transition-all font-bold text-sm shadow-sm"
+                    className="flex-1 flex items-center justify-center gap-2 py-3.5 sm:py-3 rounded-2xl bg-[#C81E45] border border-transparent text-white disabled:opacity-40 disabled:bg-gray-300 disabled:border-transparent -[#A61738] transition-all font-bold text-sm shadow-sm"
                   >
                     <span>Tiếp theo</span>
                     <span>→</span>
@@ -683,7 +683,7 @@ export default function FlashCardViewer({
                     {quizQuestions[quizIndex].questionText}
                   </div>
                   {quizQuestions[quizIndex].hintText && (
-                    <p className="text-sm font-bold text-indigo-600 font-mono">
+                    <p className="text-sm font-bold -[#C81E45] font-mono">
                       {quizQuestions[quizIndex].hintText}
                     </p>
                   )}
@@ -837,7 +837,7 @@ export default function FlashCardViewer({
 
                 <button
                   onClick={() => setViewMode("flashcard")}
-                  className="flex-1 py-3 px-4 bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold rounded-2xl text-xs hover:bg-indigo-100 transition-all"
+                  className="flex-1 py-3 px-4 -[#FFF1F3] -[#C81E45] border -[#FBD5DC] font-bold rounded-2xl text-xs -[#FFE4E8] transition-all"
                 >
                   🎴 Xem Thẻ Flashcard
                 </button>
@@ -848,7 +848,7 @@ export default function FlashCardViewer({
                       setSessionOffset((prev) => prev + 1);
                       setViewMode("flashcard");
                     }}
-                    className="flex-1 py-3 px-4 bg-indigo-600 text-white font-bold rounded-2xl text-xs hover:bg-indigo-700 transition-all shadow-xs"
+                    className="flex-1 py-3 px-4 bg-[#C81E45] text-white font-bold rounded-2xl text-xs -[#A61738] transition-all shadow-xs"
                   >
                     ⏭️ Luyện tiếp 50 từ mới
                   </button>

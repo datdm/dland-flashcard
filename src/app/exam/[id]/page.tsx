@@ -439,7 +439,7 @@ function ExamTakingPageContent({ params }: Props) {
     return (
       <div className="flex items-center justify-center min-h-[500px]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 -[#C81E45] border-t-transparent rounded-full animate-spin" />
           <p className="text-xs font-bold text-gray-500">Đang chuẩn bị đề thi...</p>
         </div>
       </div>
@@ -493,7 +493,7 @@ function ExamTakingPageContent({ params }: Props) {
               <button
                 type="button"
                 onClick={() => setShowSelectionModal(true)}
-                className="px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 font-extrabold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="px-3 py-2 rounded-xl -[#FFF1F3] border -[#FBD5DC] -[#C81E45] -[#FFE4E8] font-extrabold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
                 title="Thay đổi các phần thi muốn làm"
               >
                 <span>⚙️</span>
@@ -533,7 +533,7 @@ function ExamTakingPageContent({ params }: Props) {
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(true)}
-                className="px-3 sm:px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md shadow-indigo-200 transition-all flex items-center gap-1.5 cursor-pointer active:scale-98"
+                className="px-3 sm:px-4 py-2 rounded-2xl bg-[#C81E45] -[#A61738] text-white font-extrabold text-xs shadow-md shadow-[#FBD5DC]/50 transition-all flex items-center gap-1.5 cursor-pointer active:scale-98"
               >
                 <span>📤</span>
                 <span className="hidden sm:inline">Nộp bài thi</span>
@@ -543,7 +543,7 @@ function ExamTakingPageContent({ params }: Props) {
               <button
                 type="button"
                 onClick={() => setIsDrawerOpen(true)}
-                className="md:hidden px-2.5 py-2 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-xl text-xs font-black cursor-pointer flex items-center gap-1"
+                className="md:hidden px-2.5 py-2 -[#FFF1F3] border -[#FBD5DC] -[#C81E45] rounded-xl text-xs font-black cursor-pointer flex items-center gap-1"
               >
                 <span>📑</span>
                 <span>{answeredCount}/{totalCount}</span>
@@ -561,9 +561,9 @@ function ExamTakingPageContent({ params }: Props) {
               {(selectedSectionIds.length === 0 ? majorSections : majorSections.filter((m) => selectedSectionIds.includes(m.id))).map((major) => (
                 <div
                   key={major.id}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold bg-indigo-50 border border-indigo-200 text-indigo-800 shadow-3xs"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold -[#FFF1F3] border -[#FBD5DC] text-[#881337] shadow-3xs"
                 >
-                  <span className="text-indigo-600 font-black">✓</span>
+                  <span className="-[#C81E45] font-black">✓</span>
                   <span>{major.icon}</span>
                   <span>{major.name}</span>
                 </div>
@@ -584,13 +584,13 @@ function ExamTakingPageContent({ params }: Props) {
 
             <div className="flex items-center gap-2 text-xs font-semibold text-gray-500 self-end sm:self-auto shrink-0">
               <span>
-                Đang làm: <strong className="text-indigo-600">{selectedSectionIds.length}/{majorSections.length}</strong> phần (<strong>{totalCount}</strong> câu)
+                Đang làm: <strong className="-[#C81E45]">{selectedSectionIds.length}/{majorSections.length}</strong> phần (<strong>{totalCount}</strong> câu)
               </span>
               {selectedSectionIds.length < majorSections.length && (
                 <button
                   type="button"
                   onClick={selectAllSections}
-                  className="text-xs text-indigo-600 hover:text-indigo-800 font-bold underline cursor-pointer"
+                  className="text-xs -[#C81E45] hover:text-[#881337] font-bold underline cursor-pointer"
                 >
                   Làm tất cả các phần
                 </button>
@@ -648,17 +648,17 @@ function ExamTakingPageContent({ params }: Props) {
                 {/* Major Section Banner Header */}
                 <div className="bg-white rounded-2xl p-3.5 sm:p-4 text-gray-900 shadow-2xs border border-gray-200/80 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-xl">
+                    <span className="w-10 h-10 rounded-xl -[#FFF1F3] border -[#FBD5DC] flex items-center justify-center text-xl">
                       {major.icon}
                     </span>
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+                      <span className="text-[10px] font-bold uppercase tracking-wider -[#C81E45]">
                         {major.japaneseName}
                       </span>
                       <h2 className="text-base sm:text-lg font-black text-gray-900">{major.name}</h2>
                     </div>
                   </div>
-                  <span className="text-xs font-bold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full border border-indigo-200/80">
+                  <span className="text-xs font-bold -[#FFF1F3] -[#C81E45] px-2.5 py-1 rounded-full border -[#FBD5DC]">
                     {major.mondais.length} Mondai
                   </span>
                 </div>
@@ -671,13 +671,13 @@ function ExamTakingPageContent({ params }: Props) {
                     className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs space-y-3.5 scroll-mt-24"
                   >
                     {/* Mondai Header Card */}
-                    <div className="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4">
+                    <div className="-[#FFF1F3] border -[#FBD5DC] rounded-2xl p-4">
                       <div className="flex items-center justify-between gap-2 flex-wrap mb-1.5">
-                        <span className="text-xs font-black text-indigo-900 flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-indigo-600" />
+                        <span className="text-xs font-black text-[#881337] flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-[#C81E45]" />
                           <span>{mondai.title}</span>
                         </span>
-                        <span className="text-[11px] font-bold text-indigo-600 bg-white px-2.5 py-0.5 rounded-lg border border-indigo-200/60 shadow-3xs">
+                        <span className="text-[11px] font-bold -[#C81E45] bg-white px-2.5 py-0.5 rounded-lg border -[#FBD5DC] shadow-3xs">
                           {(mondai.questionIds?.length || 0) +
                             (mondai.passageIds?.reduce(
                               (acc, pid) => acc + (passageMap.get(pid)?.questions?.length || 0),
@@ -688,7 +688,7 @@ function ExamTakingPageContent({ params }: Props) {
                       </div>
 
                       {mondai.instruction && (
-                        <p className="text-xs font-medium text-gray-700 leading-relaxed pt-1 border-t border-indigo-100/60 select-text">
+                        <p className="text-xs font-medium text-gray-700 leading-relaxed pt-1 border-t -[#FBD5DC] select-text">
                           {mondai.instruction}
                         </p>
                       )}
@@ -751,7 +751,7 @@ function ExamTakingPageContent({ params }: Props) {
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(true)}
-                className="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md shadow-indigo-200 transition-all cursor-pointer inline-flex items-center gap-2 active:scale-98"
+                className="px-6 py-3.5 rounded-2xl bg-[#C81E45] -[#A61738] text-white font-extrabold text-xs shadow-md shadow-[#FBD5DC]/50 transition-all cursor-pointer inline-flex items-center gap-2 active:scale-98"
               >
                 <span>📤 Nộp Bài Thi & Xem Kết Quả →</span>
               </button>
@@ -764,13 +764,13 @@ function ExamTakingPageContent({ params }: Props) {
             <div className="pb-3 sm:pb-4 border-b border-gray-100 shrink-0">
               <div className="flex items-center justify-between text-xs font-extrabold mb-1.5">
                 <span className="text-gray-500">Tiến độ bài thi</span>
-                <span className="text-indigo-600">
+                <span className="-[#C81E45]">
                   {answeredCount}/{totalCount} ({progressPercent}%)
                 </span>
               </div>
               <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full transition-all duration-300"
+                  className="h-full bg-gradient-to-r from-[#C81E45] to-[#A61738] rounded-full transition-all duration-300"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -827,7 +827,7 @@ function ExamTakingPageContent({ params }: Props) {
         {showConfirmModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
             <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 text-center animate-in zoom-in-95">
-              <div className="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto text-2xl mb-4 shadow-sm">
+              <div className="w-14 h-14 -[#FFF1F3] -[#C81E45] rounded-2xl flex items-center justify-center mx-auto text-2xl mb-4 shadow-sm">
                 📤
               </div>
               <h3 className="text-lg font-black text-gray-900">
@@ -835,7 +835,7 @@ function ExamTakingPageContent({ params }: Props) {
               </h3>
               <p className="text-xs text-gray-500 mt-2 leading-relaxed">
                 Bạn đã hoàn thành{" "}
-                <strong className="text-indigo-600">
+                <strong className="-[#C81E45]">
                   {answeredCount}/{totalCount}
                 </strong>{" "}
                 câu hỏi.
@@ -860,7 +860,7 @@ function ExamTakingPageContent({ params }: Props) {
                     setShowConfirmModal(false);
                     handleSubmit(true);
                   }}
-                  className="flex-1 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-2xl shadow-md shadow-indigo-200 transition-all cursor-pointer"
+                  className="flex-1 py-3 px-4 bg-[#C81E45] -[#A61738] text-white font-bold text-xs rounded-2xl shadow-md shadow-[#FBD5DC]/50 transition-all cursor-pointer"
                 >
                   Nộp bài ngay →
                 </button>
@@ -1012,7 +1012,7 @@ export default function ExamTakingPage(props: Props) {
       fallback={
         <div className="flex items-center justify-center min-h-[500px]">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-4 -[#C81E45] border-t-transparent rounded-full animate-spin" />
             <p className="text-xs font-bold text-gray-500">Đang chuẩn bị đề thi...</p>
           </div>
         </div>

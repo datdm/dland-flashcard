@@ -447,7 +447,7 @@ export default function FloatingAiChatWidget() {
                 onClick={() => setAutoSpeak(!autoSpeak)}
                 className={`p-1.5 rounded-xl transition-colors cursor-pointer text-xs ${
                   autoSpeak
-                    ? "bg-indigo-600 text-white"
+                    ? "bg-[#C81E45] text-white"
                     : "hover:bg-white/10 text-gray-400 hover:text-white"
                 }`}
                 title={autoSpeak ? "Đang bật tự động đọc câu trả lời" : "Bật tự động đọc giọng nói (Auto-Speak)"}
@@ -479,10 +479,10 @@ export default function FloatingAiChatWidget() {
 
           {/* Drag Overlay Warning */}
           {isDragging && (
-            <div className="absolute inset-0 z-50 bg-indigo-900/80 backdrop-blur-xs flex flex-col items-center justify-center text-white border-2 border-dashed border-indigo-400 m-2 rounded-2xl animate-in fade-in duration-150">
+            <div className="absolute inset-0 z-50 bg-[#881337]/80 backdrop-blur-xs flex flex-col items-center justify-center text-white border-2 border-dashed -[#FBD5DC] m-2 rounded-2xl animate-in fade-in duration-150">
               <span className="text-4xl mb-2">📸</span>
               <p className="font-extrabold text-sm">Thả hình ảnh vào đây để tải lên</p>
-              <p className="text-xs text-indigo-200 mt-1">Hỗ trợ PNG, JPG, WEBP lên đến 10MB</p>
+              <p className="text-xs text-[#FFE4E8] mt-1">Hỗ trợ PNG, JPG, WEBP lên đến 10MB</p>
             </div>
           )}
 
@@ -534,7 +534,7 @@ export default function FloatingAiChatWidget() {
                       <button
                         type="button"
                         onClick={() => speak(msg.parts[0].text)}
-                        className="p-1 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-indigo-600 transition-colors cursor-pointer text-xs flex items-center gap-1"
+                        className="p-1 rounded-lg hover:bg-gray-100 text-gray-500 -[#C81E45] transition-colors cursor-pointer text-xs flex items-center gap-1"
                         title="Nghe phát âm"
                       >
                         <span>🔊</span>
@@ -544,7 +544,7 @@ export default function FloatingAiChatWidget() {
                       <button
                         type="button"
                         onClick={() => handleCopy(msg.parts[0].text, idx)}
-                        className="p-1 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-indigo-600 transition-colors cursor-pointer text-xs flex items-center gap-1"
+                        className="p-1 rounded-lg hover:bg-gray-100 text-gray-500 -[#C81E45] transition-colors cursor-pointer text-xs flex items-center gap-1"
                         title="Sao chép câu trả lời"
                       >
                         <span>{copiedIdx === idx ? "✓" : "📋"}</span>
@@ -561,11 +561,11 @@ export default function FloatingAiChatWidget() {
 
             {isLoading && (
               <div className="flex gap-2.5 items-center text-gray-400 text-xs">
-                <div className="w-8 h-8 rounded-full bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 text-xs shrink-0">
+                <div className="w-8 h-8 rounded-full -[#FFF1F3] border -[#FBD5DC] flex items-center justify-center -[#C81E45] text-xs shrink-0">
                   🤖
                 </div>
                 <div className="px-4 py-2.5 bg-white border border-gray-200 rounded-2xl rounded-tl-xs flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></span>
+                  <span className="w-2 h-2 rounded-full bg-[#C81E45] animate-ping"></span>
                   <span className="font-semibold text-gray-600">Gia sư AI đang soạn phản hồi...</span>
                 </div>
               </div>
@@ -588,7 +588,7 @@ export default function FloatingAiChatWidget() {
                   key={cIdx}
                   type="button"
                   onClick={() => handleSend(chip)}
-                  className="px-2.5 py-1 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200/80 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 shadow-3xs"
+                  className="px-2.5 py-1 bg-white -[#FFF1F3] -[#C81E45] border -[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 shadow-3xs"
                 >
                   {chip}
                 </button>
@@ -598,8 +598,8 @@ export default function FloatingAiChatWidget() {
 
           {/* Attached Image Preview Row */}
           {selectedImages.length > 0 && (
-            <div className="px-4 py-2 bg-indigo-50/60 border-t border-indigo-100 flex items-center gap-2 overflow-x-auto shrink-0">
-              <span className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider shrink-0">
+            <div className="px-4 py-2 -[#FFF1F3] border-t -[#FBD5DC] flex items-center gap-2 overflow-x-auto shrink-0">
+              <span className="text-[10px] font-bold -[#C81E45] uppercase tracking-wider shrink-0">
                 Ảnh đính kèm ({selectedImages.length}):
               </span>
               {selectedImages.map((img) => (
@@ -608,7 +608,7 @@ export default function FloatingAiChatWidget() {
                   <img
                     src={img.url}
                     alt="Preview"
-                    className="w-12 h-12 rounded-xl object-cover border border-indigo-200 shadow-2xs"
+                    className="w-12 h-12 rounded-xl object-cover border -[#FBD5DC] shadow-2xs"
                   />
                   <button
                     type="button"
@@ -625,7 +625,7 @@ export default function FloatingAiChatWidget() {
 
           {/* Input & Control Box */}
           <div className="p-3 sm:p-4 bg-white border-t border-gray-100 shrink-0">
-            <div className="flex items-end gap-2 bg-gray-50 border border-gray-200/90 rounded-2xl p-2 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition-all">
+            <div className="flex items-end gap-2 bg-gray-50 border border-gray-200/90 rounded-2xl p-2 focus-within:-[#C81E45] focus-within:ring-2 focus-within:-[#C81E45] transition-all">
               {/* Attach Image Button */}
               <input
                 ref={fileInputRef}
@@ -638,7 +638,7 @@ export default function FloatingAiChatWidget() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="p-2 rounded-xl hover:bg-gray-200/70 text-gray-500 hover:text-indigo-600 transition-colors cursor-pointer shrink-0 text-base"
+                className="p-2 rounded-xl hover:bg-gray-200/70 text-gray-500 -[#C81E45] transition-colors cursor-pointer shrink-0 text-base"
                 title="Tải lên hoặc dán (Ctrl+V) ảnh bài tập"
               >
                 📷
@@ -651,7 +651,7 @@ export default function FloatingAiChatWidget() {
                 className={`p-2 rounded-xl transition-all cursor-pointer shrink-0 text-base ${
                   isListening
                     ? "bg-rose-500 text-white animate-pulse"
-                    : "hover:bg-gray-200/70 text-gray-500 hover:text-indigo-600"
+                    : "hover:bg-gray-200/70 text-gray-500 -[#C81E45]"
                 }`}
                 title={isListening ? "Đang thu âm giọng nói..." : "Thu âm bằng giọng nói"}
               >

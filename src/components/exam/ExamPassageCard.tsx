@@ -28,7 +28,7 @@ export default function ExamPassageCard({
       {/* Passage Header */}
       <div className="flex items-center gap-2 mb-3 px-1">
         <span className="text-base">📖</span>
-        <span className="font-extrabold text-sm text-indigo-900">
+        <span className="font-extrabold text-sm text-[#881337]">
           {passage.mondai ? `${passage.mondai} — ` : ""}
           {passage.passageTitle && !passage.passageTitle.startsWith("passage-")
             ? passage.passageTitle
@@ -45,7 +45,7 @@ export default function ExamPassageCard({
         <div className="w-full lg:w-1/2 shrink-0">
           <div className="lg:sticky lg:top-24 bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-gray-200/80 shadow-xs">
             <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-gray-100">
-              <span className="text-xs font-black text-indigo-700 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-black -[#C81E45] uppercase tracking-wider flex items-center gap-1.5">
                 <span>📄</span> Văn bản Đọc hiểu (読解本文)
               </span>
               <span className="text-[10px] sm:text-[11px] text-gray-400 font-medium">Bôi đen chữ để tra từ</span>

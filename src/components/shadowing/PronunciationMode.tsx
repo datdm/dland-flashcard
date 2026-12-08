@@ -21,14 +21,14 @@ export default function PronunciationMode({
   onPlayNativeAudio,
 }: Props) {
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-purple-100 shadow-md space-y-6">
+    <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 -[#FBD5DC] shadow-md space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <span className="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-xs font-black border border-purple-100">
+        <span className="px-3 py-1 -[#FFF1F3] -[#C81E45] rounded-full text-xs font-black border -[#FBD5DC]">
           🎙️ Phân Tích & Chỉnh Phát Âm Chuyên Sâu
         </span>
         <button
           onClick={onPlayNativeAudio}
-          className="px-4 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+          className="px-4 py-2 -[#FFF1F3] -[#FFE4E8] -[#C81E45] font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
         >
           <span>🔊</span>
           <span>Nghe giọng bản xứ</span>
@@ -40,7 +40,7 @@ export default function PronunciationMode({
         <p className="text-2xl sm:text-3xl font-black text-gray-900 leading-relaxed">
           {chunk.japanese}
         </p>
-        <p className="text-sm text-purple-600 font-medium">{chunk.romaji || chunk.vietnamese}</p>
+        <p className="text-sm -[#C81E45] font-medium">{chunk.romaji || chunk.vietnamese}</p>
       </div>
 
       {/* Recording Control Button */}
@@ -51,7 +51,7 @@ export default function PronunciationMode({
           className={`w-20 h-20 rounded-full flex items-center justify-center text-3xl shadow-xl transition-all cursor-pointer active:scale-95 ${
             isRecording
               ? "bg-rose-600 text-white animate-ping"
-              : "bg-gradient-to-tr from-purple-600 to-indigo-600 text-white hover:scale-105 shadow-purple-200"
+              : "bg-gradient-to-tr from-[#C81E45] to-[#A61738] text-white hover:scale-105 shadow-[#FBD5DC]/50"
           }`}
         >
           {isRecording ? "⏹" : "🎙️"}
@@ -88,7 +88,7 @@ export default function PronunciationMode({
             </p>
           </div>
 
-          <div className="p-3 bg-purple-50 rounded-xl text-xs text-purple-800 space-y-1">
+          <div className="p-3 -[#FFF1F3] rounded-xl text-xs text-[#881337] space-y-1">
             <p className="font-bold">💡 Lời khuyên ngữ điệu:</p>
             <p>
               Hãy chú ý nhịp ngắt ở các trợ từ (が, を, に) và hạ thấp giọng ở cuối câu khẳng định để âm điệu tự nhiên như người Tokyo.

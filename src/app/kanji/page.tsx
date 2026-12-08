@@ -41,77 +41,76 @@ export default function KanjiHubPage() {
   });
 
   return (
-    <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
-      {/* Breadcrumb Bar */}
-      <BreadcrumbNav items={[{ label: "Kho Kanji", icon: "🉐" }]} />
+    <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+      <BreadcrumbNav items={[{ label: "Kho Kanji" }]} />
 
-      {/* Header Banner (Clean Editorial Style) */}
-      <div className="rounded-2xl bg-white px-4 py-3.5 sm:px-5 sm:py-4 border border-[#EAECEF]">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold tracking-wider uppercase shrink-0 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
-              {activeLanguage.name} ({activeLanguage.code.toUpperCase()})
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-sm sm:text-base font-bold text-[#111827] tracking-tight truncate">Thư viện Kanji & Nét Vẽ (N5 ➔ N2)</h1>
-              <p className="text-[11px] text-[#6B7280] truncate hidden sm:block">
-                Học âm Hán Việt, âm On/Kun, nét vẽ SVG động và từ ghép theo cấp độ JLPT
-              </p>
-            </div>
-          </div>
+      {/* Page Title Row (Curriculum Editorial Style) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
+            Thư viện Kanji & Nét vẽ (N5–N2)
+          </h1>
+          <p className="text-xs sm:text-[13px] text-[#6B7280] mt-0.5">
+            Học âm Hán Việt, âm On/Kun, nét vẽ SVG động và từ ghép theo cấp độ JLPT.
+          </p>
         </div>
+
+        <span className="inline-flex items-center self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold shrink-0">
+          {filteredKanji.length} chữ Hán
+        </span>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4">
-        {(["ALL", "N5", "N4", "N3", "N2", "N1"] as const).map((lvl) => (
+      {/* Filter & Search Row */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 flex-1 max-w-md">
+          <div className="relative flex-1">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Tìm Kanji (vd: 日, NHẬT, Mặt trời)..."
+              className="w-full h-9 rounded-xl border border-[#EAECEF] bg-white px-3.5 pr-8 text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#4B5563] text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
           <button
-            key={lvl}
-            onClick={() => setActiveLevel(lvl)}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
-              activeLevel === lvl
+            type="button"
+            onClick={() => setShowDrawModal((prev) => !prev)}
+            className={`h-9 px-3.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer shrink-0 ${
+              showDrawModal
                 ? "bg-[#C81E45] text-white border-[#C81E45]"
-                : "bg-white text-[#4B5563] border-[#E5E7EB] hover:bg-gray-50"
+                : "bg-white text-[#374151] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
             }`}
           >
-            {lvl === "ALL" ? "Tất cả Cấp độ" : lvl}
+            {showDrawModal ? "Đóng bảng vẽ" : "Vẽ Kanji"}
           </button>
-        ))}
-      </div>
-
-      {/* Search Bar */}
-      <div className="mb-6 flex items-center gap-2">
-        <div className="relative flex-1">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm kiếm Kanji (vd: 日, NHẬT, Mặt trời, にほん...)..."
-            className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm focus:outline-none focus:border-indigo-500 shadow-2xs"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-base cursor-pointer"
-            >
-              ✕
-            </button>
-          )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowDrawModal((prev) => !prev)}
-          className={`py-3 px-4 rounded-2xl ${
-            showDrawModal
-              ? "bg-indigo-900 text-white ring-4 ring-indigo-200"
-              : "bg-indigo-600 hover:bg-indigo-700 text-white"
-          } font-extrabold text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-indigo-200 shrink-0 active:scale-98`}
-          title={showDrawModal ? "Đóng bảng vẽ Kanji" : "Vẽ Kanji để tra từ"}
-        >
-          <span>{showDrawModal ? "✕" : "🖌️"}</span>
-          <span>{showDrawModal ? "Đóng vẽ" : "Vẽ Kanji"}</span>
-        </button>
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          {(["ALL", "N5", "N4", "N3", "N2", "N1"] as const).map((lvl) => (
+            <button
+              key={lvl}
+              type="button"
+              onClick={() => setActiveLevel(lvl)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border shrink-0 ${
+                activeLevel === lvl
+                  ? "bg-[#C81E45] text-white border-[#C81E45]"
+                  : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
+              }`}
+            >
+              {lvl === "ALL" ? "Tất cả" : lvl}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Inline Kanji Handwriting Pad */}
@@ -128,7 +127,7 @@ export default function KanjiHubPage() {
 
       {/* Kanji Cards Grid */}
       {loading ? (
-        <div className="text-center py-20 text-indigo-600 font-medium">Đang tải kho Kanji...</div>
+        <div className="text-center py-20 -[#C81E45] font-medium">Đang tải kho Kanji...</div>
       ) : filteredKanji.length === 0 ? (
         <div className="bg-white rounded-3xl p-12 text-center text-gray-400 border border-gray-100">
           Không tìm thấy chữ Kanji nào phù hợp

@@ -26,7 +26,7 @@ export default function SystemCurriculumRegistryPanel() {
   if (loading) {
     return (
       <div className="bg-white rounded-3xl p-12 border border-gray-100 text-center flex flex-col items-center justify-center gap-3">
-        <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-3 -[#C81E45] border-t-transparent rounded-full animate-spin" />
         <p className="text-xs text-gray-500 font-bold animate-pulse">Đang tải danh mục giáo trình hệ thống...</p>
       </div>
     );
@@ -57,7 +57,7 @@ export default function SystemCurriculumRegistryPanel() {
       <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="px-3 py-1 bg-indigo-500/20 border border-indigo-400/30 rounded-full text-[10px] font-bold tracking-wide uppercase text-indigo-200">
+            <span className="px-3 py-1 bg-[#C81E45]/20 border -[#FBD5DC] rounded-full text-[10px] font-bold tracking-wide uppercase text-[#FFE4E8]">
               📚 Master Curriculum Registry
             </span>
             <h2 className="text-xl sm:text-2xl font-black mt-2 tracking-tight">
@@ -81,11 +81,11 @@ export default function SystemCurriculumRegistryPanel() {
           </div>
           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3.5 border border-white/10">
             <span className="text-[10px] font-bold text-gray-300 uppercase tracking-wider block">Giáo trình / Sách</span>
-            <span className="text-xl font-black text-indigo-300 mt-1 block">{allBooks.length} Bộ sách</span>
+            <span className="text-xl font-black text-[#FFE4E8] mt-1 block">{allBooks.length} Bộ sách</span>
           </div>
           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3.5 border border-white/10">
             <span className="text-[10px] font-bold text-gray-300 uppercase tracking-wider block">Tổng bài học</span>
-            <span className="text-xl font-black text-purple-300 mt-1 block">{totalLessons} Bài</span>
+            <span className="text-xl font-black text-[#FFE4E8] mt-1 block">{totalLessons} Bài</span>
           </div>
           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3.5 border border-white/10">
             <span className="text-[10px] font-bold text-gray-300 uppercase tracking-wider block">Tổng từ vựng</span>
@@ -100,7 +100,7 @@ export default function SystemCurriculumRegistryPanel() {
           onClick={() => setActiveLang("all")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             activeLang === "all"
-              ? "bg-indigo-600 text-white shadow-sm"
+              ? "bg-[#C81E45] text-white shadow-sm"
               : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"
           }`}
         >
@@ -112,14 +112,14 @@ export default function SystemCurriculumRegistryPanel() {
             onClick={() => setActiveLang(lang.code)}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
               activeLang === lang.code
-                ? "bg-indigo-600 text-white shadow-sm"
+                ? "bg-[#C81E45] text-white shadow-sm"
                 : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"
             }`}
           >
             <span>{lang.flag}</span>
             <span>{lang.name}</span>
             <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${
-              activeLang === lang.code ? "bg-indigo-500 text-white" : "bg-gray-100 text-gray-600"
+              activeLang === lang.code ? "bg-[#C81E45] text-white" : "bg-gray-100 text-gray-600"
             }`}>
               {lang.books.length}
             </span>
@@ -149,14 +149,14 @@ export default function SystemCurriculumRegistryPanel() {
               {lang.books.map((book: RegistryBook) => (
                 <div
                   key={book.id}
-                  className="bg-gray-50/60 rounded-2xl p-4 border border-gray-150 hover:border-indigo-200 hover:shadow-xs transition-all flex flex-col justify-between space-y-3"
+                  className="bg-gray-50/60 rounded-2xl p-4 border border-gray-150 -[#FBD5DC] hover:shadow-xs transition-all flex flex-col justify-between space-y-3"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span className="text-2xl">{book.icon}</span>
                         <div>
-                          <span className="px-2 py-0.5 bg-indigo-100 text-indigo-800 text-[9px] font-black rounded-md uppercase">
+                          <span className="px-2 py-0.5 -[#FFE4E8] text-[#881337] text-[9px] font-black rounded-md uppercase">
                             {book.level}
                           </span>
                           <span className="ml-1.5 text-[9px] text-gray-400 font-semibold">{book.publisher}</span>
@@ -178,18 +178,18 @@ export default function SystemCurriculumRegistryPanel() {
                         <span className="text-[8px] text-gray-400 font-bold uppercase block">Bài học</span>
                       </div>
                       <div>
-                        <span className="text-xs font-black text-indigo-600 block">{book.totalVocab}</span>
+                        <span className="text-xs font-black -[#C81E45] block">{book.totalVocab}</span>
                         <span className="text-[8px] text-gray-400 font-bold uppercase block">Từ vựng</span>
                       </div>
                       <div>
-                        <span className="text-xs font-black text-purple-600 block">{book.totalGrammar}</span>
+                        <span className="text-xs font-black -[#C81E45] block">{book.totalGrammar}</span>
                         <span className="text-[8px] text-gray-400 font-bold uppercase block">Ngữ pháp</span>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between text-[9px] text-gray-400 font-mono">
                       <span>File:</span>
-                      <span className="text-indigo-600 font-bold truncate max-w-[180px]">{book.file}</span>
+                      <span className="-[#C81E45] font-bold truncate max-w-[180px]">{book.file}</span>
                     </div>
                   </div>
                 </div>

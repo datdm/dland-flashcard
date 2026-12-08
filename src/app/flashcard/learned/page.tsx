@@ -198,7 +198,7 @@ export default function FlashCardLearnedPage() {
       <div className="flex flex-col items-center justify-center min-h-[300px] gap-4 p-4 max-w-md mx-auto text-center">
         <div className="text-4xl">🎴</div>
         <p className="text-gray-500 font-medium">Chưa có từ vựng nào được đánh dấu là "Đã học". Hãy vào các bài học trong Giáo trình và học từ vựng trước nhé!</p>
-        <Link href="/curriculum" className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition-colors shadow-sm">
+        <Link href="/curriculum" className="px-4 py-2 bg-[#C81E45] -[#A61738] text-white font-bold rounded-xl text-xs transition-colors shadow-sm">
           Xem Giáo trình
         </Link>
       </div>
@@ -208,7 +208,7 @@ export default function FlashCardLearnedPage() {
   return (
     <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5">
       <div className="mb-4">
-        <Link href="/history" className="text-sm text-indigo-600 hover:underline">← Lịch sử học tập</Link>
+        <Link href="/history" className="text-sm -[#C81E45] hover:underline">← Lịch sử học tập</Link>
       </div>
       <FlashCardViewer vocabulary={learnedWords} title="Ôn tập Từ đã học ✓" />
     </div>

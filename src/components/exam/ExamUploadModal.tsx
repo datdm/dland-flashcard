@@ -79,7 +79,7 @@ export default function ExamUploadModal({ isOpen, onClose, onSuccess }: Props) {
         </button>
 
         <div className="text-center mb-5">
-          <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-2xl text-indigo-600 shadow-sm">
+          <div className="w-14 h-14 mx-auto mb-3 rounded-2xl -[#FFF1F3] border -[#FBD5DC] flex items-center justify-center text-2xl -[#C81E45] shadow-sm">
             📥
           </div>
           <h2 className="text-xl font-extrabold text-gray-900">
@@ -106,7 +106,7 @@ export default function ExamUploadModal({ isOpen, onClose, onSuccess }: Props) {
               type="file"
               accept=".json"
               onChange={handleFileUpload}
-              className="w-full text-xs text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer border border-gray-200 rounded-2xl p-1"
+              className="w-full text-xs text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:-[#FFF1F3] file:-[#C81E45] hover:file:-[#FFE4E8] cursor-pointer border border-gray-200 rounded-2xl p-1"
             />
           </div>
 
@@ -119,7 +119,7 @@ export default function ExamUploadModal({ isOpen, onClose, onSuccess }: Props) {
               value={jsonText}
               onChange={(e) => setJsonText(e.target.value)}
               placeholder='{\n  "meta": {\n    "title": "Đề thi JLPT N2...",\n    "level": "N2",\n    ...\n  },\n  "questions": [...]\n}'
-              className="w-full font-mono text-[11px] p-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-gray-800"
+              className="w-full font-mono text-[11px] p-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] text-gray-800"
             />
           </div>
 
@@ -133,7 +133,7 @@ export default function ExamUploadModal({ isOpen, onClose, onSuccess }: Props) {
                 onClick={() => setCategory("auto")}
                 className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                   category === "auto"
-                    ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                    ? "bg-[#C81E45] text-white -[#C81E45] shadow-xs"
                     : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
                 }`}
               >
@@ -155,7 +155,7 @@ export default function ExamUploadModal({ isOpen, onClose, onSuccess }: Props) {
                 onClick={() => setCategory("mock")}
                 className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                   category === "mock"
-                    ? "bg-purple-600 text-white border-purple-600 shadow-xs"
+                    ? "bg-[#C81E45] text-white -[#C81E45] shadow-xs"
                     : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
                 }`}
               >
@@ -176,7 +176,7 @@ export default function ExamUploadModal({ isOpen, onClose, onSuccess }: Props) {
               type="button"
               disabled={loading}
               onClick={handleImport}
-              className="flex-1 py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-200 transition-all cursor-pointer disabled:opacity-50"
+              className="flex-1 py-3 px-4 rounded-2xl bg-[#C81E45] -[#A61738] text-white font-bold text-xs shadow-md shadow-[#FBD5DC]/50 transition-all cursor-pointer disabled:opacity-50"
             >
               {loading ? "Đang xử lý..." : "📥 Thêm đề thi vào thư viện"}
             </button>

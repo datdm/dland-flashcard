@@ -12,9 +12,9 @@ export default function PrivacyPolicyPage() {
       {/* Header */}
       <div className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-100 shadow-xl">
         <div className="flex items-center gap-3 mb-4">
-          <span className="p-3 bg-indigo-50 border border-indigo-100 rounded-2xl text-2xl">🔒</span>
+          <span className="p-3 -[#FFF1F3] border -[#FBD5DC] rounded-2xl text-2xl">🔒</span>
           <div>
-            <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider">Văn bản Pháp lý</span>
+            <span className="text-xs font-bold -[#C81E45] uppercase tracking-wider">Văn bản Pháp lý</span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
               Chính Sách Quyền Riêng Tư
             </h1>
@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
         
         {/* Section 1 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 border-indigo-600 pl-3">
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 -[#C81E45] pl-3">
             1. Giới thiệu & Phạm vi áp dụng
           </h2>
           <p>
@@ -44,7 +44,7 @@ export default function PrivacyPolicyPage() {
 
         {/* Section 2 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 border-indigo-600 pl-3">
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 -[#C81E45] pl-3">
             2. Dữ liệu chúng tôi thu thập
           </h2>
           <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 space-y-2 text-xs">
@@ -57,14 +57,14 @@ export default function PrivacyPolicyPage() {
         </section>
 
         {/* Section 3 - MANDATORY ADSENSE COOKIES CLAUSE */}
-        <section className="space-y-3 bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100">
-          <h2 className="text-lg font-bold text-indigo-950 flex items-center gap-2">
+        <section className="space-y-3 -[#FFF1F3] p-6 rounded-2xl border -[#FBD5DC]">
+          <h2 className="text-lg font-bold text-[#881337] flex items-center gap-2">
             <span>📢</span> 3. Quảng cáo Google AdSense & Cookie của Bên Thứ Ba
           </h2>
-          <p className="text-indigo-900 font-medium text-xs sm:text-sm">
+          <p className="text-[#881337] font-medium text-xs sm:text-sm">
             Dland Language sử dụng dịch vụ quảng cáo của <strong>Google AdSense</strong> để duy trì ứng dụng miễn phí cho cộng đồng. 
           </p>
-          <ul className="list-disc pl-5 space-y-2 text-xs text-indigo-900">
+          <ul className="list-disc pl-5 space-y-2 text-xs text-[#881337]">
             <li>
               Các nhà cung cấp là bên thứ ba, bao gồm Google, sử dụng cookie để phục vụ quảng cáo dựa trên các lượt truy cập trước đó của người dùng vào trang web này hoặc các trang web khác.
             </li>
@@ -72,17 +72,17 @@ export default function PrivacyPolicyPage() {
               Việc Google sử dụng <strong>Cookie DART</strong> cho phép Google và các đối tác của mình phục vụ quảng cáo cho người dùng dựa trên việc họ truy cập vào Dland Language và/hoặc các trang web khác trên Internet.
             </li>
             <li>
-              Người dùng có thể bỏ chọn việc sử dụng cookie DART cho quảng cáo dựa trên lợi ích bằng cách truy cập vào trang <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-bold">Cài đặt quảng cáo của Google</a>.
+              Người dùng có thể bỏ chọn việc sử dụng cookie DART cho quảng cáo dựa trên lợi ích bằng cách truy cập vào trang <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="-[#C81E45] underline font-bold">Cài đặt quảng cáo của Google</a>.
             </li>
             <li>
-              Ngoài ra, bạn cũng có thể hướng dẫn từ chối việc sử dụng cookie của bên thứ ba đối với quảng cáo cá nhân hóa bằng cách truy cập <a href="http://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-bold">www.aboutads.info</a>.
+              Ngoài ra, bạn cũng có thể hướng dẫn từ chối việc sử dụng cookie của bên thứ ba đối với quảng cáo cá nhân hóa bằng cách truy cập <a href="http://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="-[#C81E45] underline font-bold">www.aboutads.info</a>.
             </li>
           </ul>
         </section>
 
         {/* Section 4 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 border-indigo-600 pl-3">
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 -[#C81E45] pl-3">
             4. Tiện ích mở rộng Chrome Extension
           </h2>
           <p>
@@ -92,7 +92,7 @@ export default function PrivacyPolicyPage() {
 
         {/* Section 5 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 border-indigo-600 pl-3">
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 -[#C81E45] pl-3">
             5. An toàn & Bảo mật Thông tin
           </h2>
           <p>
@@ -102,15 +102,15 @@ export default function PrivacyPolicyPage() {
 
         {/* Section 6 */}
         <section className="space-y-3 border-t border-gray-100 pt-6">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 border-indigo-600 pl-3">
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 border-l-4 -[#C81E45] pl-3">
             6. Liên hệ ban quản trị
           </h2>
           <p>
             Nếu bạn có bất kỳ câu hỏi hoặc đóng góp ý kiến nào liên quan đến Chính sách quyền riêng tư này, vui lòng liên hệ với chúng tôi qua:
           </p>
           <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 text-xs space-y-1">
-            <p><strong>Email hỗ trợ:</strong> <a href="mailto:dangminhdat.qnam@gmail.com" className="text-indigo-600 font-bold hover:underline">dangminhdat.qnam@gmail.com</a></p>
-            <p><strong>Trang hỗ trợ:</strong> <Link href="/contact" className="text-indigo-600 font-bold hover:underline">Gửi tin nhắn tại trang Liên hệ</Link></p>
+            <p><strong>Email hỗ trợ:</strong> <a href="mailto:dangminhdat.qnam@gmail.com" className="-[#C81E45] font-bold hover:underline">dangminhdat.qnam@gmail.com</a></p>
+            <p><strong>Trang hỗ trợ:</strong> <Link href="/contact" className="-[#C81E45] font-bold hover:underline">Gửi tin nhắn tại trang Liên hệ</Link></p>
           </div>
         </section>
 

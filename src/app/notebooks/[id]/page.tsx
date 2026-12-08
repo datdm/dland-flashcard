@@ -500,7 +500,7 @@ export default function NotebookDetailPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-64 gap-4 p-4">
         <p className="text-gray-500 font-medium">Không tìm thấy sổ tay.</p>
-        <Link href="/notebooks" className="text-indigo-600 font-semibold hover:underline text-sm">
+        <Link href="/notebooks" className="-[#C81E45] font-semibold hover:underline text-sm">
           ← Quay lại danh sách Sổ tay
         </Link>
       </div>
@@ -513,7 +513,7 @@ export default function NotebookDetailPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <Link
           href="/notebooks"
-          className="text-xs text-indigo-600 font-bold hover:underline flex items-center gap-1.5 py-1"
+          className="text-xs -[#C81E45] font-bold hover:underline flex items-center gap-1.5 py-1"
         >
           <span>←</span>
           <span>Danh sách Sổ tay</span>
@@ -524,7 +524,7 @@ export default function NotebookDetailPage() {
             {prevNotebook ? (
               <Link
                 href={`/notebooks/${prevNotebook.id}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-indigo-300 text-xs font-bold text-gray-700 hover:text-indigo-600 transition-all shadow-3xs group"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 -[#FBD5DC] text-xs font-bold text-gray-700 -[#C81E45] transition-all shadow-3xs group"
                 title={`Sổ tay trước: ${prevNotebook.name}`}
               >
                 <span className="transition-transform group-hover:-translate-x-0.5 font-black">←</span>
@@ -549,7 +549,7 @@ export default function NotebookDetailPage() {
             {nextNotebook ? (
               <Link
                 href={`/notebooks/${nextNotebook.id}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-indigo-300 text-xs font-bold text-gray-700 hover:text-indigo-600 transition-all shadow-3xs group"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 -[#FBD5DC] text-xs font-bold text-gray-700 -[#C81E45] transition-all shadow-3xs group"
                 title={`Sổ tay sau: ${nextNotebook.name}`}
               >
                 <span className="hidden sm:inline text-gray-400 font-normal">Sổ sau:</span>
@@ -574,7 +574,7 @@ export default function NotebookDetailPage() {
       <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-gray-100 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-bold">
+            <span className="px-3 py-1 -[#FFE4E8] -[#C81E45] rounded-full text-xs font-bold">
               📓 SỔ TAY CÁ NHÂN
             </span>
             <h1 className="text-2xl font-extrabold text-gray-900 mt-2">{notebook.name}</h1>
@@ -584,7 +584,7 @@ export default function NotebookDetailPage() {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setShowAddModal(true)}
-              className="px-4 py-2.5 bg-indigo-600 text-white rounded-2xl font-bold text-xs hover:bg-indigo-700 transition-colors shadow-2xs"
+              className="px-4 py-2.5 bg-[#C81E45] text-white rounded-2xl font-bold text-xs -[#A61738] transition-colors shadow-2xs"
             >
               + Thêm từ mới
             </button>
@@ -608,7 +608,7 @@ export default function NotebookDetailPage() {
             {notebook.vocabulary.length > 0 && (
               <Link
                 href={`/flashcard/notebook/${id}`}
-                className="px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl text-xs font-bold shadow-2xs hover:opacity-95 transition-opacity"
+                className="px-4 py-2.5 bg-gradient-to-r from-[#C81E45] to-[#A61738] text-white rounded-2xl text-xs font-bold shadow-2xs hover:opacity-95 transition-opacity"
               >
                 🎴 Flashcard
               </Link>
@@ -637,7 +637,7 @@ export default function NotebookDetailPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm kiếm từ vựng trong sổ tay này..."
-            className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 pr-10 text-xs focus:outline-none focus:border-indigo-500 shadow-2xs"
+            className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 pr-10 text-xs focus:outline-none -[#C81E45] shadow-2xs"
           />
           {searchQuery && (
             <button
@@ -661,7 +661,7 @@ export default function NotebookDetailPage() {
                 type="checkbox"
                 checked={selectedVocabIds.length === filteredVocabulary.length && filteredVocabulary.length > 0}
                 onChange={toggleSelectAll}
-                className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                className="w-4 h-4 rounded border-gray-300 -[#C81E45] -[#C81E45] cursor-pointer"
               />
               <span className="text-xs font-bold text-gray-600">Chọn tất cả</span>
             </label>
@@ -671,14 +671,14 @@ export default function NotebookDetailPage() {
 
       {/* Bulk Actions Bar */}
       {selectedVocabIds.length > 0 && (
-        <div className="mb-4 bg-indigo-50 border border-indigo-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-xs animate-in fade-in slide-in-from-top-2">
+        <div className="mb-4 -[#FFF1F3] border -[#FBD5DC] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-xs animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center gap-3">
-            <span className="text-sm font-bold text-indigo-800">
+            <span className="text-sm font-bold text-[#881337]">
               Đã chọn {selectedVocabIds.length} từ vựng
             </span>
             <button
               onClick={() => setSelectedVocabIds([])}
-              className="text-xs text-indigo-600 hover:underline font-semibold"
+              className="text-xs -[#C81E45] hover:underline font-semibold"
             >
               Bỏ chọn tất cả
             </button>
@@ -686,7 +686,7 @@ export default function NotebookDetailPage() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowBulkMoveModal(true)}
-              className="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 transition-colors shadow-xs"
+              className="px-4 py-2 bg-[#C81E45] text-white text-xs font-bold rounded-xl -[#A61738] transition-colors shadow-xs"
             >
               Chuyển sang sổ tay khác
             </button>
@@ -718,7 +718,7 @@ export default function NotebookDetailPage() {
             <button
               type="button"
               onClick={() => setTab("all")}
-              className="text-xs text-indigo-600 font-bold hover:underline cursor-pointer"
+              className="text-xs -[#C81E45] font-bold hover:underline cursor-pointer"
             >
               ← Xem tất cả từ vựng trong sổ tay
             </button>
@@ -737,7 +737,7 @@ export default function NotebookDetailPage() {
                 <div key={v.id} className="contents">
                   {draggingVocabId && dropVocabIndex === renderIndex && (
                     <div
-                      className="rounded-3xl border-2 border-dashed border-indigo-300 bg-indigo-50/80 transition-all"
+                      className="rounded-3xl border-2 border-dashed -[#FBD5DC] -[#FFF1F3] transition-all"
                       style={{ height: dragVocabRect?.height ?? 140 }}
                     />
                   )}
@@ -754,7 +754,7 @@ export default function NotebookDetailPage() {
                             type="checkbox"
                             checked={selectedVocabIds.includes(v.id)}
                             onChange={() => toggleVocabSelection(v.id)}
-                            className="mt-1.5 w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                            className="mt-1.5 w-4 h-4 rounded border-gray-300 -[#C81E45] -[#C81E45] cursor-pointer"
                           />
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
@@ -762,7 +762,7 @@ export default function NotebookDetailPage() {
                                 {v.kanji || v.hiragana}
                               </span>
                               {v.kanji && v.hiragana && (
-                                <span className="text-xs font-semibold text-indigo-600 font-mono">
+                                <span className="text-xs font-semibold -[#C81E45] font-mono">
                                   ({v.hiragana})
                                 </span>
                               )}
@@ -778,7 +778,7 @@ export default function NotebookDetailPage() {
                                 );
                               })()}
                               {v.onyomi && (
-                                <p className="text-[11px] text-purple-600 font-medium">
+                                <p className="text-[11px] -[#C81E45] font-medium">
                                   {labels.onyomi}: {v.onyomi}
                                 </p>
                               )}
@@ -798,7 +798,7 @@ export default function NotebookDetailPage() {
                           {(v.kanji || v.hiragana) && (
                             <button
                               onClick={() => speakText(v.kanji || v.hiragana || "")}
-                              className="w-7 h-7 rounded-lg bg-gray-50 hover:bg-indigo-50 text-gray-400 hover:text-indigo-600 flex items-center justify-center text-xs transition-colors"
+                              className="w-7 h-7 rounded-lg bg-gray-50 -[#FFF1F3] text-gray-400 -[#C81E45] flex items-center justify-center text-xs transition-colors"
                               title="Nghe đọc"
                             >
                               🔊
@@ -841,7 +841,7 @@ export default function NotebookDetailPage() {
                     <div className="mt-3 pt-2 border-t border-gray-50 flex items-center justify-between">
                       <button
                         onClick={() => startEdit(v)}
-                        className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                        className="text-[11px] font-semibold -[#C81E45] hover:underline"
                       >
                         ✎ Chỉnh sửa / Di chuyển
                       </button>
@@ -878,7 +878,7 @@ export default function NotebookDetailPage() {
                     onClick={() => setCurrentPage(page)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
                       currentPage === page
-                        ? "bg-indigo-600 text-white"
+                        ? "bg-[#C81E45] text-white"
                         : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
                     }`}
                   >
@@ -890,7 +890,7 @@ export default function NotebookDetailPage() {
               <button
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 disabled:opacity-50 text-xs font-bold"
+                className="px-4 py-2 bg-[#C81E45] text-white rounded-xl -[#A61738] disabled:opacity-50 text-xs font-bold"
               >
                 Trang sau →
               </button>
@@ -906,14 +906,14 @@ export default function NotebookDetailPage() {
             {prevNotebook ? (
               <Link
                 href={`/notebooks/${prevNotebook.id}`}
-                className="w-full sm:w-auto flex items-center gap-3 p-3 rounded-2xl border border-gray-200/90 hover:border-indigo-300 bg-gray-50/60 hover:bg-indigo-50/40 text-left transition-all group"
+                className="w-full sm:w-auto flex items-center gap-3 p-3 rounded-2xl border border-gray-200/90 -[#FBD5DC] bg-gray-50/60 -[#FFF1F3] text-left transition-all group"
               >
-                <div className="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-sm font-black text-gray-700 group-hover:text-indigo-600 shadow-3xs transition-transform group-hover:-translate-x-0.5 shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-sm font-black text-gray-700 -[#C81E45] shadow-3xs transition-transform group-hover:-translate-x-0.5 shrink-0">
                   ←
                 </div>
                 <div className="min-w-0">
                   <div className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Sổ tay trước</div>
-                  <div className="text-xs font-extrabold text-gray-900 group-hover:text-indigo-600 truncate max-w-[180px] sm:max-w-[220px]">
+                  <div className="text-xs font-extrabold text-gray-900 -[#C81E45] truncate max-w-[180px] sm:max-w-[220px]">
                     {prevNotebook.name}
                   </div>
                   <div className="text-[10px] text-gray-500 font-medium">
@@ -928,7 +928,7 @@ export default function NotebookDetailPage() {
             <div className="text-center py-1">
               <Link
                 href="/notebooks"
-                className="text-xs font-bold text-indigo-600 hover:text-indigo-800 hover:underline flex items-center gap-1.5 justify-center bg-indigo-50/60 hover:bg-indigo-100/60 px-4 py-2 rounded-xl border border-indigo-100 transition-colors"
+                className="text-xs font-bold -[#C81E45] hover:text-[#881337] hover:underline flex items-center gap-1.5 justify-center -[#FFF1F3] -[#FFE4E8] px-4 py-2 rounded-xl border -[#FBD5DC] transition-colors"
               >
                 <span>📚</span>
                 <span>Tất cả Sổ tay ({currentIndex >= 0 ? currentIndex + 1 : 1}/{notebooks.length})</span>
@@ -941,18 +941,18 @@ export default function NotebookDetailPage() {
             {nextNotebook ? (
               <Link
                 href={`/notebooks/${nextNotebook.id}`}
-                className="w-full sm:w-auto flex items-center justify-end gap-3 p-3 rounded-2xl border border-gray-200/90 hover:border-indigo-300 bg-gray-50/60 hover:bg-indigo-50/40 text-right transition-all group"
+                className="w-full sm:w-auto flex items-center justify-end gap-3 p-3 rounded-2xl border border-gray-200/90 -[#FBD5DC] bg-gray-50/60 -[#FFF1F3] text-right transition-all group"
               >
                 <div className="min-w-0 text-right">
                   <div className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Sổ tay sau</div>
-                  <div className="text-xs font-extrabold text-gray-900 group-hover:text-indigo-600 truncate max-w-[180px] sm:max-w-[220px]">
+                  <div className="text-xs font-extrabold text-gray-900 -[#C81E45] truncate max-w-[180px] sm:max-w-[220px]">
                     {nextNotebook.name}
                   </div>
                   <div className="text-[10px] text-gray-500 font-medium">
                     {nextNotebook.vocabulary.length} từ vựng
                   </div>
                 </div>
-                <div className="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-sm font-black text-gray-700 group-hover:text-indigo-600 shadow-3xs transition-transform group-hover:translate-x-0.5 shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-sm font-black text-gray-700 -[#C81E45] shadow-3xs transition-transform group-hover:translate-x-0.5 shrink-0">
                   →
                 </div>
               </Link>
@@ -1025,7 +1025,7 @@ export default function NotebookDetailPage() {
                     onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
                     onKeyDown={(e) => e.key === "Enter" && handleAdd()}
                     placeholder={placeholder}
-                    className="w-full rounded-2xl border border-gray-300 px-4 py-2.5 text-xs focus:outline-none focus:border-indigo-500"
+                    className="w-full rounded-2xl border border-gray-300 px-4 py-2.5 text-xs focus:outline-none -[#C81E45]"
                   />
                 </div>
               ))}
@@ -1033,7 +1033,7 @@ export default function NotebookDetailPage() {
             <button
               onClick={handleAdd}
               disabled={!isFormValid}
-              className="w-full bg-indigo-600 text-white rounded-2xl py-3 text-xs font-bold hover:bg-indigo-700 disabled:opacity-40 transition-colors shadow-2xs"
+              className="w-full bg-[#C81E45] text-white rounded-2xl py-3 text-xs font-bold -[#A61738] disabled:opacity-40 transition-colors shadow-2xs"
             >
               + Lưu Từ Vựng
             </button>
@@ -1104,20 +1104,20 @@ export default function NotebookDetailPage() {
                     value={(editFields[key] as string) ?? ""}
                     onChange={(e) => setEditFields((f) => ({ ...f, [key]: e.target.value }))}
                     placeholder={placeholder}
-                    className="w-full rounded-2xl border border-gray-300 px-4 py-2.5 text-xs focus:outline-none focus:border-indigo-500"
+                    className="w-full rounded-2xl border border-gray-300 px-4 py-2.5 text-xs focus:outline-none -[#C81E45]"
                   />
                 </div>
               ))}
 
               <div className="pt-3 border-t border-gray-100">
-                <label className="block text-xs font-semibold text-purple-700 mb-1">
+                <label className="block text-xs font-semibold -[#C81E45] mb-1">
                   Chuyển sang sổ tay khác:
                 </label>
                 <div className="relative">
                   <select
                     value={targetNotebookId}
                     onChange={(e) => setTargetNotebookId(e.target.value)}
-                    className="w-full rounded-2xl border border-purple-200 bg-purple-50/70 px-4 py-2.5 text-xs font-semibold text-purple-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 appearance-none pr-8 cursor-pointer shadow-3xs"
+                    className="w-full rounded-2xl border -[#FBD5DC] -[#FFF1F3] px-4 py-2.5 text-xs font-semibold text-[#881337] focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] appearance-none pr-8 cursor-pointer shadow-3xs"
                   >
                     <option value="">-- Chọn sổ tay đích --</option>
                     {notebooks
@@ -1128,7 +1128,7 @@ export default function NotebookDetailPage() {
                         </option>
                       ))}
                   </select>
-                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-purple-400 text-[10px]">
+                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#E11D48] text-[10px]">
                     ▼
                   </div>
                 </div>
@@ -1139,14 +1139,14 @@ export default function NotebookDetailPage() {
               {targetNotebookId ? (
                 <button
                   onClick={handleMove}
-                  className="w-full bg-purple-600 text-white rounded-2xl py-3 text-xs font-bold hover:bg-purple-700 transition-colors"
+                  className="w-full bg-[#C81E45] text-white rounded-2xl py-3 text-xs font-bold -[#A61738] transition-colors"
                 >
                   Chuyển sang Sổ tay được chọn
                 </button>
               ) : (
                 <button
                   onClick={saveEdit}
-                  className="w-full bg-indigo-600 text-white rounded-2xl py-3 text-xs font-bold hover:bg-indigo-700 transition-colors"
+                  className="w-full bg-[#C81E45] text-white rounded-2xl py-3 text-xs font-bold -[#A61738] transition-colors"
                 >
                   Lưu thay đổi
                 </button>
@@ -1183,14 +1183,14 @@ export default function NotebookDetailPage() {
             
             <div className="space-y-4 mb-6">
               <div>
-                <label className="block text-xs font-semibold text-purple-700 mb-2">
+                <label className="block text-xs font-semibold -[#C81E45] mb-2">
                   Chọn sổ tay đích để chuyển đến:
                 </label>
                 <div className="relative">
                   <select
                     value={targetNotebookId}
                     onChange={(e) => setTargetNotebookId(e.target.value)}
-                    className="w-full rounded-2xl border border-purple-200 bg-purple-50/70 px-4 py-2.5 text-xs font-semibold text-purple-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 appearance-none pr-8 cursor-pointer shadow-3xs"
+                    className="w-full rounded-2xl border -[#FBD5DC] -[#FFF1F3] px-4 py-2.5 text-xs font-semibold text-[#881337] focus:outline-none -[#C81E45] focus:ring-2 -[#FBD5DC] appearance-none pr-8 cursor-pointer shadow-3xs"
                   >
                     <option value="">-- Chọn sổ tay --</option>
                     {notebooks
@@ -1201,7 +1201,7 @@ export default function NotebookDetailPage() {
                         </option>
                       ))}
                   </select>
-                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-purple-400 text-[10px]">
+                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#E11D48] text-[10px]">
                     ▼
                   </div>
                 </div>
@@ -1212,7 +1212,7 @@ export default function NotebookDetailPage() {
               <button
                 onClick={handleBulkMove}
                 disabled={!targetNotebookId}
-                className="w-full bg-purple-600 text-white rounded-2xl py-3 text-xs font-bold hover:bg-purple-700 disabled:opacity-50 transition-colors shadow-2xs"
+                className="w-full bg-[#C81E45] text-white rounded-2xl py-3 text-xs font-bold -[#A61738] disabled:opacity-50 transition-colors shadow-2xs"
               >
                 Chuyển từ vựng
               </button>

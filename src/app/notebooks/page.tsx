@@ -245,107 +245,110 @@ export default function NotebooksPage() {
 
   return (
     <AuthGuard featureName="Sổ Tay Từ Vựng Cá Nhân">
-      <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
-        {/* Breadcrumb Bar */}
-        <BreadcrumbNav items={[{ label: "Sổ tay từ vựng", icon: "📓" }]} />
+      <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+        <BreadcrumbNav items={[{ label: "Sổ tay từ vựng" }]} />
 
-        {/* Header Banner (Clean Editorial Light Style) */}
-        <div className="rounded-2xl bg-white px-4 py-3.5 sm:px-5 sm:py-4 border border-[#EAECEF]">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold tracking-wider uppercase shrink-0 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
-                {activeLanguage.name} ({activeLanguage.code.toUpperCase()})
-              </span>
-              <div className="min-w-0">
-                <h1 className="text-sm sm:text-base font-bold text-[#111827] truncate">Sổ Tay & Bộ Sưu Tập Từ Vựng</h1>
-                <p className="text-[11px] text-[#6B7280] truncate hidden md:block">
-                  Quản lý nhóm từ vựng cá nhân theo ngôn ngữ, xuất/nhập JSON dễ dàng
-                </p>
-              </div>
-            </div>
+        {/* Page Title Row (Curriculum Editorial Style) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
+              Sổ tay {activeLanguage.name}
+            </h1>
+            <p className="text-xs sm:text-[13px] text-[#6B7280] mt-0.5">
+              Quản lý nhóm từ vựng cá nhân theo ngôn ngữ và ôn tập nhanh bằng Flashcard SRS.
+            </p>
+          </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap shrink-0">
-              {hasVocabulary && (
-                <Link
-                  href="/flashcard/all-notebooks"
-                  className="px-3.5 py-1.5 bg-[#C81E45] hover:bg-[#A61738] text-white font-semibold rounded-xl text-xs transition-colors flex items-center gap-1"
-                >
-                  <span>Ôn Flashcard tất cả</span>
-                </Link>
-              )}
-              {user?.isAdmin && notebooks.length > 0 && (
-                <button
-                  onClick={handleExportAll}
-                  className="px-3 py-1.5 bg-white hover:bg-gray-50 text-[#374151] font-semibold rounded-xl border border-[#E5E7EB] text-xs transition-colors flex items-center gap-1 cursor-pointer"
-                >
-                  <span>Export</span>
-                </button>
-              )}
-              {user?.isAdmin && (
-                <button
-                  onClick={() => fileRef.current?.click()}
-                  className="px-3 py-1.5 bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] font-semibold rounded-xl border border-[#FBD5DC] text-xs transition-colors flex items-center gap-1 cursor-pointer"
-                >
-                  <span>Import</span>
-                </button>
-              )}
-              <input ref={fileRef} type="file" accept=".json" className="sr-only" onChange={handleImportFile} />
-            </div>
+          <div className="flex items-center gap-2 flex-wrap shrink-0">
+            <span className="px-3 py-1.5 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold">
+              {notebooks.length} sổ tay
+            </span>
+            {hasVocabulary && (
+              <Link
+                href="/flashcard/all-notebooks"
+                className="px-4 py-1.5 bg-[#C81E45] hover:bg-[#A61738] text-white font-semibold rounded-xl text-xs transition-colors"
+              >
+                Ôn Flashcard tất cả
+              </Link>
+            )}
+            {user?.isAdmin && notebooks.length > 0 && (
+              <button
+                type="button"
+                onClick={handleExportAll}
+                className="px-3 py-1.5 bg-white hover:bg-gray-50 text-[#374151] font-semibold rounded-xl border border-[#EAECEF] text-xs transition-colors cursor-pointer"
+              >
+                Export
+              </button>
+            )}
+            {user?.isAdmin && (
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="px-3 py-1.5 bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] font-semibold rounded-xl border border-[#FBD5DC] text-xs transition-colors cursor-pointer"
+              >
+                Import
+              </button>
+            )}
+            <input ref={fileRef} type="file" accept=".json" className="sr-only" onChange={handleImportFile} />
           </div>
         </div>
 
-      {/* Messages */}
-      {importError && (
-        <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-600">
-          ✕ {importError}
-        </div>
-      )}
-      {importSuccess && (
-        <div className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-700">
-          ✓ {importSuccess}
-        </div>
-      )}
+        {/* Messages */}
+        {importError && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-600">
+            ✕ {importError}
+          </div>
+        )}
+        {importSuccess && (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-700">
+            ✓ {importSuccess}
+          </div>
+        )}
 
-      {/* Create new notebook form */}
-      <div className="bg-white rounded-2xl p-5 border border-[#EAECEF] mb-6">
-        <h2 className="text-sm font-bold text-[#111827] mb-3">Tạo sổ tay mới</h2>
-        <div className="flex gap-2">
+        {/* Blush Hero Create Notebook Bar */}
+        <div className="rounded-2xl bg-gradient-to-r from-[#FFF6F8] via-[#FFF1F4] to-[#FFE9EE] border border-[#FBD5DC] p-4 sm:p-5">
+          <div className="text-xs font-bold text-[#C81E45] uppercase tracking-wider mb-2">
+            Tạo sổ tay mới
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <input
+              type="text"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleCreate()}
+              placeholder="Ví dụ: Từ vựng giao tiếp hàng ngày, N3 Động từ..."
+              className="flex-1 rounded-xl border border-[#FBD5DC] bg-white px-4 py-2.5 text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10"
+            />
+            <button
+              type="button"
+              onClick={handleCreate}
+              disabled={!newName.trim()}
+              className="bg-[#C81E45] text-white rounded-xl px-5 py-2.5 text-xs font-bold hover:bg-[#A61738] disabled:opacity-40 transition-colors cursor-pointer shrink-0"
+            >
+              + Tạo sổ tay
+            </button>
+          </div>
+        </div>
+
+        {/* Search Input */}
+        <div className="relative w-full sm:w-80">
           <input
             type="text"
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleCreate()}
-            placeholder="Ví dụ: Từ vựng giao tiếp hàng ngày, N3 Động từ..."
-            className="flex-1 rounded-xl border border-[#E5E7EB] px-4 py-2.5 text-xs focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Tìm kiếm sổ tay hoặc từ vựng..."
+            className="w-full h-9 rounded-xl border border-[#EAECEF] bg-white px-3.5 pr-8 text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10"
           />
-          <button
-            onClick={handleCreate}
-            disabled={!newName.trim()}
-            className="bg-[#C81E45] text-white rounded-xl px-5 py-2.5 text-xs font-semibold hover:bg-[#A61738] disabled:opacity-40 transition-colors cursor-pointer"
-          >
-            + Tạo sổ tay
-          </button>
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#4B5563] text-xs cursor-pointer"
+            >
+              ✕
+            </button>
+          )}
         </div>
-      </div>
-
-      {/* Search Input */}
-      <div className="mb-4 relative">
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Tìm kiếm sổ tay hoặc từ vựng trong sổ tay..."
-          className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 pr-10 text-xs focus:outline-none focus:border-indigo-500 shadow-2xs"
-        />
-        {searchQuery && (
-          <button
-            onClick={() => setSearchQuery("")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-sm"
-          >
-            ✕
-          </button>
-        )}
-      </div>
 
       {/* Notebook list */}
       <div ref={listRef} className="space-y-4">
@@ -374,7 +377,7 @@ export default function NotebooksPage() {
             return (
               <div key={nb.id} className="space-y-3">
                 {draggingNotebookId && dropNotebookIndex === renderIndex && (
-                  <div className="h-[110px] rounded-3xl border-2 border-dashed border-indigo-300 bg-indigo-50/80 transition-all" />
+                  <div className="h-[110px] rounded-3xl border-2 border-dashed -[#FBD5DC] -[#FFF1F3] transition-all" />
                 )}
                 <div
                   data-notebook-card="true"
@@ -398,7 +401,7 @@ export default function NotebooksPage() {
                       </div>
                     </div>
 
-                    <span className="px-3 py-1 bg-purple-100 text-purple-700 text-xs font-bold rounded-xl shrink-0">
+                    <span className="px-3 py-1 -[#FFE4E8] -[#C81E45] text-xs font-bold rounded-xl shrink-0">
                       {totalVocab} từ
                     </span>
                   </div>
@@ -423,7 +426,7 @@ export default function NotebooksPage() {
                   <div className="flex gap-2 mt-4 flex-wrap">
                     <Link
                       href={`/notebooks/${nb.id}`}
-                      className="flex-1 min-w-[90px] text-center py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:border-indigo-500 hover:text-indigo-600 transition-colors"
+                      className="flex-1 min-w-[90px] text-center py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 -[#C81E45] -[#C81E45] transition-colors"
                     >
                       📖 Chi tiết ({totalVocab})
                     </Link>
@@ -432,7 +435,7 @@ export default function NotebooksPage() {
                       className={`flex-1 min-w-[90px] text-center py-2 rounded-xl text-xs font-bold transition-colors ${
                         totalVocab === 0
                           ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                          : "bg-indigo-600 text-white hover:bg-indigo-700 shadow-2xs"
+                          : "bg-[#C81E45] text-white -[#A61738] shadow-2xs"
                       }`}
                       aria-disabled={totalVocab === 0}
                       onClick={(e) => totalVocab === 0 && e.preventDefault()}
@@ -461,7 +464,7 @@ export default function NotebooksPage() {
         )}
 
         {draggingNotebookId && dropNotebookIndex === renderedNotebookIds.length && (
-          <div className="h-[110px] rounded-3xl border-2 border-dashed border-indigo-300 bg-indigo-50/80 transition-all" />
+          <div className="h-[110px] rounded-3xl border-2 border-dashed -[#FBD5DC] -[#FFF1F3] transition-all" />
         )}
       </div>
 
@@ -480,9 +483,9 @@ export default function NotebooksPage() {
               width: dragNotebookRect.width,
             }}
           >
-            <div className="bg-white/95 border border-indigo-300 rounded-3xl p-5 shadow-2xl">
+            <div className="bg-white/95 border -[#FBD5DC] rounded-3xl p-5 shadow-2xl">
               <div className="flex items-center justify-between gap-3">
-                <div className="shrink-0 select-none text-indigo-300">⋮⋮</div>
+                <div className="shrink-0 select-none text-[#FFE4E8]">⋮⋮</div>
                 <div className="flex-1 min-w-0">
                   <h2 className="font-bold text-gray-900 truncate">{draggingNotebook.name}</h2>
                   <p className="text-xs text-gray-500 mt-0.5">

@@ -67,11 +67,11 @@ export default function ExamSectionNav({
           >
             {/* Major Section Header */}
             <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-              <span className="text-xs font-black text-indigo-950 flex items-center gap-1.5">
+              <span className="text-xs font-black text-[#881337] flex items-center gap-1.5">
                 <span>{major.icon}</span>
                 <span>{major.name}</span>
               </span>
-              <span className="text-[11px] font-extrabold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-100/60">
+              <span className="text-[11px] font-extrabold -[#C81E45] -[#FFF1F3] px-2 py-0.5 rounded-lg border -[#FBD5DC]">
                 {resultsMap !== undefined
                   ? `${correctMajorQ}/${totalMajorQ} Đúng`
                   : `${answeredMajorQ}/${totalMajorQ}`}
@@ -91,8 +91,8 @@ export default function ExamSectionNav({
                     onClick={() => onNavigateMondai?.(mondai.id)}
                     className="w-full flex items-center justify-between text-left cursor-pointer group"
                   >
-                    <span className="text-[11px] font-bold text-gray-800 group-hover:text-indigo-600 transition-colors flex items-center gap-1">
-                      <span className="text-indigo-600 font-extrabold">▸</span>
+                    <span className="text-[11px] font-bold text-gray-800 -[#C81E45] transition-colors flex items-center gap-1">
+                      <span className="-[#C81E45] font-extrabold">▸</span>
                       <span>{mondai.title}</span>
                     </span>
                   </button>
@@ -107,7 +107,7 @@ export default function ExamSectionNav({
                         const isCorrect = resultsMap?.[qid];
 
                         let badgeColor =
-                          "bg-white border-gray-200 text-gray-700 hover:border-indigo-300";
+                          "bg-white border-gray-200 text-gray-700 -[#FBD5DC]";
 
                         if (isReview) {
                           if (isCorrect) {
@@ -124,7 +124,7 @@ export default function ExamSectionNav({
                             "bg-amber-500 border-amber-600 text-white font-bold ring-2 ring-amber-200";
                         } else if (isAnswered) {
                           badgeColor =
-                            "bg-indigo-600 border-indigo-700 text-white font-bold";
+                            "bg-[#C81E45] -[#C81E45] text-white font-bold";
                         }
 
                         return (
@@ -169,7 +169,7 @@ export default function ExamSectionNav({
                             const isCorrect = resultsMap?.[q.id];
 
                             let badgeColor =
-                              "bg-white border-gray-200 text-gray-700 hover:border-indigo-300";
+                              "bg-white border-gray-200 text-gray-700 -[#FBD5DC]";
 
                             if (isReview) {
                               if (isCorrect) {
@@ -187,7 +187,7 @@ export default function ExamSectionNav({
                                 "bg-amber-500 border-amber-600 text-white font-bold ring-2 ring-amber-200";
                             } else if (isAnswered) {
                               badgeColor =
-                                "bg-indigo-600 border-indigo-700 text-white font-bold";
+                                "bg-[#C81E45] -[#C81E45] text-white font-bold";
                             }
 
                             return (

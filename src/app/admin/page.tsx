@@ -407,7 +407,7 @@ export default function AdminDashboardPage() {
           onRetry={loadUsers}
         />
         <div className="bg-white rounded-3xl p-12 border border-gray-100 shadow-2xs max-w-sm mx-auto flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-3 -[#C81E45] border-t-transparent rounded-full animate-spin" />
           <p className="text-xs text-gray-600 font-bold animate-pulse">Đang tải danh sách người dùng...</p>
         </div>
       </div>
@@ -423,7 +423,7 @@ export default function AdminDashboardPage() {
           Tài khoản của bạn không được phân quyền Quản trị viên (is_admin = false).
           Vui lòng đăng nhập tài khoản admin hoặc chạy SQL để nâng quyền.
         </p>
-        <Link href="/" className="mt-6 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors">
+        <Link href="/" className="mt-6 px-4 py-2 bg-[#C81E45] -[#A61738] text-white font-bold text-xs rounded-xl shadow-md transition-colors">
           Quay lại Trang chủ
         </Link>
       </div>
@@ -435,7 +435,7 @@ export default function AdminDashboardPage() {
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl sm:rounded-3xl p-5 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <span className="px-3 py-1 bg-indigo-600/30 border border-indigo-500/20 rounded-full text-[10px] font-bold tracking-wide uppercase">
+          <span className="px-3 py-1 bg-[#C81E45]/30 border -[#C81E45]/20 rounded-full text-[10px] font-bold tracking-wide uppercase">
             🛡️ Dland System Administrator Panel
           </span>
           <h1 className="text-2xl font-black mt-2 tracking-tight">Bảng Điều Khiển Quản Trị Viên</h1>
@@ -452,7 +452,7 @@ export default function AdminDashboardPage() {
           </button>
           <Link 
             href="/settings" 
-            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition shadow-md"
+            className="px-4 py-2 bg-[#C81E45] -[#A61738] text-white font-bold text-xs rounded-xl transition shadow-md"
           >
             ⚙️ Cài đặt tài khoản
           </Link>
@@ -468,12 +468,12 @@ export default function AdminDashboardPage() {
         </div>
         <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-2xs">
           <div className="text-gray-400 text-[10px] font-bold uppercase tracking-wider">Hoạt động Hôm nay</div>
-          <div className="text-2xl font-black text-indigo-600 mt-1">{stats.activeToday}</div>
+          <div className="text-2xl font-black -[#C81E45] mt-1">{stats.activeToday}</div>
           <div className="text-[10px] text-emerald-600 font-semibold mt-1">✓ Đồng bộ hoạt động mới</div>
         </div>
         <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-2xs">
           <div className="text-gray-400 text-[10px] font-bold uppercase tracking-wider">Tổng số từ đã học</div>
-          <div className="text-2xl font-black text-purple-600 mt-1">{stats.totalWordsLearned}</div>
+          <div className="text-2xl font-black -[#C81E45] mt-1">{stats.totalWordsLearned}</div>
           <div className="text-[10px] text-gray-400 mt-1">Của tất cả users cộng lại</div>
         </div>
         <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-2xs">
@@ -496,14 +496,14 @@ export default function AdminDashboardPage() {
           onClick={() => setAdminView("users")}
           className={`px-4 py-2 rounded-xl font-bold text-xs transition-all cursor-pointer flex items-center gap-2 ${
             adminView === "users"
-              ? "bg-indigo-600 text-white shadow-sm"
+              ? "bg-[#C81E45] text-white shadow-sm"
               : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"
           }`}
         >
           <span>👥</span>
           <span>Học viên & Tiến độ</span>
           <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${
-            adminView === "users" ? "bg-indigo-500 text-white" : "bg-gray-150 text-gray-600"
+            adminView === "users" ? "bg-[#C81E45] text-white" : "bg-gray-150 text-gray-600"
           }`}>
             {filteredUsers.length}
           </span>
@@ -514,14 +514,14 @@ export default function AdminDashboardPage() {
           onClick={() => setAdminView("curriculums")}
           className={`px-4 py-2 rounded-xl font-bold text-xs transition-all cursor-pointer flex items-center gap-2 ${
             adminView === "curriculums"
-              ? "bg-indigo-600 text-white shadow-sm"
+              ? "bg-[#C81E45] text-white shadow-sm"
               : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"
           }`}
         >
           <span>📚</span>
           <span>Giáo trình Hệ thống</span>
           <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${
-            adminView === "curriculums" ? "bg-indigo-500 text-white" : "bg-gray-150 text-gray-600"
+            adminView === "curriculums" ? "bg-[#C81E45] text-white" : "bg-gray-150 text-gray-600"
           }`}>
             {registryBooks.length}
           </span>
@@ -532,7 +532,7 @@ export default function AdminDashboardPage() {
           onClick={() => setAdminView("config")}
           className={`px-4 py-2 rounded-xl font-bold text-xs transition-all cursor-pointer flex items-center gap-2 ${
             adminView === "config"
-              ? "bg-indigo-600 text-white shadow-sm"
+              ? "bg-[#C81E45] text-white shadow-sm"
               : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"
           }`}
         >
@@ -545,7 +545,7 @@ export default function AdminDashboardPage() {
           onClick={() => setAdminView("backup")}
           className={`px-4 py-2 rounded-xl font-bold text-xs transition-all cursor-pointer flex items-center gap-2 ${
             adminView === "backup"
-              ? "bg-indigo-600 text-white shadow-sm"
+              ? "bg-[#C81E45] text-white shadow-sm"
               : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"
           }`}
         >
@@ -575,7 +575,7 @@ export default function AdminDashboardPage() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Tìm username hoặc ID..."
-                className="w-full text-xs border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500"
+                className="w-full text-xs border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none -[#C81E45]"
               />
             </div>
 
@@ -592,7 +592,7 @@ export default function AdminDashboardPage() {
                       onClick={() => loadUserDetail(u.id)}
                       className={`w-full text-left p-3 rounded-2xl border transition-all flex items-center justify-between ${
                         isSelected 
-                          ? "bg-indigo-50/50 border-indigo-200 shadow-3xs" 
+                          ? "-[#FFF1F3] -[#FBD5DC] shadow-3xs" 
                           : "bg-white border-gray-100 hover:bg-gray-50"
                       }`}
                     >
@@ -605,8 +605,8 @@ export default function AdminDashboardPage() {
                         </div>
                         <p className="text-[9px] text-gray-400 mt-0.5 truncate">ID: {u.id}</p>
                         <div className="flex gap-2 mt-1.5">
-                          <span className="text-[9px] font-semibold text-indigo-600">📚 {u.vocabLearnedCount} từ</span>
-                          <span className="text-[9px] font-semibold text-purple-600">🉐 {u.kanjiLearnedCount} Kanji</span>
+                          <span className="text-[9px] font-semibold -[#C81E45]">📚 {u.vocabLearnedCount} từ</span>
+                          <span className="text-[9px] font-semibold -[#C81E45]">🉐 {u.kanjiLearnedCount} Kanji</span>
                         </div>
                       </div>
                       <div className="text-right shrink-0">
@@ -633,7 +633,7 @@ export default function AdminDashboardPage() {
           />
           {loadingDetail ? (
             <div className="bg-white rounded-3xl p-16 border border-gray-100 text-center flex flex-col items-center justify-center gap-3 min-h-[400px]">
-              <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-8 h-8 border-3 -[#C81E45] border-t-transparent rounded-full animate-spin"></div>
               <p className="text-xs text-gray-500 font-bold animate-pulse">Đang tải chi tiết học tập của user...</p>
             </div>
           ) : userDetail ? (
@@ -653,10 +653,10 @@ export default function AdminDashboardPage() {
                     Đăng ký ngày: {new Date(userDetail.user.createdAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                   </p>
                   <div className="flex items-center gap-3 mt-2">
-                    <span className="px-2 py-1 bg-indigo-50 text-indigo-700 text-[10px] font-bold rounded-lg">
+                    <span className="px-2 py-1 -[#FFF1F3] -[#C81E45] text-[10px] font-bold rounded-lg">
                       📚 {learnedVocabCount} từ đã học
                     </span>
-                    <span className="px-2 py-1 bg-purple-50 text-purple-700 text-[10px] font-bold rounded-lg">
+                    <span className="px-2 py-1 -[#FFF1F3] -[#C81E45] text-[10px] font-bold rounded-lg">
                       📖 {Object.keys(userDetail.data.grammarProgress || {}).filter(k => (userDetail.data.grammarProgress as any)[k]?.learned).length} ngữ pháp
                     </span>
                   </div>
@@ -679,7 +679,7 @@ export default function AdminDashboardPage() {
                   onClick={() => setActiveDetailTab("curriculum")}
                   className={`px-4 py-2 text-xs font-bold transition-all border-b-2 -mb-px ${
                     activeDetailTab === "curriculum" 
-                      ? "border-indigo-600 text-indigo-600" 
+                      ? "-[#C81E45] -[#C81E45]" 
                       : "border-transparent text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -689,7 +689,7 @@ export default function AdminDashboardPage() {
                   onClick={() => setActiveDetailTab("timeline")}
                   className={`px-4 py-2 text-xs font-bold transition-all border-b-2 -mb-px ${
                     activeDetailTab === "timeline" 
-                      ? "border-indigo-600 text-indigo-600" 
+                      ? "-[#C81E45] -[#C81E45]" 
                       : "border-transparent text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -699,7 +699,7 @@ export default function AdminDashboardPage() {
                   onClick={() => setActiveDetailTab("notebook")}
                   className={`px-4 py-2 text-xs font-bold transition-all border-b-2 -mb-px ${
                     activeDetailTab === "notebook" 
-                      ? "border-indigo-600 text-indigo-600" 
+                      ? "-[#C81E45] -[#C81E45]" 
                       : "border-transparent text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -721,7 +721,7 @@ export default function AdminDashboardPage() {
                         <h4 className="font-extrabold text-xs text-gray-700 uppercase tracking-wider">
                           Giáo Trình ({filteredCurriculumProgresses.length})
                         </h4>
-                        <span className="text-[9px] px-2 py-0.5 bg-indigo-50 text-indigo-700 font-bold rounded-md">
+                        <span className="text-[9px] px-2 py-0.5 -[#FFF1F3] -[#C81E45] font-bold rounded-md">
                           Dland Multi-Lang
                         </span>
                       </div>
@@ -732,7 +732,7 @@ export default function AdminDashboardPage() {
                           onClick={() => setCurriculumLangFilter("all")}
                           className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                             curriculumLangFilter === "all"
-                              ? "bg-indigo-600 text-white shadow-2xs"
+                              ? "bg-[#C81E45] text-white shadow-2xs"
                               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                           }`}
                         >
@@ -742,8 +742,8 @@ export default function AdminDashboardPage() {
                           onClick={() => setCurriculumLangFilter("user")}
                           className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
                             curriculumLangFilter === "user"
-                              ? "bg-indigo-600 text-white shadow-2xs"
-                              : "bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+                              ? "bg-[#C81E45] text-white shadow-2xs"
+                              : "-[#FFF1F3] -[#C81E45] -[#FFE4E8]"
                           }`}
                         >
                           <span>🎯 Target User</span>
@@ -752,7 +752,7 @@ export default function AdminDashboardPage() {
                           onClick={() => setCurriculumLangFilter("ja")}
                           className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
                             curriculumLangFilter === "ja"
-                              ? "bg-indigo-600 text-white shadow-2xs"
+                              ? "bg-[#C81E45] text-white shadow-2xs"
                               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                           }`}
                         >
@@ -762,7 +762,7 @@ export default function AdminDashboardPage() {
                           onClick={() => setCurriculumLangFilter("de")}
                           className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
                             curriculumLangFilter === "de"
-                              ? "bg-indigo-600 text-white shadow-2xs"
+                              ? "bg-[#C81E45] text-white shadow-2xs"
                               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                           }`}
                         >
@@ -772,7 +772,7 @@ export default function AdminDashboardPage() {
                           onClick={() => setCurriculumLangFilter("en")}
                           className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
                             curriculumLangFilter === "en"
-                              ? "bg-indigo-600 text-white shadow-2xs"
+                              ? "bg-[#C81E45] text-white shadow-2xs"
                               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                           }`}
                         >
@@ -831,9 +831,9 @@ export default function AdminDashboardPage() {
                               if (p.id.startsWith("de-")) icon = "🏰";
                               if (p.id.startsWith("en-")) icon = "🏆";
 
-                              let levelBadgeColor = "bg-indigo-100 text-indigo-800 border-indigo-200";
+                              let levelBadgeColor = "-[#FFE4E8] text-[#881337] -[#FBD5DC]";
                               if (p.level === "N4") levelBadgeColor = "bg-blue-100 text-blue-800 border-blue-200";
-                              if (p.level === "N3") levelBadgeColor = "bg-purple-100 text-purple-800 border-purple-200";
+                              if (p.level === "N3") levelBadgeColor = "-[#FFE4E8] text-[#881337] -[#FBD5DC]";
                               if (p.level === "N2") levelBadgeColor = "bg-rose-100 text-rose-800 border-rose-200";
                               if (p.level === "A1") levelBadgeColor = "bg-emerald-100 text-emerald-800 border-emerald-200";
                               if (p.level === "IELTS") levelBadgeColor = "bg-amber-100 text-amber-800 border-amber-200";
@@ -844,7 +844,7 @@ export default function AdminDashboardPage() {
                                   onClick={() => setSelectedCurriculumId(p.id)}
                                   className={`w-full text-left p-3 rounded-2xl border transition-all flex flex-col gap-1.5 ${
                                     isSelected 
-                                      ? "bg-indigo-50/80 border-indigo-300 shadow-3xs" 
+                                      ? "-[#FFF1F3] -[#FBD5DC] shadow-3xs" 
                                       : "bg-gray-50/40 border-gray-100 hover:bg-gray-50"
                                   }`}
                                 >
@@ -857,7 +857,7 @@ export default function AdminDashboardPage() {
                                       <span className={`px-1.5 py-0.2 text-[8px] font-black rounded border ${levelBadgeColor}`}>
                                         {p.level}
                                       </span>
-                                      <span className={`text-[10px] font-black ${p.percentage > 0 ? "text-indigo-600" : "text-gray-400"}`}>
+                                      <span className={`text-[10px] font-black ${p.percentage > 0 ? "-[#C81E45]" : "text-gray-400"}`}>
                                         {p.percentage}%
                                       </span>
                                     </div>
@@ -866,7 +866,7 @@ export default function AdminDashboardPage() {
                                   {/* Progress bar */}
                                   <div className="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden">
                                     <div 
-                                      className={`h-full transition-all duration-300 ${p.percentage > 0 ? "bg-indigo-600" : "bg-gray-300"}`}
+                                      className={`h-full transition-all duration-300 ${p.percentage > 0 ? "bg-[#C81E45]" : "bg-gray-300"}`}
                                       style={{ width: `${p.percentage}%` }}
                                     />
                                   </div>
@@ -892,7 +892,7 @@ export default function AdminDashboardPage() {
                       <div>
                         <div className="flex justify-between items-center mb-3">
                           <h4 className="font-extrabold text-xs text-gray-900">Chi tiết: {activeCurriculum.name}</h4>
-                          <span className="text-[9px] px-2 py-0.5 bg-indigo-50 text-indigo-700 font-bold rounded-lg uppercase">Từ vựng giáo trình</span>
+                          <span className="text-[9px] px-2 py-0.5 -[#FFF1F3] -[#C81E45] font-bold rounded-lg uppercase">Từ vựng giáo trình</span>
                         </div>
 
                         {(!activeCurriculum.lessons || activeCurriculum.lessons.length === 0) ? (
@@ -916,7 +916,7 @@ export default function AdminDashboardPage() {
                                         <span className="ml-2 inline-block px-1.5 py-0.2 bg-emerald-100 text-emerald-800 text-[8px] font-bold rounded">Bài đã hoàn thành ✓</span>
                                       )}
                                     </div>
-                                    <span className="text-[9px] text-indigo-600 font-bold">{learnedCountInLesson}/{lessonVocab.length} từ ({lessonPercentage}%)</span>
+                                    <span className="text-[9px] -[#C81E45] font-bold">{learnedCountInLesson}/{lessonVocab.length} từ ({lessonPercentage}%)</span>
                                   </div>
 
                                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1.5 border-t border-gray-100/50">
@@ -966,15 +966,15 @@ export default function AdminDashboardPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-                      <div className="p-4 bg-indigo-50 rounded-2xl border border-indigo-100 text-center">
-                        <div className="text-2xl font-black text-indigo-700">{learnedVocabCount}</div>
-                        <div className="text-[10px] text-indigo-500 font-bold mt-1">Từ vựng đã học</div>
+                      <div className="p-4 -[#FFF1F3] rounded-2xl border -[#FBD5DC] text-center">
+                        <div className="text-2xl font-black -[#C81E45]">{learnedVocabCount}</div>
+                        <div className="text-[10px] -[#C81E45] font-bold mt-1">Từ vựng đã học</div>
                       </div>
-                      <div className="p-4 bg-purple-50 rounded-2xl border border-purple-100 text-center">
-                        <div className="text-2xl font-black text-purple-700">
+                      <div className="p-4 -[#FFF1F3] rounded-2xl border -[#FBD5DC] text-center">
+                        <div className="text-2xl font-black -[#C81E45]">
                           {Object.values(userDetail.data.grammarProgress || {}).filter((p: any) => p.learned).length}
                         </div>
-                        <div className="text-[10px] text-purple-500 font-bold mt-1">Ngữ pháp đã học</div>
+                        <div className="text-[10px] -[#C81E45] font-bold mt-1">Ngữ pháp đã học</div>
                       </div>
                       <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100 text-center">
                         <div className="text-2xl font-black text-emerald-700">
@@ -1002,10 +1002,10 @@ export default function AdminDashboardPage() {
                                       <span className="text-[9px] text-gray-400 font-bold block truncate">{book.publisher} • Trình độ {book.level}</span>
                                     </div>
                                   </div>
-                                  <span className="text-xs font-black text-indigo-600 shrink-0">{pct}%</span>
+                                  <span className="text-xs font-black -[#C81E45] shrink-0">{pct}%</span>
                                 </div>
                                 <div className="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden">
-                                  <div className="bg-indigo-600 h-full transition-all duration-300" style={{ width: `${pct}%` }} />
+                                  <div className="bg-[#C81E45] h-full transition-all duration-300" style={{ width: `${pct}%` }} />
                                 </div>
                                 <div className="flex justify-between text-[9px] text-gray-500 font-semibold">
                                   <span>Đã thuộc: {count} từ</span>
@@ -1048,7 +1048,7 @@ export default function AdminDashboardPage() {
                 <div className="bg-white rounded-3xl p-5 border border-gray-100 shadow-2xs space-y-6">
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="font-extrabold text-xs text-gray-400 uppercase tracking-wider">Lịch Sử Hoạt Động Theo Ngày</h3>
-                    <span className="text-[10px] px-2 py-0.5 bg-indigo-50 text-indigo-700 font-bold rounded-lg">Realtime log</span>
+                    <span className="text-[10px] px-2 py-0.5 -[#FFF1F3] -[#C81E45] font-bold rounded-lg">Realtime log</span>
                   </div>
 
                   {userTimeline.length === 0 ? (
@@ -1057,7 +1057,7 @@ export default function AdminDashboardPage() {
                     <div className="space-y-6 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-100 max-h-[500px] overflow-y-auto pr-1 no-scrollbar">
                       {userTimeline.map(([date, items]) => (
                         <div key={date} className="relative pl-8">
-                          <div className="absolute left-[3px] top-1.5 w-2 h-2 rounded-full bg-indigo-600 ring-4 ring-indigo-50 z-10" />
+                          <div className="absolute left-[3px] top-1.5 w-2 h-2 rounded-full bg-[#C81E45] ring-4 ring-indigo-50 z-10" />
                           <h4 className="font-extrabold text-xs text-gray-800 mb-2.5">{date}</h4>
                           
                           <div className="space-y-2">
@@ -1068,10 +1068,10 @@ export default function AdminDashboardPage() {
                               });
                               
                               let typeLabel = "Từ vựng";
-                              let typeClass = "bg-indigo-50 text-indigo-700 border-indigo-100";
+                              let typeClass = "-[#FFF1F3] -[#C81E45] -[#FBD5DC]";
                               if (item.type === "grammar") {
                                 typeLabel = "Ngữ pháp";
-                                typeClass = "bg-purple-50 text-purple-700 border-purple-100";
+                                typeClass = "-[#FFF1F3] -[#C81E45] -[#FBD5DC]";
                               } else if (item.type === "kanji") {
                                 typeLabel = "Kanji";
                                 typeClass = "bg-emerald-50 text-emerald-700 border-emerald-100";

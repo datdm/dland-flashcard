@@ -66,7 +66,7 @@ export default function BlogIndexPage() {
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-gray-900 via-indigo-950 to-purple-950 text-white rounded-3xl p-8 sm:p-12 shadow-2xl mb-10 relative overflow-hidden">
         <div className="relative z-10 max-w-2xl space-y-4">
-          <span className="px-3.5 py-1 bg-indigo-500/30 backdrop-blur-md text-indigo-300 rounded-full text-xs font-bold tracking-wide border border-indigo-400/30">
+          <span className="px-3.5 py-1 bg-[#C81E45]/30 backdrop-blur-md text-[#FFE4E8] rounded-full text-xs font-bold tracking-wide border -[#FBD5DC]">
             ✍️ Cẩm Nang & Kinh Nghiệm Học Ngoại Ngữ
           </span>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
@@ -88,7 +88,7 @@ export default function BlogIndexPage() {
             <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-4">
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="px-3 py-1 bg-indigo-50 text-indigo-700 font-extrabold rounded-full border border-indigo-100">
+                  <span className="px-3 py-1 -[#FFF1F3] -[#C81E45] font-extrabold rounded-full border -[#FBD5DC]">
                     {post.category}
                   </span>
                   <span className="text-gray-400 font-medium">{post.readTime}</span>
@@ -98,7 +98,7 @@ export default function BlogIndexPage() {
                   <span className="text-3xl p-2 bg-gray-50 rounded-2xl border border-gray-100 shrink-0 group-hover:scale-110 transition-transform">
                     {post.icon}
                   </span>
-                  <h2 className="text-base sm:text-lg font-extrabold text-gray-900 leading-snug group-hover:text-indigo-600 transition-colors">
+                  <h2 className="text-base sm:text-lg font-extrabold text-gray-900 leading-snug -[#C81E45] transition-colors">
                     <Link href={`/blog/${post.slug}`}>
                       {post.title}
                     </Link>
@@ -114,7 +114,7 @@ export default function BlogIndexPage() {
                 <span className="text-gray-500 font-medium">📅 {post.date}</span>
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="font-extrabold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 group-hover:translate-x-1 transition-transform"
+                  className="font-extrabold -[#C81E45] hover:text-[#881337] flex items-center gap-1 group-hover:translate-x-1 transition-transform"
                 >
                   Đọc tiếp →
                 </Link>

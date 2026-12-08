@@ -31,7 +31,7 @@ const LANGUAGE_FEATURES: Record<string, { icon: string; highlights: string[]; ba
 
 const LANG_GRADIENTS: Record<string, string> = {
   ja: "from-rose-500 via-pink-500 to-red-500",
-  en: "from-blue-500 via-indigo-500 to-violet-500",
+  en: "from-blue-500 via-[#B91C3F] to-[#A61738]",
   de: "from-amber-500 via-orange-400 to-yellow-500",
   ko: "from-pink-500 via-rose-400 to-fuchsia-500",
   zh: "from-red-500 via-rose-500 to-orange-500",
@@ -109,7 +109,7 @@ export default function LanguageLandingPage() {
       {/* ── Choose Language ── */}
       <div id="choose-language" className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div className="text-center mb-8 sm:mb-10">
-          <div className="inline-block bg-indigo-50 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
+          <div className="inline-block -[#FFF1F3] -[#C81E45] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
             Bước 1
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2">
@@ -184,7 +184,7 @@ export default function LanguageLandingPage() {
                 {!isComingSoon && (
                   <div
                     className={`mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-bold ${
-                      isLoading ? "text-indigo-600" : "text-gray-400 group-hover:text-indigo-600 transition-colors"
+                      isLoading ? "-[#C81E45]" : "text-gray-400 -[#C81E45] transition-colors"
                     }`}
                   >
                     <span>{isLoading ? "Đang chuyển..." : "Bắt đầu học"}</span>
@@ -218,7 +218,7 @@ export default function LanguageLandingPage() {
             {FEATURES.map((f) => (
               <div
                 key={f.title}
-                className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs hover:shadow-sm hover:border-indigo-100 transition-all"
+                className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs hover:shadow-sm -[#FBD5DC] transition-all"
               >
                 <div className="text-2xl sm:text-3xl mb-3">{f.icon}</div>
                 <h3 className="font-bold text-gray-900 text-sm sm:text-base mb-1">{f.title}</h3>

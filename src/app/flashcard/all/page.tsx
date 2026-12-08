@@ -165,7 +165,7 @@ export default function FlashCardAllPage() {
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-4 bg-white rounded-3xl border border-gray-100 shadow-2xs p-8 max-w-2xl mx-auto mt-8">
         <div className="text-5xl mb-2">📭</div>
         <p className="text-gray-500 font-medium">Chưa có từ vựng nào. Hãy thêm từ vựng hoặc đổi nguồn học.</p>
-        <Link href="/curriculum" className="px-6 py-3 bg-indigo-600 text-white rounded-2xl font-bold text-sm shadow-md hover:bg-indigo-700 transition-colors">
+        <Link href="/curriculum" className="px-6 py-3 bg-[#C81E45] text-white rounded-2xl font-bold text-sm shadow-md -[#A61738] transition-colors">
           Đến trang Giáo trình
         </Link>
       </div>
@@ -174,84 +174,71 @@ export default function FlashCardAllPage() {
 
   return (
     <AuthGuard featureName="Ôn Tập Flashcard Tổng Hợp" description="Đăng nhập để lật thẻ Flashcard, ghi nhớ từ vựng và tự động cập nhật độ thông thạo SRS.">
-      <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-6">
-        {/* Breadcrumb Bar */}
-        <BreadcrumbNav items={[{ label: "Ôn Flashcard", icon: "🎴" }]} />
+      <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-24 space-y-5">
+        <BreadcrumbNav items={[{ label: "Ôn Flashcard" }]} />
 
-        {/* Header Banner */}
-        <div className="bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-700 rounded-2xl sm:rounded-3xl p-4 sm:p-5 lg:p-6 text-white shadow-lg">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <span className="px-2.5 py-0.5 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-bold tracking-widest uppercase">
-                Flashcard Master
-              </span>
-              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1.5">
-                Ôn Tập Flashcard Tổng Hợp
-              </h1>
-              <p className="text-xs sm:text-sm text-indigo-100 mt-1 leading-relaxed max-w-xl">
-                Lọc và ôn tập tất cả từ vựng theo giáo trình hoặc từng sổ tay cá nhân của bạn
-              </p>
-            </div>
-            <Link
-              href="/"
-              className="px-3.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-md text-white font-bold text-xs border border-white/30 transition-all flex items-center gap-1.5 active:scale-98 shrink-0 self-start sm:self-auto"
-            >
-              <span>←</span> Về Trang Chủ
-            </Link>
+        {/* Page Title Row (Curriculum Editorial Style) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
+              Ôn tập Flashcard tổng hợp
+            </h1>
+            <p className="text-xs sm:text-[13px] text-[#6B7280] mt-0.5">
+              Lọc và ôn tập từ vựng theo giáo trình hoặc sổ tay cá nhân bằng thẻ lật SRS và trắc nghiệm.
+            </p>
           </div>
+          <Link
+            href="/"
+            className="self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-white hover:bg-gray-50 text-[#4B5563] hover:text-[#111827] font-semibold text-xs border border-[#EAECEF] transition-colors shrink-0"
+          >
+            ← Trang chủ
+          </Link>
         </div>
 
-        {/* Daily 50 Toggle Card */}
+        {/* Daily 50 Blush Hero Toggle Card */}
         <div
-          className={`bg-white rounded-3xl p-5 sm:p-6 border transition-all duration-300 shadow-2xs mb-4 ${
+          className={`rounded-2xl p-4 sm:p-5 border transition-all ${
             isDaily50
-              ? "border-amber-200/90 bg-gradient-to-b from-amber-50/40 via-white to-white ring-1 ring-amber-200/50"
-              : "border-gray-100"
+              ? "bg-gradient-to-r from-[#FFF6F8] via-[#FFF1F4] to-[#FFE9EE] border-[#FBD5DC]"
+              : "bg-white border-[#EAECEF]"
           }`}
         >
           <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div
-                className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 transition-all ${
-                  isDaily50
-                    ? "bg-amber-500 text-white shadow-md shadow-amber-200"
-                    : "bg-amber-50 text-amber-600"
-                }`}
-              >
-                🎲
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#FBD5DC] text-[#C81E45] text-[10px] font-bold uppercase tracking-wider">
+                  Daily 50
+                </span>
+                <h3 className="text-sm font-bold text-[#111827]">
+                  Luyện 50 từ ngẫu nhiên mỗi ngày
+                </h3>
+                {isDaily50 && (
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                      daily50Progress.isCompleted
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+                        : "bg-amber-50 text-amber-700 border-amber-200/80"
+                    }`}
+                  >
+                    {daily50Progress.isCompleted ? "Đã hoàn thành" : "Đang thực hiện"}
+                  </span>
+                )}
               </div>
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-xs sm:text-sm font-bold text-gray-900">
-                    Luyện 50 từ ngẫu nhiên mỗi ngày
-                  </h3>
-                  {isDaily50 && (
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
-                        daily50Progress.isCompleted
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                          : "bg-amber-50 text-amber-800 border-amber-200/80"
-                      }`}
-                    >
-                      {daily50Progress.isCompleted ? "🎉 Đã hoàn thành" : "Đang thực hiện"}
-                    </span>
-                  )}
-                </div>
-                <p className="text-[11px] text-gray-500 mt-0.5">
-                  Xáo trộn cố định 50 từ trong ngày (hỗ trợ cả Thẻ Flashcard và Trắc Nghiệm 4 đáp án)
-                </p>
-              </div>
+              <p className="text-xs text-[#6B7280] mt-1">
+                Xáo trộn cố định 50 từ trong ngày (hỗ trợ cả Thẻ Flashcard và Trắc nghiệm 4 đáp án).
+              </p>
             </div>
 
             <button
+              type="button"
               onClick={handleToggleDaily50}
               aria-label="Bật hoặc tắt chế độ 50 từ ngẫu nhiên"
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-                isDaily50 ? "bg-amber-500" : "bg-gray-200"
+                isDaily50 ? "bg-[#C81E45]" : "bg-gray-200"
               }`}
             >
               <span
-                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
                   isDaily50 ? "translate-x-5" : "translate-x-0"
                 }`}
               />
@@ -327,7 +314,7 @@ export default function FlashCardAllPage() {
             <select
               value={source}
               onChange={(e) => setSource(e.target.value)}
-              className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 text-gray-700 text-xs font-bold rounded-2xl appearance-none pr-10 focus:outline-hidden focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all cursor-pointer shadow-xs"
+              className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 text-gray-700 text-xs font-bold rounded-2xl appearance-none pr-10 focus:outline-hidden -[#C81E45] focus:ring-2 -[#FBD5DC] transition-all cursor-pointer shadow-xs"
             >
               <option value="all">🌟 Tất cả từ vựng (Toàn bộ Giáo trình & Sổ tay)</option>
               <option value="all_curriculums">📚 Tất cả Giáo trình ({totalCurriculumVocabCount} từ)</option>

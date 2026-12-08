@@ -24,14 +24,14 @@ export default function FilterBar({ active, onChange, counts }: FilterBarProps) 
           onClick={() => onChange(key)}
           className={`flex-1 py-1.5 px-2 rounded-lg text-sm font-medium transition-colors ${
             active === key
-              ? "bg-white shadow text-indigo-600"
+              ? "bg-white shadow -[#C81E45]"
               : "text-gray-500 hover:text-gray-700"
           }`}
         >
           {label}
           <span
             className={`ml-1 text-xs ${
-              active === key ? "text-indigo-400" : "text-gray-400"
+              active === key ? "text-[#E11D48]" : "text-gray-400"
             }`}
           >
             ({counts[key]})

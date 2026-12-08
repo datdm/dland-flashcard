@@ -73,17 +73,17 @@ export default function AiMarkdownContent({ content, isUser = false }: AiMarkdow
         remarkPlugins={[remarkGfm]}
         components={{
           h1: ({ children }) => (
-            <h1 className="text-base sm:text-lg font-extrabold text-indigo-950 mt-3 mb-1.5 pb-1 border-b border-indigo-100 first:mt-0">
+            <h1 className="text-base sm:text-lg font-extrabold text-[#881337] mt-3 mb-1.5 pb-1 border-b -[#FBD5DC] first:mt-0">
               {children}
             </h1>
           ),
           h2: ({ children }) => (
-            <h2 className="text-sm sm:text-base font-extrabold text-indigo-900 mt-3 mb-1.5 pb-1 border-b border-indigo-100/80 first:mt-0">
+            <h2 className="text-sm sm:text-base font-extrabold text-[#881337] mt-3 mb-1.5 pb-1 border-b -[#FBD5DC] first:mt-0">
               {children}
             </h2>
           ),
           h3: ({ children }) => (
-            <h3 className="text-xs sm:text-sm font-extrabold text-indigo-900 mt-2.5 mb-1 first:mt-0">
+            <h3 className="text-xs sm:text-sm font-extrabold text-[#881337] mt-2.5 mb-1 first:mt-0">
               {children}
             </h3>
           ),
@@ -98,12 +98,12 @@ export default function AiMarkdownContent({ content, isUser = false }: AiMarkdow
             </p>
           ),
           ul: ({ children }) => (
-            <ul className="my-2 pl-4 space-y-1.5 list-disc marker:text-indigo-500">
+            <ul className="my-2 pl-4 space-y-1.5 list-disc marker:-[#C81E45]">
               {children}
             </ul>
           ),
           ol: ({ children }) => (
-            <ol className="my-2 pl-4 space-y-1.5 list-decimal marker:text-indigo-600 marker:font-bold">
+            <ol className="my-2 pl-4 space-y-1.5 list-decimal marker:-[#C81E45] marker:font-bold">
               {children}
             </ol>
           ),
@@ -114,20 +114,20 @@ export default function AiMarkdownContent({ content, isUser = false }: AiMarkdow
             <strong className="font-bold text-gray-950">{children}</strong>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="my-2.5 pl-3.5 pr-3 py-2 border-l-4 border-indigo-400 bg-indigo-50/60 rounded-r-xl text-gray-700 text-xs sm:text-[13px] leading-relaxed">
+            <blockquote className="my-2.5 pl-3.5 pr-3 py-2 border-l-4 -[#FBD5DC] -[#FFF1F3] rounded-r-xl text-gray-700 text-xs sm:text-[13px] leading-relaxed">
               {children}
             </blockquote>
           ),
           hr: () => <hr className="my-3 border-gray-200" />,
           table: ({ children }) => (
-            <div className="my-3 w-full overflow-x-auto rounded-xl border border-indigo-100/90 shadow-2xs bg-white">
+            <div className="my-3 w-full overflow-x-auto rounded-xl border -[#FBD5DC] shadow-2xs bg-white">
               <table className="w-full border-collapse text-left text-xs sm:text-[13px]">
                 {children}
               </table>
             </div>
           ),
           thead: ({ children }) => (
-            <thead className="bg-gradient-to-r from-indigo-50/90 via-purple-50/70 to-indigo-50/90 text-indigo-950 border-b border-indigo-100">
+            <thead className="bg-gradient-to-r from-[#FFF6F8] via-[#FFF1F4] to-[#FFE9EE] text-[#881337] border-b -[#FBD5DC]">
               {children}
             </thead>
           ),
@@ -135,12 +135,12 @@ export default function AiMarkdownContent({ content, isUser = false }: AiMarkdow
             <tbody className="divide-y divide-gray-100">{children}</tbody>
           ),
           tr: ({ children }) => (
-            <tr className="even:bg-slate-50/60 hover:bg-indigo-50/30 transition-colors">
+            <tr className="even:bg-slate-50/60 -[#FFF1F3] transition-colors">
               {children}
             </tr>
           ),
           th: ({ children }) => (
-            <th className="px-3 py-2 font-extrabold text-[11px] sm:text-xs text-indigo-950 tracking-wide whitespace-nowrap">
+            <th className="px-3 py-2 font-extrabold text-[11px] sm:text-xs text-[#881337] tracking-wide whitespace-nowrap">
               {children}
             </th>
           ),
@@ -163,7 +163,7 @@ export default function AiMarkdownContent({ content, isUser = false }: AiMarkdow
             }
             return (
               <code
-                className="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-mono text-[0.9em] font-semibold border border-indigo-100/80"
+                className="px-1.5 py-0.5 rounded-md -[#FFF1F3] -[#C81E45] font-mono text-[0.9em] font-semibold border -[#FBD5DC]"
                 {...props}
               >
                 {children}
@@ -176,7 +176,7 @@ export default function AiMarkdownContent({ content, isUser = false }: AiMarkdow
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-indigo-600 font-semibold underline hover:text-indigo-800"
+              className="-[#C81E45] font-semibold underline hover:text-[#881337]"
             >
               {children}
             </a>

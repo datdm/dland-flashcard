@@ -54,7 +54,7 @@ export default function NavMenuSettingsPanel() {
               <span>📋</span> Tùy Chỉnh Hiển Thị Menu
             </h2>
             {isAdmin && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-700 border border-purple-200">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black -[#FFE4E8] -[#C81E45] border -[#FBD5DC]">
                 🛡️ Quản trị viên
               </span>
             )}
@@ -74,7 +74,7 @@ export default function NavMenuSettingsPanel() {
                 onClick={() => setPreviewLang(lang.code)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
                   previewLang === lang.code
-                    ? "bg-white text-indigo-700 shadow-3xs"
+                    ? "bg-white -[#C81E45] shadow-3xs"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
               >
@@ -87,7 +87,7 @@ export default function NavMenuSettingsPanel() {
           {hiddenCount > 0 && (
             <button
               onClick={() => resetLang(previewLang)}
-              className="text-xs text-indigo-600 font-bold hover:underline cursor-pointer shrink-0"
+              className="text-xs -[#C81E45] font-bold hover:underline cursor-pointer shrink-0"
             >
               Hiện lại tất cả
             </button>
@@ -97,10 +97,10 @@ export default function NavMenuSettingsPanel() {
 
       {/* Admin Management Section for Dev Features */}
       {isAdmin && (
-        <div className="p-3.5 sm:p-4 bg-gradient-to-r from-indigo-50/80 to-purple-50/80 border border-indigo-100 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-3.5 sm:p-4 bg-gradient-to-r from-[#FFF6F8] to-[#FFE9EE] border -[#FBD5DC] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-indigo-900">
+              <span className="text-xs font-bold text-[#881337]">
                 🚀 Cài Đặt Tính Năng Đang Phát Triển (Toàn Hệ Thống)
               </span>
               <span
@@ -113,7 +113,7 @@ export default function NavMenuSettingsPanel() {
                 {devFeaturesEnabled ? "Đang Bật" : "Đang Tắt"}
               </span>
             </div>
-            <p className="text-[11px] text-indigo-700/80 mt-1 leading-relaxed">
+            <p className="text-[11px] -[#C81E45]/80 mt-1 leading-relaxed">
               Khi bật, học viên sẽ thấy các menu đang phát triển trên thanh điều hướng và có thể tùy chỉnh hiển thị trong Cài Đặt.
               Bạn cũng có thể gán setting <strong>"Đang phát triển"</strong> trực tiếp cho từng tính năng bên dưới.
             </p>
@@ -123,7 +123,7 @@ export default function NavMenuSettingsPanel() {
             type="button"
             onClick={() => setDevFeaturesEnabled(!devFeaturesEnabled)}
             className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-              devFeaturesEnabled ? "bg-indigo-600" : "bg-gray-200"
+              devFeaturesEnabled ? "bg-[#C81E45]" : "bg-gray-200"
             }`}
             title={devFeaturesEnabled ? "Tắt tính năng đang phát triển" : "Bật tính năng đang phát triển"}
           >
@@ -186,7 +186,7 @@ export default function NavMenuSettingsPanel() {
                       isDev
                         ? "bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200"
                         : visible
-                        ? "bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100"
+                        ? "-[#FFF1F3] -[#C81E45] -[#FBD5DC] -[#FFE4E8]"
                         : "bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200"
                     }`}
                     title="Nhấp để bật/tắt trạng thái Đang phát triển cho tính năng này"
@@ -202,7 +202,7 @@ export default function NavMenuSettingsPanel() {
                     type="button"
                     onClick={() => toggleItem(previewLang, item.href, isAdmin, defaultDev)}
                     className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                      visible ? "bg-indigo-600" : "bg-gray-200"
+                      visible ? "bg-[#C81E45]" : "bg-gray-200"
                     }`}
                     title={visible ? "Ẩn mục menu này" : "Hiện mục menu này"}
                   >

@@ -177,48 +177,49 @@ export default function GrammarHubPage() {
   };
 
   return (
-    <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
-      {/* Breadcrumb Bar */}
-      <BreadcrumbNav items={[{ label: "Kho Ngữ Pháp", icon: "📖" }]} />
+    <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+      <BreadcrumbNav items={[{ label: "Kho Ngữ Pháp" }]} />
 
-      {/* Header Banner (Clean Editorial Style) */}
-      <div className="rounded-2xl bg-white px-4 py-3.5 sm:px-5 sm:py-4 border border-[#EAECEF]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 relative z-10">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold tracking-wider uppercase shrink-0 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
-              {activeLanguage.name} ({activeLanguage.code.toUpperCase()})
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-sm sm:text-base font-bold text-[#111827] tracking-tight truncate">{headerTitle}</h1>
-              <p className="text-[11px] text-[#6B7280] truncate hidden sm:block">
-                {headerSubtitle}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              onClick={() => setActiveTab("library")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
-                activeTab === "library"
-                  ? "bg-[#C81E45] text-white border-[#C81E45]"
-                  : "bg-white hover:bg-gray-50 text-[#4B5563] border-[#E5E7EB]"
-              }`}
-            >
-              Kho ({allGrammarList.length})
-            </button>
-            <button
-              onClick={() => setActiveTab("collections")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
-                activeTab === "collections"
-                  ? "bg-[#C81E45] text-white border-[#C81E45]"
-                  : "bg-white hover:bg-gray-50 text-[#4B5563] border-[#E5E7EB]"
-              }`}
-            >
-              Bộ Sưu Tập ({collections.length})
-            </button>
-          </div>
+      {/* Page Title Row (Curriculum Editorial Style) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
+            {headerTitle}
+          </h1>
+          <p className="text-xs sm:text-[13px] text-[#6B7280] mt-0.5">
+            {headerSubtitle}
+          </p>
         </div>
+
+        <span className="inline-flex items-center self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold shrink-0">
+          {allGrammarList.length} cấu trúc
+        </span>
+      </div>
+
+      {/* Underline Tab Bar (Exact Lesson Detail Style) */}
+      <div className="flex items-center gap-6 border-b border-[#EAECEF] px-1 overflow-x-auto no-scrollbar">
+        <button
+          type="button"
+          onClick={() => setActiveTab("library")}
+          className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
+            activeTab === "library"
+              ? "border-[#C81E45] text-[#C81E45] font-bold"
+              : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
+          }`}
+        >
+          Kho ngữ pháp ({allGrammarList.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("collections")}
+          className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
+            activeTab === "collections"
+              ? "border-[#C81E45] text-[#C81E45] font-bold"
+              : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
+          }`}
+        >
+          Bộ sưu tập ({collections.length})
+        </button>
       </div>
 
       {/* TAB 1: LIBRARY & SEARCH */}
@@ -240,7 +241,7 @@ export default function GrammarHubPage() {
               }}
               placeholder={searchPlaceholder}
               autoFocus
-              className="w-full rounded-xl border border-indigo-200 bg-white px-4 py-2.5 sm:py-3 text-sm sm:text-base focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 shadow-xs transition-all"
+              className="w-full rounded-xl border border-[#EAECEF] bg-white px-4 py-2.5 text-sm text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10 transition-all"
             />
             {searchQuery ? (
               <button
@@ -263,7 +264,7 @@ export default function GrammarHubPage() {
                 onClick={() => setActiveLevel(lvl)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
                   activeLevel === lvl
-                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+                    ? "bg-[#C81E45] text-white shadow-md shadow-[#FBD5DC]/50"
                     : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
                 }`}
               >
@@ -296,7 +297,7 @@ export default function GrammarHubPage() {
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="text-indigo-600 hover:underline font-medium cursor-pointer"
+                className="-[#C81E45] hover:underline font-medium cursor-pointer"
               >
                 Xóa bộ lọc
               </button>
@@ -305,8 +306,8 @@ export default function GrammarHubPage() {
 
           {/* Grammar Cards List */}
           {loading ? (
-            <div className="bg-white rounded-3xl p-16 border border-gray-100 text-center text-indigo-600 font-bold text-sm flex items-center justify-center gap-3 shadow-2xs">
-              <div className="w-6 h-6 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+            <div className="bg-white rounded-3xl p-16 border border-gray-100 text-center -[#C81E45] font-bold text-sm flex items-center justify-center gap-3 shadow-2xs">
+              <div className="w-6 h-6 border-3 -[#C81E45] border-t-transparent rounded-full animate-spin"></div>
               <span>Đang tải kho ngữ pháp...</span>
             </div>
           ) : filteredGrammar.length === 0 ? (
@@ -348,7 +349,7 @@ export default function GrammarHubPage() {
             <button
               type="button"
               onClick={() => setShowAddCollectionForm(!showAddCollectionForm)}
-              className="px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl text-xs font-bold hover:opacity-95 transition-all shadow-md shadow-indigo-200 cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2.5 bg-gradient-to-r from-[#C81E45] to-[#A61738] text-white rounded-2xl text-xs font-bold hover:opacity-95 transition-all shadow-md shadow-[#FBD5DC]/50 cursor-pointer flex items-center gap-1.5"
             >
               <span>{showAddCollectionForm ? "✕" : "➕"}</span>
               <span>{showAddCollectionForm ? "Đóng form" : "Tạo Bộ Ngữ Pháp Mới"}</span>
@@ -357,7 +358,7 @@ export default function GrammarHubPage() {
 
           {/* Create Collection Form */}
           {showAddCollectionForm && (
-            <div className="bg-white rounded-3xl p-6 border border-indigo-100 shadow-sm space-y-4 animate-in zoom-in-95">
+            <div className="bg-white rounded-3xl p-6 border -[#FBD5DC] shadow-sm space-y-4 animate-in zoom-in-95">
               <h3 className="text-sm font-extrabold text-gray-900">Tạo Bộ Sưu Tập Mới</h3>
               <div className="space-y-3">
                 <div>
@@ -369,7 +370,7 @@ export default function GrammarHubPage() {
                     value={newCollectionName}
                     onChange={(e) => setNewCollectionName(e.target.value)}
                     placeholder="Ví dụ: Ngữ pháp N2 hay gặp, Mẫu câu xin lỗi công sở..."
-                    className="w-full px-4 py-3 rounded-2xl border border-gray-200 text-sm focus:outline-none focus:border-indigo-600"
+                    className="w-full px-4 py-3 rounded-2xl border border-gray-200 text-sm focus:outline-none -[#C81E45]"
                     onKeyPress={(e) => e.key === "Enter" && handleCreateCollection()}
                   />
                 </div>
@@ -381,14 +382,14 @@ export default function GrammarHubPage() {
                     value={newCollectionDesc}
                     onChange={(e) => setNewCollectionDesc(e.target.value)}
                     placeholder="Ghi chú thêm về mục đích hoặc lộ trình học của bộ này..."
-                    className="w-full px-4 py-3 rounded-2xl border border-gray-200 text-sm focus:outline-none focus:border-indigo-600 resize-none h-20"
+                    className="w-full px-4 py-3 rounded-2xl border border-gray-200 text-sm focus:outline-none -[#C81E45] resize-none h-20"
                   />
                 </div>
                 <div className="flex gap-2">
                   <button
                     onClick={handleCreateCollection}
                     disabled={!newCollectionName.trim()}
-                    className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
+                    className="px-5 py-2.5 bg-[#C81E45] -[#A61738] text-white rounded-xl text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
                   >
                     Tạo Ngay
                   </button>
@@ -436,7 +437,7 @@ export default function GrammarHubPage() {
                           )}
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="text-lg font-black text-indigo-600">{progressPct}%</span>
+                          <span className="text-lg font-black -[#C81E45]">{progressPct}%</span>
                           <span className="block text-[10px] text-gray-400">Đã học</span>
                         </div>
                       </div>
@@ -444,7 +445,7 @@ export default function GrammarHubPage() {
                       {/* Progress bar */}
                       <div className="w-full bg-gray-100 rounded-full h-2 mt-3 overflow-hidden">
                         <div
-                          className="bg-gradient-to-r from-indigo-500 to-purple-600 h-2 rounded-full transition-all duration-300"
+                          className="bg-gradient-to-r from-[#C81E45] to-[#A61738] h-2 rounded-full transition-all duration-300"
                           style={{ width: `${progressPct}%` }}
                         />
                       </div>
@@ -466,7 +467,7 @@ export default function GrammarHubPage() {
                         </Link>
                         <Link
                           href={`/grammar/${c.id}`}
-                          className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold transition-all border border-indigo-200"
+                          className="px-3 py-1.5 -[#FFF1F3] -[#FFE4E8] -[#C81E45] rounded-xl text-xs font-bold transition-all border -[#FBD5DC]"
                         >
                           ✏️ Sửa
                         </Link>
@@ -529,11 +530,11 @@ export default function GrammarHubPage() {
               </button>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-100 space-y-1">
-              <div className="text-xs font-extrabold text-indigo-900 font-mono">
+            <div className="p-3.5 rounded-2xl -[#FFF1F3] border -[#FBD5DC] space-y-1">
+              <div className="text-xs font-extrabold text-[#881337] font-mono">
                 {selectedGrammarForCollection.structure}
               </div>
-              <div className="text-xs text-indigo-700">
+              <div className="text-xs -[#C81E45]">
                 {selectedGrammarForCollection.meaning}
               </div>
             </div>
@@ -551,7 +552,7 @@ export default function GrammarHubPage() {
                     value={newCollectionName}
                     onChange={(e) => setNewCollectionName(e.target.value)}
                     placeholder="Tên bộ sưu tập mới..."
-                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-indigo-600"
+                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none -[#C81E45]"
                   />
                   <button
                     onClick={() => {
@@ -560,7 +561,7 @@ export default function GrammarHubPage() {
                       setTargetCollectionId(newCol.id);
                       setNewCollectionName("");
                     }}
-                    className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold"
+                    className="px-4 py-2.5 bg-[#C81E45] -[#A61738] text-white rounded-xl text-xs font-bold"
                   >
                     Tạo
                   </button>
@@ -579,7 +580,7 @@ export default function GrammarHubPage() {
                       onClick={() => setTargetCollectionId(c.id)}
                       className={`w-full p-3 rounded-2xl border text-left text-xs font-bold transition-all cursor-pointer flex items-center justify-between ${
                         targetCollectionId === c.id
-                          ? "border-indigo-600 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-300"
+                          ? "-[#C81E45] -[#FFF1F3] text-[#881337] ring-2 -[#FBD5DC]"
                           : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
                       }`}
                     >
@@ -599,7 +600,7 @@ export default function GrammarHubPage() {
                   <button
                     onClick={handleSaveToCollection}
                     disabled={!targetCollectionId}
-                    className="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50 shadow-md shadow-indigo-200 cursor-pointer"
+                    className="px-5 py-2 rounded-xl text-xs font-bold bg-[#C81E45] -[#A61738] text-white disabled:opacity-50 shadow-md shadow-[#FBD5DC]/50 cursor-pointer"
                   >
                     Lưu Vào Bộ Này
                   </button>

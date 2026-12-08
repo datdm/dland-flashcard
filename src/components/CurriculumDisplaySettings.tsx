@@ -125,7 +125,7 @@ export default function CurriculumDisplaySettings() {
             <span className="text-base font-bold text-gray-900">
               🙈 Quản Lý Hiển Thị Giáo Trình Mẫu
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-700 border border-purple-200">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black -[#FFE4E8] -[#C81E45] border -[#FBD5DC]">
               🛡️ Dành cho Admin
             </span>
           </div>
@@ -143,7 +143,7 @@ export default function CurriculumDisplaySettings() {
               onClick={() => setSelectedLang(lang.code)}
               className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
                 selectedLang === lang.code
-                  ? "bg-white text-indigo-700 shadow-3xs"
+                  ? "bg-white -[#C81E45] shadow-3xs"
                   : "text-gray-600 hover:text-gray-900"
               }`}
             >
@@ -162,7 +162,7 @@ export default function CurriculumDisplaySettings() {
             onClick={() => setSelectedLevel("all")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
               selectedLevel === "all"
-                ? "bg-indigo-600 text-white shadow-3xs"
+                ? "bg-[#C81E45] text-white shadow-3xs"
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
             }`}
           >
@@ -175,7 +175,7 @@ export default function CurriculumDisplaySettings() {
               onClick={() => setSelectedLevel(lvl)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
                 selectedLevel === lvl
-                  ? "bg-indigo-600 text-white shadow-3xs"
+                  ? "bg-[#C81E45] text-white shadow-3xs"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
@@ -214,7 +214,7 @@ export default function CurriculumDisplaySettings() {
                       {book.name}
                     </span>
                     {book.level && (
-                      <span className="px-2 py-0.2 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-bold">
+                      <span className="px-2 py-0.2 rounded-md -[#FFE4E8] text-[#881337] text-[10px] font-bold">
                         {book.level}
                       </span>
                     )}

@@ -32,7 +32,7 @@ export default function ErrorState({
           {actionLabel && onAction && !canRetry && (
             <button
               onClick={onAction}
-              className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium text-sm"
+              className="px-4 py-2 bg-[#C81E45] text-white rounded-lg -[#A61738] transition font-medium text-sm"
             >
               {actionLabel}
             </button>
