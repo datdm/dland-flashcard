@@ -19,7 +19,7 @@ const defaultKanjiProgress = (): KanjiProgress => ({
 
 export function useKanjiProgress() {
   const [progress, setProgress] = useState<KanjiProgressMap>(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && checkAuthStatus()) {
       return getItem<KanjiProgressMap>(StorageKeys.KANJI_PROGRESS) || {};
     }
     return {};
@@ -27,6 +27,10 @@ export function useKanjiProgress() {
   const [isLoading, setIsLoading] = useState(true);
 
   const reloadProgress = useCallback(() => {
+    if (!checkAuthStatus()) {
+      setProgress({});
+      return;
+    }
     const data = getItem<KanjiProgressMap>(StorageKeys.KANJI_PROGRESS);
     setProgress(data && typeof data === "object" ? data : {});
   }, []);

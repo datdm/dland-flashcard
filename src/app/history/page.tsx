@@ -87,6 +87,12 @@ export default function HistoryPage() {
 
   useEffect(() => {
     const loadData = async () => {
+      if (!checkAuthStatus()) {
+        setCompletedLessons([]);
+        setPracticeHistory([]);
+        return;
+      }
+
       // 1. Load local data first for instant UI responsiveness (reset to [] if cleared)
       if (typeof window !== "undefined") {
         const stored = localStorage.getItem("flashcash-curriculum-history");
@@ -103,25 +109,23 @@ export default function HistoryPage() {
         }
       }
 
-      // 2. Sync from backend API if user is authenticated
-      if (checkAuthStatus()) {
-        try {
-          const [serverPrac, serverCurr] = await Promise.all([
-            loadPracticeHistoryFromServer(),
-            loadCurriculumHistoryFromServer()
-          ]);
+      // 2. Sync from backend API for authenticated account
+      try {
+        const [serverPrac, serverCurr] = await Promise.all([
+          loadPracticeHistoryFromServer(),
+          loadCurriculumHistoryFromServer()
+        ]);
 
-          if (Array.isArray(serverPrac)) {
-            setPracticeHistory(serverPrac);
-            localStorage.setItem("flashcash-practice-history", JSON.stringify(serverPrac));
-          }
-          if (Array.isArray(serverCurr)) {
-            setCompletedLessons(serverCurr);
-            localStorage.setItem("flashcash-curriculum-history", JSON.stringify(serverCurr));
-          }
-        } catch (err) {
-          console.error("Failed to load history from server API:", err);
+        if (Array.isArray(serverPrac)) {
+          setPracticeHistory(serverPrac);
+          localStorage.setItem("flashcash-practice-history", JSON.stringify(serverPrac));
         }
+        if (Array.isArray(serverCurr)) {
+          setCompletedLessons(serverCurr);
+          localStorage.setItem("flashcash-curriculum-history", JSON.stringify(serverCurr));
+        }
+      } catch (err) {
+        console.error("Failed to load history from server API:", err);
       }
     };
     loadData();
@@ -757,7 +761,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
 
   return (
     <AuthGuard featureName="Lịch Sử & Nhật Ký Học Tập" description="Đăng nhập để theo dõi bảng tiến độ từ vựng, ngữ pháp, kanji, chuỗi streak và lịch sử học tập cá nhân.">
-      <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
+      <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
         {/* Breadcrumb Bar */}
         <BreadcrumbNav items={[{ label: "Lịch sử & Tiến độ", icon: "📊" }]} />
 

@@ -173,7 +173,7 @@ export default function ExamResultPage({ params }: Props) {
 
         {/* Top Header */}
         <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200 px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 shadow-3xs">
-          <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-3">
+          <div className="w-full flex items-center justify-between gap-3">
             <Link
               href="/exam"
               className="px-3.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition-colors flex items-center gap-1.5"
@@ -207,7 +207,7 @@ export default function ExamResultPage({ params }: Props) {
           </div>
         </header>
 
-        <div className="max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5">
+        <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5">
           {/* Main Score Hero Card */}
           <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm text-center relative overflow-hidden">
             {isCustomSectionExam && (

@@ -8,136 +8,9 @@ import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import AddToNotebookModal from "@/components/AddToNotebookModal";
 import KanjiDrawModal from "@/components/KanjiDrawModal";
 import MaziiQuickLookupModal from "@/components/MaziiQuickLookupModal";
-import { PenIcon, VolumeIcon } from "@/components/NavIcons";
-
-interface StarterDictionaryItem extends DictionaryItem {
-  posTag: "noun" | "verb" | "adj";
-  romaji?: string;
-  example?: string;
-}
-
-const STARTER_WORDS_BY_LANG: Record<string, StarterDictionaryItem[]> = {
-  ja: [
-    {
-      id: "starter-ja-1",
-      kanji: "勉強",
-      hiragana: "べんきょう",
-      romaji: "benkyou",
-      meaning: "Học tập",
-      level: "N5",
-      posTag: "noun",
-      example: "毎日日本語を勉強します。",
-    },
-    {
-      id: "starter-ja-2",
-      kanji: "図書館",
-      hiragana: "としょかん",
-      romaji: "toshokan",
-      meaning: "Thư viện",
-      level: "N5",
-      posTag: "noun",
-      example: "図書館で本を読みます。",
-    },
-    {
-      id: "starter-ja-3",
-      kanji: "食べる",
-      hiragana: "たべる",
-      romaji: "taberu",
-      meaning: "Ăn",
-      level: "N5",
-      posTag: "verb",
-      example: "朝ごはんを食べました。",
-    },
-    {
-      id: "starter-ja-4",
-      kanji: "静か",
-      hiragana: "しずか",
-      romaji: "shizuka",
-      meaning: "Yên tĩnh",
-      level: "N5",
-      posTag: "adj",
-      example: "ここはとても静かです。",
-    },
-    {
-      id: "starter-ja-5",
-      kanji: "継続",
-      hiragana: "けいぞく",
-      romaji: "keizoku",
-      meaning: "Sự duy trì, liên tục",
-      level: "N3",
-      posTag: "noun",
-      example: "継続は力なり。",
-    },
-  ],
-  en: [
-    {
-      id: "starter-en-1",
-      kanji: "Routine",
-      hiragana: "/ruːˈtiːn/",
-      romaji: "/ruːˈtiːn/",
-      meaning: "Thói quen, lịch trình thường ngày",
-      level: "Band 5.0-5.5",
-      posTag: "noun",
-      example: "Having a study routine helps you stay focused.",
-    },
-    {
-      id: "starter-en-2",
-      kanji: "Achieve",
-      hiragana: "/əˈtʃiːv/",
-      romaji: "/əˈtʃiːv/",
-      meaning: "Đạt được, hoàn thành",
-      level: "Band 5.0-5.5",
-      posTag: "verb",
-      example: "She worked hard to achieve IELTS 7.5.",
-    },
-    {
-      id: "starter-en-3",
-      kanji: "Essential",
-      hiragana: "/ɪˈsen.ʃəl/",
-      romaji: "/ɪˈsen.ʃəl/",
-      meaning: "Thiết yếu, cực kỳ quan trọng",
-      level: "Band 6.0-6.5",
-      posTag: "adj",
-      example: "Vocabulary is essential for reading comprehension.",
-    },
-  ],
-  de: [
-    {
-      id: "starter-de-1",
-      kanji: "die Bibliothek",
-      hiragana: "/biblioˈteːk/",
-      romaji: "/biblioˈteːk/",
-      meaning: "Thư viện",
-      level: "A1",
-      posTag: "noun",
-      example: "Ich lerne oft in der Bibliothek.",
-    },
-    {
-      id: "starter-de-2",
-      kanji: "lernen",
-      hiragana: "/ˈlɛʁnən/",
-      romaji: "/ˈlɛʁnən/",
-      meaning: "Học tập",
-      level: "A1",
-      posTag: "verb",
-      example: "Wir lernen jeden Tag Deutsch.",
-    },
-    {
-      id: "starter-de-3",
-      kanji: "ruhig",
-      hiragana: "/ˈʁuːɪç/",
-      romaji: "/ˈʁuːɪç/",
-      meaning: "Yên tĩnh, bình tĩnh",
-      level: "A1",
-      posTag: "adj",
-      example: "Das Zimmer ist sehr ruhig.",
-    },
-  ],
-};
+import { PenIcon, SearchIcon, VolumeIcon } from "@/components/NavIcons";
 
 function inferPosTag(item: DictionaryItem): "noun" | "verb" | "adj" {
-  const starter = item as Partial<StarterDictionaryItem>;
-  if (starter.posTag) return starter.posTag;
   const text = `${item.meaning || ""} ${item.phonetic || ""} ${item.hiragana || ""}`.toLowerCase();
   if (
     text.includes("động từ") ||
@@ -238,16 +111,14 @@ function DictionarySearchContent() {
     }
   };
 
-  const starterList = STARTER_WORDS_BY_LANG[langCode] || STARTER_WORDS_BY_LANG.ja;
-  const baseList: DictionaryItem[] = query.trim() ? results : starterList;
-
   const filteredResults = useMemo(() => {
-    return baseList.filter((item) => {
+    if (!query.trim()) return [];
+    return results.filter((item) => {
       if (activePos !== "ALL" && inferPosTag(item) !== activePos) return false;
       if (activeLevel !== "ALL" && item.level !== activeLevel) return false;
       return true;
     });
-  }, [baseList, activePos, activeLevel]);
+  }, [query, results, activePos, activeLevel]);
 
   const levelOptions =
     langCode === "en"
@@ -264,7 +135,7 @@ function DictionarySearchContent() {
   ];
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
       {/* Page Heading */}
       <div>
         <h1 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
@@ -378,7 +249,19 @@ function DictionarySearchContent() {
       </div>
 
       {/* Results List */}
-      {loading ? (
+      {!query.trim() ? (
+        <div className="bg-white rounded-2xl border border-[#EAECEF] py-14 px-4 text-center flex flex-col items-center gap-2.5">
+          <div className="w-11 h-11 rounded-2xl bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] flex items-center justify-center">
+            <SearchIcon className="w-5 h-5" />
+          </div>
+          <p className="text-sm font-semibold text-[#111827]">
+            Bắt đầu tra cứu từ điển {activeLanguage.name}
+          </p>
+          <p className="text-xs text-[#6B7280] max-w-md">
+            Nhập từ vựng, cách đọc hoặc nghĩa tiếng Việt vào ô tìm kiếm phía trên để xem kết quả tức thì.
+          </p>
+        </div>
+      ) : loading ? (
         <div className="bg-white rounded-2xl border border-[#EAECEF] py-14 text-center text-sm text-[#6B7280] font-medium">
           Đang tra cứu từ điển...
         </div>
@@ -388,19 +271,15 @@ function DictionarySearchContent() {
         </div>
       ) : (
         <div className="space-y-3">
-          {query.trim() && (
-            <div className="text-xs font-medium text-[#6B7280] px-0.5">
-              Tìm thấy <strong className="text-[#111827]">{filteredResults.length}</strong> kết quả
-            </div>
-          )}
+          <div className="text-xs font-medium text-[#6B7280] px-0.5">
+            Tìm thấy <strong className="text-[#111827]">{filteredResults.length}</strong> kết quả
+          </div>
 
           {filteredResults.map((item) => {
             const prog = getVocabProgress(item.id);
             const textToSpeak = item.kanji || item.hiragana || "";
             const posTag = inferPosTag(item);
-            const starterExtra = item as Partial<StarterDictionaryItem>;
             const subReading =
-              starterExtra.romaji ||
               (langCode === "en" && item.hiragana) ||
               (item.onyomi ? `Âm Hán: ${item.onyomi}` : "");
 
@@ -427,7 +306,7 @@ function DictionarySearchContent() {
                       type="button"
                       onClick={() => setQuickLookupWord(item)}
                       className="text-xl font-bold text-[#111827] hover:text-[#C81E45] transition-colors font-jp text-left cursor-pointer"
-                      title="Xem chi tiết từ điển & câu ví dụ"
+                      title="Xem chi tiết từ điển"
                     >
                       {item.kanji || item.hiragana}
                     </button>
@@ -451,9 +330,9 @@ function DictionarySearchContent() {
                     {item.meaning}
                   </p>
 
-                  {(starterExtra.example || item.phonetic) && (
+                  {item.phonetic && (
                     <p className="text-xs text-[#6B7280] mt-1 font-jp">
-                      {starterExtra.example ? `VD: ${starterExtra.example}` : item.phonetic}
+                      {item.phonetic}
                     </p>
                   )}
                 </div>
@@ -523,7 +402,7 @@ export default function DictionarySearchPage() {
   return (
     <Suspense
       fallback={
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 text-sm text-[#6B7280]">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-8 text-sm text-[#6B7280]">
           Đang tải từ điển...
         </div>
       }

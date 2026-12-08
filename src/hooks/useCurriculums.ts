@@ -92,6 +92,15 @@ export function useCurriculums() {
       });
     };
 
+    // If logged out, only show built-in default curriculums (no stale user custom curriculums)
+    if (!checkAuthStatus()) {
+      const defaults = DEFAULT_VOCABULARY?.curriculums
+        ? sanitizeCurriculums(DEFAULT_VOCABULARY.curriculums)
+        : [];
+      setCurriculums(defaults);
+      return;
+    }
+
     // Load local data first (reset to defaults if cleared)
     const data = getItem<CurriculumsData>(StorageKeys.CURRICULUMS);
     if (data?.curriculums && data.curriculums.length > 0) {
@@ -103,25 +112,23 @@ export function useCurriculums() {
       setCurriculums([]);
     }
 
-    // Sync from database if logged in (server is source of truth)
-    if (checkAuthStatus()) {
-      try {
-        const serverList = await loadCurriculumsFromServer();
-        if (serverList !== null) {
-          if (serverList.length > 0) {
-            const sanitized = sanitizeCurriculums(serverList);
-            setCurriculums(sanitized);
-            setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: sanitized });
-          } else {
-            const defaults = DEFAULT_VOCABULARY?.curriculums
-              ? sanitizeCurriculums(DEFAULT_VOCABULARY.curriculums)
-              : [];
-            setCurriculums(defaults);
-          }
+    // Sync from database (server is source of truth)
+    try {
+      const serverList = await loadCurriculumsFromServer();
+      if (serverList !== null) {
+        if (serverList.length > 0) {
+          const sanitized = sanitizeCurriculums(serverList);
+          setCurriculums(sanitized);
+          setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: sanitized });
+        } else {
+          const defaults = DEFAULT_VOCABULARY?.curriculums
+            ? sanitizeCurriculums(DEFAULT_VOCABULARY.curriculums)
+            : [];
+          setCurriculums(defaults);
         }
-      } catch (error) {
-        console.error("Failed to load curriculums from server:", error);
       }
+    } catch (error) {
+      console.error("Failed to load curriculums from server:", error);
     }
   }, []);
 
@@ -129,6 +136,10 @@ export function useCurriculums() {
     refreshCurriculums();
 
     const handleLocalUpdate = () => {
+      if (!checkAuthStatus()) {
+        setCurriculums(DEFAULT_VOCABULARY?.curriculums || []);
+        return;
+      }
       const data = getItem<CurriculumsData>(StorageKeys.CURRICULUMS);
       if (data?.curriculums && data.curriculums.length > 0) {
         setCurriculums(data.curriculums);

@@ -20,7 +20,7 @@ function sanitizeGrammarCollectionForExport(collection: GrammarCollection) {
 
 export function useGrammarCollections() {
   const [collections, setCollections] = useState<GrammarCollection[]>(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && checkAuthStatus()) {
       const data = getItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS);
       if (data?.collections && Array.isArray(data.collections)) {
         return data.collections;
@@ -31,6 +31,12 @@ export function useGrammarCollections() {
   const [isLoading, setIsLoading] = useState(true);
 
   const refreshCollections = useCallback(async () => {
+    if (!checkAuthStatus()) {
+      setCollections([]);
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const data = getItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS);
       setCollections(Array.isArray(data?.collections) ? data.collections : []);
@@ -38,16 +44,14 @@ export function useGrammarCollections() {
       setIsLoading(false);
     }
 
-    if (checkAuthStatus()) {
-      try {
-        const serverList = await loadGrammarCollectionsFromServer();
-        if (serverList !== null) {
-          setCollections(serverList);
-          setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: serverList });
-        }
-      } catch (error) {
-        console.error("Failed to load grammar collections from server:", error);
+    try {
+      const serverList = await loadGrammarCollectionsFromServer();
+      if (serverList !== null) {
+        setCollections(serverList);
+        setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: serverList });
       }
+    } catch (error) {
+      console.error("Failed to load grammar collections from server:", error);
     }
   }, []);
 
@@ -55,6 +59,10 @@ export function useGrammarCollections() {
     refreshCollections();
 
     const handleLocalUpdate = () => {
+      if (!checkAuthStatus()) {
+        setCollections([]);
+        return;
+      }
       const data = getItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS);
       setCollections(Array.isArray(data?.collections) ? data.collections : []);
     };

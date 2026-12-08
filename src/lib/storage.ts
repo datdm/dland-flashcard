@@ -417,6 +417,7 @@ export function importCurriculumJson(jsonString: string): { lessonCount: number;
  */
 export function initializeSampleData(): void {
   if (typeof window === "undefined") return;
+  if (!localStorage.getItem("flashcash-auth-token")) return;
 
   const curriculumsData = getItem<CurriculumsData>(StorageKeys.CURRICULUMS);
   if (curriculumsData?.curriculums && curriculumsData.curriculums.length > 0) {

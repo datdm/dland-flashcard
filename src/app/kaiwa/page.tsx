@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { KAIWA_ROADMAP, KaiwaWeek } from "./roadmapData";
-import { autoSync } from "@/lib/syncService";
+import { autoSync, checkAuthStatus } from "@/lib/syncService";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
 
@@ -13,10 +13,13 @@ export default function KaiwaRoadmapPage() {
   const [selectedWeek, setSelectedWeek] = useState<KaiwaWeek>(KAIWA_ROADMAP[0]);
   const [completedWeeks, setCompletedWeeks] = useState<number[]>([]);
 
-  // Load progress from localStorage (reacts to auth/storage updates)
+  // Load progress from localStorage (reacts to auth/storage updates, strictly scoped to logged-in account)
   useEffect(() => {
     const loadKaiwaProgress = () => {
-      if (typeof window === "undefined") return;
+      if (typeof window === "undefined" || !checkAuthStatus()) {
+        setCompletedWeeks([]);
+        return;
+      }
       const saved = localStorage.getItem("dland_kaiwa_completed");
       if (saved) {
         try {
@@ -59,7 +62,7 @@ export default function KaiwaRoadmapPage() {
   const percentCompleted = Math.round((completedCount / totalWeeks) * 100);
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
+    <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
       {/* Breadcrumb Bar */}
       <BreadcrumbNav items={[{ label: "Luyện Kaiwa", icon: "💬" }]} />
 

@@ -467,7 +467,7 @@ function ExamTakingPageContent({ params }: Props) {
 
         {/* Top Sticky Header */}
         <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200 px-3 sm:px-4 lg:px-6 py-2 sm:py-2.5 shadow-3xs">
-          <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-3">
+          <div className="w-full flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <button
                 type="button"
@@ -552,7 +552,7 @@ function ExamTakingPageContent({ params }: Props) {
           </div>
 
           {/* Major Sections Active Display Bar */}
-          <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-gray-100 mt-2">
+          <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-gray-100 mt-2">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-[11px] font-extrabold text-gray-500 uppercase tracking-wider mr-1 shrink-0 flex items-center gap-1">
                 <span>📋</span>
@@ -601,7 +601,7 @@ function ExamTakingPageContent({ params }: Props) {
 
         {/* Restored Draft Banner */}
         {isRestoredDraft && (
-          <div className="max-w-[1600px] w-full mx-auto px-3 sm:px-4 lg:px-6 pt-3">
+          <div className="w-full px-3 sm:px-4 lg:px-6 pt-3">
             <div className="bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-xs">
               <div className="flex items-center gap-2.5">
                 <span className="text-xl">✨</span>
@@ -636,7 +636,7 @@ function ExamTakingPageContent({ params }: Props) {
         )}
 
         {/* Main Content Layout */}
-        <div className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-4 lg:px-5 py-3 sm:py-4 flex gap-4 lg:gap-5 items-start">
+        <div className="flex-1 w-full px-3 sm:px-4 lg:px-5 py-3 sm:py-4 flex gap-4 lg:gap-5 items-start">
           {/* Questions Stream grouped by Major Section & Mondai */}
           <main className="flex-1 min-w-0 space-y-4 sm:space-y-5">
             {filteredMajorSections.map((major) => (

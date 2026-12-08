@@ -32,7 +32,7 @@ function resolvePageMeta(pathname: string, langName: string): PageMeta {
   if (pathname.startsWith("/settings")) return { section: "Cá nhân", title: "Cài đặt hệ thống" };
   if (pathname.startsWith("/admin")) return { section: "Quản trị", title: "Quản trị hệ thống" };
   if (pathname.startsWith("/blog")) return { section: "Cẩm nang", title: "Blog học ngôn ngữ" };
-  return { section: "Học tập", title: "Dland Language" };
+  return { section: "Học tập", title: "LearnD" };
 }
 
 export default function TopHeaderBar() {
@@ -63,9 +63,19 @@ export default function TopHeaderBar() {
     <header className="hidden md:flex sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-[#EAECEF] h-[64px] px-6 lg:px-8 items-center justify-between gap-4 shrink-0">
       {/* Left: Section breadcrumb + Page title */}
       <div className="min-w-0">
-        <div className="text-[11px] font-medium text-[#9CA3AF] leading-tight">
-          {activeLanguage.name} <span className="mx-1 text-gray-300">/</span> {section}
-        </div>
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] font-medium text-[#9CA3AF] leading-tight">
+          <Link href="/" className="hover:text-[#C81E45] transition-colors">
+            {activeLanguage.name}
+          </Link>
+          <span className="text-gray-300">/</span>
+          <span>{section}</span>
+          {pathname !== "/" && (
+            <>
+              <span className="text-gray-300">/</span>
+              <span className="text-[#C81E45] font-semibold truncate">{title}</span>
+            </>
+          )}
+        </nav>
         <h2 className="text-[15px] font-bold text-[#111827] tracking-tight truncate mt-0.5 leading-snug">
           {title}
         </h2>

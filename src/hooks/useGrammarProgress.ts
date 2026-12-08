@@ -13,7 +13,7 @@ const defaultGrammarProgress = (): GrammarProgress => ({
 
 export function useGrammarProgress() {
   const [progress, setProgress] = useState<GrammarProgressMap>(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && checkAuthStatus()) {
       return getItem<GrammarProgressMap>(StorageKeys.GRAMMAR_PROGRESS) || {};
     }
     return {};
@@ -21,6 +21,10 @@ export function useGrammarProgress() {
   const [isLoading, setIsLoading] = useState(true);
 
   const reloadProgress = useCallback(() => {
+    if (!checkAuthStatus()) {
+      setProgress({});
+      return;
+    }
     const data = getItem<GrammarProgressMap>(StorageKeys.GRAMMAR_PROGRESS);
     setProgress(data && typeof data === "object" ? data : {});
   }, []);

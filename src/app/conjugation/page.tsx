@@ -13,6 +13,7 @@ import {
 import AddToNotebookModal from "@/components/AddToNotebookModal";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
+import { checkAuthStatus } from "@/lib/syncService";
 
 type ActiveTab = "theory" | "practice" | "ai-vocab";
 type PracticeMode = "quiz" | "typing" | "matrix";
@@ -95,9 +96,13 @@ export default function JapaneseConjugationPage() {
   );
   const [matrixChecked, setMatrixChecked] = useState(false);
 
-  // Load saved AI verbs from localStorage (reacts to auth/storage changes)
+  // Load saved AI verbs from localStorage (reacts to auth/storage changes, scoped to logged-in user)
   useEffect(() => {
     const loadAiVerbs = () => {
+      if (!checkAuthStatus()) {
+        setAiVerbs([]);
+        return;
+      }
       try {
         const raw = localStorage.getItem(STORAGE_KEY_AI_VERBS);
         if (raw) {
@@ -441,7 +446,7 @@ export default function JapaneseConjugationPage() {
   };
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
+    <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
       {/* Breadcrumb Bar */}
       <BreadcrumbNav items={[{ label: "Luyện Chia 13 Thể", icon: "🔀" }]} />
 

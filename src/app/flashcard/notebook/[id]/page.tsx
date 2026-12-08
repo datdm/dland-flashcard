@@ -33,7 +33,7 @@ export default function FlashCardNotebookPage() {
   const nextNotebook = currentIndex >= 0 && currentIndex < notebooks.length - 1 ? notebooks[currentIndex + 1] : null;
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5">
+    <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5">
       <div className="mb-4 flex items-center justify-between flex-wrap gap-3">
         <Link href={`/notebooks/${id}`} className="text-xs text-indigo-600 font-bold hover:underline flex items-center gap-1.5">
           <span>←</span>

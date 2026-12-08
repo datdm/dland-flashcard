@@ -57,6 +57,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const token = syncService.getAuthToken();
 
     if (!token) {
+      // Ensure logged-out sessions never display leftover personal data from a previous account
+      if (syncService.getDataOwner() || syncService.detectLocalData()) {
+        syncService.clearDataOwner();
+        syncService.clearLocalData({ keepLanguage: true });
+      }
       setUser(null);
       setIsAuthenticated(false);
       setIsLoading(false);
@@ -77,6 +82,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (valid && verifiedUser) {
         setUser(verifiedUser);
         setIsAuthenticated(true);
+        // Verify localStorage belongs strictly to this logged-in account; if not, wipe & download fresh
+        if (syncService.getDataOwner() !== verifiedUser.id) {
+          try {
+            await syncService.downloadFromServer();
+          } catch (syncErr) {
+            console.error("Failed to sync account data on owner mismatch:", syncErr);
+          }
+        }
       } else {
         // Token was invalid or expired
         setUser(null);

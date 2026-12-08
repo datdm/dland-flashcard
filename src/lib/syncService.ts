@@ -5,6 +5,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 const AUTH_TOKEN_KEY = 'flashcash-auth-token';
 const USER_KEY = 'flashcash-user';
 const LAST_SYNC_KEY = 'flashcash-last-sync-at';
+const DATA_OWNER_KEY = 'flashcash-data-owner';
 
 // Global device/admin cache keys that must NOT be synced as per-user data or wiped on account switch
 const GLOBAL_CACHE_KEYS = new Set<string>([
@@ -17,10 +18,26 @@ function isExcludedFromUserSync(key: string): boolean {
     key === AUTH_TOKEN_KEY ||
     key === USER_KEY ||
     key === LAST_SYNC_KEY ||
+    key === DATA_OWNER_KEY ||
     key === StorageKeys.LESSONS ||
     GLOBAL_CACHE_KEYS.has(key) ||
     key.startsWith('dland_exam_progress_')
   );
+}
+
+export function getDataOwner(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(DATA_OWNER_KEY);
+}
+
+export function setDataOwner(userId: string): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(DATA_OWNER_KEY, userId);
+}
+
+export function clearDataOwner(): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(DATA_OWNER_KEY);
 }
 
 // Debounce timer for auto-sync to avoid spamming the database
@@ -131,6 +148,7 @@ export function handleSessionExpired(customMessage?: string) {
   localStorage.removeItem(AUTH_TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
   localStorage.removeItem(LAST_SYNC_KEY);
+  localStorage.removeItem(DATA_OWNER_KEY);
 
   if (hadToken) {
     clearLocalData({ keepLanguage: true });
@@ -235,6 +253,7 @@ export async function register(username: string, password: string): Promise<{ su
     clearLocalData({ keepLanguage: true, silent: true });
     localStorage.setItem(AUTH_TOKEN_KEY, authData.token);
     localStorage.setItem(USER_KEY, JSON.stringify(authData.user));
+    localStorage.setItem(DATA_OWNER_KEY, authData.user.id);
     localStorage.removeItem(LAST_SYNC_KEY);
     dispatchAllDataUpdatedEvents();
 
@@ -266,6 +285,7 @@ export async function login(username: string, password: string): Promise<{ succe
     clearLocalData({ keepLanguage: true, silent: true });
     localStorage.setItem(AUTH_TOKEN_KEY, authData.token);
     localStorage.setItem(USER_KEY, JSON.stringify(authData.user));
+    localStorage.setItem(DATA_OWNER_KEY, authData.user.id);
     localStorage.removeItem(LAST_SYNC_KEY);
 
     return { success: true };
@@ -282,6 +302,7 @@ export function logout(): void {
   localStorage.removeItem(AUTH_TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
   localStorage.removeItem(LAST_SYNC_KEY);
+  localStorage.removeItem(DATA_OWNER_KEY);
   // Clear user-specific local data so the next account on this browser never sees old user data
   clearLocalData({ keepLanguage: true });
 }
@@ -546,6 +567,10 @@ export async function downloadFromServer(): Promise<{ success: boolean; error?: 
     }
 
     localStorage.setItem(LAST_SYNC_KEY, result.timestamp || new Date().toISOString());
+    const currentUser = getUser();
+    if (currentUser?.id) {
+      localStorage.setItem(DATA_OWNER_KEY, currentUser.id);
+    }
 
     // Notify all listeners
     dispatchAllDataUpdatedEvents();
@@ -570,7 +595,7 @@ export function clearLocalData(options?: { keepLanguage?: boolean; silent?: bool
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (!k) continue;
-    if (k === AUTH_TOKEN_KEY || k === USER_KEY || k === LAST_SYNC_KEY) continue;
+    if (k === AUTH_TOKEN_KEY || k === USER_KEY || k === LAST_SYNC_KEY || k === DATA_OWNER_KEY) continue;
     if (GLOBAL_CACHE_KEYS.has(k)) continue;
     if (keepLanguage && k === StorageKeys.TARGET_LANGUAGE) continue;
     if (k.startsWith('flashcash-') || k.startsWith('dland_') || k.startsWith('dland')) {
@@ -584,7 +609,7 @@ export function clearLocalData(options?: { keepLanguage?: boolean; silent?: bool
   keysToRemove.delete(StorageKeys.EXAM_PROGRESS_PREFIX);
 
   for (const key of keysToRemove) {
-    if (key !== AUTH_TOKEN_KEY && key !== USER_KEY && key !== LAST_SYNC_KEY && !GLOBAL_CACHE_KEYS.has(key)) {
+    if (key !== AUTH_TOKEN_KEY && key !== USER_KEY && key !== LAST_SYNC_KEY && key !== DATA_OWNER_KEY && !GLOBAL_CACHE_KEYS.has(key)) {
       localStorage.removeItem(key);
     }
   }

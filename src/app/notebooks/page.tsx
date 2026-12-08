@@ -245,7 +245,7 @@ export default function NotebooksPage() {
 
   return (
     <AuthGuard featureName="Sổ Tay Từ Vựng Cá Nhân">
-      <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
+      <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
         {/* Breadcrumb Bar */}
         <BreadcrumbNav items={[{ label: "Sổ tay từ vựng", icon: "📓" }]} />
 

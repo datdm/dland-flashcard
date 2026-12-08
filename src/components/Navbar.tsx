@@ -244,7 +244,7 @@ export default function Navbar() {
 
   useEffect(() => {
     if (activeNavItem && typeof document !== "undefined") {
-      document.title = `${activeNavItem.label} | Dland Language`;
+      document.title = `${activeNavItem.label} | LearnD - Học ngôn ngữ mọi thứ mà bạn biết`;
     }
   }, [activeNavItem, pathname]);
 
@@ -300,9 +300,14 @@ export default function Navbar() {
                 <BrandLogoIcon className="w-[18px] h-[18px]" />
               </div>
               {!isCollapsed && (
-                <span className="font-bold text-[#111827] text-[15px] tracking-tight truncate">
-                  Dland Language
-                </span>
+                <div className="min-w-0 leading-tight">
+                  <div className="font-extrabold text-[#111827] text-[15px] tracking-tight truncate">
+                    LearnD
+                  </div>
+                  <div className="text-[10px] text-[#6B7280] font-medium truncate">
+                    Học ngôn ngữ mọi thứ mà bạn biết
+                  </div>
+                </div>
               )}
             </Link>
 
@@ -506,9 +511,14 @@ export default function Navbar() {
             <span className="w-7 h-7 rounded-lg bg-[#C81E45] flex items-center justify-center text-white shrink-0">
               <BrandLogoIcon className="w-4 h-4" />
             </span>
-            <span className="truncate text-sm font-bold text-[#111827] tracking-tight">
-              Dland Language
-            </span>
+            <div className="min-w-0 leading-tight">
+              <div className="truncate text-sm font-extrabold text-[#111827] tracking-tight">
+                LearnD
+              </div>
+              <div className="truncate text-[9.5px] font-medium text-[#6B7280] hidden xs:block">
+                Học ngôn ngữ mọi thứ mà bạn biết
+              </div>
+            </div>
           </Link>
         </div>
 
@@ -564,7 +574,10 @@ export default function Navbar() {
                   <div className="w-8 h-8 rounded-xl bg-[#C81E45] flex items-center justify-center text-white">
                     <BrandLogoIcon className="w-4 h-4" />
                   </div>
-                  <span className="font-bold text-[#111827] text-sm tracking-tight">Dland Language</span>
+                  <div className="min-w-0 leading-tight">
+                    <div className="font-extrabold text-[#111827] text-sm tracking-tight">LearnD</div>
+                    <div className="text-[10px] text-[#6B7280] font-medium truncate">Học ngôn ngữ mọi thứ mà bạn biết</div>
+                  </div>
                 </Link>
 
                 <button

@@ -1,5 +1,5 @@
 import { StoredExam, ExamData, ExamProgress, ExamResult, SectionResult } from "@/types/exam";
-import { autoSync } from "./syncService";
+import { autoSync, checkAuthStatus } from "./syncService";
 
 // Built-in exams
 import n2Exam2025 from "@/data/exams/jlpt-n2-2025-07.json";
@@ -48,9 +48,9 @@ export const BUILTIN_EXAMS: StoredExam[] = [
   },
 ];
 
-// Get all available exams (builtin + custom uploaded)
+// Get all available exams (builtin + custom uploaded for logged-in user)
 export function getAllExams(): StoredExam[] {
-  if (typeof window === "undefined") return BUILTIN_EXAMS;
+  if (typeof window === "undefined" || !checkAuthStatus()) return BUILTIN_EXAMS;
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_EXAMS);
     const customExams: StoredExam[] = raw ? JSON.parse(raw) : [];
@@ -108,9 +108,9 @@ export function deleteCustomExam(id: string): boolean {
   }
 }
 
-// Progress during exam taking
+// Progress during exam taking (scoped to logged-in user)
 export function getExamProgress(examId: string): ExamProgress | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined" || !checkAuthStatus()) return null;
   try {
     const raw = localStorage.getItem(`${STORAGE_KEYS.PROGRESS_PREFIX}${examId}`);
     return raw ? JSON.parse(raw) : null;
@@ -146,9 +146,9 @@ export function clearExamProgress(examId: string): void {
   } catch {}
 }
 
-// Exam Results
+// Exam Results (scoped to logged-in user)
 export function getAllResults(): ExamResult[] {
-  if (typeof window === "undefined") return [];
+  if (typeof window === "undefined" || !checkAuthStatus()) return [];
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.RESULTS);
     return raw ? JSON.parse(raw) : [];

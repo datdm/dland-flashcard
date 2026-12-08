@@ -8,7 +8,6 @@ import { useAuth } from "@/context/AuthContext";
 import { initializeSampleData } from "@/lib/storage";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import { getCurriculumRepository } from "@/lib/repositories";
-import Leaderboard from "@/components/Leaderboard";
 import LanguageLandingPage from "@/components/LanguageLandingPage";
 import {
   SearchIcon,
@@ -352,7 +351,7 @@ export default function HomePage() {
   const remainingToday = Math.max(0, DAILY_TARGET - learnedToday);
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
+    <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
       {/* Row 1: Top Bento Grid (Hero Welcome + Word of the Day) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* Left: Hero Welcome Card */}
@@ -633,10 +632,10 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Row 4: Roadmap Levels + Notebooks & Leaderboard */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pt-1">
+      {/* Row 4: Roadmap Levels + Personal Notebooks */}
+      <div className={`grid grid-cols-1 ${notebooks.length > 0 ? "lg:grid-cols-12" : ""} gap-5 items-start pt-1`}>
         {/* Left: Roadmap Level Cards */}
-        <div className="lg:col-span-8 space-y-3">
+        <div className={`${notebooks.length > 0 ? "lg:col-span-8" : "w-full"} space-y-3`}>
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-[#111827]">
               Lộ trình theo cấp độ · {activeLanguage.name}
@@ -646,7 +645,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className={`grid grid-cols-1 sm:grid-cols-2 ${notebooks.length > 0 ? "" : "lg:grid-cols-4"} gap-3.5`}>
             {LEVEL_CARDS.map((card) => (
               <Link
                 key={card.level}
@@ -672,9 +671,9 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Right: Personal Notebooks + Leaderboard */}
-        <div className="lg:col-span-4 space-y-4">
-          {notebooks.length > 0 && (
+        {/* Right: Personal Notebooks */}
+        {notebooks.length > 0 && (
+          <div className="lg:col-span-4 space-y-4">
             <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAECEF]">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-bold text-[#111827] text-sm flex items-center gap-2">
@@ -701,10 +700,8 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
-          )}
-
-          <Leaderboard />
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

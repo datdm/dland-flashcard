@@ -11,8 +11,8 @@ import FloatingAiChatWidget from "@/components/FloatingAiChatWidget";
 import TopHeaderBar from "@/components/TopHeaderBar";
 
 export const metadata: Metadata = {
-  title: "Dland Language — Nền tảng học ngôn ngữ đa năng",
-  description: "Hệ thống học ngôn ngữ đa năng (Tiếng Nhật, Tiếng Anh, Tiếng Đức...) với Flashcard SRS, Ngữ pháp và Tra cứu từ điển",
+  title: "LearnD - Học ngôn ngữ mọi thứ mà bạn biết",
+  description: "LearnD - Học ngôn ngữ mọi thứ mà bạn biết (Tiếng Nhật, Tiếng Anh, Tiếng Đức...) với Flashcard SRS, Giáo trình, Ngữ pháp và Tra cứu từ điển",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

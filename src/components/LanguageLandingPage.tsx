@@ -74,8 +74,8 @@ export default function LanguageLandingPage() {
       <div className="relative overflow-hidden bg-white border-b border-[#EAECEF] text-[#111827]">
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-center">
           {/* Logo pill */}
-          <div className="inline-flex items-center gap-2 bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] rounded-full px-4 py-1.5 text-xs font-bold tracking-wider uppercase mb-6">
-            <span>Dland Language Platform</span>
+          <div className="inline-flex items-center gap-2 bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] rounded-full px-4 py-1.5 text-xs font-bold tracking-wider mb-6">
+            <span>LearnD — Học ngôn ngữ mọi thứ mà bạn biết</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight mb-4 text-[#111827]">

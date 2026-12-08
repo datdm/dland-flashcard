@@ -31,7 +31,7 @@ export default function LessonDetailPage() {
   }
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5">
+    <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5">
       <div className="flex items-center justify-between mb-4">
         <Link href="/" className="text-sm text-indigo-600 hover:underline">← Trang chủ</Link>
         <Link

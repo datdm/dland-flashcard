@@ -5,6 +5,7 @@ import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
 import AddToNotebookModal from "@/components/AddToNotebookModal";
 import { Vocabulary } from "@/types";
+import { checkAuthStatus } from "@/lib/syncService";
 
 interface WordBreakdownItem {
   word: string;
@@ -90,16 +91,32 @@ export default function TranslatePage() {
   // Debounce ref
   const debounceTimerRef = useRef<any>(null);
 
-  // Load history from localStorage on mount
+  // Load history from localStorage (strictly scoped to logged-in account)
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        setHistory(JSON.parse(saved).slice(0, 15));
+    const loadHistory = () => {
+      if (!checkAuthStatus()) {
+        setHistory([]);
+        return;
       }
-    } catch (e) {
-      console.warn("Failed to load history:", e);
-    }
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          setHistory(JSON.parse(saved).slice(0, 15));
+        } else {
+          setHistory([]);
+        }
+      } catch (e) {
+        console.warn("Failed to load history:", e);
+        setHistory([]);
+      }
+    };
+    loadHistory();
+    window.addEventListener("auth-state-changed", loadHistory);
+    window.addEventListener("storage", loadHistory);
+    return () => {
+      window.removeEventListener("auth-state-changed", loadHistory);
+      window.removeEventListener("storage", loadHistory);
+    };
   }, []);
 
   const saveToHistory = useCallback(
@@ -335,7 +352,7 @@ export default function TranslatePage() {
   };
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-12">
+    <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-12">
       {/* Breadcrumb Bar */}
       <BreadcrumbNav items={[{ label: "Dịch Văn Bản AI", icon: "🌐" }]} />
 

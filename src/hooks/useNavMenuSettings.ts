@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { autoSync, getAuthToken } from "@/lib/syncService";
+import { autoSync, checkAuthStatus, getAuthToken } from "@/lib/syncService";
 
 // User-specific show/hide preferences (per-user, localStorage is fine)
 const STORAGE_KEY = "dland_nav_menu_settings";
@@ -14,7 +14,7 @@ export type NavMenuDevOverrides = Record<string, Record<string, boolean>>;
 
 // ── User visibility settings (localStorage, per user) ────────────────────────
 function loadSettings(): NavMenuSettings {
-  if (typeof window === "undefined") return {};
+  if (typeof window === "undefined" || !checkAuthStatus()) return {};
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? JSON.parse(raw) : {};
@@ -61,9 +61,18 @@ export function useNavMenuSettings() {
   // Start empty — populated from server only
   const [devItemOverrides, setDevItemOverrides] = useState<NavMenuDevOverrides>({});
 
-  // Hydrate user-specific settings from localStorage
+  // Hydrate user-specific settings from localStorage (reacts to auth/account changes)
   useEffect(() => {
-    setSettings(loadSettings());
+    const syncMenuSettings = () => setSettings(loadSettings());
+    syncMenuSettings();
+    window.addEventListener("auth-state-changed", syncMenuSettings);
+    window.addEventListener("nav-menu-settings-changed", syncMenuSettings);
+    window.addEventListener("storage", syncMenuSettings);
+    return () => {
+      window.removeEventListener("auth-state-changed", syncMenuSettings);
+      window.removeEventListener("nav-menu-settings-changed", syncMenuSettings);
+      window.removeEventListener("storage", syncMenuSettings);
+    };
   }, []);
 
   // Fetch admin dev overrides from server on mount — shared for ALL users

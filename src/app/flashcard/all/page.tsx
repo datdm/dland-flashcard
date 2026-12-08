@@ -174,7 +174,7 @@ export default function FlashCardAllPage() {
 
   return (
     <AuthGuard featureName="Ôn Tập Flashcard Tổng Hợp" description="Đăng nhập để lật thẻ Flashcard, ghi nhớ từ vựng và tự động cập nhật độ thông thạo SRS.">
-      <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-6">
+      <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-6">
         {/* Breadcrumb Bar */}
         <BreadcrumbNav items={[{ label: "Ôn Flashcard", icon: "🎴" }]} />
 

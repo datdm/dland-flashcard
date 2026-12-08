@@ -9,7 +9,7 @@ export default function UploadPage() {
 
   if (!user?.isAdmin) {
     return (
-      <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 py-16 text-center">
+      <div className="w-full px-3.5 sm:px-6 lg:px-8 py-16 text-center">
         <div className="bg-white border border-gray-100 shadow-xl rounded-3xl p-8 max-w-md mx-auto">
           <span className="text-5xl">🔒</span>
           <h2 className="text-lg font-bold text-gray-900 mt-4">Chỉ Dành Cho Quản Trị Viên</h2>
@@ -28,7 +28,7 @@ export default function UploadPage() {
   }
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-6">
+    <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold text-gray-800">📤 Upload từ vựng</h1>
         <Link href="/" className="text-sm text-indigo-600 hover:underline">← Trang chủ</Link>

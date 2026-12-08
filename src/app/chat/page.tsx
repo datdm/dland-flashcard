@@ -368,7 +368,7 @@ export default function ChatPage() {
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className="w-full max-w-[1400px] mx-auto px-3 sm:px-6 py-3 sm:py-4 pb-16 md:pb-6 space-y-3 relative"
+        className="w-full px-3 sm:px-6 py-3 sm:py-4 pb-16 md:pb-6 space-y-3 relative"
       >
         {/* Breadcrumb Bar */}
         <BreadcrumbNav items={[{ label: "Gia sư AI Chat", icon: "🤖" }]} />

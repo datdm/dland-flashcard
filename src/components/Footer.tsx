@@ -6,7 +6,7 @@ import { BrandLogoIcon } from "./NavIcons";
 export default function Footer() {
   return (
     <footer className="bg-white text-[#6B7280] border-t border-[#EAECEF] pt-10 pb-16 md:pb-10 text-xs leading-relaxed transition-all mt-auto w-full">
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Column 1: Brand & Bio */}
           <div className="space-y-3 md:col-span-1">
@@ -14,9 +14,14 @@ export default function Footer() {
               <div className="w-8 h-8 rounded-xl bg-[#C81E45] flex items-center justify-center text-white">
                 <BrandLogoIcon className="w-4 h-4" />
               </div>
-              <span className="font-bold text-sm text-[#111827] tracking-tight">
-                Dland Language
-              </span>
+              <div className="leading-tight">
+                <div className="font-extrabold text-sm text-[#111827] tracking-tight">
+                  LearnD
+                </div>
+                <div className="text-[11px] text-[#6B7280] font-medium">
+                  Học ngôn ngữ mọi thứ mà bạn biết
+                </div>
+              </div>
             </div>
             <p className="text-[#6B7280] text-xs leading-relaxed">
               Nền tảng học tập ngoại ngữ đa năng kết hợp thuật toán lặp lại ngắt quãng (SRS Flashcard), kho ngữ pháp, luyện thi JLPT và trợ lý AI thông minh.
@@ -84,7 +89,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/about" className="hover:text-[#C81E45] transition-colors">
-                  Giới thiệu dự án Dland
+                  Giới thiệu dự án LearnD
                 </Link>
               </li>
               <li>
@@ -132,7 +137,7 @@ export default function Footer() {
         {/* Divider & Copyright */}
         <div className="pt-6 border-t border-[#EAECEF] flex flex-col md:flex-row items-center justify-between gap-4 text-[#9CA3AF] text-[11px]">
           <div>
-            © {new Date().getFullYear()} <strong className="text-[#111827] font-semibold">Dland Language</strong>. Tất cả các quyền được bảo lưu.
+            © {new Date().getFullYear()} <strong className="text-[#111827] font-semibold">LearnD - Học ngôn ngữ mọi thứ mà bạn biết</strong>. Tất cả các quyền được bảo lưu.
           </div>
           <div className="flex items-center gap-4">
             <Link href="/privacy" className="hover:text-[#C81E45] transition-colors">Chính sách bảo mật</Link>

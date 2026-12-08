@@ -10,13 +10,17 @@ const defaultProgress = (): VocabProgress => ({ learned: false, favorite: false 
 
 export function useProgress() {
   const [progress, setProgress] = useState<ProgressMap>(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && checkAuthStatus()) {
       return getItem<ProgressMap>(StorageKeys.PROGRESS) || {};
     }
     return {};
   });
 
   const reloadProgress = useCallback(() => {
+    if (!checkAuthStatus()) {
+      setProgress({});
+      return;
+    }
     const data = getItem<ProgressMap>(StorageKeys.PROGRESS);
     setProgress(data && typeof data === "object" ? data : {});
   }, []);

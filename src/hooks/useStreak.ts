@@ -1,29 +1,35 @@
 import { useState, useEffect } from 'react';
 import { getStreak } from '@/lib/storage';
 import type { StreakData } from '@/lib/storage';
+import { checkAuthStatus } from '@/lib/syncService';
+
+const EMPTY_STREAK: StreakData = {
+  currentStreak: 0,
+  longestStreak: 0,
+  lastStreakDate: '',
+};
 
 export function useStreak() {
-  const [streak, setStreak] = useState<StreakData>({ 
-    currentStreak: 0, 
-    longestStreak: 0, 
-    lastStreakDate: '' 
-  });
+  const [streak, setStreak] = useState<StreakData>(EMPTY_STREAK);
 
   useEffect(() => {
-    setStreak(getStreak());
-    
-    // Update when storage changes
-    const handleStorageChange = () => {
+    const readStreak = () => {
+      if (!checkAuthStatus()) {
+        setStreak(EMPTY_STREAK);
+        return;
+      }
       setStreak(getStreak());
     };
+
+    readStreak();
     
-    window.addEventListener('storage', handleStorageChange);
-    window.addEventListener('progress-updated', handleStorageChange);
-    window.addEventListener('auth-state-changed', handleStorageChange);
+    window.addEventListener('storage', readStreak);
+    window.addEventListener('progress-updated', readStreak);
+    window.addEventListener('auth-state-changed', readStreak);
     return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('progress-updated', handleStorageChange);
-      window.removeEventListener('auth-state-changed', handleStorageChange);
+      window.removeEventListener('storage', readStreak);
+      window.removeEventListener('progress-updated', readStreak);
+      window.removeEventListener('auth-state-changed', readStreak);
     };
   }, []);
 

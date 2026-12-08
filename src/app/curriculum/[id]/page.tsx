@@ -16,7 +16,7 @@ import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import MaziiQuickLookupModal from "@/components/MaziiQuickLookupModal";
 import SelectionLookupTooltip from "@/components/SelectionLookupTooltip";
 import AuthGuard from "@/components/AuthGuard";
-import { autoSync } from "@/lib/syncService";
+import { autoSync, checkAuthStatus } from "@/lib/syncService";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -67,12 +67,23 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
   const [showAnswers, setShowAnswers] = useState<Record<string, boolean>>({});
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
 
-  // Check initial exercise passed state
+  // Check initial exercise passed state (strictly scoped to logged-in account)
   useEffect(() => {
-    if (typeof window !== "undefined" && lesson) {
+    const loadPassed = () => {
+      if (typeof window === "undefined" || !lesson || !checkAuthStatus()) {
+        setIsExercisePassed(false);
+        return;
+      }
       const passedKey = `flashcash-exercise-passed-${lesson.id}`;
       setIsExercisePassed(localStorage.getItem(passedKey) === "true");
-    }
+    };
+    loadPassed();
+    window.addEventListener("auth-state-changed", loadPassed);
+    window.addEventListener("storage", loadPassed);
+    return () => {
+      window.removeEventListener("auth-state-changed", loadPassed);
+      window.removeEventListener("storage", loadPassed);
+    };
   }, [lesson]);
 
   // Counts & Progress calculations
@@ -293,7 +304,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
 
   return (
     <AuthGuard featureName="Bài Học Giáo Trình Chi Tiết" description="Đăng nhập để theo dõi bài học, làm bài tập tổng hợp và mở rộng thực hành AI.">
-      <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5 sm:space-y-6">
+      <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5 sm:space-y-6">
         {/* Back Link */}
         <div>
           <Link href="/curriculum" className="text-xs text-indigo-600 font-medium hover:underline flex items-center gap-1">

@@ -398,7 +398,7 @@ export default function AdminDashboardPage() {
 
   if (loadingUsers) {
     return (
-      <div className="w-full max-w-[1600px] mx-auto px-4 py-20 text-center">
+      <div className="w-full px-4 py-20 text-center">
         <FullScreenLoading
           show={true}
           delayMs={5000}
@@ -431,7 +431,7 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-6">
+    <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-6">
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl sm:rounded-3xl p-5 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>

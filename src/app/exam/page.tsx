@@ -86,7 +86,7 @@ export default function ExamHubPage() {
       featureName="Luyện Thi & Thi Thử JLPT"
       description="Đăng nhập để làm các đề thi thử JLPT chuẩn cấu trúc N5 - N1, bấm giờ làm bài, chấm điểm và lưu lịch sử kết quả."
     >
-      <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
+      <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5 pb-8 md:pb-4">
         {/* Breadcrumb Bar */}
         <BreadcrumbNav items={[{ label: "Luyện Thi JLPT", icon: "📝" }]} />
 

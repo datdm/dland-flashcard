@@ -508,7 +508,7 @@ export default function NotebookDetailPage() {
   }
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5 sm:space-y-6">
+    <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5 sm:space-y-6">
       {/* Top Navigation: Back to Notebooks & Prev/Next Notebook Switcher */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <Link

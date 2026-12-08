@@ -30,7 +30,7 @@ function getActiveLanguageCode(): string {
 
 export function useNotebooks() {
   const [allNotebooks, setAllNotebooks] = useState<Notebook[]>(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && checkAuthStatus()) {
       const data = getItem<NotebooksData>(StorageKeys.NOTEBOOKS);
       if (data?.notebooks && Array.isArray(data.notebooks)) {
         return data.notebooks;
@@ -57,21 +57,24 @@ export function useNotebooks() {
   }, [allNotebooks, activeLang]);
 
   const refreshNotebooks = useCallback(async () => {
+    if (!checkAuthStatus()) {
+      setAllNotebooks([]);
+      return;
+    }
+
     // 1. Load local data first (reset to [] if cleared on logout/account switch)
     const data = getItem<NotebooksData>(StorageKeys.NOTEBOOKS);
     setAllNotebooks(Array.isArray(data?.notebooks) ? data.notebooks : []);
 
-    // 2. Sync from database if logged in (server is source of truth — including empty [])
-    if (checkAuthStatus()) {
-      try {
-        const serverList = await loadNotebooksFromServer();
-        if (serverList !== null) {
-          setAllNotebooks(serverList);
-          setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: serverList });
-        }
-      } catch (error) {
-        console.error("Failed to load notebooks from server:", error);
+    // 2. Sync from database (server is source of truth — including empty [])
+    try {
+      const serverList = await loadNotebooksFromServer();
+      if (serverList !== null) {
+        setAllNotebooks(serverList);
+        setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: serverList });
       }
+    } catch (error) {
+      console.error("Failed to load notebooks from server:", error);
     }
   }, []);
 
@@ -79,6 +82,10 @@ export function useNotebooks() {
     refreshNotebooks();
 
     const handleUpdate = () => {
+      if (!checkAuthStatus()) {
+        setAllNotebooks([]);
+        return;
+      }
       const data = getItem<NotebooksData>(StorageKeys.NOTEBOOKS);
       setAllNotebooks(Array.isArray(data?.notebooks) ? data.notebooks : []);
     };
