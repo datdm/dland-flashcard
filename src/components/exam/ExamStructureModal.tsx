@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { JLPT_STRUCTURES, getJLPTLevelStructure } from "@/data/jlptStructure";
+import React, { useState, useEffect } from "react";
+import { getJLPTLevelStructure } from "@/data/jlptStructure";
 
 interface Props {
   isOpen: boolean;
@@ -18,49 +18,59 @@ export default function ExamStructureModal({
     initialLevel.toUpperCase()
   );
 
+  useEffect(() => {
+    if (isOpen && initialLevel) {
+      setActiveLevel(initialLevel.toUpperCase());
+    }
+  }, [isOpen, initialLevel]);
+
   if (!isOpen) return null;
 
   const structure = getJLPTLevelStructure(activeLevel);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150"
+      onClick={onClose}
+    >
       <div
-        className="bg-white rounded-3xl w-full max-w-5xl max-h-[90vh] shadow-2xl border border-gray-100 flex flex-col overflow-hidden animate-in zoom-in-95 duration-200"
+        className="bg-white rounded-2xl w-full max-w-5xl max-h-[90vh] shadow-xl border border-[#EAECEF] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-emerald-800 via-teal-800 to-indigo-900 text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">📋</span>
-            <div>
-              <h2 className="text-lg sm:text-xl font-black">
-                CẤU TRÚC ĐỀ THI JLPT CHUẨN QUỐC TẾ
-              </h2>
-              <p className="text-xs text-emerald-100 font-medium">
-                Phân bổ thời gian, số câu hỏi và mục tiêu kỹ năng chi tiết từng Mondai
-              </p>
-            </div>
+        {/* Header - LearnD Blush Editorial */}
+        <div className="px-5 sm:px-6 py-4 bg-[#FFF5F6] border-b border-[#FBD5DC] flex items-center justify-between gap-3 shrink-0">
+          <div>
+            <span className="inline-block px-2 py-0.5 rounded-md bg-white border border-[#FBD5DC] text-[#C81E45] text-[10px] font-extrabold uppercase tracking-wide mb-1">
+              JLPT Blueprint
+            </span>
+            <h2 className="text-base sm:text-lg font-bold text-[#111827]">
+              Cấu trúc đề thi JLPT chuẩn quốc tế
+            </h2>
+            <p className="text-xs text-[#6B7280] mt-0.5">
+              Phân bổ thời gian, số lượng câu hỏi và mục tiêu đánh giá chi tiết từng Mondai.
+            </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors font-bold text-sm cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-white hover:bg-[#FFF1F3] border border-[#FBD5DC] flex items-center justify-center text-[#6B7280] hover:text-[#C81E45] transition-colors font-bold text-xs cursor-pointer shrink-0"
           >
             ✕
           </button>
         </div>
 
         {/* Level Switcher Tabs */}
-        <div className="px-6 py-3 bg-gray-50 border-b border-gray-200/80 flex items-center justify-between gap-3 shrink-0 flex-wrap">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-gray-500">Chọn cấp độ:</span>
-            {["N1", "N2", "N3", "N4", "N5"].map((lvl) => (
+        <div className="px-5 sm:px-6 py-3 bg-[#FAFAFB] border-b border-[#EAECEF] flex items-center justify-between gap-3 shrink-0 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {["N5", "N4", "N3", "N2", "N1"].map((lvl) => (
               <button
                 key={lvl}
+                type="button"
                 onClick={() => setActiveLevel(lvl)}
-                className={`px-4 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                   activeLevel === lvl
-                    ? "bg-emerald-600 text-white shadow-xs"
-                    : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-100"
+                    ? "bg-[#C81E45] text-white"
+                    : "bg-white text-[#4B5563] border border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
                 }`}
               >
                 JLPT {lvl}
@@ -68,71 +78,69 @@ export default function ExamStructureModal({
             ))}
           </div>
 
-          <div className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200/60">
-            ⏱️ Tổng thời gian thi: {structure.totalExamTimeMinutes} phút
+          <div className="text-xs font-bold text-[#C81E45] bg-[#FFF1F3] px-3 py-1.5 rounded-xl border border-[#FBD5DC]">
+            Tổng thời gian thi: {structure.totalExamTimeMinutes} phút
           </div>
         </div>
 
         {/* Table Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 custom-scrollbar">
           {structure.sections.map((sec, sIdx) => (
             <div
               key={sIdx}
-              className="border border-gray-200 rounded-2xl overflow-hidden shadow-2xs"
+              className="border border-[#EAECEF] rounded-2xl overflow-hidden bg-white"
             >
               {/* Exam Section Title Header */}
-              <div className="bg-[#881337] text-white px-4 py-3 flex items-center justify-between">
-                <span className="font-extrabold text-sm sm:text-base flex items-center gap-2">
-                  <span>🎯</span>
-                  <span>{sec.name}</span>
+              <div className="bg-[#FFF5F6] border-b border-[#FBD5DC] px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-bold text-sm text-[#111827]">
+                  {sec.name}
                 </span>
-                <span className="text-xs font-bold bg-white/20 px-3 py-1 rounded-full">
+                <span className="text-xs font-bold bg-white text-[#C81E45] border border-[#FBD5DC] px-2.5 py-0.5 rounded-full">
                   Thời gian thi: {sec.timeMinutes} phút
                 </span>
               </div>
 
               {/* Major Sections Table */}
               <div className="overflow-x-auto custom-scrollbar">
-                <table className="w-full min-w-[680px] text-left text-xs border-collapse">
+                <table className="w-full min-w-[660px] text-left text-xs border-collapse">
                   <thead>
-                    <tr className="bg-emerald-900/90 text-white font-bold uppercase tracking-wider text-[11px]">
-                      <th className="p-3 w-32 border-r border-emerald-800 text-center">
-                        Mục Lớn
+                    <tr className="bg-[#FAFAFB] text-[#6B7280] font-bold uppercase tracking-wider text-[11px] border-b border-[#EAECEF]">
+                      <th className="p-3 w-36 border-r border-[#EAECEF] text-center">
+                        Mục lớn
                       </th>
-                      <th className="p-3 w-48 border-r border-emerald-800">
-                        Tiêu Đề Mondai
+                      <th className="p-3 w-48 border-r border-[#EAECEF]">
+                        Mondai
                       </th>
-                      <th className="p-3 w-16 border-r border-emerald-800 text-center">
-                        Số Câu
+                      <th className="p-3 w-20 border-r border-[#EAECEF] text-center">
+                        Số câu
                       </th>
-                      <th className="p-3 border-r border-emerald-800">
-                        Mục Tiêu & Kỹ Năng Đánh Giá
+                      <th className="p-3 border-r border-[#EAECEF]">
+                        Mục tiêu & kỹ năng đánh giá
                       </th>
                       <th className="p-3 w-28 text-center">
-                        Gợi Ý Thời Gian
+                        Gợi ý thời gian
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200 font-medium text-gray-800">
+                  <tbody className="divide-y divide-[#EAECEF] text-[#374151]">
                     {sec.majorSections.map((major) =>
                       major.mondais.map((m, mIdx) => (
                         <tr
                           key={m.mondaiNumber}
-                          className="hover:bg-[#FFF1F3]/40 transition-colors"
+                          className="hover:bg-[#FFF5F6]/40 transition-colors"
                         >
-                          {/* Major Section Col (merged) */}
                           {mIdx === 0 && (
                             <td
                               rowSpan={major.mondais.length}
-                              className="p-3 text-center align-middle bg-emerald-50/60 border-r border-gray-200 font-black text-emerald-950"
+                              className="p-3 text-center align-middle bg-[#FAFAFB] border-r border-[#EAECEF]"
                             >
                               <div className="flex flex-col items-center gap-1">
-                                <span className="text-2xl">{major.icon}</span>
-                                <span className="text-xs leading-tight font-extrabold">
+                                <span className="text-xl">{major.icon}</span>
+                                <span className="text-xs leading-tight font-bold text-[#111827]">
                                   {major.name}
                                 </span>
                                 {major.totalTimeMinutes && (
-                                  <span className="text-[10px] text-emerald-700 bg-white px-2 py-0.5 rounded-md border border-emerald-200 font-bold mt-1">
+                                  <span className="text-[11px] text-[#C81E45] bg-[#FFF1F3] px-2 py-0.5 rounded-md border border-[#FBD5DC] font-bold mt-0.5">
                                     ~{major.totalTimeMinutes} phút
                                   </span>
                                 )}
@@ -140,32 +148,28 @@ export default function ExamStructureModal({
                             </td>
                           )}
 
-                          {/* Mondai Title */}
-                          <td className="p-3 border-r border-gray-200">
-                            <div className="font-extrabold text-[#881337]">
+                          <td className="p-3 border-r border-[#EAECEF]">
+                            <div className="font-bold text-[#111827]">
                               {m.title}
                             </div>
-                            <div className="text-[11px] text-gray-500 font-medium">
+                            <div className="text-[11px] text-[#6B7280] mt-0.5">
                               {m.subTitle}
                             </div>
                           </td>
 
-                          {/* Question Count */}
-                          <td className="p-3 border-r border-gray-200 text-center font-black text-[#C81E45] bg-gray-50/50">
+                          <td className="p-3 border-r border-[#EAECEF] text-center font-extrabold text-[#C81E45] tabular-nums">
                             {m.questionCount}
                           </td>
 
-                          {/* Target Description */}
-                          <td className="p-3 border-r border-gray-200 leading-relaxed text-gray-700">
+                          <td className="p-3 border-r border-[#EAECEF] leading-relaxed text-[#4B5563]">
                             {m.targetDescription}
                           </td>
 
-                          {/* Suggested Time */}
-                          <td className="p-3 text-center text-gray-600 font-semibold bg-gray-50/30">
+                          <td className="p-3 text-center text-[#4B5563] font-semibold">
                             {m.suggestedTimeMinutes
                               ? `${m.suggestedTimeMinutes} phút`
                               : major.totalTimeMinutes
-                              ? `Trong ~${major.totalTimeMinutes}p`
+                              ? `~${major.totalTimeMinutes}p`
                               : "—"}
                           </td>
                         </tr>
@@ -177,36 +181,36 @@ export default function ExamStructureModal({
             </div>
           ))}
 
-          {/* Tips and Advice Footer */}
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 space-y-1.5">
-            <div className="font-extrabold text-amber-900 flex items-center gap-1.5">
-              <span>💡</span>
-              <span>Chiến Thuật Phân Bổ Thời Gian Thi JLPT {activeLevel}:</span>
+          {/* Tips Footer */}
+          <div className="bg-[#FFF5F6] border border-[#FBD5DC] rounded-2xl p-4 text-xs text-[#4B5563] space-y-2">
+            <div className="font-bold text-[#881337]">
+              Chiến thuật phân bổ thời gian thi JLPT {activeLevel}
             </div>
-            <ul className="list-disc list-inside space-y-1 text-amber-900/90 pl-1 leading-relaxed">
+            <ul className="list-disc list-inside space-y-1 leading-relaxed">
               <li>
-                <strong>文字・語彙 (Kanji & Từ vựng)</strong>: Làm dứt khoát trong <strong>15 phút</strong>. Mỗi câu không nên dừng quá 30 giây.
+                <strong className="text-[#111827]">文字・語彙 (Kanji & Từ vựng)</strong>: Làm dứt khoát trong khoảng 15 phút, mỗi câu không nên dừng quá 30 giây.
               </li>
               <li>
-                <strong>文法 (Ngữ pháp)</strong>: Hoàn thành trong <strong>15 phút</strong> để dành trọn vẹn ~70+ phút cho phần Đọc hiểu.
+                <strong className="text-[#111827]">文法 (Ngữ pháp)</strong>: Hoàn thành trong 15 phút để dành trọn thời gian cho phần Đọc hiểu.
               </li>
               <li>
-                <strong>読解 (Đọc hiểu)</strong>: Đọc lướt câu hỏi và từ khóa trước, sau đó đọc văn bản tìm ý. Dành <strong>2 phút cuối</strong> kiểm tra lại toàn bộ phiếu trả lời.
+                <strong className="text-[#111827]">読解 (Đọc hiểu)</strong>: Đọc lướt câu hỏi và từ khóa trước khi đọc văn bản; dành 2 phút cuối rà soát toàn bộ đáp án.
               </li>
               <li>
-                <strong>聴解 (Nghe hiểu)</strong>: Tận dụng các khoảng nghỉ trước khi phát bài nghe để gạch chân từ khóa trong các đáp án.
+                <strong className="text-[#111827]">聴解 (Nghe hiểu)</strong>: Tận dụng khoảng nghỉ trước khi phát băng để gạch chân từ khóa trong 4 phương án.
               </li>
             </ul>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 bg-gray-50 border-t border-gray-200 flex items-center justify-end shrink-0">
+        <div className="px-5 sm:px-6 py-3.5 bg-[#FAFAFB] border-t border-[#EAECEF] flex items-center justify-end shrink-0">
           <button
+            type="button"
             onClick={onClose}
-            className="px-5 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
+            className="px-5 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
           >
-            Đã hiểu & Đóng
+            Đóng
           </button>
         </div>
       </div>

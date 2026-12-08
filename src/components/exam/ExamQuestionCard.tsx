@@ -15,7 +15,7 @@ interface Props {
   isFocused?: boolean;
 }
 
-const OPTION_PREFIXES = ["①", "②", "③", "④", "⑤"];
+const OPTION_PREFIXES = ["1", "2", "3", "4", "5"];
 
 export default function ExamQuestionCard({
   question,
@@ -24,7 +24,6 @@ export default function ExamQuestionCard({
   onChange,
   showResult = false,
   showMondaiBadge = false,
-  onOpenMazii,
   isFocused = false,
 }: Props) {
   const [showScript, setShowScript] = React.useState(false);
@@ -47,122 +46,130 @@ export default function ExamQuestionCard({
     selected.length === question.answers.length &&
     selected.every((a) => question.answers.includes(a));
 
+  const audioScript = (question as { audioScript?: string }).audioScript;
+  const majorSection = (question as { majorSection?: string }).majorSection;
+  const mondaiLabel = (question as { mondai?: string }).mondai;
+  const vietnameseTranslation = (question as { vietnameseTranslation?: string })
+    .vietnameseTranslation;
+
   return (
     <div
       id={`question-${question.id}`}
-      className={`p-3.5 sm:p-4 rounded-2xl mb-3 border transition-all duration-300 scroll-mt-28 ${
+      className={`p-4 sm:p-5 rounded-2xl border transition-all duration-200 scroll-mt-32 ${
         isFocused
-          ? "ring-2 ring-[#C81E45] border-[#C81E45] shadow-md bg-[#FFF1F3]/40"
+          ? "border-[#C81E45] ring-2 ring-[#C81E45]/15 bg-[#FFFDFD]"
           : showResult
           ? isCorrect
-            ? "bg-emerald-50/60 border-emerald-200 shadow-xs"
+            ? "bg-emerald-50/40 border-emerald-200"
             : hasAnswered
-            ? "bg-rose-50/60 border-rose-200 shadow-xs"
-            : "bg-gray-50 border-gray-200"
+            ? "bg-rose-50/40 border-rose-200"
+            : "bg-[#FAFAFB] border-[#EAECEF]"
           : hasAnswered
-          ? "bg-[#FFF1F3]/40 border-[#FBD5DC] shadow-xs"
-          : "bg-white border-gray-100 shadow-2xs hover:border-gray-200"
-      }`}>
-      {/* Optional standalone Mondai header if requested */}
-      {showMondaiBadge && "mondai" in question && question.mondai && (
-        <div className="text-[11px] font-bold text-[#C81E45] bg-[#FFF1F3] border border-[#FBD5DC] px-3 py-1 rounded-xl mb-3 inline-block">
-          {question.mondai}
+          ? "bg-white border-[#FBD5DC]"
+          : "bg-white border-[#EAECEF] hover:border-[#D1D5DB]"
+      }`}
+    >
+      {/* Optional standalone Mondai header */}
+      {showMondaiBadge && mondaiLabel && (
+        <div className="text-[11px] font-bold text-[#C81E45] bg-[#FFF1F3] border border-[#FBD5DC] px-2.5 py-0.5 rounded-md mb-3 inline-block">
+          {mondaiLabel}
         </div>
       )}
 
-      {/* Question Title */}
+      {/* Question Header & Prompt */}
       <div className="flex items-start gap-3 mb-4">
         <span
-          className={`px-3 py-1 rounded-xl text-xs sm:text-sm font-black shrink-0 tracking-wide ${
+          className={`px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 tabular-nums ${
             showResult
               ? isCorrect
                 ? "bg-emerald-600 text-white"
                 : "bg-rose-600 text-white"
               : hasAnswered
               ? "bg-[#C81E45] text-white"
-              : "bg-gray-100 text-gray-700 border border-gray-200"
+              : "bg-[#FAFAFB] text-[#4B5563] border border-[#EAECEF]"
           }`}
         >
           Câu {index}
         </span>
 
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <p
-            className="text-base sm:text-lg font-bold text-gray-900 leading-relaxed tracking-wide select-text"
+            className="text-[15px] sm:text-base font-semibold text-[#111827] leading-[1.8] tracking-wide select-text"
             dangerouslySetInnerHTML={{
               __html: question.question
-                // Strip redundant leading numbering (e.g. "1. ", "52. ") since we already have "Câu X" badge
                 .replace(/^[0-9０-９]+[\.\s、\s]+/g, "")
-                // Format bracketed target words [漢字] as underlined JLPT target words
                 .replace(
                   /\[([^\]]+)\]|【([^】]+)】/g,
                   (_match, p1, p2) =>
-                    `<span class="font-black text-[#C81E45] underline decoration-2 decoration-indigo-500 underline-offset-4 px-0.5">${p1 || p2}</span>`
+                    `<span class="font-extrabold text-[#C81E45] underline decoration-2 decoration-[#C81E45] underline-offset-4 px-0.5">${p1 || p2}</span>`
                 )
-                // Highlight star in Mondai 8
                 .replace(
                   /★/g,
-                  '<span class="text-amber-500 font-extrabold text-lg px-0.5">★</span>'
+                  '<span class="text-[#C81E45] font-extrabold text-base px-0.5">★</span>'
                 ),
             }}
           />
         </div>
       </div>
 
-      {/* Audio Playback for Listening questions with seek timeline */}
-      {((question as any).audioScript || (question as any).majorSection === "listening") && (
+      {/* Audio Playback for Listening questions */}
+      {(audioScript || majorSection === "listening") && (
         <div className="mb-4 space-y-2">
           <AudioSeekPlayer
-            textToSpeak={(question as any).audioScript || question.question}
-            title={(question as any).mondai ? `${(question as any).mondai} - Câu ${index}` : `Câu hỏi ${index}`}
+            textToSpeak={audioScript || question.question}
+            title={mondaiLabel ? `${mondaiLabel} - Câu ${index}` : `Câu hỏi ${index}`}
           />
-          {showResult && (question as any).audioScript && (
+          {showResult && audioScript && (
             <button
               type="button"
               onClick={() => setShowScript((prev) => !prev)}
-              className="px-3.5 py-1.5 bg-white hover:bg-gray-50 border border-amber-200 text-amber-900 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+              className="px-3 py-1.5 bg-[#FAFAFB] hover:bg-[#FFF5F6] border border-[#EAECEF] hover:border-[#FBD5DC] text-[#374151] hover:text-[#C81E45] rounded-lg text-xs font-semibold transition-colors cursor-pointer"
             >
-              {showScript ? "Ẩn kịch bản (Script)" : "👁️ Xem kịch bản (Script) & Dịch nghĩa"}
+              {showScript ? "Ẩn kịch bản (Script)" : "Xem kịch bản (Script) & Dịch nghĩa"}
             </button>
           )}
         </div>
       )}
 
       {/* Collapsible Listening Script */}
-      {showScript && (question as any).audioScript && (
-        <div className="mb-4 p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 space-y-2 select-text">
-          <div className="font-extrabold text-amber-900">Kịch bản bài nghe (Script):</div>
-          <div className="whitespace-pre-wrap leading-loose font-medium text-gray-900">
-            {(question as any).audioScript}
+      {showScript && audioScript && (
+        <div className="mb-4 p-4 rounded-xl bg-[#FAFAFB] border border-[#EAECEF] text-xs text-[#374151] space-y-2 select-text">
+          <div className="font-bold text-[#111827]">Kịch bản bài nghe (Script)</div>
+          <div className="whitespace-pre-wrap leading-loose font-medium text-[#111827]">
+            {audioScript}
           </div>
-          {(question as any).vietnameseTranslation && (
-            <div className="pt-2 border-t border-amber-200 text-gray-700 italic">
-              <span className="font-bold not-italic text-amber-900">Dịch nghĩa: </span>
-              {(question as any).vietnameseTranslation}
+          {vietnameseTranslation && (
+            <div className="pt-2 border-t border-[#EAECEF] text-[#4B5563]">
+              <span className="font-bold text-[#111827]">Dịch nghĩa: </span>
+              {vietnameseTranslation}
             </div>
           )}
         </div>
       )}
 
-      {/* Options List */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+      {/* Options Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {question.options.map((opt, idx) => {
           const isSelected = selected.includes(idx);
           const isRightAnswer = showResult && question.answers.includes(idx);
           const isWrongSelection = showResult && isSelected && !isRightAnswer;
 
-          let optionStyle = "bg-gray-50/80 border-gray-200 text-gray-800 hover:bg-[#FFF1F3]/50 hover:border-[#FBD5DC]";
+          let optionStyle =
+            "bg-[#FAFAFB] border-[#EAECEF] text-[#1F2937] hover:bg-[#FFF5F6] hover:border-[#FBD5DC]";
 
           if (showResult) {
             if (isRightAnswer) {
-              optionStyle = "bg-emerald-100 border-emerald-400 text-emerald-950 font-bold ring-2 ring-emerald-300";
+              optionStyle =
+                "bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold ring-1 ring-emerald-300";
             } else if (isWrongSelection) {
-              optionStyle = "bg-rose-100 border-rose-300 text-rose-900 line-through opacity-80";
+              optionStyle =
+                "bg-rose-50 border-rose-300 text-rose-900 line-through opacity-85";
             } else {
-              optionStyle = "bg-gray-50 border-gray-200 text-gray-500 opacity-60";
+              optionStyle = "bg-[#FAFAFB] border-[#EAECEF] text-[#9CA3AF] opacity-70";
             }
           } else if (isSelected) {
-            optionStyle = "bg-[#C81E45] border-[#C81E45] text-white font-bold shadow-sm ring-2 ring-[#FBD5DC]";
+            optionStyle =
+              "bg-[#FFF5F6] border-[#C81E45] text-[#111827] font-semibold ring-1 ring-[#C81E45]";
           }
 
           return (
@@ -171,22 +178,34 @@ export default function ExamQuestionCard({
               type="button"
               onClick={() => handleSelect(idx)}
               disabled={showResult}
-              className={`w-full text-left p-2.5 sm:p-3 rounded-xl border transition-all flex items-start gap-3 cursor-pointer text-xs sm:text-sm leading-relaxed active:scale-99 ${optionStyle}`}
+              className={`w-full text-left px-3.5 py-2.5 sm:py-3 rounded-xl border transition-all flex items-start gap-3 cursor-pointer leading-relaxed ${optionStyle}`}
             >
               <span
-                className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs sm:text-sm shrink-0 ${
+                className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 transition-colors ${
                   isSelected && !showResult
-                    ? "bg-white/20 text-white"
+                    ? "bg-[#C81E45] text-white"
                     : isRightAnswer
                     ? "bg-emerald-600 text-white"
-                    : "bg-gray-200/80 text-gray-700"
+                    : isWrongSelection
+                    ? "bg-rose-600 text-white"
+                    : "bg-white border border-[#D1D5DB] text-[#4B5563]"
                 }`}
               >
                 {OPTION_PREFIXES[idx] || idx + 1}
               </span>
-              <span className="flex-1 mt-0.5 select-text font-medium text-sm sm:text-base">{opt}</span>
-              {showResult && isRightAnswer && <span className="text-base shrink-0">✅</span>}
-              {showResult && isWrongSelection && <span className="text-base shrink-0">❌</span>}
+              <span className="flex-1 select-text text-sm sm:text-[15px] leading-relaxed">
+                {opt}
+              </span>
+              {showResult && isRightAnswer && (
+                <span className="text-xs font-extrabold text-emerald-700 shrink-0 mt-1">
+                  ✓
+                </span>
+              )}
+              {showResult && isWrongSelection && (
+                <span className="text-xs font-extrabold text-rose-700 shrink-0 mt-1">
+                  ✕
+                </span>
+              )}
             </button>
           );
         })}
@@ -194,12 +213,13 @@ export default function ExamQuestionCard({
 
       {/* Explanation in Review mode */}
       {showResult && question.explanation && (
-        <div className="mt-3 p-4 bg-amber-50/90 border border-amber-200/90 rounded-2xl text-xs sm:text-sm text-amber-950 leading-relaxed">
-          <div className="flex items-center gap-1.5 font-black text-amber-900 mb-1.5">
-            <span>💡</span>
-            <span>Giải thích chi tiết (解説):</span>
+        <div className="mt-3.5 p-3.5 sm:p-4 bg-[#FFF5F6] border border-[#FBD5DC] rounded-xl text-xs sm:text-sm text-[#374151] leading-relaxed">
+          <div className="font-bold text-[#881337] mb-1">
+            Giải thích chi tiết (解説)
           </div>
-          <p className="select-text whitespace-pre-wrap leading-relaxed">{question.explanation}</p>
+          <p className="select-text whitespace-pre-wrap leading-relaxed">
+            {question.explanation}
+          </p>
         </div>
       )}
     </div>

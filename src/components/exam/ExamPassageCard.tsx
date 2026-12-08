@@ -24,35 +24,40 @@ export default function ExamPassageCard({
   onOpenMazii,
 }: Props) {
   return (
-    <div id={`passage-${passage.id}`} className="mb-8 scroll-mt-24">
+    <div id={`passage-${passage.id}`} className="mb-6 scroll-mt-32">
       {/* Passage Header */}
-      <div className="flex items-center gap-2 mb-3 px-1">
-        <span className="text-base">📖</span>
-        <span className="font-extrabold text-sm text-[#881337]">
-          {passage.mondai ? `${passage.mondai} — ` : ""}
-          {passage.passageTitle && !passage.passageTitle.startsWith("passage-")
-            ? passage.passageTitle
-            : `Đoạn văn (Câu ${passage.questions.map((q) => q.id).join(", ")})`}
-        </span>
-        <span className="text-xs font-semibold text-gray-400">
-          ({passage.questions.length} câu hỏi)
+      <div className="flex items-center justify-between gap-2 mb-3 px-0.5 flex-wrap">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="px-2 py-0.5 rounded-md bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[11px] font-bold shrink-0">
+            読解本文
+          </span>
+          <span className="font-bold text-sm text-[#111827] truncate">
+            {passage.mondai ? `${passage.mondai} — ` : ""}
+            {passage.passageTitle && !passage.passageTitle.startsWith("passage-")
+              ? passage.passageTitle
+              : `Đoạn văn (Câu ${passage.questions.map((q) => q.id).join(", ")})`}
+          </span>
+        </div>
+        <span className="text-xs font-semibold text-[#6B7280] shrink-0">
+          {passage.questions.length} câu hỏi
         </span>
       </div>
 
-      {/* Split layout: Passage left, Sub-questions right */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start">
-        {/* Passage Text Box (Sticky on Desktop) */}
+      {/* Split layout: Passage left (sticky), Sub-questions right */}
+      <div className="flex flex-col lg:flex-row gap-4 items-start">
         <div className="w-full lg:w-1/2 shrink-0">
-          <div className="lg:sticky lg:top-24 bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-gray-200/80 shadow-xs">
-            <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-gray-100">
-              <span className="text-xs font-black text-[#C81E45] uppercase tracking-wider flex items-center gap-1.5">
-                <span>📄</span> Văn bản Đọc hiểu (読解本文)
+          <div className="lg:sticky lg:top-28 bg-white rounded-2xl p-4 sm:p-5 border border-[#EAECEF]">
+            <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#F3F4F6]">
+              <span className="text-[11px] font-bold text-[#C81E45] uppercase tracking-wider">
+                Văn bản đọc hiểu
               </span>
-              <span className="text-[10px] sm:text-[11px] text-gray-400 font-medium">Bôi đen chữ để tra từ</span>
+              <span className="text-[11px] text-[#9CA3AF] font-medium">
+                Bôi đen chữ để tra Mazii
+              </span>
             </div>
 
-            <div className="max-h-[45vh] sm:max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
-              <p className="whitespace-pre-wrap text-sm sm:text-base leading-loose text-gray-900 font-medium tracking-wide select-text">
+            <div className="max-h-[48vh] lg:max-h-[64vh] overflow-y-auto pr-2 custom-scrollbar">
+              <p className="whitespace-pre-wrap text-[14.5px] sm:text-[15.5px] leading-[1.95] text-[#111827] font-normal tracking-wide select-text">
                 {passage.passageText}
               </p>
             </div>

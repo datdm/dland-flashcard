@@ -1,37 +1,46 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import AuthGuard from "@/components/AuthGuard";
-import { getAllExams, getAllResults, deleteCustomExam, getExamProgress, clearExamProgress } from "@/lib/examStorage";
+import {
+  getAllExams,
+  getAllResults,
+  deleteCustomExam,
+  getExamProgress,
+  clearExamProgress,
+} from "@/lib/examStorage";
 import { getExamCategory } from "@/lib/examUtils";
 import { StoredExam, ExamResult, ExamProgress } from "@/types/exam";
 import ExamUploadModal from "@/components/exam/ExamUploadModal";
 import ExamStructureModal from "@/components/exam/ExamStructureModal";
 import ExamSectionSelectionModal from "@/components/exam/ExamSectionSelectionModal";
 import ExamHistoryModal from "@/components/exam/ExamHistoryModal";
-import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import { useAuth } from "@/context/AuthContext";
-import BreadcrumbNav from "@/components/BreadcrumbNav";
 
-const LEVEL_COLORS: Record<string, { badge: string; border: string }> = {
-  N1: { badge: "bg-[#FFE4E8] text-[#881337] border-[#FBD5DC]", border: "hover:border-[#FBD5DC]" },
-  N2: { badge: "bg-rose-100 text-rose-800 border-rose-200", border: "hover:border-rose-300" },
-  N3: { badge: "bg-amber-100 text-amber-800 border-amber-200", border: "hover:border-amber-300" },
-  N4: { badge: "bg-emerald-100 text-emerald-800 border-emerald-200", border: "hover:border-emerald-300" },
-  N5: { badge: "bg-blue-100 text-blue-800 border-blue-200", border: "hover:border-blue-300" },
-};
+const JLPT_LEVEL_META: Array<{ code: string; label: string; desc: string }> = [
+  { code: "N5", label: "Sơ cấp", desc: "Nền tảng cơ bản" },
+  { code: "N4", label: "Sơ trung cấp", desc: "Giao tiếp hàng ngày" },
+  { code: "N3", label: "Trung cấp", desc: "Đọc hiểu thực chiến" },
+  { code: "N2", label: "Trung cao cấp", desc: "Học thuật & công việc" },
+  { code: "N1", label: "Cao cấp", desc: "Chuyên sâu bản xứ" },
+];
+
+type CategoryFilter = "all" | "real" | "mock";
+type StatusFilter = "all" | "draft" | "completed" | "untaken";
 
 export default function ExamHubPage() {
   const router = useRouter();
-  const { activeLanguage } = useLanguageSetting();
   const { user } = useAuth();
   const [exams, setExams] = useState<StoredExam[]>([]);
   const [results, setResults] = useState<ExamResult[]>([]);
   const [progressMap, setProgressMap] = useState<Record<string, ExamProgress | null>>({});
+
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+
   const [showUploadModal, setShowUploadModal] = useState<boolean>(false);
   const [showStructureModal, setShowStructureModal] = useState<boolean>(false);
   const [selectedExamForModal, setSelectedExamForModal] = useState<StoredExam | null>(null);
@@ -64,427 +73,733 @@ export default function ExamHubPage() {
     };
   }, []);
 
-  const filteredExams = exams.filter((e) => {
-    const matchLevel =
-      selectedLevel === "all" || e.data.meta.level.toUpperCase() === selectedLevel.toUpperCase();
-    const matchQuery =
-      !searchQuery.trim() ||
-      e.data.meta.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (e.data.meta.year && e.data.meta.year.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchLevel && matchQuery;
-  });
+  // Helper: check if an exam has active draft progress
+  const isExamDraft = (exam: StoredExam) => {
+    const p = progressMap[exam.id];
+    if (!p) return false;
+    return (
+      Object.keys(p.answers || {}).length > 0 ||
+      (p.timeRemaining > 0 && p.timeRemaining < exam.data.meta.timeLimit)
+    );
+  };
 
-  const realExams = filteredExams.filter((e) => getExamCategory(e) === "real");
-  const mockExams = filteredExams.filter((e) => getExamCategory(e) === "mock");
+  // Precompute results grouped by examId
+  const resultsByExamId = useMemo(() => {
+    const map = new Map<string, ExamResult[]>();
+    results.forEach((r) => {
+      const list = map.get(r.examId) || [];
+      list.push(r);
+      map.set(r.examId, list);
+    });
+    return map;
+  }, [results]);
 
-  const totalAttempts = results.length;
-  const passedAttempts = results.filter((r) => r.passed).length;
+  // All draft exams (for quick resume banner)
+  const draftExams = useMemo(() => {
+    return exams
+      .filter((e) => isExamDraft(e))
+      .sort((a, b) => (progressMap[b.id]?.startedAt || 0) - (progressMap[a.id]?.startedAt || 0));
+  }, [exams, progressMap]);
+
+  // Stats per JLPT level
+  const levelStats = useMemo(() => {
+    return JLPT_LEVEL_META.map((lvl) => {
+      const levelExams = exams.filter(
+        (e) => e.data.meta.level.toUpperCase() === lvl.code
+      );
+      const completedCount = levelExams.filter(
+        (e) => (resultsByExamId.get(e.id)?.length || 0) > 0
+      ).length;
+      const pct =
+        levelExams.length > 0 ? Math.round((completedCount / levelExams.length) * 100) : 0;
+      return {
+        ...lvl,
+        total: levelExams.length,
+        completed: completedCount,
+        pct,
+      };
+    });
+  }, [exams, resultsByExamId]);
+
+  // Filtered exams
+  const filteredExams = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    return exams.filter((e) => {
+      const matchLevel =
+        selectedLevel === "all" ||
+        e.data.meta.level.toUpperCase() === selectedLevel.toUpperCase();
+      if (!matchLevel) return false;
+
+      if (categoryFilter !== "all" && getExamCategory(e) !== categoryFilter) {
+        return false;
+      }
+
+      const hasDraft = isExamDraft(e);
+      const hasResults = (resultsByExamId.get(e.id)?.length || 0) > 0;
+      if (statusFilter === "draft" && !hasDraft) return false;
+      if (statusFilter === "completed" && !hasResults) return false;
+      if (statusFilter === "untaken" && (hasDraft || hasResults)) return false;
+
+      if (q) {
+        const matchTitle = e.data.meta.title.toLowerCase().includes(q);
+        const matchYear = (e.data.meta.year || "").toLowerCase().includes(q);
+        const matchLvl = e.data.meta.level.toLowerCase().includes(q);
+        if (!matchTitle && !matchYear && !matchLvl) return false;
+      }
+
+      return true;
+    });
+  }, [exams, selectedLevel, categoryFilter, statusFilter, searchQuery, progressMap, resultsByExamId]);
+
+  const realExams = useMemo(
+    () => filteredExams.filter((e) => getExamCategory(e) === "real"),
+    [filteredExams]
+  );
+  const mockExams = useMemo(
+    () => filteredExams.filter((e) => getExamCategory(e) === "mock"),
+    [filteredExams]
+  );
+
+  // Scoped metrics for selected level (or all)
+  const scopedExams = useMemo(
+    () =>
+      selectedLevel === "all"
+        ? exams
+        : exams.filter((e) => e.data.meta.level.toUpperCase() === selectedLevel),
+    [exams, selectedLevel]
+  );
+  const scopedResults = useMemo(
+    () =>
+      selectedLevel === "all"
+        ? results
+        : results.filter((r) => (r.level || "").toUpperCase() === selectedLevel),
+    [results, selectedLevel]
+  );
+
+  const totalAttempts = scopedResults.length;
+  const passedAttempts = scopedResults.filter((r) => r.passed).length;
   const passRate = totalAttempts > 0 ? Math.round((passedAttempts / totalAttempts) * 100) : 0;
+  const uniqueCompletedExams = useMemo(() => {
+    const ids = new Set(scopedResults.map((r) => r.examId));
+    return scopedExams.filter((e) => ids.has(e.id)).length;
+  }, [scopedExams, scopedResults]);
+  const overallProgressPct =
+    scopedExams.length > 0 ? Math.round((uniqueCompletedExams / scopedExams.length) * 100) : 0;
+
+  const activeLevelInfo = JLPT_LEVEL_META.find((l) => l.code === selectedLevel);
+  const latestDraft = draftExams[0] || null;
+
+  const renderExamCard = (exam: StoredExam) => {
+    const meta = exam.data.meta;
+    const isReal = getExamCategory(exam) === "real";
+    const timeMins = Math.round(meta.timeLimit / 60);
+
+    const pastResults = resultsByExamId.get(exam.id) || [];
+    const bestResult =
+      pastResults.length > 0
+        ? [...pastResults].sort((a, b) => b.scorePercentage - a.scorePercentage)[0]
+        : null;
+
+    const currentProgress = progressMap[exam.id];
+    const hasDraft = isExamDraft(exam) && currentProgress;
+    const answeredCount = hasDraft ? Object.keys(currentProgress.answers || {}).length : 0;
+    const draftPct =
+      hasDraft && meta.totalQuestions > 0
+        ? Math.min(100, Math.round((answeredCount / meta.totalQuestions) * 100))
+        : 0;
+    const minsLeft = hasDraft ? Math.floor(currentProgress.timeRemaining / 60) : 0;
+    const secsLeft = hasDraft ? currentProgress.timeRemaining % 60 : 0;
+
+    return (
+      <div
+        key={exam.id}
+        className="group bg-white rounded-2xl p-4 sm:p-5 border border-[#EAECEF] hover:border-[#FBD5DC] transition-all flex flex-col justify-between gap-4"
+      >
+        <div>
+          {/* Top badges row */}
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
+                JLPT {meta.level}
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
+                  isReal
+                    ? "bg-amber-50 text-amber-800 border-amber-200/80"
+                    : "bg-[#FAFAFB] text-[#4B5563] border-[#EAECEF]"
+                }`}
+              >
+                {isReal ? "Đề thi thật" : "Đề thi thử"}
+              </span>
+              {meta.year && (
+                <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#FAFAFB] text-[#6B7280] border border-[#EAECEF]">
+                  {meta.year}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {hasDraft ? (
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                  Đang làm
+                </span>
+              ) : bestResult ? (
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
+                    bestResult.passed
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : "bg-rose-50 text-rose-700 border-rose-200"
+                  }`}
+                >
+                  {bestResult.passed ? "Đạt" : "Chưa đạt"} · {bestResult.scorePercentage}%
+                </span>
+              ) : null}
+
+              {!exam.isBuiltin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirm(`Bạn có chắc muốn xóa đề thi "${meta.title}" không?`)) {
+                      deleteCustomExam(exam.id);
+                    }
+                  }}
+                  className="p-1 rounded-lg text-[#9CA3AF] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                  title="Xóa đề tùy chỉnh"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Title & Description */}
+          <h3 className="text-[15px] font-bold text-[#111827] group-hover:text-[#C81E45] transition-colors leading-snug">
+            {meta.title}
+          </h3>
+          <p className="text-xs text-[#6B7280] line-clamp-2 leading-relaxed mt-1">
+            {meta.description ||
+              `Đề thi ${isReal ? "chính thức" : "thi thử"} JLPT ${meta.level} đầy đủ các phần thi chuẩn cấu trúc và giải thích đáp án.`}
+          </p>
+
+          {/* Compact Metadata Chips */}
+          <div className="flex items-center flex-wrap gap-1.5 mt-3.5">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAFAFB] border border-[#EAECEF] text-xs font-medium text-[#4B5563]">
+              <strong className="text-[#111827]">{meta.totalQuestions}</strong> câu hỏi
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAFAFB] border border-[#EAECEF] text-xs font-medium text-[#4B5563]">
+              <strong className="text-[#111827]">{timeMins}</strong> phút
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAFAFB] border border-[#EAECEF] text-xs font-medium text-[#4B5563]">
+              Đỗ ≥ <strong className="text-[#111827]">{meta.passMark || 90}đ</strong>
+            </span>
+          </div>
+        </div>
+
+        {/* Bottom Progress & Actions */}
+        <div className="space-y-3 pt-3 border-t border-[#F3F4F6]">
+          {hasDraft ? (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-amber-800">
+                  Đã làm {answeredCount}/{meta.totalQuestions} câu ({draftPct}%)
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-mono font-bold text-amber-700">
+                    Còn {minsLeft}:{secsLeft < 10 ? `0${secsLeft}` : secsLeft}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (
+                        confirm(
+                          `Bạn có chắc muốn xóa bản làm dở của bài thi "${meta.title}" không?`
+                        )
+                      ) {
+                        clearExamProgress(exam.id);
+                      }
+                    }}
+                    className="text-[11px] font-semibold text-[#9CA3AF] hover:text-rose-600 transition-colors cursor-pointer"
+                    title="Xóa bản làm dở"
+                  >
+                    Xóa nháp
+                  </button>
+                </div>
+              </div>
+              <div className="w-full h-1.5 bg-amber-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-amber-500 rounded-full transition-all"
+                  style={{ width: `${Math.max(4, draftPct)}%` }}
+                />
+              </div>
+            </div>
+          ) : bestResult ? (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[#6B7280] font-medium">
+                  Điểm cao nhất ({pastResults.length} lần thi)
+                </span>
+                <span className="font-bold text-[#111827] tabular-nums">
+                  {bestResult.correctCount}/{bestResult.totalQuestions} câu ({bestResult.scorePercentage}%)
+                </span>
+              </div>
+              <div className="w-full h-1.5 bg-[#F3F4F6] rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    bestResult.passed ? "bg-emerald-500" : "bg-[#C81E45]"
+                  }`}
+                  style={{ width: `${bestResult.scorePercentage}%` }}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between text-xs text-[#9CA3AF]">
+              <span>Trạng thái</span>
+              <span className="font-medium text-[#6B7280]">Chưa làm bài</span>
+            </div>
+          )}
+
+          {/* Action Row */}
+          <div className="flex items-center gap-2">
+            {hasDraft ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => router.push(`/exam/${exam.id}`)}
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs transition-colors cursor-pointer"
+                >
+                  Tiếp tục làm bài →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (
+                      confirm(
+                        `Xóa bản lưu tạm và bắt đầu lại bài thi "${meta.title}" từ đầu?`
+                      )
+                    ) {
+                      clearExamProgress(exam.id);
+                      setSelectedExamForModal(exam);
+                    }
+                  }}
+                  className="py-2.5 px-3 rounded-xl bg-[#FAFAFB] hover:bg-[#F3F4F6] text-[#4B5563] border border-[#EAECEF] font-semibold text-xs transition-colors cursor-pointer shrink-0"
+                  title="Làm lại từ đầu"
+                >
+                  Làm lại
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  clearExamProgress(exam.id);
+                  setSelectedExamForModal(exam);
+                }}
+                className={`flex-1 py-2.5 px-4 rounded-xl font-bold text-xs transition-colors cursor-pointer ${
+                  pastResults.length > 0
+                    ? "bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC]"
+                    : "bg-[#C81E45] hover:bg-[#A61738] text-white"
+                }`}
+              >
+                {pastResults.length > 0 ? "Thi lại đề này" : "Vào làm bài thi →"}
+              </button>
+            )}
+
+            {pastResults.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setHistoryModalConfig({ isOpen: true, exam })}
+                className="py-2.5 px-3 rounded-xl bg-white hover:bg-[#FAFAFB] text-[#4B5563] hover:text-[#111827] border border-[#EAECEF] font-semibold text-xs transition-colors cursor-pointer shrink-0"
+                title="Xem lịch sử các lượt thi đề này"
+              >
+                Lịch sử ({pastResults.length})
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <AuthGuard
       featureName="Luyện Thi & Thi Thử JLPT"
       description="Đăng nhập để làm các đề thi thử JLPT chuẩn cấu trúc N5 - N1, bấm giờ làm bài, chấm điểm và lưu lịch sử kết quả."
     >
-      <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
-        <BreadcrumbNav items={[{ label: "Luyện Thi JLPT" }]} />
-
-        {/* Page Title Row (Curriculum Editorial Style) */}
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-20 space-y-5">
+        {/* Top Page Title Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
               Luyện thi & Thi thử JLPT (N5–N1)
             </h1>
-            <p className="text-xs sm:text-[13px] text-[#6B7280] mt-0.5">
-              Thi thử thời gian thực, đề chuẩn các năm, chấm điểm tự động và giải thích chi tiết.
+            <p className="text-xs sm:text-sm text-[#6B7280] mt-0.5">
+              Bộ đề thi thật và đề thi thử chuẩn cấu trúc JLPT, bấm giờ tự động, chấm điểm và giải thích chi tiết.
             </p>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap shrink-0">
             <button
               type="button"
-              onClick={() => setHistoryModalConfig({ isOpen: true, exam: null })}
-              className="px-3.5 py-1.5 rounded-full bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] font-bold text-xs border border-[#FBD5DC] transition-colors cursor-pointer"
+              onClick={() => setShowStructureModal(true)}
+              className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FAFAFB] text-[#374151] font-semibold text-xs border border-[#EAECEF] transition-colors cursor-pointer"
             >
-              Lịch sử ({results.length})
+              Cấu trúc đề JLPT
             </button>
-
             <button
               type="button"
-              onClick={() => setShowStructureModal(true)}
-              className="px-3.5 py-1.5 rounded-full bg-white hover:bg-gray-50 text-[#374151] font-semibold text-xs border border-[#EAECEF] transition-colors cursor-pointer"
+              onClick={() => setHistoryModalConfig({ isOpen: true, exam: null })}
+              className="px-3.5 py-2 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] font-bold text-xs border border-[#FBD5DC] transition-colors cursor-pointer"
             >
-              Cấu trúc đề
+              Lịch sử thi ({results.length})
             </button>
-
             {user?.isAdmin && (
               <button
                 type="button"
                 onClick={() => setShowUploadModal(true)}
-                className="px-3.5 py-1.5 rounded-full bg-[#C81E45] hover:bg-[#A61738] text-white font-semibold text-xs transition-colors cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs transition-colors cursor-pointer"
               >
-                + Nhập đề
+                + Nhập đề JSON
               </button>
             )}
           </div>
         </div>
 
-        {/* Blush Summary Hero with 3 White Stat Cards */}
-        <div className="rounded-2xl bg-gradient-to-r from-[#FFF6F8] via-[#FFF1F4] to-[#FFE9EE] border border-[#FBD5DC] p-4 sm:p-5">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-white/95 rounded-xl px-4 py-3.5 border border-white shadow-2xs">
-              <div className="text-[11px] font-medium text-[#6B7280]">Tổng số đề thi</div>
-              <div className="text-lg sm:text-xl font-bold text-[#111827] mt-0.5 tabular-nums">
-                {exams.length} <span className="text-xs font-medium text-[#6B7280]">bộ đề</span>
+        {/* 5 JLPT Level Selector Cards (Curriculum Editorial Pattern) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {levelStats.map((lvl) => {
+            const isSelected = selectedLevel === lvl.code;
+            return (
+              <button
+                key={lvl.code}
+                type="button"
+                onClick={() =>
+                  setSelectedLevel((prev) => (prev === lvl.code ? "all" : lvl.code))
+                }
+                className={`text-left rounded-2xl p-3.5 border transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
+                  isSelected
+                    ? "bg-[#FFF5F6] border-[#C81E45] ring-1 ring-[#C81E45]"
+                    : "bg-white border-[#EAECEF] hover:border-[#FBD5DC]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`px-2 py-0.5 rounded-md text-xs font-extrabold ${
+                      isSelected
+                        ? "bg-[#C81E45] text-white"
+                        : "bg-[#FAFAFB] text-[#111827] border border-[#EAECEF]"
+                    }`}
+                  >
+                    {lvl.code}
+                  </span>
+                  <span className="text-xs font-bold text-[#6B7280] tabular-nums">
+                    {lvl.total} đề
+                  </span>
+                </div>
+
+                <div>
+                  <div className="text-sm font-bold text-[#111827] leading-tight">
+                    {lvl.label}
+                  </div>
+                  <div className="text-[11px] text-[#6B7280] mt-0.5 truncate">
+                    {lvl.desc}
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="w-full h-1.5 bg-[#F3F4F6] rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#C81E45] rounded-full transition-all"
+                      style={{ width: `${lvl.pct}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-[#6B7280]">
+                    <span>Đã thi {lvl.completed}/{lvl.total}</span>
+                    <span className="font-bold text-[#C81E45]">{lvl.pct}%</span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Blush Editorial Hero Banner + 2x2 Stat Cards */}
+        <div className="rounded-2xl bg-[#FFF5F6] border border-[#FBD5DC] p-5 sm:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            {/* Left Info + Quick Action */}
+            <div className="lg:col-span-6 space-y-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#FBD5DC] text-[#C81E45] text-[11px] font-extrabold uppercase tracking-wide">
+                  {activeLevelInfo ? `JLPT ${activeLevelInfo.code}` : "Toàn bộ N5–N1"}
+                </span>
+                {selectedLevel !== "all" && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedLevel("all")}
+                    className="text-xs font-semibold text-[#6B7280] hover:text-[#C81E45] underline cursor-pointer"
+                  >
+                    Xem tất cả cấp độ
+                  </button>
+                )}
+              </div>
+
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
+                  {activeLevelInfo
+                    ? `JLPT ${activeLevelInfo.code} — ${activeLevelInfo.label}`
+                    : "Thư viện đề thi JLPT tổng hợp"}
+                </h2>
+                <p className="text-xs sm:text-sm text-[#4B5563] mt-1 leading-relaxed">
+                  Luyện chọn từng phần thi (Từ vựng, Ngữ pháp, Đọc hiểu, Nghe hiểu) hoặc làm trọn bộ đề bấm giờ theo đúng chuẩn kỳ thi JLPT.
+                </p>
+              </div>
+
+              <div className="flex items-center flex-wrap gap-3 pt-1">
+                {latestDraft ? (
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/exam/${latestDraft.id}`)}
+                    className="px-4 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs transition-colors cursor-pointer"
+                  >
+                    Tiếp tục: {latestDraft.data.meta.title} →
+                  </button>
+                ) : scopedExams.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearExamProgress(scopedExams[0].id);
+                      setSelectedExamForModal(scopedExams[0]);
+                    }}
+                    className="px-4 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs transition-colors cursor-pointer"
+                  >
+                    Bắt đầu thi thử ngay →
+                  </button>
+                ) : null}
+
+                <div className="flex items-center gap-2.5 text-xs">
+                  <span className="text-[#6B7280] font-medium">Độ phủ đề thi</span>
+                  <div className="w-24 h-1.5 bg-white rounded-full overflow-hidden border border-[#FBD5DC]">
+                    <div
+                      className="h-full bg-[#C81E45] rounded-full transition-all"
+                      style={{ width: `${overallProgressPct}%` }}
+                    />
+                  </div>
+                  <span className="font-bold text-[#C81E45] tabular-nums">
+                    {overallProgressPct}%
+                  </span>
+                </div>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setHistoryModalConfig({ isOpen: true, exam: null })}
-              className="text-left bg-white/95 hover:bg-white rounded-xl px-4 py-3.5 border border-white hover:border-[#FBD5DC] shadow-2xs flex items-center justify-between gap-2 transition-colors cursor-pointer"
-            >
-              <div>
-                <div className="text-[11px] font-medium text-[#6B7280]">Lượt làm bài thi</div>
-                <div className="text-lg sm:text-xl font-bold text-[#C81E45] mt-0.5 tabular-nums">
-                  {totalAttempts} <span className="text-xs font-medium text-[#6B7280]">lần thi</span>
+            {/* Right 2x2 White Metric Cards */}
+            <div className="lg:col-span-6 grid grid-cols-2 gap-3">
+              <div className="bg-white rounded-xl px-4 py-3.5 border border-[#FBD5DC]/60">
+                <div className="text-lg sm:text-xl font-extrabold text-[#111827] tabular-nums">
+                  {uniqueCompletedExams} / {scopedExams.length} đề
+                </div>
+                <div className="text-xs text-[#6B7280] mt-0.5">Tiến độ hoàn thành</div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setHistoryModalConfig({ isOpen: true, exam: null })}
+                className="text-left bg-white hover:bg-[#FFFDFD] rounded-xl px-4 py-3.5 border border-[#FBD5DC]/60 hover:border-[#C81E45]/40 transition-colors cursor-pointer"
+              >
+                <div className="text-lg sm:text-xl font-extrabold text-[#C81E45] tabular-nums">
+                  {totalAttempts} lượt
+                </div>
+                <div className="text-xs text-[#6B7280] mt-0.5 flex items-center justify-between">
+                  <span>Tổng lượt làm bài</span>
+                  <span className="text-[#C81E45] font-bold">Xem →</span>
+                </div>
+              </button>
+
+              <div className="bg-white rounded-xl px-4 py-3.5 border border-[#FBD5DC]/60">
+                <div className="text-lg sm:text-xl font-extrabold text-emerald-700 tabular-nums">
+                  {passRate}%
+                </div>
+                <div className="text-xs text-[#6B7280] mt-0.5">
+                  Tỷ lệ đạt ({passedAttempts}/{totalAttempts})
                 </div>
               </div>
-              <span className="text-xs font-bold text-[#C81E45]">Xem →</span>
-            </button>
 
-            <div className="bg-white/95 rounded-xl px-4 py-3.5 border border-white shadow-2xs">
-              <div className="text-[11px] font-medium text-[#6B7280]">Tỷ lệ đạt chuẩn</div>
-              <div className="text-lg sm:text-xl font-bold text-[#111827] mt-0.5 tabular-nums">
-                {passRate}%{" "}
-                <span className="text-xs font-medium text-[#6B7280]">
-                  ({passedAttempts}/{totalAttempts})
-                </span>
-              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setStatusFilter((prev) => (prev === "draft" ? "all" : "draft"))
+                }
+                className="text-left bg-white hover:bg-[#FFFDFD] rounded-xl px-4 py-3.5 border border-[#FBD5DC]/60 hover:border-amber-300 transition-colors cursor-pointer"
+              >
+                <div className="text-lg sm:text-xl font-extrabold text-amber-600 tabular-nums">
+                  {draftExams.length} bài
+                </div>
+                <div className="text-xs text-[#6B7280] mt-0.5">Đang làm dang dở</div>
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Search & Level Filter Pills (Curriculum Editorial Style) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="relative w-full sm:w-80">
+        {/* Search + Category + Status Filter Toolbar */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="relative w-full lg:w-80">
+            <svg
+              className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+            </svg>
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm kiếm đề thi theo tên hoặc năm..."
-              className="w-full h-9 px-3.5 pr-8 bg-white border border-[#EAECEF] rounded-xl text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10"
+              placeholder="Tìm đề thi theo tên, năm hoặc cấp độ..."
+              className="w-full h-10 pl-9 pr-8 bg-white border border-[#EAECEF] rounded-xl text-xs sm:text-sm text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#4B5563] text-xs cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#374151] text-xs cursor-pointer"
               >
                 ✕
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-            {["all", "N5", "N4", "N3", "N2", "N1"].map((lvl) => (
-              <button
-                key={lvl}
-                type="button"
-                onClick={() => setSelectedLevel(lvl)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors shrink-0 cursor-pointer ${
-                  selectedLevel === lvl
-                    ? "bg-[#C81E45] text-white border-[#C81E45]"
-                    : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
-                }`}
-              >
-                {lvl === "all" ? "Tất cả" : lvl}
-              </button>
-            ))}
+          <div className="flex items-center flex-wrap gap-2">
+            {/* Category Filter Pills */}
+            <div className="inline-flex items-center p-1 bg-white border border-[#EAECEF] rounded-xl gap-0.5">
+              {(
+                [
+                  { id: "all", label: "Tất cả loại" },
+                  { id: "real", label: "Đề thi thật" },
+                  { id: "mock", label: "Đề thi thử" },
+                ] as const
+              ).map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    categoryFilter === cat.id
+                      ? "bg-[#C81E45] text-white"
+                      : "text-[#4B5563] hover:text-[#111827] hover:bg-[#FAFAFB]"
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Status Filter Pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {(
+                [
+                  { id: "all", label: "Mọi trạng thái" },
+                  { id: "draft", label: "Đang làm" },
+                  { id: "completed", label: "Đã thi" },
+                  { id: "untaken", label: "Chưa thi" },
+                ] as const
+              ).map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => setStatusFilter(st.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors shrink-0 cursor-pointer ${
+                    statusFilter === st.id
+                      ? "bg-[#111827] text-white border-[#111827]"
+                      : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
+                  }`}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Exam Sections Renderer */}
-        {(() => {
-          const renderExamCard = (exam: StoredExam) => {
-            const meta = exam.data.meta;
-            const isReal = getExamCategory(exam) === "real";
-            const levelStyle =
-              LEVEL_COLORS[meta.level] || {
-                badge: "bg-[#FFE4E8] text-[#881337] border-[#FBD5DC]",
-                border: "hover:border-[#FBD5DC]",
-              };
-            const timeMins = Math.round(meta.timeLimit / 60);
-
-            // Find best score & all past attempts for this exam
-            const pastResults = results.filter((r) => r.examId === exam.id);
-            const bestResult = [...pastResults].sort((a, b) => b.scorePercentage - a.scorePercentage)[0];
-
-            // Check draft progress
-            const currentProgress = progressMap[exam.id];
-            const hasDraft =
-              currentProgress &&
-              (Object.keys(currentProgress.answers || {}).length > 0 ||
-                (currentProgress.timeRemaining > 0 && currentProgress.timeRemaining < meta.timeLimit));
-            const answeredCount = hasDraft ? Object.keys(currentProgress.answers || {}).length : 0;
-            const minsLeft = hasDraft ? Math.floor(currentProgress.timeRemaining / 60) : 0;
-            const secsLeft = hasDraft ? currentProgress.timeRemaining % 60 : 0;
-
-            return (
-              <div
-                key={exam.id}
-                className={`bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-xs transition-all duration-200 hover:shadow-sm flex flex-col justify-between ${levelStyle.border}`}
+        {/* Exam Groups */}
+        {filteredExams.length === 0 ? (
+          <div className="text-center py-16 bg-white rounded-2xl border border-[#EAECEF]">
+            <p className="text-sm font-bold text-[#111827]">
+              Không tìm thấy đề thi nào phù hợp
+            </p>
+            <p className="text-xs text-[#6B7280] mt-1">
+              Thử đổi cấp độ JLPT, bỏ bộ lọc trạng thái hoặc nhập từ khóa khác.
+            </p>
+            {(selectedLevel !== "all" ||
+              categoryFilter !== "all" ||
+              statusFilter !== "all" ||
+              searchQuery) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedLevel("all");
+                  setCategoryFilter("all");
+                  setStatusFilter("all");
+                  setSearchQuery("");
+                }}
+                className="mt-4 px-4 py-2 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] font-bold text-xs border border-[#FBD5DC] transition-colors cursor-pointer"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-black border ${levelStyle.badge}`}
-                      >
-                        JLPT {meta.level}
-                      </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
-                          isReal
-                            ? "bg-amber-50 text-amber-900 border-amber-200"
-                            : "bg-[#FFF1F3] text-[#881337] border-[#FBD5DC]"
-                        }`}
-                      >
-                        {isReal ? "🏛️ Đề thi thật" : "📝 Đề thi thử"}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {meta.year && (
-                        <span className="text-[11px] font-bold text-gray-500 bg-gray-100 px-2.5 py-0.5 rounded-md">
-                          📅 {meta.year}
-                        </span>
-                      )}
-                      {!exam.isBuiltin && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (confirm(`Bạn có chắc muốn xóa đề thi "${meta.title}" không?`)) {
-                              deleteCustomExam(exam.id);
-                            }
-                          }}
-                          className="text-gray-400 hover:text-rose-600 transition-colors p-1 text-xs cursor-pointer"
-                          title="Xóa đề tùy chỉnh"
-                        >
-                          🗑️
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <h3 className="text-base font-extrabold text-gray-900 leading-snug mb-2">
-                    {meta.title}
-                  </h3>
-
-                  <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mb-4">
-                    {meta.description || `Đề thi ${isReal ? "chính thức" : "thi thử"} ${meta.level} với đầy đủ các phần thi và giải thích đáp án.`}
-                  </p>
-
-                  <div className="flex items-center gap-4 text-xs font-semibold text-gray-600 py-3 border-y border-gray-100 mb-4 flex-wrap">
-                    <span className="flex items-center gap-1.5">
-                      <span>❓</span> {meta.totalQuestions} câu hỏi
+                Đặt lại bộ lọc
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-7">
+            {/* Section 1: Official Real Exams */}
+            {realExams.length > 0 && (
+              <section className="space-y-3.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="px-2.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-extrabold uppercase tracking-wide shrink-0">
+                      Đề thi thật
                     </span>
-                    <span className="flex items-center gap-1.5">
-                      <span>⏱️</span> {timeMins} phút
+                    <h2 className="text-base font-bold text-[#111827] truncate">
+                      Đề thi JLPT chính thức qua các năm
+                    </h2>
+                  </div>
+                  <span className="text-xs font-semibold text-[#6B7280] shrink-0">
+                    {realExams.length} bộ đề
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                  {realExams.map(renderExamCard)}
+                </div>
+              </section>
+            )}
+
+            {/* Section 2: Mock Tests */}
+            {mockExams.length > 0 && (
+              <section className="space-y-3.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="px-2.5 py-0.5 rounded-md bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[11px] font-extrabold uppercase tracking-wide shrink-0">
+                      Mock Test
                     </span>
-                    <span className="flex items-center gap-1.5">
-                      <span>🎯</span> Điểm đỗ: {meta.passMark || 90}đ
-                    </span>
+                    <h2 className="text-base font-bold text-[#111827] truncate">
+                      Bộ đề thi thử chuẩn cấu trúc JLPT
+                    </h2>
                   </div>
+                  <span className="text-xs font-semibold text-[#6B7280] shrink-0">
+                    {mockExams.length} bộ đề
+                  </span>
                 </div>
 
-                <div>
-                  {/* Draft in-progress badge */}
-                  {hasDraft && (
-                    <div className="mb-3 px-3.5 py-2.5 bg-amber-50 border border-amber-200/90 rounded-2xl flex items-center justify-between text-xs gap-2">
-                      <span className="text-amber-900 font-extrabold flex items-center gap-1.5 shrink-0">
-                        <span className="text-sm">⏳</span> Đang làm dở:
-                      </span>
-                      <div className="flex items-center gap-2 overflow-hidden">
-                        <span className="text-amber-800 font-bold truncate">
-                          {answeredCount}/{meta.totalQuestions} câu • Còn {minsLeft}:{secsLeft < 10 ? `0${secsLeft}` : secsLeft}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (confirm(`Bạn có chắc muốn xóa bản làm dở của bài thi "${meta.title}" không?`)) {
-                              clearExamProgress(exam.id);
-                            }
-                          }}
-                          className="px-2 py-0.5 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg text-[11px] font-bold transition-all cursor-pointer shrink-0"
-                          title="Xóa bản lưu tạm này"
-                        >
-                          🗑️ Xóa nháp
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Past score badge & attempt history link */}
-                  {bestResult && !hasDraft && (
-                    <div className="mb-3 px-3 py-2 bg-emerald-50/80 border border-emerald-200/80 rounded-2xl flex items-center justify-between text-xs">
-                      <div>
-                        <span className="text-emerald-900 font-bold flex items-center gap-1 text-[11px]">
-                          <span>🎖️</span> Cao nhất: {bestResult.correctCount}/{bestResult.totalQuestions} ({bestResult.scorePercentage}%) — {bestResult.passed ? "Đạt" : "Chưa đạt"}
-                        </span>
-                        <span className="text-emerald-700 text-[10px] font-semibold">
-                          Đã thi {pastResults.length} lần
-                        </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setHistoryModalConfig({ isOpen: true, exam })}
-                        className="px-2.5 py-1 bg-white hover:bg-emerald-100 text-emerald-800 rounded-xl text-[11px] font-extrabold border border-emerald-200 shadow-3xs transition-all cursor-pointer shrink-0"
-                        title="Xem tất cả các lần thi của đề này"
-                      >
-                        📜 Lịch sử ({pastResults.length})
-                      </button>
-                    </div>
-                  )}
-
-                  <div className="flex flex-col sm:flex-row items-center gap-2">
-                    {hasDraft ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => router.push(`/exam/${exam.id}`)}
-                          className="w-full sm:flex-1 py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shadow-md shadow-amber-200 transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-98"
-                        >
-                          <span>▶️</span>
-                          <span>Tiếp Tục Làm Bài</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (
-                              confirm(
-                                `Bạn có chắc muốn xóa bản lưu tạm và bắt đầu lại bài thi "${meta.title}" từ đầu?`
-                              )
-                            ) {
-                              clearExamProgress(exam.id);
-                              setSelectedExamForModal(exam);
-                            }
-                          }}
-                          className="w-full sm:w-auto py-3 px-3.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs transition-colors flex items-center justify-center gap-1 cursor-pointer shrink-0"
-                          title="Làm lại đề thi từ đầu"
-                        >
-                          <span>🔄</span>
-                          <span className="sm:hidden">Làm mới</span>
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          clearExamProgress(exam.id);
-                          setSelectedExamForModal(exam);
-                        }}
-                        className={`flex-1 w-full py-3 px-4 rounded-2xl text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 ${
-                          isReal
-                            ? "bg-amber-600 hover:bg-amber-700 shadow-amber-200"
-                            : "bg-[#C81E45] hover:bg-[#A61738] shadow-[#FBD5DC]/50"
-                        }`}
-                      >
-                        <span>✍️</span>
-                        <span>{pastResults.length > 0 ? "Thi Lại Bài Này →" : "Vào Làm Bài Thi →"}</span>
-                      </button>
-                    )}
-
-                    {pastResults.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setHistoryModalConfig({ isOpen: true, exam })}
-                        className="py-3 px-3.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs transition-colors shrink-0 flex items-center justify-center cursor-pointer"
-                        title="Xem lịch sử tất cả các lượt thi"
-                      >
-                        📜 <span className="hidden sm:inline ml-1">Lịch sử ({pastResults.length})</span>
-                      </button>
-                    )}
-                  </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                  {mockExams.map(renderExamCard)}
                 </div>
-              </div>
-            );
-          };
+              </section>
+            )}
+          </div>
+        )}
 
-          if (filteredExams.length === 0) {
-            return (
-              <div className="text-center py-16 bg-white rounded-3xl border border-gray-100">
-                <div className="text-4xl mb-2">🔍</div>
-                <p className="text-sm font-bold text-gray-700">Không tìm thấy đề thi nào phù hợp</p>
-                <p className="text-xs text-gray-400 mt-1">Hãy thử chọn cấp độ khác hoặc tìm từ khóa khác.</p>
-              </div>
-            );
-          }
-
-          return (
-            <div className="space-y-8">
-              {/* Section 1: Đề thi thật JLPT */}
-              {realExams.length > 0 && (
-                <div className="space-y-3.5">
-                  <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-amber-500/10 via-amber-50/50 to-transparent p-3.5 sm:p-4 rounded-2xl border border-amber-200/80">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center text-lg shadow-xs font-black shrink-0">
-                        🏛️
-                      </div>
-                      <div>
-                        <h2 className="text-base sm:text-lg font-black text-gray-900 flex items-center gap-2">
-                          Mục Đề Thi Thật JLPT (Official Real Exams)
-                          <span className="px-2.5 py-0.5 bg-amber-100 text-amber-900 text-xs font-extrabold rounded-full border border-amber-200">
-                            {realExams.length} bộ đề
-                          </span>
-                        </h2>
-                        <p className="text-xs text-gray-600">
-                          Bộ đề thi JLPT chính thức qua các đợt thi thật (Tháng 07 & Tháng 12) chuẩn cấu trúc
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4">
-                    {realExams.map(renderExamCard)}
-                  </div>
-                </div>
-              )}
-
-              {/* Section 2: Mock Test (Thi thử) */}
-              {mockExams.length > 0 && (
-                <div className="space-y-3.5">
-                  <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#C81E45]/10 via-[#FFF1F4] to-transparent p-3.5 sm:p-4 rounded-2xl border border-[#FBD5DC]">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-[#C81E45] text-white flex items-center justify-center text-lg shadow-xs font-black shrink-0">
-                        📝
-                      </div>
-                      <div>
-                        <h2 className="text-base sm:text-lg font-black text-gray-900 flex items-center gap-2">
-                          Mục Mock Test (Đề Thi Thử)
-                          <span className="px-2.5 py-0.5 bg-[#FFE4E8] text-[#881337] text-xs font-extrabold rounded-full border border-[#FBD5DC]">
-                            {mockExams.length} bộ đề
-                          </span>
-                        </h2>
-                        <p className="text-xs text-gray-600">
-                          Bộ đề thi thử thiết kế theo ma trận kiến thức JLPT giúp rèn luyện phản xạ và canh thời gian làm bài
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4">
-                    {mockExams.map(renderExamCard)}
-                  </div>
-                </div>
-              )}
-            </div>
-          );
-        })()}
-
-        {/* Modal upload */}
+        {/* Modals */}
         <ExamUploadModal
           isOpen={showUploadModal}
           onClose={() => setShowUploadModal(false)}
@@ -494,14 +809,12 @@ export default function ExamHubPage() {
           }}
         />
 
-        {/* Modal Structure Blueprint */}
         <ExamStructureModal
           isOpen={showStructureModal}
           onClose={() => setShowStructureModal(false)}
           initialLevel={selectedLevel === "all" ? "N2" : selectedLevel}
         />
 
-        {/* Modal Section Selection */}
         <ExamSectionSelectionModal
           isOpen={!!selectedExamForModal}
           onClose={() => setSelectedExamForModal(null)}
@@ -511,7 +824,7 @@ export default function ExamHubPage() {
               ? progressMap[selectedExamForModal.id]!.selectedSectionIds
               : undefined
           }
-          hasDraft={selectedExamForModal ? !!progressMap[selectedExamForModal.id] : false}
+          hasDraft={selectedExamForModal ? isExamDraft(selectedExamForModal) : false}
           onConfirm={(selectedSectionIds) => {
             if (!selectedExamForModal) return;
             const examId = selectedExamForModal.id;
@@ -520,7 +833,6 @@ export default function ExamHubPage() {
           }}
         />
 
-        {/* Modal History */}
         <ExamHistoryModal
           isOpen={historyModalConfig.isOpen}
           onClose={() => setHistoryModalConfig({ isOpen: false, exam: null })}

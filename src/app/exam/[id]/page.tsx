@@ -221,6 +221,7 @@ function ExamTakingPageContent({ params }: Props) {
 
   const navigateToQuestion = (qid: number) => {
     setIsDrawerOpen(false);
+    setSelectedMajorTab("all");
     setCurrentQId(qid);
     setTimeout(() => {
       document.getElementById(`question-${qid}`)?.scrollIntoView({
@@ -232,6 +233,7 @@ function ExamTakingPageContent({ params }: Props) {
 
   const navigateToPassage = (pid: string) => {
     setIsDrawerOpen(false);
+    setSelectedMajorTab("all");
     setTimeout(() => {
       document.getElementById(`passage-${pid}`)?.scrollIntoView({
         behavior: "smooth",
@@ -242,6 +244,7 @@ function ExamTakingPageContent({ params }: Props) {
 
   const navigateToMondai = (mondaiId: string) => {
     setIsDrawerOpen(false);
+    setSelectedMajorTab("all");
     setTimeout(() => {
       document.getElementById(`mondai-block-${mondaiId}`)?.scrollIntoView({
         behavior: "smooth",
@@ -435,12 +438,28 @@ function ExamTakingPageContent({ params }: Props) {
     return map;
   }, [majorSections, exam]);
 
+  const activeSelectedMajors = useMemo(() => {
+    return selectedSectionIds.length === 0
+      ? majorSections
+      : majorSections.filter((m) => selectedSectionIds.includes(m.id));
+  }, [majorSections, selectedSectionIds]);
+
+  const jumpToNextUnanswered = () => {
+    const orderedIds = Array.from(activeQIds);
+    const nextUnanswered = orderedIds.find(
+      (qid) => !answers[qid] || answers[qid].length === 0
+    );
+    if (nextUnanswered !== undefined) {
+      navigateToQuestion(nextUnanswered);
+    }
+  };
+
   if (!exam) {
     return (
       <div className="flex items-center justify-center min-h-[500px]">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-4 border-[#C81E45] border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs font-bold text-gray-500">Đang chuẩn bị đề thi...</p>
+          <p className="text-xs font-bold text-[#6B7280]">Đang chuẩn bị đề thi...</p>
         </div>
       </div>
     );
@@ -450,6 +469,7 @@ function ExamTakingPageContent({ params }: Props) {
   const answeredCount = Array.from(activeQIds).filter(
     (qid) => answers[qid] && answers[qid].length > 0
   ).length;
+  const unansweredCount = Math.max(0, totalCount - answeredCount);
   const progressPercent =
     totalCount > 0 ? Math.round((answeredCount / totalCount) * 100) : 0;
 
@@ -458,57 +478,73 @@ function ExamTakingPageContent({ params }: Props) {
   const passageMap = new Map<string, any>();
   (exam.data.passages || []).forEach((p) => passageMap.set(p.id, p));
 
+  const getMajorCounts = (major: ExamMajorSection) => {
+    let total = 0;
+    let answered = 0;
+    major.mondais.forEach((m) => {
+      (m.questionIds || []).forEach((qid) => {
+        total++;
+        if (answers[qid]?.length > 0) answered++;
+      });
+      (m.passageIds || []).forEach((pid) => {
+        const pg = passageMap.get(pid);
+        (pg?.questions || []).forEach((q: { id: number }) => {
+          total++;
+          if (answers[q.id]?.length > 0) answered++;
+        });
+      });
+    });
+    return { total, answered };
+  };
+
   return (
     <AuthGuard featureName="Luyện Thi JLPT">
-      <div className="min-h-screen flex flex-col bg-gray-50/50">
+      <div className="min-h-screen flex flex-col bg-[#FAFAFB]">
         <SelectionLookupTooltip
           onLookup={(text) => setMaziiState({ isOpen: true, queryWord: text })}
         />
 
-        {/* Top Sticky Header */}
-        <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200 px-3 sm:px-4 lg:px-6 py-2 sm:py-2.5 shadow-3xs">
-          <div className="w-full flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        {/* Slim Sticky Exam Toolbar */}
+        <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#EAECEF]">
+          <div className="w-full px-3 sm:px-5 lg:px-6 py-2.5 flex items-center justify-between gap-2.5">
+            {/* Left: Back + Exam Title */}
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setShowExitModal(true)}
-                className="p-1.5 sm:p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors shrink-0 cursor-pointer text-base font-bold"
-                title="Quay lại danh sách đề thi / Thoát"
+                className="w-8 h-8 rounded-lg border border-[#EAECEF] bg-[#FAFAFB] hover:bg-[#FFF5F6] hover:border-[#FBD5DC] text-[#4B5563] hover:text-[#C81E45] flex items-center justify-center transition-colors shrink-0 cursor-pointer text-sm font-bold"
+                title="Lưu / Thoát bài thi"
               >
                 ←
               </button>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200 shrink-0">
-                    JLPT {exam.data.meta.level}
-                  </span>
-                  <h1 className="text-xs sm:text-sm font-extrabold text-gray-900 truncate">
-                    {exam.data.meta.title}
-                  </h1>
-                </div>
+              <div className="min-w-0 flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] shrink-0">
+                  JLPT {exam.data.meta.level}
+                </span>
+                <h1 className="text-xs sm:text-sm font-bold text-[#111827] truncate">
+                  {exam.data.meta.title}
+                </h1>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Right: Controls + Timer + Submit */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowSelectionModal(true)}
-                className="px-3 py-2 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] hover:bg-[#FFE4E8] font-extrabold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="hidden sm:inline-flex px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF5F6] border border-[#EAECEF] hover:border-[#FBD5DC] text-[#374151] hover:text-[#C81E45] font-semibold text-xs transition-colors items-center gap-1 cursor-pointer"
                 title="Thay đổi các phần thi muốn làm"
               >
-                <span>⚙️</span>
-                <span className="hidden sm:inline">Chọn phần thi ({selectedSectionIds.length}/{majorSections.length})</span>
-                <span className="sm:hidden">Phần thi</span>
+                <span>Phần thi ({selectedSectionIds.length}/{majorSections.length})</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setShowStructureModal(true)}
-                className="hidden sm:flex px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs transition-colors items-center gap-1 cursor-pointer"
+                className="hidden lg:inline-flex px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAFAFB] border border-[#EAECEF] text-[#4B5563] font-semibold text-xs transition-colors cursor-pointer"
                 title="Xem phân bổ thời gian và mục tiêu từng Mondai"
               >
-                <span>📋</span>
-                <span>Cấu trúc đề {exam.data.meta.level}</span>
+                Cấu trúc đề
               </button>
 
               <ExamTimer
@@ -523,109 +559,125 @@ function ExamTakingPageContent({ params }: Props) {
               <button
                 type="button"
                 onClick={() => setShowExitModal(true)}
-                className="px-3 sm:px-4 py-2 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shadow-md shadow-amber-200 transition-all flex items-center gap-1.5 cursor-pointer active:scale-98"
-                title="Tùy chọn lưu nháp, xóa nháp hoặc thoát"
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#FAFAFB] hover:bg-amber-50 border border-[#EAECEF] hover:border-amber-200 text-[#374151] hover:text-amber-800 font-bold text-xs transition-colors cursor-pointer"
+                title="Lưu nháp hoặc thoát"
               >
-                <span>💾</span>
                 <span className="hidden sm:inline">Lưu / Thoát</span>
+                <span className="sm:hidden">Lưu</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(true)}
-                className="px-3 sm:px-4 py-2 rounded-2xl bg-[#C81E45] hover:bg-[#A61738] text-white font-extrabold text-xs shadow-md shadow-[#FBD5DC]/50 transition-all flex items-center gap-1.5 cursor-pointer active:scale-98"
+                className="px-3 sm:px-4 py-1.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs transition-colors cursor-pointer"
               >
-                <span>📤</span>
-                <span className="hidden sm:inline">Nộp bài thi</span>
+                Nộp bài
               </button>
 
-              {/* Mobile Drawer Toggle */}
+              {/* Mobile Question Palette Toggle */}
               <button
                 type="button"
                 onClick={() => setIsDrawerOpen(true)}
-                className="md:hidden px-2.5 py-2 bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] rounded-xl text-xs font-black cursor-pointer flex items-center gap-1"
+                className="md:hidden px-2.5 py-1.5 bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] rounded-xl text-xs font-bold cursor-pointer tabular-nums"
+                title="Mở bảng câu hỏi"
               >
-                <span>📑</span>
-                <span>{answeredCount}/{totalCount}</span>
+                {answeredCount}/{totalCount}
               </button>
             </div>
           </div>
 
-          {/* Major Sections Active Display Bar */}
-          <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-gray-100 mt-2">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[11px] font-extrabold text-gray-500 uppercase tracking-wider mr-1 shrink-0 flex items-center gap-1">
-                <span>📋</span>
-                <span>Phần thi làm:</span>
-              </span>
-              {(selectedSectionIds.length === 0 ? majorSections : majorSections.filter((m) => selectedSectionIds.includes(m.id))).map((major) => (
-                <div
-                  key={major.id}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold bg-[#FFF1F3] border border-[#FBD5DC] text-[#881337] shadow-3xs"
-                >
-                  <span className="text-[#C81E45] font-black">✓</span>
-                  <span>{major.icon}</span>
-                  <span>{major.name}</span>
-                </div>
-              ))}
+          {/* Interactive Major Section Filter Tabs */}
+          <div className="w-full px-3 sm:px-5 lg:px-6 pb-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSelectedMajorTab("all")}
+                className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors shrink-0 cursor-pointer ${
+                  selectedMajorTab === "all"
+                    ? "bg-[#111827] text-white border-[#111827]"
+                    : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
+                }`}
+              >
+                Tất cả ({answeredCount}/{totalCount})
+              </button>
 
-              {selectedSectionIds.length < majorSections.length && (
-                <button
-                  type="button"
-                  onClick={() => setShowSelectionModal(true)}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-gray-100 border border-dashed border-gray-300 text-gray-600 hover:bg-gray-200 hover:border-gray-400 transition-all cursor-pointer"
-                  title="Thay đổi hoặc chọn thêm phần thi"
-                >
-                  <span>⚙️</span>
-                  <span>Thay đổi / Thêm phần thi</span>
-                </button>
-              )}
-            </div>
+              {activeSelectedMajors.map((major) => {
+                const counts = getMajorCounts(major);
+                const isActive = selectedMajorTab === major.id;
+                const isComplete = counts.total > 0 && counts.answered === counts.total;
+                return (
+                  <button
+                    key={major.id}
+                    type="button"
+                    onClick={() => setSelectedMajorTab(major.id)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                      isActive
+                        ? "bg-[#C81E45] text-white border-[#C81E45]"
+                        : isComplete
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
+                    }`}
+                  >
+                    <span>{major.icon}</span>
+                    <span>{major.name}</span>
+                    <span className="opacity-80 tabular-nums">
+                      ({counts.answered}/{counts.total})
+                    </span>
+                  </button>
+                );
+              })}
 
-            <div className="flex items-center gap-2 text-xs font-semibold text-gray-500 self-end sm:self-auto shrink-0">
-              <span>
-                Đang làm: <strong className="text-[#C81E45]">{selectedSectionIds.length}/{majorSections.length}</strong> phần (<strong>{totalCount}</strong> câu)
-              </span>
               {selectedSectionIds.length < majorSections.length && (
                 <button
                   type="button"
                   onClick={selectAllSections}
-                  className="text-xs text-[#C81E45] hover:text-[#881337] font-bold underline cursor-pointer"
+                  className="px-2.5 py-1 rounded-full text-xs font-semibold text-[#C81E45] hover:bg-[#FFF1F3] transition-colors shrink-0 cursor-pointer"
                 >
-                  Làm tất cả các phần
+                  + Mở tất cả phần thi
                 </button>
               )}
             </div>
+
+            <span className="hidden xl:inline-block text-xs font-semibold text-[#6B7280] shrink-0 tabular-nums">
+              Hoàn thành: <strong className="text-[#C81E45]">{progressPercent}%</strong>
+            </span>
+          </div>
+
+          {/* Live 2px Flush Progress Bar */}
+          <div className="w-full h-0.5 bg-[#F3F4F6] overflow-hidden">
+            <div
+              className="h-full bg-[#C81E45] transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
+            />
           </div>
         </header>
 
         {/* Restored Draft Banner */}
         {isRestoredDraft && (
-          <div className="w-full px-3 sm:px-4 lg:px-6 pt-3">
-            <div className="bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-xs">
-              <div className="flex items-center gap-2.5">
-                <span className="text-xl">✨</span>
-                <div>
-                  <span className="text-amber-900 font-extrabold block sm:inline">
-                    Đã tự động khôi phục bài làm dang dở của bạn!
-                  </span>{" "}
-                  <span className="text-amber-700">
-                    (Đã làm <strong>{answeredCount}/{totalCount}</strong> câu • Thời gian còn lại: <strong>{Math.floor(timeRemaining / 60)} phút {timeRemaining % 60} giây</strong>)
-                  </span>
-                </div>
+          <div className="w-full px-3 sm:px-5 lg:px-6 pt-3">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div className="text-amber-900">
+                <strong className="font-bold">Đã khôi phục bài làm dang dở</strong> · Đã chọn{" "}
+                <strong>
+                  {answeredCount}/{totalCount}
+                </strong>{" "}
+                câu · Còn lại{" "}
+                <strong>
+                  {Math.floor(timeRemaining / 60)}p {timeRemaining % 60}s
+                </strong>
               </div>
-              <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={handleResetProgress}
-                  className="px-3 py-1.5 bg-white hover:bg-amber-100/70 text-amber-900 border border-amber-300 font-bold text-xs rounded-xl transition-all cursor-pointer shadow-3xs"
+                  className="px-2.5 py-1 bg-white hover:bg-amber-100/70 text-amber-900 border border-amber-300 font-semibold text-xs rounded-lg transition-colors cursor-pointer"
                 >
-                  🔄 Làm lại từ đầu
+                  Làm lại từ đầu
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsRestoredDraft(false)}
-                  className="text-amber-600 hover:text-amber-800 p-1.5 text-xs font-bold"
+                  className="text-amber-700 hover:text-amber-900 px-1.5 text-xs font-bold cursor-pointer"
                   title="Đóng thông báo"
                 >
                   ✕
@@ -636,29 +688,31 @@ function ExamTakingPageContent({ params }: Props) {
         )}
 
         {/* Main Content Layout */}
-        <div className="flex-1 w-full px-3 sm:px-4 lg:px-5 py-3 sm:py-4 flex gap-4 lg:gap-5 items-start">
+        <div className="flex-1 w-full px-3 sm:px-5 lg:px-6 py-4 flex gap-5 items-start">
           {/* Questions Stream grouped by Major Section & Mondai */}
-          <main className="flex-1 min-w-0 space-y-4 sm:space-y-5">
+          <main className="flex-1 min-w-0 space-y-5">
             {filteredMajorSections.map((major) => (
               <section
                 key={major.id}
                 id={`major-section-${major.id}`}
-                className="space-y-3 sm:space-y-4 scroll-mt-28"
+                className="space-y-4 scroll-mt-32"
               >
-                {/* Major Section Banner Header */}
-                <div className="bg-white rounded-2xl p-3.5 sm:p-4 text-gray-900 shadow-2xs border border-gray-200/80 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC] flex items-center justify-center text-xl">
+                {/* Major Section Header */}
+                <div className="bg-white rounded-2xl px-4 py-3.5 border border-[#EAECEF] flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-9 h-9 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC] flex items-center justify-center text-lg shrink-0">
                       {major.icon}
                     </span>
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#C81E45]">
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#C81E45] block">
                         {major.japaneseName}
                       </span>
-                      <h2 className="text-base sm:text-lg font-black text-gray-900">{major.name}</h2>
+                      <h2 className="text-base font-bold text-[#111827] truncate">
+                        {major.name}
+                      </h2>
                     </div>
                   </div>
-                  <span className="text-xs font-bold bg-[#FFF1F3] text-[#C81E45] px-2.5 py-1 rounded-full border border-[#FBD5DC]">
+                  <span className="text-xs font-bold bg-[#FAFAFB] text-[#4B5563] px-2.5 py-1 rounded-lg border border-[#EAECEF] shrink-0">
                     {major.mondais.length} Mondai
                   </span>
                 </div>
@@ -668,16 +722,16 @@ function ExamTakingPageContent({ params }: Props) {
                   <div
                     key={mondai.id}
                     id={`mondai-block-${mondai.id}`}
-                    className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs space-y-3.5 scroll-mt-24"
+                    className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAECEF] space-y-4 scroll-mt-32"
                   >
                     {/* Mondai Header Card */}
-                    <div className="bg-[#FFF1F3]/70 border border-[#FBD5DC] rounded-2xl p-4">
-                      <div className="flex items-center justify-between gap-2 flex-wrap mb-1.5">
-                        <span className="text-xs font-black text-[#881337] flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-[#C81E45]" />
+                    <div className="bg-[#FFF5F6] border border-[#FBD5DC] rounded-xl p-3.5 sm:p-4">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-xs sm:text-sm font-bold text-[#881337] flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#C81E45]" />
                           <span>{mondai.title}</span>
                         </span>
-                        <span className="text-[11px] font-bold text-[#C81E45] bg-white px-2.5 py-0.5 rounded-lg border border-[#FBD5DC] shadow-3xs">
+                        <span className="text-[11px] font-bold text-[#C81E45] bg-white px-2.5 py-0.5 rounded-md border border-[#FBD5DC]">
                           {(mondai.questionIds?.length || 0) +
                             (mondai.passageIds?.reduce(
                               (acc, pid) => acc + (passageMap.get(pid)?.questions?.length || 0),
@@ -688,15 +742,14 @@ function ExamTakingPageContent({ params }: Props) {
                       </div>
 
                       {mondai.instruction && (
-                        <p className="text-xs font-medium text-gray-700 leading-relaxed pt-1 border-t border-[#FBD5DC] select-text">
+                        <p className="text-xs sm:text-[13px] font-medium text-[#374151] leading-relaxed pt-2 mt-2 border-t border-[#FBD5DC] select-text">
                           {mondai.instruction}
                         </p>
                       )}
                     </div>
 
                     {/* Questions/Passages in this Mondai */}
-                    <div className="space-y-4 pt-1">
-                      {/* Passages in this Mondai FIRST (so passage text is at the top for Mondai 9, Mondai 10, etc.) */}
+                    <div className="space-y-3.5">
                       {(mondai.passageIds || []).map((pid) => {
                         const pg = passageMap.get(pid);
                         if (!pg) return null;
@@ -714,7 +767,6 @@ function ExamTakingPageContent({ params }: Props) {
                         );
                       })}
 
-                      {/* Standalone Questions in this Mondai */}
                       {(mondai.questionIds || []).map((qid) => {
                         const q = questionMap.get(qid);
                         if (!q) return null;
@@ -739,45 +791,66 @@ function ExamTakingPageContent({ params }: Props) {
               </section>
             ))}
 
-            {/* Bottom Submit Banner */}
-            <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm text-center mt-8 space-y-3">
-              <div className="text-2xl">📝</div>
-              <h3 className="text-base font-extrabold text-gray-900">
-                Bạn đã hoàn thành {answeredCount}/{totalCount} câu hỏi
-              </h3>
-              <p className="text-xs text-gray-500 max-w-md mx-auto">
-                Kiểm tra lại các câu hỏi chưa làm trong danh sách Mondai trước khi nhấn nộp bài.
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowConfirmModal(true)}
-                className="px-6 py-3.5 rounded-2xl bg-[#C81E45] hover:bg-[#A61738] text-white font-extrabold text-xs shadow-md shadow-[#FBD5DC]/50 transition-all cursor-pointer inline-flex items-center gap-2 active:scale-98"
-              >
-                <span>📤 Nộp Bài Thi & Xem Kết Quả →</span>
-              </button>
+            {/* Bottom Submit Card */}
+            <div className="bg-[#FFF5F6] rounded-2xl p-6 border border-[#FBD5DC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-base font-bold text-[#111827]">
+                  Đã hoàn thành {answeredCount}/{totalCount} câu hỏi ({progressPercent}%)
+                </h3>
+                <p className="text-xs text-[#6B7280] mt-0.5">
+                  {unansweredCount > 0
+                    ? `Còn ${unansweredCount} câu chưa chọn đáp án. Bạn có thể rà soát nhanh ở bảng câu hỏi bên phải.`
+                    : "Tuyệt vời! Bạn đã chọn đáp án cho tất cả các câu hỏi và sẵn sàng nộp bài."}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {unansweredCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={jumpToNextUnanswered}
+                    className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] font-bold text-xs transition-colors cursor-pointer"
+                  >
+                    Tới câu chưa làm →
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmModal(true)}
+                  className="px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs transition-colors cursor-pointer"
+                >
+                  Nộp bài & Xem kết quả →
+                </button>
+              </div>
             </div>
           </main>
 
-          {/* Desktop Right Sidebar (Hierarchical Navigation Palette - Sticky) */}
-          <aside className="hidden md:flex w-72 lg:w-80 shrink-0 flex-col sticky top-24 lg:top-28 bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-gray-200/80 shadow-xs max-h-[calc(100vh-7.5rem)] overflow-hidden z-30">
-            {/* Progress Bar */}
-            <div className="pb-3 sm:pb-4 border-b border-gray-100 shrink-0">
-              <div className="flex items-center justify-between text-xs font-extrabold mb-1.5">
-                <span className="text-gray-500">Tiến độ bài thi</span>
-                <span className="text-[#C81E45]">
+          {/* Desktop Right Sidebar (Sticky Question Navigator) */}
+          <aside className="hidden md:flex w-72 lg:w-80 shrink-0 flex-col sticky top-28 bg-white rounded-2xl p-4 border border-[#EAECEF] max-h-[calc(100vh-8rem)] overflow-hidden z-30">
+            <div className="pb-3 border-b border-[#F3F4F6] shrink-0 space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="text-[#4B5563]">Tiến độ làm bài</span>
+                <span className="text-[#C81E45] tabular-nums">
                   {answeredCount}/{totalCount} ({progressPercent}%)
                 </span>
               </div>
-              <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-[#F3F4F6] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#C81E45] to-[#A61738] rounded-full transition-all duration-300"
+                  className="h-full bg-[#C81E45] rounded-full transition-all duration-300"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
+              {unansweredCount > 0 && (
+                <button
+                  type="button"
+                  onClick={jumpToNextUnanswered}
+                  className="w-full py-1.5 px-3 rounded-lg bg-[#FFF5F6] hover:bg-[#FFE4E8] border border-[#FBD5DC] text-[#C81E45] font-bold text-xs transition-colors cursor-pointer"
+                >
+                  Câu chưa làm tiếp theo ({unansweredCount}) →
+                </button>
+              )}
             </div>
 
-            {/* Hierarchical Question Navigation Palette */}
-            <div className="flex-1 overflow-y-auto pt-3 pr-1 space-y-4 custom-scrollbar">
+            <div className="flex-1 overflow-y-auto pt-3 pr-1 custom-scrollbar">
               <ExamSectionNav
                 examData={exam.data}
                 answers={answers}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { ExamData, ExamMajorSection, ExamPassageGroup } from "@/types/exam";
 import { getStructuredMajorSections } from "@/lib/examUtils";
 
@@ -11,7 +11,7 @@ interface Props {
   onNavigate: (qid: number) => void;
   onNavigatePassage?: (pid: string) => void;
   onNavigateMondai?: (mondaiId: string) => void;
-  resultsMap?: Record<number, boolean>; // for review mode
+  resultsMap?: Record<number, boolean>;
   selectedSectionIds?: string[];
 }
 
@@ -29,15 +29,69 @@ export default function ExamSectionNav({
 
   const majorSections: ExamMajorSection[] = getStructuredMajorSections(examData);
   const passages: ExamPassageGroup[] = examData.passages || [];
+  const isReviewMode = resultsMap !== undefined;
 
-  const displayedMajors = selectedSectionIds && selectedSectionIds.length > 0
-    ? majorSections.filter((m) => selectedSectionIds.includes(m.id))
-    : majorSections;
+  const displayedMajors =
+    selectedSectionIds && selectedSectionIds.length > 0
+      ? majorSections.filter((m) => selectedSectionIds.includes(m.id))
+      : majorSections;
+
+  const getBtnStyle = (qid: number) => {
+    const isAnswered = answers[qid]?.length > 0;
+    const isCurrent = currentQuestionId === qid;
+    const isCorrect = resultsMap?.[qid];
+
+    if (isReviewMode) {
+      if (isCorrect) {
+        return "bg-emerald-600 border-emerald-600 text-white font-bold";
+      }
+      if (isAnswered) {
+        return "bg-rose-600 border-rose-600 text-white font-bold";
+      }
+      return "bg-[#F3F4F6] border-[#E5E7EB] text-[#9CA3AF]";
+    }
+
+    if (isCurrent) {
+      return "bg-[#111827] border-[#111827] text-white font-bold ring-2 ring-[#C81E45]/30";
+    }
+    if (isAnswered) {
+      return "bg-[#C81E45] border-[#C81E45] text-white font-bold";
+    }
+    return "bg-white border-[#EAECEF] text-[#4B5563] hover:border-[#C81E45] hover:text-[#C81E45]";
+  };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
+      {/* Compact Legend */}
+      <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#6B7280] pb-2 border-b border-[#F3F4F6]">
+        {isReviewMode ? (
+          <>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-emerald-600" /> Đúng
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-rose-600" /> Sai
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-[#E5E7EB]" /> Bỏ trống
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-[#C81E45]" /> Đã làm
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-[#111827]" /> Đang xem
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-white border border-[#D1D5DB]" /> Chưa làm
+            </span>
+          </>
+        )}
+      </div>
+
       {displayedMajors.map((major) => {
-        // Calculate progress for this major section
         let totalMajorQ = 0;
         let answeredMajorQ = 0;
         let correctMajorQ = 0;
@@ -61,146 +115,88 @@ export default function ExamSectionNav({
         });
 
         return (
-          <div
-            key={major.id}
-            className="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-2xs space-y-3"
-          >
+          <div key={major.id} className="space-y-2.5">
             {/* Major Section Header */}
-            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-              <span className="text-xs font-black text-[#881337] flex items-center gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#111827] flex items-center gap-1.5 truncate">
                 <span>{major.icon}</span>
-                <span>{major.name}</span>
+                <span className="truncate">{major.name}</span>
               </span>
-              <span className="text-[11px] font-extrabold text-[#C81E45] bg-[#FFF1F3] px-2 py-0.5 rounded-lg border border-[#FBD5DC]">
-                {resultsMap !== undefined
-                  ? `${correctMajorQ}/${totalMajorQ} Đúng`
+              <span className="text-[11px] font-bold text-[#C81E45] bg-[#FFF1F3] px-2 py-0.5 rounded-md border border-[#FBD5DC] shrink-0 tabular-nums">
+                {isReviewMode
+                  ? `${correctMajorQ}/${totalMajorQ}`
                   : `${answeredMajorQ}/${totalMajorQ}`}
               </span>
             </div>
 
             {/* Mondai Sub-sections */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               {major.mondais.map((mondai, mIdx) => (
                 <div
                   key={mIdx}
-                  className="bg-gray-50/70 rounded-xl p-2.5 border border-gray-100/80 space-y-2"
+                  className="bg-[#FAFAFB] rounded-xl p-2.5 border border-[#EAECEF] space-y-2"
                 >
-                  {/* Mondai Title Button */}
                   <button
                     type="button"
                     onClick={() => onNavigateMondai?.(mondai.id)}
                     className="w-full flex items-center justify-between text-left cursor-pointer group"
                   >
-                    <span className="text-[11px] font-bold text-gray-800 group-hover:text-[#C81E45] transition-colors flex items-center gap-1">
-                      <span className="text-[#C81E45] font-extrabold">▸</span>
-                      <span>{mondai.title}</span>
+                    <span className="text-[11px] font-bold text-[#4B5563] group-hover:text-[#C81E45] transition-colors truncate">
+                      {mondai.title}
                     </span>
                   </button>
 
-                  {/* Standalone questions in this Mondai */}
                   {(mondai.questionIds || []).length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {mondai.questionIds.map((qid) => {
-                        const isAnswered = answers[qid]?.length > 0;
-                        const isCurrent = currentQuestionId === qid;
-                        const isReview = resultsMap !== undefined;
-                        const isCorrect = resultsMap?.[qid];
-
-                        let badgeColor =
-                          "bg-white border-gray-200 text-gray-700 hover:border-[#FBD5DC]";
-
-                        if (isReview) {
-                          if (isCorrect) {
-                            badgeColor =
-                              "bg-emerald-500 border-emerald-600 text-white font-bold";
-                          } else if (isAnswered) {
-                            badgeColor =
-                              "bg-rose-500 border-rose-600 text-white font-bold";
-                          } else {
-                            badgeColor = "bg-gray-200 border-gray-300 text-gray-500";
-                          }
-                        } else if (isCurrent) {
-                          badgeColor =
-                            "bg-amber-500 border-amber-600 text-white font-bold ring-2 ring-amber-200";
-                        } else if (isAnswered) {
-                          badgeColor =
-                            "bg-[#C81E45] border-[#C81E45] text-white font-bold";
-                        }
-
-                        return (
-                          <button
-                            key={qid}
-                            type="button"
-                            onClick={() => onNavigate(qid)}
-                            className={`w-7 h-7 rounded-lg border text-xs flex items-center justify-center transition-all cursor-pointer shadow-3xs active:scale-95 ${badgeColor}`}
-                          >
-                            {qid}
-                          </button>
-                        );
-                      })}
+                    <div className="grid grid-cols-6 gap-1.5">
+                      {mondai.questionIds.map((qid) => (
+                        <button
+                          key={qid}
+                          type="button"
+                          onClick={() => onNavigate(qid)}
+                          className={`h-7 rounded-lg border text-[11px] flex items-center justify-center transition-all cursor-pointer tabular-nums ${getBtnStyle(
+                            qid
+                          )}`}
+                        >
+                          {qid}
+                        </button>
+                      ))}
                     </div>
                   )}
 
-                  {/* Passages in this Mondai */}
                   {(mondai.passageIds || []).map((pid) => {
                     const pg = passages.find((p) => p.id === pid);
                     if (!pg) return null;
 
                     return (
-                      <div key={pid} className="space-y-1 pt-1 border-t border-gray-200/50">
+                      <div
+                        key={pid}
+                        className="space-y-1.5 pt-1.5 border-t border-[#EAECEF]"
+                      >
                         <button
                           type="button"
                           onClick={() => onNavigatePassage?.(pid)}
-                          className="text-[11px] font-bold text-emerald-700 hover:underline flex items-center gap-1 cursor-pointer text-left"
+                          className="text-[11px] font-semibold text-[#C81E45] hover:underline flex items-center gap-1 cursor-pointer text-left truncate max-w-full"
                         >
-                          <span>📖</span>
-                          <span className="line-clamp-1">
+                          <span className="truncate">
                             {pg.passageTitle && !pg.passageTitle.startsWith("passage-")
                               ? pg.passageTitle
-                              : `Đoạn văn (Câu ${pg.questions.map((q) => q.id).join(", ")})`}
+                              : `Đoạn văn (${pg.questions.map((q) => q.id).join(", ")})`}
                           </span>
                         </button>
 
-                        <div className="flex flex-wrap gap-1.5 pl-1.5">
-                          {pg.questions.map((q) => {
-                            const isAnswered = answers[q.id]?.length > 0;
-                            const isCurrent = currentQuestionId === q.id;
-                            const isReview = resultsMap !== undefined;
-                            const isCorrect = resultsMap?.[q.id];
-
-                            let badgeColor =
-                              "bg-white border-gray-200 text-gray-700 hover:border-[#FBD5DC]";
-
-                            if (isReview) {
-                              if (isCorrect) {
-                                badgeColor =
-                                  "bg-emerald-500 border-emerald-600 text-white font-bold";
-                              } else if (isAnswered) {
-                                badgeColor =
-                                  "bg-rose-500 border-rose-600 text-white font-bold";
-                              } else {
-                                badgeColor =
-                                  "bg-gray-200 border-gray-300 text-gray-500";
-                              }
-                            } else if (isCurrent) {
-                              badgeColor =
-                                "bg-amber-500 border-amber-600 text-white font-bold ring-2 ring-amber-200";
-                            } else if (isAnswered) {
-                              badgeColor =
-                                "bg-[#C81E45] border-[#C81E45] text-white font-bold";
-                            }
-
-                            return (
-                              <button
-                                key={q.id}
-                                type="button"
-                                onClick={() => onNavigate(q.id)}
-                                className={`w-7 h-7 rounded-lg border text-xs flex items-center justify-center transition-all cursor-pointer shadow-3xs active:scale-95 ${badgeColor}`}
-                              >
-                                {q.id}
-                              </button>
-                            );
-                          })}
+                        <div className="grid grid-cols-6 gap-1.5">
+                          {pg.questions.map((q) => (
+                            <button
+                              key={q.id}
+                              type="button"
+                              onClick={() => onNavigate(q.id)}
+                              className={`h-7 rounded-lg border text-[11px] flex items-center justify-center transition-all cursor-pointer tabular-nums ${getBtnStyle(
+                                q.id
+                              )}`}
+                            >
+                              {q.id}
+                            </button>
+                          ))}
                         </div>
                       </div>
                     );

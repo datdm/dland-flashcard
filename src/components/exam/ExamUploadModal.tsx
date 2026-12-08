@@ -86,7 +86,7 @@ export default function ExamUploadModal({ isOpen, onClose, onSuccess }: Props) {
             Nhập Đề Thi Mới (JSON)
           </h2>
           <p className="text-xs text-gray-500 mt-1">
-            Tải lên file JSON hoặc dán mã đề thi tương thích với hệ thống Dland Quiz / JLPT.
+            Tải lên file JSON hoặc dán mã đề thi tương thích với hệ thống LearnD JLPT.
           </p>
         </div>
 

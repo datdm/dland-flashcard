@@ -19,6 +19,8 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
+type ReviewStatusFilter = "all" | "wrong" | "correct";
+
 export default function ExamResultPage({ params }: Props) {
   const routeParams = useParams<{ id: string }>();
   let id = routeParams?.id;
@@ -37,10 +39,10 @@ export default function ExamResultPage({ params }: Props) {
   const [showHistoryModal, setShowHistoryModal] = useState<boolean>(false);
   const [showFullReview, setShowFullReview] = useState<boolean>(true);
   const [selectedReviewTab, setSelectedReviewTab] = useState<string>("all");
+  const [reviewStatusFilter, setReviewStatusFilter] = useState<ReviewStatusFilter>("all");
   const [selectedWordForNotebook, setSelectedWordForNotebook] = useState<any | null>(null);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
 
-  // Mazii Quick Lookup Modal state
   const [maziiState, setMaziiState] = useState<{
     isOpen: boolean;
     queryWord: string;
@@ -84,8 +86,6 @@ export default function ExamResultPage({ params }: Props) {
     return allMajorSections;
   }, [allMajorSections, result]);
 
-  // Question display index map (Khớp 100% với tiến độ bài thi)
-  // Phải đặt trước early return để tuân thủ React Rules of Hooks
   const questionDisplayIndexMap = useMemo(() => {
     const map = new Map<number, number>();
     let counter = 1;
@@ -114,7 +114,7 @@ export default function ExamResultPage({ params }: Props) {
       <div className="flex items-center justify-center min-h-[500px]">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-4 border-[#C81E45] border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs font-bold text-gray-500">Đang tải kết quả bài thi...</p>
+          <p className="text-xs font-bold text-[#6B7280]">Đang tải kết quả bài thi...</p>
         </div>
       </div>
     );
@@ -128,7 +128,6 @@ export default function ExamResultPage({ params }: Props) {
     return `${mins} phút ${secs} giây`;
   };
 
-  // Build map of question correctness
   const allQList = [
     ...exam.data.questions,
     ...(exam.data.passages || []).flatMap((p) => p.questions),
@@ -156,27 +155,42 @@ export default function ExamResultPage({ params }: Props) {
   const scaledScore =
     result.scaledScore ??
     Math.round((result.correctCount / (result.totalQuestions || 1)) * maxScore);
+  const wrongCount = Math.max(0, result.totalQuestions - result.correctCount);
 
   const isCustomSectionExam = Boolean(
     result.selectedSectionIds &&
-    result.selectedSectionIds.length > 0 &&
-    allMajorSections.length > 0 &&
-    result.selectedSectionIds.length < allMajorSections.length
+      result.selectedSectionIds.length > 0 &&
+      allMajorSections.length > 0 &&
+      result.selectedSectionIds.length < allMajorSections.length
   );
+
+  const examAttemptCount = allResults.filter((r) => r.examId === result.examId).length;
+
+  // SVG ring geometry
+  const ringRadius = 48;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringDashOffset =
+    ringCircumference - (result.scorePercentage / 100) * ringCircumference;
+
+  const matchesStatusFilter = (qid: number) => {
+    if (reviewStatusFilter === "all") return true;
+    if (reviewStatusFilter === "correct") return !!resultsMap[qid];
+    return !resultsMap[qid];
+  };
 
   return (
     <AuthGuard featureName="Kết Quả Thi JLPT">
-      <div className="min-h-screen bg-gray-50/60 pb-8 md:pb-4">
+      <div className="min-h-screen bg-[#FAFAFB] pb-16">
         <SelectionLookupTooltip
           onLookup={(text) => setMaziiState({ isOpen: true, queryWord: text })}
         />
 
-        {/* Top Header */}
-        <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200 px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 shadow-3xs">
+        {/* Top Sticky Header */}
+        <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#EAECEF] px-4 sm:px-6 lg:px-8 py-2.5">
           <div className="w-full flex items-center justify-between gap-3">
             <Link
               href="/exam"
-              className="px-3.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition-colors flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl bg-[#FAFAFB] hover:bg-[#FFF5F6] border border-[#EAECEF] hover:border-[#FBD5DC] text-[#374151] hover:text-[#C81E45] text-xs font-bold transition-colors inline-flex items-center gap-1.5"
             >
               <span>←</span>
               <span>Danh sách đề thi</span>
@@ -186,10 +200,9 @@ export default function ExamResultPage({ params }: Props) {
               <button
                 type="button"
                 onClick={() => setShowHistoryModal(true)}
-                className="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-xs font-extrabold transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAFAFB] text-[#374151] border border-[#EAECEF] text-xs font-semibold transition-colors cursor-pointer"
               >
-                <span>📜</span>
-                <span>Lịch sử các lần thi ({allResults.filter((r) => r.examId === result.examId).length})</span>
+                Lịch sử ({examAttemptCount})
               </button>
 
               <button
@@ -198,97 +211,126 @@ export default function ExamResultPage({ params }: Props) {
                   clearExamProgress(result.examId);
                   router.push(`/exam/${result.examId}`);
                 }}
-                className="px-4 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white shadow-xs text-xs font-extrabold transition-colors flex items-center gap-1.5 cursor-pointer active:scale-98"
+                className="px-4 py-1.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold transition-colors cursor-pointer"
               >
-                <span>🔄</span>
-                <span>Thi lại bài này →</span>
+                Thi lại đề này →
               </button>
             </div>
           </div>
         </header>
 
-        <div className="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 space-y-4 sm:space-y-5">
-          {/* Main Score Hero Card */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm text-center relative overflow-hidden">
-            {isCustomSectionExam && (
-              <div className="mb-2.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-800 rounded-full text-xs font-bold border border-amber-200">
-                  <span>🎯</span>
-                  <span>
-                    Bài thi tùy chọn: {result.selectedSectionIds?.length} phần đã làm (
-                    {result.selectedSectionIds
-                      ?.map((sid) => allMajorSections.find((s) => s.id === sid)?.name || sid)
-                      .join(", ")}
-                    )
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+          {/* Horizontal Blush Score Hero Card */}
+          <div className="bg-[#FFF5F6] rounded-2xl p-5 sm:p-6 border border-[#FBD5DC]">
+            <div className="flex flex-col md:flex-row md:items-center gap-6">
+              {/* Left SVG Circular Ring */}
+              <div className="flex items-center justify-center shrink-0">
+                <div className="relative w-32 h-32 bg-white rounded-full border border-[#FBD5DC] flex items-center justify-center">
+                  <svg className="w-28 h-28 -rotate-90" viewBox="0 0 112 112">
+                    <circle
+                      cx="56"
+                      cy="56"
+                      r={ringRadius}
+                      fill="none"
+                      stroke="#F3F4F6"
+                      strokeWidth="8"
+                    />
+                    <circle
+                      cx="56"
+                      cy="56"
+                      r={ringRadius}
+                      fill="none"
+                      stroke={result.passed ? "#059669" : "#C81E45"}
+                      strokeWidth="8"
+                      strokeLinecap="round"
+                      strokeDasharray={ringCircumference}
+                      strokeDashoffset={ringDashOffset}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span
+                      className={`text-2xl font-black tabular-nums ${
+                        result.passed ? "text-emerald-700" : "text-[#C81E45]"
+                      }`}
+                    >
+                      {result.scorePercentage}%
+                    </span>
+                    <span className="text-[11px] font-semibold text-[#6B7280] tabular-nums">
+                      {result.correctCount}/{result.totalQuestions} câu
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Title + Metrics */}
+              <div className="flex-1 min-w-0 space-y-3">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#FBD5DC] text-[#C81E45] text-[11px] font-extrabold">
+                    JLPT {result.level}
                   </span>
-                </span>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-md text-[11px] font-extrabold ${
+                      result.passed
+                        ? "bg-emerald-600 text-white"
+                        : "bg-[#C81E45] text-white"
+                    }`}
+                  >
+                    {result.passed ? "ĐẠT CHUẨN (PASS)" : "CHƯA ĐẠT (FAIL)"}
+                  </span>
+                  {isCustomSectionExam && (
+                    <span className="px-2.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
+                      Thi tùy chọn ({result.selectedSectionIds?.length} phần)
+                    </span>
+                  )}
+                  <span className="text-xs text-[#6B7280]">
+                    {new Date(result.finishedAt).toLocaleDateString("vi-VN")}{" "}
+                    {new Date(result.finishedAt).toLocaleTimeString("vi-VN", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                </div>
+
+                <h1 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
+                  {result.examTitle}
+                </h1>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                  <div className="bg-white rounded-xl px-4 py-3 border border-[#FBD5DC]/60">
+                    <div className="text-[11px] font-medium text-[#6B7280]">
+                      Điểm quy đổi
+                    </div>
+                    <div className="text-lg font-extrabold text-[#C81E45] tabular-nums mt-0.5">
+                      {scaledScore} / {maxScore}đ
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-xl px-4 py-3 border border-[#FBD5DC]/60">
+                    <div className="text-[11px] font-medium text-[#6B7280]">
+                      Đúng / Sai
+                    </div>
+                    <div className="text-lg font-extrabold text-[#111827] tabular-nums mt-0.5">
+                      <span className="text-emerald-700">{result.correctCount}</span>
+                      {" / "}
+                      <span className="text-rose-600">{wrongCount}</span>
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-xl px-4 py-3 border border-[#FBD5DC]/60">
+                    <div className="text-[11px] font-medium text-[#6B7280]">
+                      Thời gian làm bài
+                    </div>
+                    <div className="text-lg font-extrabold text-[#111827] mt-0.5">
+                      {formatTime(result.timeTaken)}
+                    </div>
+                  </div>
+                </div>
               </div>
-            )}
-
-            <div className="flex items-center justify-center gap-2 mb-2">
-              <span className="px-3 py-1 bg-[#FFF1F3] text-[#C81E45] rounded-full text-xs font-extrabold border border-[#FBD5DC]">
-                JLPT {result.level}
-              </span>
-              <span className="text-xs text-gray-400">
-                {new Date(result.finishedAt).toLocaleDateString("vi-VN")}{" "}
-                {new Date(result.finishedAt).toLocaleTimeString("vi-VN", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </span>
-            </div>
-
-            <h1 className="text-xl sm:text-2xl font-black text-gray-900 mb-1 max-w-xl mx-auto">
-              {result.examTitle}
-            </h1>
-
-            {/* Score Ring / Badge */}
-            <div className="my-5 inline-flex flex-col items-center justify-center">
-              <div
-                className={`w-32 h-32 rounded-full flex flex-col items-center justify-center border-8 shadow-inner ${
-                  result.passed
-                    ? "bg-emerald-50 border-emerald-500 text-emerald-700"
-                    : "bg-rose-50 border-rose-500 text-rose-700"
-                }`}
-              >
-                <span className="text-3xl font-black">{result.scorePercentage}%</span>
-                <span className="text-[11px] font-bold text-gray-500 mt-0.5">
-                  {result.correctCount}/{result.totalQuestions} câu đúng
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-center gap-2.5 flex-wrap mb-2">
-              <span
-                className={`px-4 py-1.5 rounded-xl text-xs font-black tracking-wide shadow-xs flex items-center gap-1.5 ${
-                  result.passed
-                    ? "bg-emerald-600 text-white shadow-emerald-200"
-                    : "bg-rose-600 text-white shadow-rose-200"
-                }`}
-              >
-                <span>{result.passed ? "🎉" : "⚠️"}</span>
-                <span>
-                  {result.passed ? "KẾT QUẢ: ĐẠT (PASS)" : "KẾT QUẢ: CHƯA ĐẠT (FAIL)"}
-                </span>
-              </span>
-
-              <span className="px-3.5 py-1.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold flex items-center gap-1.5">
-                <span>⏱️</span>
-                <span>Thời gian: {formatTime(result.timeTaken)}</span>
-              </span>
-
-              <span className="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-black flex items-center gap-1.5">
-                <span>🎯</span>
-                <span>Điểm quy đổi: {scaledScore}/{maxScore} điểm</span>
-              </span>
             </div>
           </div>
 
           {/* Section & Mondai Results Breakdown */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-xs space-y-4">
-            <h2 className="text-sm sm:text-base font-extrabold text-gray-900 flex items-center gap-2">
-              <span>📊</span>
-              <span>Chi Tiết Điểm Số Theo Mục Lớn & Mondai</span>
+          <div className="bg-white rounded-2xl p-5 border border-[#EAECEF] space-y-4">
+            <h2 className="text-sm sm:text-base font-bold text-[#111827]">
+              Chi tiết điểm số theo phần thi & Mondai
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -300,48 +342,56 @@ export default function ExamResultPage({ params }: Props) {
                 return (
                   <div
                     key={idx}
-                    className="bg-gray-50/80 rounded-xl p-4 border border-gray-100 space-y-2.5 flex flex-col justify-between"
+                    className="bg-[#FAFAFB] rounded-xl p-4 border border-[#EAECEF] space-y-3 flex flex-col justify-between"
                   >
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs font-extrabold">
-                        <span className="text-gray-900 font-black">{sec.name}</span>
-                        <span className={isSecPassed ? "text-[#C81E45] font-black" : "text-rose-600 font-black"}>
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="text-[#111827] font-bold truncate">
+                          {sec.name}
+                        </span>
+                        <span className="font-extrabold text-[#C81E45] shrink-0 tabular-nums">
                           {sec.correct}/{sec.total} ({secPct}%)
                         </span>
                       </div>
 
-                      <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div className="w-full h-1.5 bg-[#EAECEF] rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all ${
                             secPct >= 60
                               ? "bg-emerald-500"
                               : secPct >= 35
                               ? "bg-amber-500"
-                              : "bg-rose-500"
+                              : "bg-[#C81E45]"
                           }`}
                           style={{ width: `${secPct}%` }}
                         />
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] text-gray-400 font-medium">
-                        <span>Điểm phần: {sec.score || 0}/60đ</span>
-                        <span>{isSecPassed ? "✅ Đạt chuẩn" : "❌ Liệt phần"}</span>
+                      <div className="flex items-center justify-between text-[11px] text-[#6B7280]">
+                        <span className="font-semibold">
+                          Điểm phần: {sec.score || 0}/60đ
+                        </span>
+                        <span
+                          className={`font-bold ${
+                            isSecPassed ? "text-emerald-700" : "text-rose-600"
+                          }`}
+                        >
+                          {isSecPassed ? "Đạt chuẩn" : "Cần cải thiện"}
+                        </span>
                       </div>
                     </div>
 
-                    {/* Mondai Breakdown Mini List */}
                     {sec.mondaiResults && sec.mondaiResults.length > 0 && (
-                      <div className="pt-2.5 border-t border-gray-200/60 space-y-1">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-0.5">
-                          Chi tiết các Mondai:
-                        </span>
+                      <div className="pt-2.5 border-t border-[#EAECEF] space-y-1.5">
                         {sec.mondaiResults.map((m, mIdx) => (
                           <div
                             key={mIdx}
-                            className="flex items-center justify-between text-[11px] text-gray-600 bg-white px-2 py-1 rounded-lg border border-gray-100"
+                            className="flex items-center justify-between gap-2 text-xs bg-white px-2.5 py-1.5 rounded-lg border border-[#EAECEF]"
                           >
-                            <span className="truncate max-w-[170px] font-medium">{m.mondaiTitle}</span>
-                            <span className="font-extrabold text-[#C81E45] shrink-0">
+                            <span className="truncate text-[#4B5563] font-medium">
+                              {m.mondaiTitle}
+                            </span>
+                            <span className="font-bold text-[#111827] shrink-0 tabular-nums">
                               {m.correct}/{m.total}
                             </span>
                           </div>
@@ -354,18 +404,19 @@ export default function ExamResultPage({ params }: Props) {
             </div>
           </div>
 
-          {/* Major Section Filter Tabs for Review */}
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-1.5 overflow-x-auto">
+          {/* Review Controls: Section Tabs + Correct/Wrong Filter */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <button
+                type="button"
                 onClick={() => setSelectedReviewTab("all")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors shrink-0 cursor-pointer ${
                   selectedReviewTab === "all"
-                    ? "bg-[#C81E45] text-white shadow-xs"
-                    : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+                    ? "bg-[#C81E45] text-white border-[#C81E45]"
+                    : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
                 }`}
               >
-                🌟 Tất cả câu hỏi ({result.totalQuestions})
+                Tất cả phần ({result.totalQuestions})
               </button>
 
               {availableMajorSections.map((major) => {
@@ -373,11 +424,12 @@ export default function ExamResultPage({ params }: Props) {
                 return (
                   <button
                     key={major.id}
+                    type="button"
                     onClick={() => setSelectedReviewTab(major.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors shrink-0 cursor-pointer flex items-center gap-1.5 ${
                       isSelected
-                        ? "bg-[#C81E45] text-white shadow-xs"
-                        : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+                        ? "bg-[#C81E45] text-white border-[#C81E45]"
+                        : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
                     }`}
                   >
                     <span>{major.icon}</span>
@@ -387,113 +439,177 @@ export default function ExamResultPage({ params }: Props) {
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowFullReview((prev) => !prev)}
-              className="px-3 py-1.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-xs transition-all cursor-pointer"
-            >
-              {showFullReview ? "▲ Thu gọn bài thi" : "▼ Xem toàn bộ câu hỏi"}
-            </button>
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="inline-flex items-center p-1 bg-white border border-[#EAECEF] rounded-xl gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => setReviewStatusFilter("all")}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    reviewStatusFilter === "all"
+                      ? "bg-[#111827] text-white"
+                      : "text-[#4B5563] hover:bg-[#FAFAFB]"
+                  }`}
+                >
+                  Tất cả
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReviewStatusFilter("wrong")}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    reviewStatusFilter === "wrong"
+                      ? "bg-rose-600 text-white"
+                      : "text-rose-700 hover:bg-rose-50"
+                  }`}
+                >
+                  Chỉ câu sai ({wrongCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReviewStatusFilter("correct")}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    reviewStatusFilter === "correct"
+                      ? "bg-emerald-600 text-white"
+                      : "text-emerald-700 hover:bg-emerald-50"
+                  }`}
+                >
+                  Câu đúng ({result.correctCount})
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowFullReview((prev) => !prev)}
+                className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAFAFB] border border-[#EAECEF] text-[#4B5563] font-semibold text-xs transition-colors cursor-pointer"
+              >
+                {showFullReview ? "Thu gọn" : "Mở xem bài"}
+              </button>
+            </div>
           </div>
 
           {/* Full Exam Review Layout */}
           {showFullReview && (
             <div className="flex flex-col lg:flex-row gap-5 items-start">
-              {/* Questions Stream grouped by Major Section & Mondai with Explanations */}
               <div className="flex-1 min-w-0 space-y-5">
-                {filteredMajorSections.map((major) => (
-                  <section
-                    key={major.id}
-                    id={`major-review-${major.id}`}
-                    className="space-y-4 scroll-mt-24"
-                  >
-                    {/* Major Section Header */}
-                    <div className="bg-white rounded-2xl p-4 sm:p-4.5 text-gray-900 shadow-2xs border border-gray-200/80 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <span className="w-10 h-10 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC] flex items-center justify-center text-xl">
+                {filteredMajorSections.map((major) => {
+                  const visibleMondais = major.mondais
+                    .map((mondai) => {
+                      const visibleQIds = (mondai.questionIds || []).filter((qid) =>
+                        matchesStatusFilter(qid)
+                      );
+                      const visiblePassageIds = (mondai.passageIds || []).filter((pid) => {
+                        const pg = passageMap.get(pid);
+                        if (!pg) return false;
+                        return (pg.questions || []).some((q: { id: number }) =>
+                          matchesStatusFilter(q.id)
+                        );
+                      });
+                      return { mondai, visibleQIds, visiblePassageIds };
+                    })
+                    .filter(
+                      (entry) =>
+                        entry.visibleQIds.length > 0 || entry.visiblePassageIds.length > 0
+                    );
+
+                  if (visibleMondais.length === 0) return null;
+
+                  return (
+                    <section
+                      key={major.id}
+                      id={`major-review-${major.id}`}
+                      className="space-y-4 scroll-mt-24"
+                    >
+                      <div className="bg-white rounded-2xl px-4 py-3.5 border border-[#EAECEF] flex items-center gap-3">
+                        <span className="w-9 h-9 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC] flex items-center justify-center text-lg shrink-0">
                           {major.icon}
                         </span>
                         <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#C81E45]">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#C81E45]">
                             {major.japaneseName}
                           </span>
-                          <h2 className="text-base sm:text-lg font-black text-gray-900">{major.name}</h2>
+                          <h2 className="text-base font-bold text-[#111827]">
+                            {major.name}
+                          </h2>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Mondai Blocks */}
-                    {major.mondais.map((mondai) => (
-                      <div
-                        key={mondai.id}
-                        id={`mondai-review-${mondai.id}`}
-                        className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200/90 shadow-xs space-y-3.5 scroll-mt-20"
-                      >
-                        {/* Mondai Header Card */}
-                        <div className="bg-[#FFF1F3]/70 border border-[#FBD5DC] rounded-xl p-3">
-                          <span className="text-xs font-black text-[#881337] flex items-center gap-1.5 mb-1">
-                            <span className="w-2 h-2 rounded-full bg-[#C81E45]" />
-                            <span>{mondai.title}</span>
-                          </span>
-                          {mondai.instruction && (
-                            <p className="text-xs font-medium text-gray-700 leading-relaxed pt-1 border-t border-[#FBD5DC] select-text">
-                              {mondai.instruction}
-                            </p>
-                          )}
+                      {visibleMondais.map(({ mondai, visibleQIds, visiblePassageIds }) => (
+                        <div
+                          key={mondai.id}
+                          id={`mondai-review-${mondai.id}`}
+                          className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAECEF] space-y-4 scroll-mt-24"
+                        >
+                          <div className="bg-[#FFF5F6] border border-[#FBD5DC] rounded-xl p-3.5">
+                            <span className="text-xs sm:text-sm font-bold text-[#881337] flex items-center gap-2">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#C81E45]" />
+                              <span>{mondai.title}</span>
+                            </span>
+                            {mondai.instruction && (
+                              <p className="text-xs text-[#374151] leading-relaxed pt-2 mt-2 border-t border-[#FBD5DC] select-text">
+                                {mondai.instruction}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="space-y-3.5">
+                            {visiblePassageIds.map((pid) => {
+                              const pg = passageMap.get(pid);
+                              if (!pg) return null;
+                              const filteredPg =
+                                reviewStatusFilter === "all"
+                                  ? pg
+                                  : {
+                                      ...pg,
+                                      questions: (pg.questions || []).filter((q: { id: number }) =>
+                                        matchesStatusFilter(q.id)
+                                      ),
+                                    };
+                              return (
+                                <ExamPassageCard
+                                  key={pg.id}
+                                  passage={filteredPg}
+                                  questionIndexMap={questionDisplayIndexMap}
+                                  answers={result.answers}
+                                  onChange={() => {}}
+                                  showResult={true}
+                                  onOpenMazii={(word) =>
+                                    setMaziiState({ isOpen: true, queryWord: word })
+                                  }
+                                />
+                              );
+                            })}
+
+                            {visibleQIds.map((qid) => {
+                              const q = questionMap.get(qid);
+                              if (!q) return null;
+                              const qIndex = questionDisplayIndexMap.get(qid) ?? qid;
+                              return (
+                                <ExamQuestionCard
+                                  key={q.id}
+                                  question={q}
+                                  index={qIndex}
+                                  selected={result.answers[q.id] || []}
+                                  onChange={() => {}}
+                                  showResult={true}
+                                  onOpenMazii={(word) =>
+                                    setMaziiState({ isOpen: true, queryWord: word })
+                                  }
+                                />
+                              );
+                            })}
+                          </div>
                         </div>
-
-                        {/* Questions in this Mondai */}
-                        <div className="space-y-3 pt-0.5">
-                          {(mondai.questionIds || []).map((qid) => {
-                            const q = questionMap.get(qid);
-                            if (!q) return null;
-                            const qIndex = questionDisplayIndexMap.get(qid) ?? qid;
-                            return (
-                              <ExamQuestionCard
-                                key={q.id}
-                                question={q}
-                                index={qIndex}
-                                selected={result.answers[q.id] || []}
-                                onChange={() => {}}
-                                showResult={true}
-                                onOpenMazii={(word) =>
-                                  setMaziiState({ isOpen: true, queryWord: word })
-                                }
-                              />
-                            );
-                          })}
-
-                          {/* Passages in this Mondai */}
-                          {(mondai.passageIds || []).map((pid) => {
-                            const pg = passageMap.get(pid);
-                            if (!pg) return null;
-                            return (
-                              <ExamPassageCard
-                                key={pg.id}
-                                passage={pg}
-                                questionIndexMap={questionDisplayIndexMap}
-                                answers={result.answers}
-                                onChange={() => {}}
-                                showResult={true}
-                                onOpenMazii={(word) =>
-                                  setMaziiState({ isOpen: true, queryWord: word })
-                                }
-                              />
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </section>
-                ))}
+                      ))}
+                    </section>
+                  );
+                })}
               </div>
 
-              {/* Sidebar Navigator - Sticky */}
-              <div className="hidden lg:block w-80 shrink-0 sticky top-20 bg-white rounded-2xl p-4 border border-gray-200/80 shadow-xs max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar z-30">
-                <div className="text-xs font-extrabold text-gray-700 pb-2.5 mb-2.5 border-b border-gray-100 flex items-center justify-between">
+              {/* Sticky Review Navigator Sidebar */}
+              <div className="hidden lg:block w-80 shrink-0 sticky top-20 bg-white rounded-2xl p-4 border border-[#EAECEF] max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar z-30">
+                <div className="text-xs font-bold text-[#111827] pb-2.5 mb-2.5 border-b border-[#F3F4F6] flex items-center justify-between">
                   <span>Bảng đáp án</span>
-                  <span className="text-emerald-600 font-black">
-                    {result.correctCount}/{result.totalQuestions} Đúng
+                  <span className="text-emerald-700 font-extrabold tabular-nums">
+                    {result.correctCount}/{result.totalQuestions} đúng
                   </span>
                 </div>
 
@@ -503,22 +619,34 @@ export default function ExamResultPage({ params }: Props) {
                   selectedSectionIds={result.selectedSectionIds}
                   currentQuestionId={null}
                   onNavigate={(qid) => {
-                    document.getElementById(`question-${qid}`)?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "center",
-                    });
+                    setSelectedReviewTab("all");
+                    setReviewStatusFilter("all");
+                    setTimeout(() => {
+                      document.getElementById(`question-${qid}`)?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center",
+                      });
+                    }, 60);
                   }}
                   onNavigatePassage={(pid) => {
-                    document.getElementById(`passage-${pid}`)?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "start",
-                    });
+                    setSelectedReviewTab("all");
+                    setReviewStatusFilter("all");
+                    setTimeout(() => {
+                      document.getElementById(`passage-${pid}`)?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start",
+                      });
+                    }, 60);
                   }}
                   onNavigateMondai={(mondaiId) => {
-                    document.getElementById(`mondai-review-${mondaiId}`)?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "start",
-                    });
+                    setSelectedReviewTab("all");
+                    setReviewStatusFilter("all");
+                    setTimeout(() => {
+                      document.getElementById(`mondai-review-${mondaiId}`)?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start",
+                      });
+                    }, 60);
                   }}
                   resultsMap={resultsMap}
                 />
@@ -541,8 +669,15 @@ export default function ExamResultPage({ params }: Props) {
             selectedWord={{
               id: `exam-${Date.now()}`,
               kanji: selectedWordForNotebook.kanji || selectedWordForNotebook.word || "",
-              hiragana: selectedWordForNotebook.hiragana || selectedWordForNotebook.phonetic || selectedWordForNotebook.reading || "",
-              meaning: selectedWordForNotebook.meaning || selectedWordForNotebook.vietnamese || "",
+              hiragana:
+                selectedWordForNotebook.hiragana ||
+                selectedWordForNotebook.phonetic ||
+                selectedWordForNotebook.reading ||
+                "",
+              meaning:
+                selectedWordForNotebook.meaning ||
+                selectedWordForNotebook.vietnamese ||
+                "",
             }}
             onClose={() => setSelectedWordForNotebook(null)}
             onSuccess={() => {
@@ -553,15 +688,13 @@ export default function ExamResultPage({ params }: Props) {
           />
         )}
 
-        {/* Save success toast */}
         {saveSuccessMsg && (
-          <div className="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-xs font-bold animate-in fade-in slide-in-from-bottom-3">
+          <div className="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-xs font-bold">
             <span>✓</span>
             <span>{saveSuccessMsg}</span>
           </div>
         )}
 
-        {/* Exam History Modal */}
         <ExamHistoryModal
           isOpen={showHistoryModal}
           onClose={() => setShowHistoryModal(false)}

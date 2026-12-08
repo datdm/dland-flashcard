@@ -60,16 +60,29 @@ export default function ExamTimer({ initialSeconds, onTimeUp, onTick }: Props) {
 
   let badgeStyle = "bg-[#FFF1F3] border-[#FBD5DC] text-[#C81E45]";
   if (isLowTime) {
-    badgeStyle = "bg-rose-100 border-rose-300 text-rose-700 animate-pulse";
+    badgeStyle = "bg-rose-600 border-rose-600 text-white animate-pulse";
   } else if (isWarningTime) {
-    badgeStyle = "bg-amber-100 border-amber-300 text-amber-800";
+    badgeStyle = "bg-amber-50 border-amber-300 text-amber-800";
   }
 
   return (
     <div
-      className={`px-3.5 py-1.5 rounded-2xl border text-xs font-black flex items-center gap-1.5 shadow-2xs tracking-wider font-mono ${badgeStyle}`}
+      className={`px-3 py-1.5 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 tracking-wider font-mono tabular-nums ${badgeStyle}`}
+      title="Thời gian còn lại"
     >
-      <span>⏱️</span>
+      <svg
+        className="w-3.5 h-3.5 shrink-0"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth={2.2}
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"
+        />
+      </svg>
       <span>{formatTime(seconds)}</span>
     </div>
   );

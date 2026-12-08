@@ -38,9 +38,8 @@ export default function ExamSectionSelectionModal({
 
   const majorSections = getStructuredMajorSections(exam.data);
 
-  // Calculate questions count per section
   const getSectionQCount = (sec: ExamMajorSection) => {
-    const passageMap = new Map<string, any>();
+    const passageMap = new Map<string, { questions?: unknown[] }>();
     (exam.data.passages || []).forEach((p) => passageMap.set(p.id, p));
 
     let count = 0;
@@ -60,34 +59,25 @@ export default function ExamSectionSelectionModal({
   }));
 
   const totalQuestionsAll = sectionCounts.reduce((acc, s) => acc + s.qCount, 0);
-
   const selectedQCount = sectionCounts
     .filter((s) => selectedIds.includes(s.sec.id))
     .reduce((acc, s) => acc + s.qCount, 0);
 
-  // Proportional estimated time limit
   const estimatedTimeMins =
     totalQuestionsAll > 0
-      ? Math.round((selectedQCount / totalQuestionsAll) * Math.round(exam.data.meta.timeLimit / 60))
+      ? Math.round(
+          (selectedQCount / totalQuestionsAll) * Math.round(exam.data.meta.timeLimit / 60)
+        )
       : 0;
 
   const toggleSection = (id: string) => {
-    setSelectedIds((prev) => {
-      if (prev.includes(id)) {
-        return prev.filter((x) => x !== id);
-      } else {
-        return [...prev, id];
-      }
-    });
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
   };
 
-  const selectAll = () => {
-    setSelectedIds(majorSections.map((s) => s.id));
-  };
-
-  const deselectAll = () => {
-    setSelectedIds([]);
-  };
+  const selectAll = () => setSelectedIds(majorSections.map((s) => s.id));
+  const deselectAll = () => setSelectedIds([]);
 
   const handleConfirm = () => {
     if (selectedIds.length === 0) {
@@ -98,43 +88,49 @@ export default function ExamSectionSelectionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Header */}
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-indigo-900 via-indigo-800 to-purple-900 text-white relative">
+    <div
+      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-150"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl shadow-xl border border-[#EAECEF] max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* LearnD Blush Editorial Header */}
+        <div className="p-5 bg-[#FFF5F6] border-b border-[#FBD5DC] relative">
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all cursor-pointer"
+            className="absolute top-4 right-4 text-[#6B7280] hover:text-[#C81E45] bg-white hover:bg-[#FFF1F3] border border-[#FBD5DC] w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
             title="Đóng"
           >
             ✕
           </button>
-          
-          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500/30 text-rose-200 border border-rose-400/30">
+
+          <div className="flex items-center gap-2 mb-1.5 flex-wrap pr-10">
+            <span className="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-[#C81E45] text-white">
               JLPT {exam.data.meta.level}
             </span>
             {exam.data.meta.year && (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-white">
-                📅 {exam.data.meta.year}
+              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-white text-[#4B5563] border border-[#FBD5DC]">
+                {exam.data.meta.year}
               </span>
             )}
           </div>
-          
-          <h2 className="text-base sm:text-lg font-black tracking-tight leading-snug text-white">
+
+          <h2 className="text-base sm:text-lg font-bold tracking-tight leading-snug text-[#111827] pr-8">
             {exam.data.meta.title}
           </h2>
-          <p className="text-xs text-[#FFE4E8] mt-1">
-            Chọn các phần thi bạn muốn thực hiện trong đợt thi này:
+          <p className="text-xs text-[#6B7280] mt-1">
+            Chọn các phần thi bạn muốn luyện trong lượt thi này.
           </p>
         </div>
 
         {/* Section List Body */}
-        <div className="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1">
-          <div className="flex items-center justify-between text-xs px-1">
-            <span className="font-bold text-gray-500 uppercase tracking-wider text-[11px]">
-              Danh sách phần thi ({majorSections.length} phần):
+        <div className="p-5 space-y-3.5 overflow-y-auto flex-1">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-[#6B7280] uppercase tracking-wider text-[11px]">
+              Danh sách phần thi ({majorSections.length} phần)
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -144,53 +140,55 @@ export default function ExamSectionSelectionModal({
               >
                 Chọn tất cả
               </button>
-              <span className="text-gray-300">•</span>
+              <span className="text-[#D1D5DB]">•</span>
               <button
                 type="button"
                 onClick={deselectAll}
-                className="text-xs text-gray-400 hover:text-gray-600 font-medium cursor-pointer"
+                className="text-xs text-[#6B7280] hover:text-[#111827] font-medium cursor-pointer"
               >
                 Bỏ chọn
               </button>
             </div>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {sectionCounts.map(({ sec, qCount }) => {
               const isChecked = selectedIds.includes(sec.id);
               return (
                 <div
                   key={sec.id}
                   onClick={() => toggleSection(sec.id)}
-                  className={`p-3.5 rounded-2xl border transition-all flex items-center justify-between cursor-pointer select-none ${
+                  className={`p-3.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer select-none ${
                     isChecked
-                      ? "bg-[#FFF1F3]/90 border-[#C81E45] ring-2 ring-[#C81E45] shadow-xs"
-                      : "bg-white border-gray-200 hover:border-[#FBD5DC] hover:bg-gray-50/50"
+                      ? "bg-[#FFF5F6] border-[#C81E45] ring-1 ring-[#C81E45]"
+                      : "bg-white border-[#EAECEF] hover:border-[#FBD5DC] hover:bg-[#FAFAFB]"
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <input
                       type="checkbox"
                       checked={isChecked}
-                      onChange={() => {}} // handled by parent onClick
-                      className="w-4 h-4 rounded text-[#C81E45] focus:ring-[#C81E45] accent-[#C81E45] cursor-pointer shrink-0"
+                      onChange={() => {}}
+                      className="w-4 h-4 rounded accent-[#C81E45] cursor-pointer shrink-0"
                     />
-                    <span className="text-xl shrink-0">{sec.icon}</span>
+                    <span className="w-8 h-8 rounded-lg bg-white border border-[#EAECEF] flex items-center justify-center text-base shrink-0">
+                      {sec.icon}
+                    </span>
                     <div className="min-w-0">
-                      <div className="font-extrabold text-xs text-gray-900 truncate">
+                      <div className="font-bold text-sm text-[#111827] truncate">
                         {sec.name}
                       </div>
-                      <div className="text-[10px] text-gray-500 font-medium mt-0.5">
+                      <div className="text-[11px] text-[#6B7280] font-medium">
                         {sec.japaneseName}
                       </div>
                     </div>
                   </div>
 
-                  <div className="text-right shrink-0 ml-2">
-                    <div className="text-xs font-bold text-[#C81E45]">
+                  <div className="text-right shrink-0 ml-3">
+                    <div className="text-xs font-extrabold text-[#C81E45] tabular-nums">
                       {qCount} câu
                     </div>
-                    <div className="text-[10px] text-gray-400 font-medium">
+                    <div className="text-[11px] text-[#6B7280]">
                       {sec.mondais.length} Mondai
                     </div>
                   </div>
@@ -199,33 +197,34 @@ export default function ExamSectionSelectionModal({
             })}
           </div>
 
-          {/* Metrics summary banner */}
-          <div className="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-3.5 flex items-center justify-between text-xs mt-2 border border-slate-800">
+          {/* Summary Strip */}
+          <div className="bg-[#FAFAFB] border border-[#EAECEF] rounded-xl p-3.5 flex items-center justify-between gap-3 text-xs">
             <div>
-              <div className="text-[10px] font-bold text-slate-400 uppercase">
+              <div className="text-[11px] font-semibold text-[#6B7280]">
                 Phần thi đã chọn
               </div>
-              <div className="font-black text-sm text-[#FFE4E8] mt-0.5">
-                {selectedIds.length}/{majorSections.length} phần ({selectedQCount} câu hỏi)
+              <div className="font-extrabold text-sm text-[#111827] mt-0.5 tabular-nums">
+                {selectedIds.length}/{majorSections.length} phần ·{" "}
+                <span className="text-[#C81E45]">{selectedQCount} câu hỏi</span>
               </div>
             </div>
             <div className="text-right">
-              <div className="text-[10px] font-bold text-slate-400 uppercase">
+              <div className="text-[11px] font-semibold text-[#6B7280]">
                 Thời gian dự kiến
               </div>
-              <div className="font-black text-sm text-amber-300 mt-0.5">
-                ⏱️ ~{estimatedTimeMins} phút
+              <div className="font-extrabold text-sm text-[#111827] mt-0.5 tabular-nums">
+                ~{estimatedTimeMins} phút
               </div>
             </div>
           </div>
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center gap-2 justify-end">
+        <div className="px-5 py-3.5 bg-[#FAFAFB] border-t border-[#EAECEF] flex items-center gap-2.5 justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-2xl bg-white border border-gray-200 text-gray-700 font-bold text-xs hover:bg-gray-100 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white border border-[#EAECEF] text-[#4B5563] font-semibold text-xs hover:bg-gray-50 transition-colors cursor-pointer"
           >
             Hủy
           </button>
@@ -234,14 +233,13 @@ export default function ExamSectionSelectionModal({
             type="button"
             onClick={handleConfirm}
             disabled={selectedIds.length === 0}
-            className={`px-5 py-2.5 rounded-2xl font-extrabold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer active:scale-98 ${
+            className={`px-5 py-2 rounded-xl font-bold text-xs transition-colors cursor-pointer ${
               selectedIds.length > 0
-                ? "bg-[#C81E45] hover:bg-[#A61738] text-white shadow-[#FBD5DC]/50"
+                ? "bg-[#C81E45] hover:bg-[#A61738] text-white"
                 : "bg-gray-200 text-gray-400 cursor-not-allowed"
             }`}
           >
-            <span>{hasDraft ? "▶️" : "🚀"}</span>
-            <span>{hasDraft ? "Tiếp Tục Làm Bài" : "Vào Làm Bài Thi →"}</span>
+            {hasDraft ? "Tiếp tục làm bài →" : "Bắt đầu làm bài →"}
           </button>
         </div>
       </div>
