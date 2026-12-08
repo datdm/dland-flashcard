@@ -1,66 +1,66 @@
 "use client";
 
 import Link from "next/link";
+import { BrandLogoIcon } from "./NavIcons";
 
 export default function Footer() {
   return (
-    <footer className="bg-white text-gray-600 border-t border-gray-200/80 pt-12 pb-16 md:pb-12 text-xs leading-relaxed transition-all mt-auto w-full">
-      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-          
+    <footer className="bg-white text-[#6B7280] border-t border-[#EAECEF] pt-10 pb-16 md:pb-10 text-xs leading-relaxed transition-all mt-auto w-full">
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Column 1: Brand & Bio */}
           <div className="space-y-3 md:col-span-1">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-extrabold text-base shadow-sm">
-                D
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-[#C81E45] flex items-center justify-center text-white">
+                <BrandLogoIcon className="w-4 h-4" />
               </div>
-              <span className="font-extrabold text-base text-gray-900 tracking-wide">
+              <span className="font-bold text-sm text-[#111827] tracking-tight">
                 Dland Language
               </span>
             </div>
-            <p className="text-gray-500 text-xs leading-relaxed">
+            <p className="text-[#6B7280] text-xs leading-relaxed">
               Nền tảng học tập ngoại ngữ đa năng kết hợp thuật toán lặp lại ngắt quãng (SRS Flashcard), kho ngữ pháp, luyện thi JLPT và trợ lý AI thông minh.
             </p>
-            <div className="flex items-center gap-2 pt-1 text-gray-500 text-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <div className="flex items-center gap-2 pt-1 text-[#6B7280] text-xs">
+              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
               <span>Hệ thống hoạt động ổn định</span>
             </div>
           </div>
 
           {/* Column 2: Learning Hub */}
           <div>
-            <h3 className="text-gray-900 font-bold text-xs uppercase tracking-wider mb-4 border-l-2 border-indigo-600 pl-2">
+            <h3 className="text-[#111827] font-bold text-[11px] uppercase tracking-wider mb-3.5 border-l-2 border-[#C81E45] pl-2.5">
               Học Tập & Luyện Thi
             </h3>
-            <ul className="space-y-2 text-gray-600">
+            <ul className="space-y-2 text-[#4B5563]">
               <li>
-                <Link href="/curriculums" className="hover:text-indigo-600 transition-colors">
-                  📚 Giáo trình & Bài học
+                <Link href="/curriculum" className="hover:text-[#C81E45] transition-colors">
+                  Giáo trình & Bài học
                 </Link>
               </li>
               <li>
-                <Link href="/flashcard/all" className="hover:text-indigo-600 transition-colors">
-                  🗂️ Flashcard SRS Thuật toán
+                <Link href="/flashcard/all" className="hover:text-[#C81E45] transition-colors">
+                  Ôn tập Flashcard SRS
                 </Link>
               </li>
               <li>
-                <Link href="/exam" className="hover:text-indigo-600 transition-colors">
-                  📝 Luyện thi JLPT N5 - N1
+                <Link href="/exam" className="hover:text-[#C81E45] transition-colors">
+                  Luyện thi JLPT N5 – N1
                 </Link>
               </li>
               <li>
-                <Link href="/grammar" className="hover:text-indigo-600 transition-colors">
-                  📖 Kho Ngữ pháp tiếng Nhật
+                <Link href="/conjugation" className="hover:text-[#C81E45] transition-colors">
+                  Luyện chia 13 thể động từ
                 </Link>
               </li>
               <li>
-                <Link href="/kanji" className="hover:text-indigo-600 transition-colors">
-                  ⛩️ Từ điển Kanji & Hán tự
+                <Link href="/grammar" className="hover:text-[#C81E45] transition-colors">
+                  Kho Ngữ pháp tiếng Nhật
                 </Link>
               </li>
               <li>
-                <Link href="/shadowing" className="hover:text-indigo-600 transition-colors">
-                  🎧 Luyện nghe Shadowing
+                <Link href="/search" className="hover:text-[#C81E45] transition-colors">
+                  Tra cứu từ điển song ngữ
                 </Link>
               </li>
             </ul>
@@ -68,28 +68,28 @@ export default function Footer() {
 
           {/* Column 3: Policy & Legal */}
           <div>
-            <h3 className="text-gray-900 font-bold text-xs uppercase tracking-wider mb-4 border-l-2 border-indigo-600 pl-2">
+            <h3 className="text-[#111827] font-bold text-[11px] uppercase tracking-wider mb-3.5 border-l-2 border-[#C81E45] pl-2.5">
               Chính Sách & Pháp Lý
             </h3>
-            <ul className="space-y-2 text-gray-600">
+            <ul className="space-y-2 text-[#4B5563]">
               <li>
-                <Link href="/privacy" className="hover:text-indigo-600 transition-colors font-semibold text-indigo-700">
-                  🔒 Chính sách Quyền riêng tư (Privacy)
+                <Link href="/privacy" className="hover:text-[#C81E45] transition-colors font-medium">
+                  Chính sách Quyền riêng tư
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-indigo-600 transition-colors font-medium">
-                  📜 Điều khoản sử dụng (Terms)
+                <Link href="/terms" className="hover:text-[#C81E45] transition-colors">
+                  Điều khoản sử dụng
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-indigo-600 transition-colors">
-                  💡 Giới thiệu dự án Dland
+                <Link href="/about" className="hover:text-[#C81E45] transition-colors">
+                  Giới thiệu dự án Dland
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-indigo-600 transition-colors">
-                  📬 Liên hệ & Hỗ trợ kỹ thuật
+                <Link href="/contact" className="hover:text-[#C81E45] transition-colors">
+                  Liên hệ & Hỗ trợ kỹ thuật
                 </Link>
               </li>
             </ul>
@@ -97,45 +97,49 @@ export default function Footer() {
 
           {/* Column 4: Knowledge Hub & Community */}
           <div>
-            <h3 className="text-gray-900 font-bold text-xs uppercase tracking-wider mb-4 border-l-2 border-indigo-600 pl-2">
+            <h3 className="text-[#111827] font-bold text-[11px] uppercase tracking-wider mb-3.5 border-l-2 border-[#C81E45] pl-2.5">
               Cẩm Nang & Cộng Đồng
             </h3>
-            <ul className="space-y-2 text-gray-600 mb-4">
+            <ul className="space-y-2 text-[#4B5563] mb-3.5">
               <li>
-                <Link href="/blog" className="hover:text-emerald-700 transition-colors font-semibold text-emerald-700">
-                  ✍️ Blog Cẩm nang học ngoại ngữ
+                <Link href="/blog" className="hover:text-[#C81E45] transition-colors font-medium">
+                  Blog Cẩm nang học ngoại ngữ
                 </Link>
               </li>
               <li>
-                <Link href="/chat" target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 transition-colors">
-                  🤖 Trợ lý AI Chat thông minh
+                <Link href="/chat" target="_blank" rel="noopener noreferrer" className="hover:text-[#C81E45] transition-colors">
+                  Trợ lý AI Chat thông minh
                 </Link>
               </li>
               <li>
-                <Link href="/notebooks" className="hover:text-indigo-600 transition-colors">
-                  📓 Quản lý Sổ tay cá nhân
+                <Link href="/notebooks" className="hover:text-[#C81E45] transition-colors">
+                  Quản lý Sổ tay cá nhân
                 </Link>
               </li>
             </ul>
-            <div className="pt-2 border-t border-gray-200/80 text-[11px] text-gray-500 space-y-1">
-              <p>Email: <a href="mailto:dangminhdat.qnam@gmail.com" className="text-indigo-600 font-semibold hover:underline">dangminhdat.qnam@gmail.com</a></p>
+            <div className="pt-2.5 border-t border-[#EAECEF] text-[11px] text-[#6B7280] space-y-1">
+              <p>
+                Email:{" "}
+                <a href="mailto:dangminhdat.qnam@gmail.com" className="text-[#C81E45] font-semibold hover:underline">
+                  dangminhdat.qnam@gmail.com
+                </a>
+              </p>
               <p>Hỗ trợ 24/7 trực tuyến</p>
             </div>
           </div>
-
         </div>
 
         {/* Divider & Copyright */}
-        <div className="pt-8 border-t border-gray-200/80 flex flex-col md:flex-row items-center justify-between gap-4 text-gray-500 text-[11px]">
+        <div className="pt-6 border-t border-[#EAECEF] flex flex-col md:flex-row items-center justify-between gap-4 text-[#9CA3AF] text-[11px]">
           <div>
-            © {new Date().getFullYear()} <strong className="text-gray-900 font-bold">Dland Language</strong>. Tất cả các quyền được bảo lưu.
+            © {new Date().getFullYear()} <strong className="text-[#111827] font-semibold">Dland Language</strong>. Tất cả các quyền được bảo lưu.
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-indigo-600 transition-colors">Chính sách bảo mật</Link>
+            <Link href="/privacy" className="hover:text-[#C81E45] transition-colors">Chính sách bảo mật</Link>
             <span>•</span>
-            <Link href="/terms" className="hover:text-indigo-600 transition-colors">Điều khoản dịch vụ</Link>
+            <Link href="/terms" className="hover:text-[#C81E45] transition-colors">Điều khoản dịch vụ</Link>
             <span>•</span>
-            <Link href="/contact" className="hover:text-indigo-600 transition-colors">Liên hệ</Link>
+            <Link href="/contact" className="hover:text-[#C81E45] transition-colors">Liên hệ</Link>
           </div>
         </div>
       </div>

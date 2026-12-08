@@ -80,28 +80,27 @@ export default function LanguageSelectModal({
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-600 flex items-center justify-center text-white text-xl shadow-md shadow-indigo-200 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#C81E45] flex items-center justify-center text-white text-sm font-bold shrink-0">
               🌐
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-black text-gray-900 tracking-tight">Chọn Ngôn Ngữ Học Tập</h2>
-              <p className="text-[11px] text-gray-500 mt-0.5">Thay đổi ngôn ngữ mục tiêu của bạn</p>
+              <h2 className="text-base sm:text-lg font-bold text-[#111827] tracking-tight">Chọn Ngôn Ngữ Học Tập</h2>
+              <p className="text-[11px] text-[#6B7280] mt-0.5">Thay đổi ngôn ngữ mục tiêu của bạn</p>
             </div>
           </div>
           <button
             onClick={handleClose}
             disabled={isSaving}
             aria-label="Đóng bảng chọn ngôn ngữ"
-            className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-xs transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-full bg-[#F3F4F6] hover:bg-gray-200 text-[#6B7280] flex items-center justify-center font-bold text-xs transition-colors cursor-pointer"
           >
             ✕
           </button>
         </div>
 
         {/* Description Banner */}
-        <div className="px-3 py-2 bg-indigo-50/70 border border-indigo-100/80 rounded-xl text-[11px] text-indigo-900 leading-relaxed font-medium flex items-center gap-2">
-          <span className="text-sm shrink-0">💡</span>
-          <span>Hệ thống tự động đồng bộ giáo trình, từ vựng và trợ lý AI theo ngôn ngữ bạn chọn.</span>
+        <div className="px-3.5 py-2.5 bg-[#FFF1F3] border border-[#FBD5DC] rounded-xl text-[11px] text-[#9F1239] leading-relaxed font-medium">
+          Hệ thống tự động đồng bộ giáo trình, sổ tay, từ vựng và trợ lý AI theo ngôn ngữ bạn chọn.
         </div>
 
         {/* Language Options Grid - Fits completely on screen without scrolling */}
@@ -117,21 +116,21 @@ export default function LanguageSelectModal({
                 onClick={() => handleSelectLanguage(lang)}
                 className={`w-full text-left p-2.5 sm:p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
                   isComingSoon
-                    ? "bg-gray-50/60 border-gray-150 opacity-60 cursor-not-allowed"
+                    ? "bg-gray-50/60 border-[#EAECEF] opacity-60 cursor-not-allowed"
                     : isActive
-                    ? "bg-indigo-50/80 border-indigo-300 ring-2 ring-indigo-500/20 shadow-xs cursor-pointer"
-                    : "bg-white border-gray-200 hover:border-indigo-200 hover:bg-indigo-50/30 cursor-pointer"
+                    ? "bg-[#FFF1F3] border-[#FBD5DC] ring-1 ring-[#C81E45]/20 cursor-pointer"
+                    : "bg-white border-[#EAECEF] hover:border-[#FBD5DC] hover:bg-[#FFF1F3]/40 cursor-pointer"
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 text-base sm:text-lg font-black border ${
+                  <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 text-xs font-extrabold border ${
                     isActive 
-                      ? "bg-indigo-600 text-white border-indigo-500 shadow-xs" 
+                      ? "bg-[#C81E45] text-white border-[#C81E45]" 
                       : isComingSoon
                       ? "bg-gray-100 text-gray-400 border-gray-200"
-                      : "bg-gray-50 text-gray-700 border-gray-200"
+                      : "bg-[#F8F9FA] text-[#374151] border-[#EAECEF]"
                   }`}>
-                    {lang.flag}
+                    {lang.code === "ja" ? "JP" : lang.code.toUpperCase()}
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -149,15 +148,15 @@ export default function LanguageSelectModal({
 
                 <div className="shrink-0">
                   {isComingSoon ? (
-                    <span className="px-2.5 py-1 bg-gray-200 text-gray-600 text-[10px] font-extrabold rounded-xl uppercase">
+                    <span className="px-2.5 py-1 bg-gray-200 text-gray-600 text-[10px] font-bold rounded-lg uppercase">
                       Sắp có
                     </span>
                   ) : isActive ? (
-                    <span className="px-3 py-1 bg-indigo-600 text-white text-xs font-black rounded-xl shadow-xs flex items-center gap-1">
+                    <span className="px-3 py-1 bg-[#C81E45] text-white text-xs font-bold rounded-xl flex items-center gap-1">
                       ✓ Đang học
                     </span>
                   ) : (
-                    <span className="px-3 py-1 bg-gray-100 hover:bg-indigo-600 hover:text-white text-gray-700 text-xs font-extrabold rounded-xl transition-all">
+                    <span className="px-3 py-1 bg-[#F3F4F6] hover:bg-[#C81E45] hover:text-white text-[#374151] text-xs font-bold rounded-xl transition-all">
                       Chọn →
                     </span>
                   )}

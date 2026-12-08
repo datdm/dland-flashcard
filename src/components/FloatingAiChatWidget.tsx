@@ -379,26 +379,17 @@ export default function FloatingAiChatWidget() {
 
   return (
     <>
-      {/* Floating Launcher Button (Bottom Right) */}
+      {/* Floating Launcher Button (Bottom Right - Sleek Dark Pill matching mockup) */}
       {!isOpen && (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
           style={{ bottom: isMobile ? "calc(4rem + env(safe-area-inset-bottom, 0px))" : undefined }}
-          className="fixed right-3 sm:bottom-6 sm:right-6 z-[100] group flex items-center gap-2.5 p-3 sm:px-4 sm:py-3.5 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white rounded-full shadow-2xl hover:shadow-indigo-500/50 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer border border-white/30 backdrop-blur-md"
-          title="Hỏi đáp Gia sư AI (Mở khung chat)"
+          className="fixed right-4 sm:bottom-6 sm:right-6 z-[100] flex items-center gap-2 px-4 py-2.5 bg-[#111827] hover:bg-[#1F2937] text-white rounded-full shadow-lg hover:shadow-xl active:scale-95 transition-all duration-200 cursor-pointer border border-white/10 text-xs sm:text-sm font-semibold"
+          title="Hỏi đáp Gia sư AI Gemini (Mở khung chat)"
         >
-          <div className="relative">
-            <span className="text-2xl sm:text-2xl animate-bounce duration-1000">🤖</span>
-            <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 border-2 border-white rounded-full animate-ping"></span>
-            <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 border-2 border-white rounded-full"></span>
-          </div>
-          <div className="hidden sm:flex flex-col text-left">
-            <span className="text-xs font-black tracking-tight leading-none">Hỏi Gia sư AI</span>
-            <span className="text-[10px] text-indigo-100 font-medium leading-tight mt-0.5">
-              Hỗ trợ 24/7 • {activeLanguage.flag}
-            </span>
-          </div>
+          <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+          <span>Hỏi Gemini</span>
         </button>
       )}
 
@@ -417,23 +408,23 @@ export default function FloatingAiChatWidget() {
           onPaste={handlePaste}
         >
           {/* Header Bar */}
-          <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between shadow-md shrink-0">
+          <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-[#111827] text-white flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="relative shrink-0">
-                <div className="w-9 h-9 rounded-2xl bg-indigo-600/60 border border-indigo-400/40 flex items-center justify-center text-lg shadow-sm">
-                  🤖
+                <div className="w-8 h-8 rounded-xl bg-[#C81E45] flex items-center justify-center text-white text-xs font-bold">
+                  AI
                 </div>
-                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-slate-900 rounded-full"></span>
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-[#111827] rounded-full"></span>
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-xs sm:text-sm font-black truncate">Gia Sư AI Đàm Thoại</h3>
-                  <span className="px-1.5 py-0.2 rounded-md text-[9px] font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
-                    {activeLanguage.flag} {activeLanguage.code.toUpperCase()}
+                  <h3 className="text-xs sm:text-sm font-bold truncate">Gia Sư Gemini AI</h3>
+                  <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-white/10 text-gray-200 border border-white/15">
+                    {activeLanguage.code.toUpperCase()}
                   </span>
                 </div>
-                <p className="text-[10px] text-gray-300 truncate">
-                  Sẵn sàng giải đáp từ vựng, ngữ pháp & đọc ảnh bài tập
+                <p className="text-[10px] text-gray-400 truncate">
+                  Giải đáp từ vựng, ngữ pháp & đọc ảnh bài tập
                 </p>
               </div>
             </div>
@@ -507,16 +498,16 @@ export default function FloatingAiChatWidget() {
                 }`}
               >
                 {msg.role === "model" && (
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs mt-1">
-                    🤖
+                  <div className="w-7 h-7 rounded-full bg-[#111827] text-white flex items-center justify-center font-bold text-[10px] shrink-0 mt-1">
+                    AI
                   </div>
                 )}
 
                 <div
-                  className={`max-w-[85%] sm:max-w-[78%] rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed shadow-3xs ${
+                  className={`max-w-[85%] sm:max-w-[78%] rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed ${
                     msg.role === "user"
-                      ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-tr-xs"
-                      : "bg-white text-gray-900 border border-gray-200/80 rounded-tl-xs"
+                      ? "bg-[#C81E45] text-white rounded-tr-xs"
+                      : "bg-white text-gray-900 border border-[#EAECEF] rounded-tl-xs"
                   }`}
                 >
                   {/* Uploaded Images */}
@@ -683,10 +674,10 @@ export default function FloatingAiChatWidget() {
                 type="button"
                 disabled={(!input.trim() && selectedImages.length === 0) || isLoading}
                 onClick={() => handleSend()}
-                className="p-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:opacity-95 disabled:opacity-40 transition-all cursor-pointer shrink-0 shadow-xs active:scale-95"
+                className="px-3 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white disabled:opacity-40 transition-all cursor-pointer shrink-0 text-xs font-bold active:scale-95"
                 title="Gửi câu hỏi (Enter)"
               >
-                🚀
+                Gửi
               </button>
             </div>
             <div className="flex items-center justify-between text-[10px] text-gray-400 mt-1.5 px-1">

@@ -196,45 +196,25 @@ function CurriculumContent() {
       {/* Breadcrumb Bar */}
       <BreadcrumbNav items={[{ label: "Giáo trình học", icon: "📚" }]} />
 
-      {/* Header Banner (Compact Minimalist - Light Theme matching background) */}
-      <div className={`rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-2xs border transition-all duration-300 bg-gradient-to-r ${
-        activeLanguage.code === "en"
-          ? "from-white via-blue-50/40 to-indigo-50/30 border-blue-100/80"
-          : activeLanguage.code === "de"
-          ? "from-white via-amber-50/40 to-orange-50/30 border-amber-100/80"
-          : activeLanguage.code === "ko"
-          ? "from-white via-rose-50/40 to-pink-50/30 border-rose-100/80"
-          : activeLanguage.code === "zh"
-          ? "from-white via-red-50/40 to-amber-50/30 border-red-100/80"
-          : "from-white via-teal-50/40 to-indigo-50/30 border-teal-100/80"
-      }`}>
+      {/* Header Banner (Clean Editorial Style) */}
+      <div className="rounded-2xl bg-white px-4 py-3.5 sm:px-5 sm:py-4 border border-[#EAECEF]">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold tracking-wider uppercase shrink-0 border ${
-              activeLanguage.code === "en"
-                ? "bg-blue-50 text-blue-700 border-blue-200/80"
-                : activeLanguage.code === "de"
-                ? "bg-amber-50 text-amber-800 border-amber-200/80"
-                : activeLanguage.code === "ko"
-                ? "bg-rose-50 text-rose-700 border-rose-200/80"
-                : activeLanguage.code === "zh"
-                ? "bg-red-50 text-red-700 border-red-200/80"
-                : "bg-teal-50 text-teal-700 border-teal-200/80"
-            }`}>
+            <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold tracking-wider uppercase shrink-0 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
               {activeLanguage.name} ({activeLanguage.code.toUpperCase()})
             </span>
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-base font-extrabold text-gray-900 tracking-tight truncate">{headerTitle}</h1>
-              <p className="text-[11px] text-gray-500 truncate hidden sm:block">
+              <h1 className="text-sm sm:text-base font-bold text-[#111827] tracking-tight truncate">{headerTitle}</h1>
+              <p className="text-[11px] text-[#6B7280] truncate hidden sm:block">
                 {headerSubtitle}
               </p>
             </div>
           </div>
           <Link
             href="/"
-            className="px-3 py-1.5 rounded-lg sm:rounded-xl bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs border border-gray-200 shadow-3xs transition-all flex items-center gap-1 active:scale-98 shrink-0"
+            className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-gray-50 text-[#374151] font-semibold text-xs border border-[#E5E7EB] transition-all flex items-center gap-1 shrink-0"
           >
-            <span>←</span> Trang Chủ
+            <span>← Trang chủ</span>
           </Link>
         </div>
       </div>

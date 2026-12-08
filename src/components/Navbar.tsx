@@ -1,125 +1,196 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import SyncDialog from "./SyncDialog";
 import LanguageSelectModal from "./LanguageSelectModal";
-import * as syncService from "@/lib/syncService";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import { useAuth } from "@/context/AuthContext";
 import { useNavMenuSettings } from "@/hooks/useNavMenuSettings";
+import {
+  BrandLogoIcon,
+  NavHrefIcon,
+  ChevronsUpDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  UserIcon,
+  RefreshIcon,
+  HomeIcon,
+  BookOpenIcon,
+  LayersIcon,
+  BookmarkIcon,
+} from "./NavIcons";
+
+export type NavGroupKey = "study" | "practice" | "personal";
 
 export interface NavItem {
   href: string;
   label: string;
   icon: string;
+  group?: NavGroupKey;
   isComingSoon?: boolean;
   isDevOnly?: boolean;
   openInNewTab?: boolean;
+}
+
+const NAV_GROUP_LABELS: Record<NavGroupKey, string> = {
+  study: "HỌC TẬP",
+  practice: "LUYỆN TẬP",
+  personal: "CÁ NHÂN",
+};
+
+const NAV_GROUP_ORDER: NavGroupKey[] = ["study", "practice", "personal"];
+
+function inferNavGroup(item: NavItem): NavGroupKey {
+  if (item.group) return item.group;
+  const href = item.href;
+  if (
+    href === "/" ||
+    href === "/search" ||
+    href.startsWith("/curriculum") ||
+    href.startsWith("/exam") ||
+    href === "/grammar" ||
+    href === "/kanji" ||
+    href === "/vocabulary"
+  ) {
+    return "study";
+  }
+  if (
+    href.startsWith("/practice") ||
+    href === "/conjugation" ||
+    href === "/translate" ||
+    href.startsWith("/flashcard") ||
+    href === "/shadowing" ||
+    href === "/kaiwa" ||
+    href === "/ipa"
+  ) {
+    return "practice";
+  }
+  return "personal";
+}
+
+function getLangBadgeCode(code: string): string {
+  if (code === "ja") return "JP";
+  return code.toUpperCase();
+}
+
+function getLangRoadmapSubtitle(code: string): string {
+  switch (code) {
+    case "en":
+      return "Lộ trình IELTS 7.0";
+    case "de":
+      return "Lộ trình Goethe";
+    case "ko":
+      return "Lộ trình TOPIK";
+    case "zh":
+      return "Lộ trình HSK";
+    case "ja":
+    default:
+      return "Lộ trình JLPT";
+  }
 }
 
 export function getNavItemsForLanguage(langCode: string): NavItem[] {
   switch (langCode) {
     case "en":
       return [
-        { href: "/", label: "Trang chủ", icon: "🏠" },
-        { href: "/search", label: "Tra cứu từ điển", icon: "🔍" },
-        { href: "/curriculum", label: "Lộ trình IELTS 7.0", icon: "📚" },
-        { href: "/practice", label: "Luyện chuyên sâu", icon: "🏆" },
-        { href: "/translate", label: "Dịch văn bản", icon: "🌐" },
-        { href: "/notebooks", label: "Sổ tay Tiếng Anh", icon: "📓" },
-        { href: "/flashcard/all", label: "Ôn tập Flashcard", icon: "🎴" },
-        { href: "/history", label: "Lịch sử học tập", icon: "📊" },
-        { href: "/shadowing", label: "Shadowing Video", icon: "🎬", isDevOnly: true },
-        { href: "/ipa", label: "Luyện phát âm IPA", icon: "🎙️", isDevOnly: true },
-        { href: "/grammar", label: "Ngữ pháp Tiếng Anh", icon: "📖", isDevOnly: true },
-        { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Anh", icon: "📝", isDevOnly: true },
-        { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", isDevOnly: true },
-        { href: "/practice/ai-voice-room", label: "Phòng Luyện Voice AI", icon: "🎙️", isComingSoon: true, isDevOnly: true },
-        { href: "/practice/mock-interview", label: "Phỏng Vấn Xin Việc AI", icon: "💼", isComingSoon: true, isDevOnly: true },
-        { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️" },
+        { href: "/", label: "Trang chủ", icon: "🏠", group: "study" },
+        { href: "/search", label: "Tra cứu từ điển", icon: "🔍", group: "study" },
+        { href: "/curriculum", label: "Lộ trình IELTS 7.0", icon: "📚", group: "study" },
+        { href: "/practice", label: "Luyện chuyên sâu", icon: "🏆", group: "practice" },
+        { href: "/translate", label: "Dịch văn bản", icon: "🌐", group: "practice" },
+        { href: "/flashcard/all", label: "Ôn tập Flashcard", icon: "🎴", group: "practice" },
+        { href: "/notebooks", label: "Sổ tay Tiếng Anh", icon: "📓", group: "personal" },
+        { href: "/history", label: "Lịch sử học tập", icon: "📊", group: "personal" },
+        { href: "/shadowing", label: "Shadowing Video", icon: "🎬", group: "practice", isDevOnly: true },
+        { href: "/ipa", label: "Luyện phát âm IPA", icon: "🎙️", group: "practice", isDevOnly: true },
+        { href: "/grammar", label: "Ngữ pháp Tiếng Anh", icon: "📖", group: "study", isDevOnly: true },
+        { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Anh", icon: "📝", group: "study", isDevOnly: true },
+        { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
+        { href: "/practice/ai-voice-room", label: "Phòng Luyện Voice AI", icon: "🎙️", group: "practice", isComingSoon: true, isDevOnly: true },
+        { href: "/practice/mock-interview", label: "Phỏng Vấn Xin Việc AI", icon: "💼", group: "practice", isComingSoon: true, isDevOnly: true },
+        { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
 
     case "de":
       return [
-        { href: "/", label: "Trang chủ", icon: "🏠" },
-        { href: "/search", label: "Tra cứu từ điển", icon: "🔍" },
-        { href: "/curriculum", label: "Giáo trình Tiếng Đức", icon: "📚" },
-        { href: "/practice", label: "Luyện chuyên sâu", icon: "🏆" },
-        { href: "/translate", label: "Dịch văn bản", icon: "🌐" },
-        { href: "/notebooks", label: "Sổ tay Tiếng Đức", icon: "📓" },
-        { href: "/flashcard/all", label: "Ôn tập Flashcard", icon: "🎴" },
-        { href: "/history", label: "Lịch sử học tập", icon: "📊" },
-        { href: "/shadowing", label: "Shadowing Video", icon: "🎬", isDevOnly: true },
-        { href: "/grammar", label: "Ngữ pháp Tiếng Đức", icon: "📖", isDevOnly: true },
-        { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Đức", icon: "📝", isDevOnly: true },
-        { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", isDevOnly: true },
-        { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️" },
+        { href: "/", label: "Trang chủ", icon: "🏠", group: "study" },
+        { href: "/search", label: "Tra cứu từ điển", icon: "🔍", group: "study" },
+        { href: "/curriculum", label: "Giáo trình Tiếng Đức", icon: "📚", group: "study" },
+        { href: "/practice", label: "Luyện chuyên sâu", icon: "🏆", group: "practice" },
+        { href: "/translate", label: "Dịch văn bản", icon: "🌐", group: "practice" },
+        { href: "/flashcard/all", label: "Ôn tập Flashcard", icon: "🎴", group: "practice" },
+        { href: "/notebooks", label: "Sổ tay Tiếng Đức", icon: "📓", group: "personal" },
+        { href: "/history", label: "Lịch sử học tập", icon: "📊", group: "personal" },
+        { href: "/shadowing", label: "Shadowing Video", icon: "🎬", group: "practice", isDevOnly: true },
+        { href: "/grammar", label: "Ngữ pháp Tiếng Đức", icon: "📖", group: "study", isDevOnly: true },
+        { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Đức", icon: "📝", group: "study", isDevOnly: true },
+        { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
+        { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
 
     case "ko":
       return [
-        { href: "/", label: "Trang chủ", icon: "🏠" },
-        { href: "/search", label: "Tra cứu từ điển", icon: "🔍" },
-        { href: "/curriculum", label: "Giáo trình TOPIK", icon: "📚" },
-        { href: "/translate", label: "Dịch văn bản", icon: "🌐" },
-        { href: "/notebooks", label: "Sổ tay Tiếng Hàn", icon: "📓" },
-        { href: "/flashcard/all", label: "Ôn tập Flashcard", icon: "🎴" },
-        { href: "/history", label: "Lịch sử học tập", icon: "📊" },
-        { href: "/shadowing", label: "Shadowing Video", icon: "🎬", isDevOnly: true },
-        { href: "/grammar", label: "Ngữ pháp Tiếng Hàn", icon: "📖", isDevOnly: true },
-        { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Hàn", icon: "📝", isDevOnly: true },
-        { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", isDevOnly: true },
-        { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️" },
+        { href: "/", label: "Trang chủ", icon: "🏠", group: "study" },
+        { href: "/search", label: "Tra cứu từ điển", icon: "🔍", group: "study" },
+        { href: "/curriculum", label: "Giáo trình TOPIK", icon: "📚", group: "study" },
+        { href: "/translate", label: "Dịch văn bản", icon: "🌐", group: "practice" },
+        { href: "/flashcard/all", label: "Ôn tập Flashcard", icon: "🎴", group: "practice" },
+        { href: "/notebooks", label: "Sổ tay Tiếng Hàn", icon: "📓", group: "personal" },
+        { href: "/history", label: "Lịch sử học tập", icon: "📊", group: "personal" },
+        { href: "/shadowing", label: "Shadowing Video", icon: "🎬", group: "practice", isDevOnly: true },
+        { href: "/grammar", label: "Ngữ pháp Tiếng Hàn", icon: "📖", group: "study", isDevOnly: true },
+        { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Hàn", icon: "📝", group: "study", isDevOnly: true },
+        { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
+        { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
 
     case "zh":
       return [
-        { href: "/", label: "Trang chủ", icon: "🏠" },
-        { href: "/search", label: "Tra cứu từ điển", icon: "🔍" },
-        { href: "/curriculum", label: "Giáo trình HSK", icon: "📚" },
-        { href: "/translate", label: "Dịch văn bản", icon: "🌐" },
-        { href: "/notebooks", label: "Sổ tay Tiếng Trung", icon: "📓" },
-        { href: "/flashcard/all", label: "Ôn tập Flashcard", icon: "🎴" },
-        { href: "/history", label: "Lịch sử học tập", icon: "📊" },
-        { href: "/shadowing", label: "Shadowing Video", icon: "🎬", isDevOnly: true },
-        { href: "/grammar", label: "Ngữ pháp Tiếng Trung", icon: "📖", isDevOnly: true },
-        { href: "/kanji", label: "Hán tự Hanzi", icon: "🉐", isDevOnly: true },
-        { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Trung", icon: "📝", isDevOnly: true },
-        { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", isDevOnly: true },
-        { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️" },
+        { href: "/", label: "Trang chủ", icon: "🏠", group: "study" },
+        { href: "/search", label: "Tra cứu từ điển", icon: "🔍", group: "study" },
+        { href: "/curriculum", label: "Giáo trình HSK", icon: "📚", group: "study" },
+        { href: "/translate", label: "Dịch văn bản", icon: "🌐", group: "practice" },
+        { href: "/flashcard/all", label: "Ôn tập Flashcard", icon: "🎴", group: "practice" },
+        { href: "/notebooks", label: "Sổ tay Tiếng Trung", icon: "📓", group: "personal" },
+        { href: "/history", label: "Lịch sử học tập", icon: "📊", group: "personal" },
+        { href: "/shadowing", label: "Shadowing Video", icon: "🎬", group: "practice", isDevOnly: true },
+        { href: "/grammar", label: "Ngữ pháp Tiếng Trung", icon: "📖", group: "study", isDevOnly: true },
+        { href: "/kanji", label: "Hán tự Hanzi", icon: "🉐", group: "study", isDevOnly: true },
+        { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Trung", icon: "📝", group: "study", isDevOnly: true },
+        { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
+        { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
 
     case "ja":
     default:
       return [
-        { href: "/", label: "Trang chủ", icon: "🏠" },
-        { href: "/search", label: "Tra cứu từ điển", icon: "🔍" },
-        { href: "/curriculum", label: "Giáo trình (N5-N2)", icon: "📚" },
-        { href: "/exam", label: "Luyện thi JLPT", icon: "📝" },
-        { href: "/practice", label: "Luyện chuyên sâu", icon: "🏆" },
-        { href: "/conjugation", label: "Luyện chia 13 thể", icon: "🔀" },
-        { href: "/translate", label: "Dịch văn bản", icon: "🌐" },
-        { href: "/notebooks", label: "Sổ tay Tiếng Nhật", icon: "📓" },
-        { href: "/flashcard/all", label: "Ôn tập Flashcard", icon: "🎴" },
-        { href: "/history", label: "Lịch sử học tập", icon: "📊" },
-        { href: "/shadowing", label: "Shadowing Video", icon: "🎬", isDevOnly: true },
-        { href: "/kaiwa", label: "Lộ trình Kaiwa", icon: "🗣️", isDevOnly: true },
-        { href: "/grammar", label: "Ngữ pháp JLPT", icon: "📖", isDevOnly: true },
-        { href: "/kanji", label: "Tập viết Kanji", icon: "🉐", isDevOnly: true },
-        { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Nhật", icon: "📝", isDevOnly: true },
-        { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", isDevOnly: true },
-        { href: "/practice/ai-voice-room", label: "Phòng Luyện Voice AI", icon: "🎙️", isComingSoon: true, isDevOnly: true },
-        { href: "/practice/mock-interview", label: "Phỏng Vấn Xin Việc AI", icon: "💼", isComingSoon: true, isDevOnly: true },
-        { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️" },
+        { href: "/", label: "Trang chủ", icon: "🏠", group: "study" },
+        { href: "/search", label: "Tra cứu từ điển", icon: "🔍", group: "study" },
+        { href: "/curriculum", label: "Giáo trình (N5–N2)", icon: "📚", group: "study" },
+        { href: "/exam", label: "Luyện thi JLPT", icon: "📝", group: "study" },
+        { href: "/practice", label: "Luyện chuyên sâu", icon: "🏆", group: "practice" },
+        { href: "/conjugation", label: "Luyện chia 13 thể", icon: "🔀", group: "practice" },
+        { href: "/translate", label: "Dịch văn bản", icon: "🌐", group: "practice" },
+        { href: "/flashcard/all", label: "Ôn tập Flashcard", icon: "🎴", group: "practice" },
+        { href: "/notebooks", label: "Sổ tay Tiếng Nhật", icon: "📓", group: "personal" },
+        { href: "/history", label: "Lịch sử học tập", icon: "📊", group: "personal" },
+        { href: "/shadowing", label: "Shadowing Video", icon: "🎬", group: "practice", isDevOnly: true },
+        { href: "/kaiwa", label: "Lộ trình Kaiwa", icon: "🗣️", group: "practice", isDevOnly: true },
+        { href: "/grammar", label: "Ngữ pháp JLPT", icon: "📖", group: "study", isDevOnly: true },
+        { href: "/kanji", label: "Tập viết Kanji", icon: "🉐", group: "study", isDevOnly: true },
+        { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Nhật", icon: "📝", group: "study", isDevOnly: true },
+        { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
+        { href: "/practice/ai-voice-room", label: "Phòng Luyện Voice AI", icon: "🎙️", group: "practice", isComingSoon: true, isDevOnly: true },
+        { href: "/practice/mock-interview", label: "Phỏng Vấn Xin Việc AI", icon: "💼", group: "practice", isComingSoon: true, isDevOnly: true },
+        { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
   }
 }
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const [showSyncDialog, setShowSyncDialog] = useState(false);
   const [showLangModal, setShowLangModal] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -149,23 +220,23 @@ export default function Navbar() {
   const visibleNavItems = navItems.filter((item) => {
     const defaultDev = !!item.isDevOnly || !!item.isComingSoon;
     const isDev = isItemDevOnly(activeLanguage.code, item.href, defaultDev);
-    // Items in development are never displayed in the navigation menu
     if (isDev) return false;
     return isVisible(activeLanguage.code, item.href, isAdmin, defaultDev);
   });
 
-  // When no language is chosen, only show minimal items (home + settings)
   const rawDisplayNavItems = isLanguageChosen
     ? visibleNavItems
     : visibleNavItems.filter((item) => item.href === "/" || item.href === "/settings");
 
-  // Ensure "Cài đặt Ngôn ngữ" (/settings) is always placed at the very end of navbar items
   const settingsItem = rawDisplayNavItems.find((item) => item.href === "/settings");
   const otherDisplayItems = rawDisplayNavItems.filter((item) => item.href !== "/settings");
-  const displayNavItems = settingsItem
-    ? [...otherDisplayItems, settingsItem]
-    : rawDisplayNavItems;
+  const displayNavItems = settingsItem ? [...otherDisplayItems, settingsItem] : rawDisplayNavItems;
 
+  const groupedItems = NAV_GROUP_ORDER.map((groupKey) => ({
+    key: groupKey,
+    label: NAV_GROUP_LABELS[groupKey],
+    items: displayNavItems.filter((item) => inferNavGroup(item) === groupKey),
+  })).filter((g) => g.items.length > 0);
 
   const activeNavItem = navItems.find((item) =>
     item.href === "/" ? pathname === "/" : pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href))
@@ -185,12 +256,11 @@ export default function Navbar() {
   useEffect(() => {
     const mainEl = document.getElementById("main-content");
     if (mainEl) {
+      mainEl.classList.remove("md:pl-64", "md:pl-20", "md:pl-60", "md:pl-[72px]");
       if (isCollapsed) {
-        mainEl.classList.remove("md:pl-64");
-        mainEl.classList.add("md:pl-20");
+        mainEl.classList.add("md:pl-[72px]");
       } else {
-        mainEl.classList.remove("md:pl-20");
-        mainEl.classList.add("md:pl-64");
+        mainEl.classList.add("md:pl-60");
       }
     }
   }, [isCollapsed]);
@@ -211,225 +281,264 @@ export default function Navbar() {
     }
   };
 
+  const langBadgeCode = getLangBadgeCode(activeLanguage.code);
+  const langRoadmap = getLangRoadmapSubtitle(activeLanguage.code);
+
   return (
     <>
-      {/* Desktop Left Sidebar */}
-      <aside className={`hidden md:flex fixed top-0 left-0 bottom-0 ${isCollapsed ? 'w-20 p-3' : 'w-64 p-5'} bg-white border-r border-gray-200 flex-col justify-between z-30 shadow-2xs transition-all duration-300`}>
-        
-        {/* Toggle Button */}
-        <button 
-          onClick={toggleSidebar}
-          className="absolute -right-3 top-8 w-6 h-6 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-400 hover:text-indigo-600 shadow-sm z-10 text-[10px]"
-        >
-          {isCollapsed ? "▶" : "◀"}
-        </button>
-
-        <div className="flex flex-col flex-1 min-h-0 w-full mb-4">
-          {/* Brand Logo */}
-          <Link href="/" className={`flex items-center gap-3 mb-6 shrink-0 group ${isCollapsed ? 'justify-center px-0 py-2' : 'px-3 py-2'}`}>
-            <div className="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-600 flex items-center justify-center text-white text-xl font-bold shadow-md shadow-indigo-200 group-hover:scale-105 transition-transform">
-              🌐
-            </div>
-            {!isCollapsed && (
-              <div className="overflow-hidden whitespace-nowrap">
-                <h1 className="font-extrabold text-gray-900 text-base tracking-tight group-hover:text-indigo-600 transition-colors">
+      {/* Desktop Left Sidebar (240px Clean Editorial Style) */}
+      <aside
+        className={`hidden md:flex fixed top-0 left-0 bottom-0 ${
+          isCollapsed ? "w-[72px] px-2.5 py-4" : "w-60 px-3.5 py-4"
+        } bg-white border-r border-[#EAECEF] flex-col justify-between z-30 transition-all duration-300`}
+      >
+        <div className="flex flex-col flex-1 min-h-0 w-full">
+          {/* Brand Row + Collapse Toggle */}
+          <div className={`flex items-center ${isCollapsed ? "justify-center" : "justify-between"} mb-4 px-1`}>
+            <Link href="/" className="flex items-center gap-2.5 min-w-0 group">
+              <div className="w-8 h-8 shrink-0 rounded-xl bg-[#C81E45] flex items-center justify-center text-white shadow-xs group-hover:bg-[#A61738] transition-colors">
+                <BrandLogoIcon className="w-[18px] h-[18px]" />
+              </div>
+              {!isCollapsed && (
+                <span className="font-bold text-[#111827] text-[15px] tracking-tight truncate">
                   Dland Language
-                </h1>
-                <div className="flex items-center gap-1 mt-0.5">
-                  <span className="text-xs">{activeLanguage.flag}</span>
-                  <span className="text-[10px] font-bold text-indigo-600 tracking-wider uppercase">
-                    {isLanguageChosen ? activeLanguage.name : "Chọn ngôn ngữ"}
-                  </span>
-                </div>
-              </div>
-            )}
-          </Link>
+                </span>
+              )}
+            </Link>
 
-          {/* Navigation Links */}
-          <nav className="space-y-1 overflow-y-auto flex-1 pr-1 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {!isCollapsed && (
-              <div className="px-3 mb-2 text-[11px] font-bold text-gray-400 uppercase tracking-wider whitespace-nowrap">
-                {isLanguageChosen ? `Danh mục ${activeLanguage.name}` : "Điều hướng"}
-              </div>
-            )}
-            {/* No language chosen → show banner prompt */}
-            {!isLanguageChosen && !isCollapsed && (
-              <Link
-                href="/"
-                className="flex items-center gap-2 px-3 py-3 rounded-2xl bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100 text-indigo-700 text-xs font-semibold hover:shadow-sm transition-all mb-1"
+              <button
+                type="button"
+                onClick={toggleSidebar}
+                className="w-6 h-6 rounded-full border border-[#EAECEF] bg-white hover:bg-gray-50 text-[#6B7280] hover:text-[#111827] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                title="Thu gọn thanh bên"
               >
-                <span className="text-lg">🌐</span>
-                <div className="min-w-0">
-                  <p className="font-bold text-xs">Chưa chọn ngôn ngữ</p>
-                  <p className="text-[10px] text-indigo-400 truncate">Nhấn để xem tổng quan</p>
-                </div>
-              </Link>
+                <ChevronLeftIcon className="w-3.5 h-3.5" />
+              </button>
             )}
-            {displayNavItems.map((item) => {
-              const { href, label, icon } = item;
-              const isActive = pathname === href || (href !== "/" && pathname.startsWith(href));
-              return (
-                <Link
-                  key={href + label}
-                  href={href}
-                  target={item.openInNewTab ? "_blank" : undefined}
-                  rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-                  title={isCollapsed ? label : undefined}
-                  className={`flex items-center gap-3 py-2 rounded-2xl text-xs font-semibold transition-all cursor-pointer ${
-                    isCollapsed ? 'justify-center px-0' : 'px-3'
-                  } ${
-                    isActive
-                      ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
-                      : "text-gray-600 hover:text-indigo-600 hover:bg-gray-50"
-                  }`}
-                >
-                  <span className="text-base shrink-0">{icon}</span>
-                  {!isCollapsed && (
-                    <div className="flex items-center justify-between gap-1.5 flex-1 min-w-0">
-                      <span className="whitespace-nowrap overflow-hidden text-ellipsis">{label}</span>
-                    </div>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+          </div>
 
-        {/* Desktop Sidebar Footer */}
-        <div className="pt-4 border-t border-gray-100 space-y-3 shrink-0">
-          {/* Language selector — opens quick language modal */}
+          {isCollapsed && (
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              className="mx-auto mb-3 w-7 h-7 rounded-full border border-[#EAECEF] bg-white hover:bg-gray-50 text-[#6B7280] hover:text-[#111827] flex items-center justify-center transition-colors cursor-pointer"
+              title="Mở rộng thanh bên"
+            >
+              <ChevronRightIcon className="w-3.5 h-3.5" />
+            </button>
+          )}
+
+          {/* Language Switcher Pill Card (Under Brand - Exact Mockup Placement) */}
           <button
             type="button"
             onClick={() => setShowLangModal(true)}
-            title={isCollapsed ? "Cài đặt & Ngôn ngữ" : undefined}
-            className={`w-full py-2 rounded-2xl transition text-xs font-semibold flex items-center cursor-pointer ${
-              isCollapsed ? 'justify-center px-0' : 'justify-between px-3'
-            } ${
-              isLanguageChosen
-                ? 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
-                : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:opacity-90 shadow-md shadow-indigo-200'
+            title={isCollapsed ? `${activeLanguage.name} — Đổi ngôn ngữ` : "Đổi ngôn ngữ học tập"}
+            className={`w-full mb-5 rounded-xl border border-[#EAECEF] bg-[#F8F9FA] hover:bg-[#F3F4F6] hover:border-[#FBD5DC] transition-all flex items-center cursor-pointer ${
+              isCollapsed ? "justify-center p-1.5" : "justify-between px-2.5 py-2 gap-2.5"
             }`}
           >
-            {isCollapsed ? (
-              <span className="text-base">{isLanguageChosen ? activeLanguage.flag : "🌐"}</span>
-            ) : (
-              <>
-                <div className="flex items-center gap-1.5 overflow-hidden">
-                  <span className="shrink-0">{isLanguageChosen ? activeLanguage.flag : "🌐"}</span>
-                  <span className="truncate">{isLanguageChosen ? activeLanguage.name : "Chọn ngôn ngữ"}</span>
-                </div>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold shrink-0 ${
-                  isLanguageChosen ? 'bg-indigo-200 text-indigo-800' : 'bg-white/20 text-white'
-                }`}>{isLanguageChosen ? "Đổi" : "→"}</span>
-              </>
-            )}
-          </button>
-
-          <button
-            onClick={handleSyncClick}
-            className={`w-full py-2.5 bg-emerald-50 text-emerald-700 rounded-2xl hover:bg-emerald-100 transition text-xs font-semibold flex items-center gap-2 ${isCollapsed ? 'justify-center px-0' : 'justify-center px-3'}`}
-            title="Đồng bộ dữ liệu"
-          >
-            <span className="text-base shrink-0">🔄</span>
-            {!isCollapsed && <span className="whitespace-nowrap overflow-hidden text-ellipsis">Đồng bộ dữ liệu</span>}
-          </button>
-
-          {isAuthenticated && user ? (
-            <div className={`bg-gray-50 rounded-2xl flex items-center ${isCollapsed ? 'p-2 justify-center' : 'p-3 justify-between'}`}>
-              {isCollapsed ? (
-                <button
-                  onClick={handleLogout}
-                  className="text-lg flex items-center justify-center"
-                  title="Đăng xuất"
-                >
-                  👤
-                </button>
-              ) : (
-                <>
-                  <div className="truncate pr-2">
-                    <p className="text-xs font-bold text-gray-800 truncate">👤 {user.username}</p>
-                    <p className="text-[10px] text-gray-400">Đã đăng nhập</p>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-[#C81E45] text-white font-bold text-xs flex items-center justify-center shrink-0 tracking-wide">
+                {isLanguageChosen ? langBadgeCode : "GL"}
+              </div>
+              {!isCollapsed && (
+                <div className="text-left min-w-0">
+                  <div className="text-xs font-bold text-[#111827] truncate leading-tight">
+                    {isLanguageChosen ? activeLanguage.name : "Chọn ngôn ngữ"}
                   </div>
+                  <div className="text-[11px] text-[#6B7280] truncate leading-tight mt-0.5">
+                    {isLanguageChosen ? langRoadmap : "Nhấn để chọn"}
+                  </div>
+                </div>
+              )}
+            </div>
+            {!isCollapsed && <ChevronsUpDownIcon className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />}
+          </button>
+
+          {/* Grouped Navigation Sections */}
+          <nav className="space-y-4 overflow-y-auto flex-1 pr-0.5 no-scrollbar">
+            {groupedItems.map((group) => (
+              <div key={group.key} className="space-y-0.5">
+                {!isCollapsed && (
+                  <div className="px-2.5 pb-1.5 text-[10px] font-bold text-[#9CA3AF] uppercase tracking-[0.08em]">
+                    {group.label}
+                  </div>
+                )}
+                {group.items.map((item) => {
+                  const { href, label } = item;
+                  const isActive = pathname === href || (href !== "/" && pathname.startsWith(href));
+                  return (
+                    <Link
+                      key={href + label}
+                      href={href}
+                      target={item.openInNewTab ? "_blank" : undefined}
+                      rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+                      title={isCollapsed ? label : undefined}
+                      className={`relative flex items-center gap-2.5 py-2 rounded-xl text-[13px] transition-all cursor-pointer ${
+                        isCollapsed ? "justify-center px-0" : "px-2.5"
+                      } ${
+                        isActive
+                          ? "bg-[#FFF1F3] text-[#C81E45] font-semibold border border-[#FBD5DC]/70"
+                          : "text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]/80 font-medium border border-transparent"
+                      }`}
+                    >
+                      {isActive && !isCollapsed && (
+                        <span className="absolute -left-3.5 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[#C81E45]" />
+                      )}
+                      <NavHrefIcon
+                        href={href}
+                        className={`w-[16px] h-[16px] shrink-0 ${
+                          isActive ? "text-[#C81E45]" : "text-[#6B7280]"
+                        }`}
+                      />
+                      {!isCollapsed && (
+                        <span className="whitespace-nowrap overflow-hidden text-ellipsis leading-snug">
+                          {label}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        {/* Bottom Pinned Account Card (Exact Mockup Design) */}
+        <div className="pt-3 mt-2 border-t border-[#EAECEF] shrink-0">
+          {isAuthenticated && user ? (
+            isCollapsed ? (
+              <div className="flex flex-col items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSyncClick}
+                  className="w-9 h-9 rounded-xl bg-[#F8F9FA] hover:bg-[#F3F4F6] border border-[#EAECEF] text-[#4B5563] flex items-center justify-center cursor-pointer"
+                  title="Đồng bộ dữ liệu"
+                >
+                  <RefreshIcon className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-9 h-9 rounded-xl bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] font-bold text-xs flex items-center justify-center cursor-pointer"
+                  title={`Đăng xuất (${user.username})`}
+                >
+                  {user.username.slice(0, 1).toUpperCase()}
+                </button>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-[#EAECEF] bg-white p-3 space-y-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] font-bold text-xs flex items-center justify-center shrink-0">
+                    {user.username.slice(0, 1).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-[#111827] truncate leading-tight">{user.username}</p>
+                    <p className="text-[10px] text-[#6B7280] mt-0.5 leading-tight">
+                      {user.isAdmin ? "Quản trị viên" : "Đã đăng nhập"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
                   <button
+                    type="button"
+                    onClick={handleSyncClick}
+                    className="flex-1 py-1.5 px-2.5 rounded-xl bg-[#F8F9FA] hover:bg-[#F3F4F6] border border-[#EAECEF] text-[#374151] text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <RefreshIcon className="w-3.5 h-3.5 text-[#6B7280]" />
+                    <span>Đồng bộ</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={handleLogout}
-                    className="text-xs text-red-500 hover:text-red-700 font-semibold underline shrink-0"
+                    className="py-1.5 px-2.5 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] border border-[#FBD5DC] text-[#C81E45] text-[11px] font-semibold transition-colors cursor-pointer"
                   >
                     Thoát
                   </button>
-                </>
-              )}
-            </div>
-          ) : (
+                </div>
+              </div>
+            )
+          ) : isCollapsed ? (
             <button
+              type="button"
               onClick={() => openAuthModal("Đăng nhập để lưu từ vựng, quản lý sổ tay và đồng bộ tiến độ học tập")}
-              className={`w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl transition-all text-xs font-extrabold shadow-md shadow-indigo-200 flex items-center justify-center gap-2 active:scale-98 ${isCollapsed ? 'px-0' : 'px-3'}`}
-              title="Đăng nhập / Đăng ký tài khoản"
+              className="w-full h-10 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white flex items-center justify-center transition-colors cursor-pointer"
+              title="Đăng nhập"
             >
-              <span>🔑</span>
-              {!isCollapsed && <span className="whitespace-nowrap">Đăng nhập / Đăng ký</span>}
+              <UserIcon className="w-4 h-4" />
             </button>
+          ) : (
+            <div className="rounded-2xl border border-[#EAECEF] bg-white p-3 space-y-2.5">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-[#FFF1F3] text-[#C81E45] flex items-center justify-center shrink-0">
+                  <UserIcon className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[#111827] truncate leading-tight">Tài khoản học viên</p>
+                  <p className="text-[10px] text-[#6B7280] truncate mt-0.5 leading-tight">Đăng nhập để lưu tiến độ</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => openAuthModal("Đăng nhập để lưu từ vựng, quản lý sổ tay và đồng bộ tiến độ học tập")}
+                className="w-full py-2 bg-[#C81E45] hover:bg-[#A61738] text-white rounded-xl transition-colors text-xs font-bold cursor-pointer"
+              >
+                Đăng nhập
+              </button>
+            </div>
           )}
         </div>
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="md:hidden sticky top-0 z-30 flex items-center justify-between bg-white border-b border-gray-200 px-3.5 h-13 shadow-2xs">
-        <div className="flex items-center gap-2 min-w-0">
+      <header className="md:hidden sticky top-0 z-30 flex items-center justify-between bg-white border-b border-[#EAECEF] px-3.5 h-14">
+        <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={() => setIsMobileDrawerOpen(true)}
-            className="w-9 h-9 rounded-xl bg-gray-50 hover:bg-indigo-50 active:bg-indigo-100 text-gray-700 hover:text-indigo-600 flex items-center justify-center text-lg font-bold border border-gray-200 transition-colors shrink-0 cursor-pointer"
+            className="w-9 h-9 rounded-xl bg-[#F8F9FA] hover:bg-[#FFF1F3] text-[#374151] hover:text-[#C81E45] flex items-center justify-center text-base font-bold border border-[#EAECEF] transition-colors shrink-0 cursor-pointer"
             title="Mở menu danh mục"
           >
             ☰
           </button>
-          <Link href="/" className="flex items-center gap-1.5 min-w-0">
-            <span className="w-7 h-7 rounded-lg bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white text-xs font-bold shadow-2xs shrink-0">
-              🌐
+          <Link href="/" className="flex items-center gap-2 min-w-0">
+            <span className="w-7 h-7 rounded-lg bg-[#C81E45] flex items-center justify-center text-white shrink-0">
+              <BrandLogoIcon className="w-4 h-4" />
             </span>
-            <span className="truncate text-xs font-black text-gray-900 tracking-tight">
-              Dland
+            <span className="truncate text-sm font-bold text-[#111827] tracking-tight">
+              Dland Language
             </span>
           </Link>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {/* NÚT ĐỔI NGÔN NGỮ NỔI BẬT & DỄ BẤM TRÊN MOBILE */}
           <button
             type="button"
             onClick={() => setShowLangModal(true)}
-            className="flex items-center gap-1 px-2.5 py-1.5 bg-gradient-to-r from-indigo-50 to-purple-50 hover:from-indigo-100 hover:to-purple-100 active:scale-95 text-indigo-700 rounded-xl font-black text-xs border border-indigo-200/90 shadow-2xs transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] rounded-xl font-bold text-xs border border-[#FBD5DC] transition-all cursor-pointer"
             title="Đổi ngôn ngữ học tập"
           >
-            <span className="text-base leading-none">{activeLanguage.flag}</span>
-            <span className="text-[11px] font-extrabold uppercase">{activeLanguage.code}</span>
-            <span className="text-[9px] text-indigo-400 font-bold">▾</span>
-          </button>
-
-          <button
-            onClick={handleSyncClick}
-            className="w-8 h-8 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-semibold flex items-center justify-center border border-emerald-200/80 shrink-0 cursor-pointer transition-colors"
-            title="Đồng bộ dữ liệu"
-          >
-            <span>🔄</span>
+            <span className="text-[11px] font-extrabold uppercase">{langBadgeCode}</span>
+            <ChevronsUpDownIcon className="w-3 h-3" />
           </button>
 
           {isAuthenticated && user ? (
             <button
-              onClick={handleLogout}
-              className="h-8 px-2 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-xl text-xs font-bold border border-gray-200/80 flex items-center gap-1 shrink-0 cursor-pointer"
-              title={`Đăng xuất (${user.username})`}
+              type="button"
+              onClick={handleSyncClick}
+              className="w-8 h-8 bg-[#F8F9FA] hover:bg-[#F3F4F6] text-[#4B5563] rounded-xl flex items-center justify-center border border-[#EAECEF] shrink-0 cursor-pointer"
+              title="Đồng bộ dữ liệu"
             >
-              <span>👤</span>
-              <span className="max-w-[55px] truncate text-[11px]">{user.username}</span>
+              <RefreshIcon className="w-3.5 h-3.5" />
             </button>
           ) : (
             <button
+              type="button"
               onClick={() => openAuthModal("Đăng nhập để lưu từ vựng và đồng bộ tiến độ học tập")}
-              className="h-8 px-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold shadow-2xs shrink-0 cursor-pointer transition-colors"
-              title="Đăng nhập"
+              className="h-8 px-3 bg-[#C81E45] hover:bg-[#A61738] text-white rounded-xl text-xs font-bold shrink-0 cursor-pointer transition-colors"
             >
-              🔑
+              Đăng nhập
             </button>
           )}
         </div>
@@ -437,38 +546,31 @@ export default function Navbar() {
 
       {/* Mobile Left Sidebar Drawer */}
       {isMobileDrawerOpen && (
-        <div className="md:hidden fixed inset-0 z-[120] flex animate-fadeIn">
-          {/* Backdrop */}
+        <div className="md:hidden fixed inset-0 z-[120] flex animate-in fade-in duration-150">
           <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
             onClick={() => setIsMobileDrawerOpen(false)}
           />
 
-          {/* Drawer Panel */}
-          <div className="relative w-[82%] max-w-[320px] bg-white h-full shadow-2xl flex flex-col justify-between z-10 transition-transform duration-300">
+          <div className="relative w-[82%] max-w-[300px] bg-white h-full shadow-2xl flex flex-col justify-between z-10">
             <div className="p-4 flex flex-col flex-1 min-h-0">
               {/* Drawer Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-gray-100 mb-3">
+              <div className="flex items-center justify-between pb-3 border-b border-[#EAECEF] mb-3.5">
                 <Link
                   href="/"
                   onClick={() => setIsMobileDrawerOpen(false)}
-                  className="flex items-center gap-2.5 group"
+                  className="flex items-center gap-2.5"
                 >
-                  <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-600 flex items-center justify-center text-white text-lg font-bold shadow-md shadow-indigo-200">
-                    🌐
+                  <div className="w-8 h-8 rounded-xl bg-[#C81E45] flex items-center justify-center text-white">
+                    <BrandLogoIcon className="w-4 h-4" />
                   </div>
-                  <div>
-                    <h2 className="font-extrabold text-gray-900 text-sm tracking-tight leading-tight">
-                      Dland Language
-                    </h2>
-                    <p className="text-[10px] text-gray-400 font-medium">Học đa ngôn ngữ</p>
-                  </div>
+                  <span className="font-bold text-[#111827] text-sm tracking-tight">Dland Language</span>
                 </Link>
 
                 <button
                   type="button"
                   onClick={() => setIsMobileDrawerOpen(false)}
-                  className="w-8 h-8 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-800 flex items-center justify-center text-sm font-bold transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-xl bg-[#F8F9FA] hover:bg-[#F3F4F6] text-[#6B7280] flex items-center justify-center text-sm font-bold cursor-pointer"
                   title="Đóng menu"
                 >
                   ✕
@@ -482,94 +584,97 @@ export default function Navbar() {
                   setShowLangModal(true);
                   setIsMobileDrawerOpen(false);
                 }}
-                className="w-full mb-3 p-3 rounded-2xl bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100 flex items-center justify-between text-left hover:shadow-xs transition-all cursor-pointer active:scale-98"
+                className="w-full mb-4 p-2.5 rounded-xl bg-[#F8F9FA] border border-[#EAECEF] flex items-center justify-between text-left cursor-pointer"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="text-2xl shrink-0">{activeLanguage.flag}</span>
+                  <div className="w-8 h-8 rounded-lg bg-[#C81E45] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                    {langBadgeCode}
+                  </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] text-indigo-500 font-bold uppercase tracking-wider">Ngôn ngữ đang học</p>
-                    <p className="text-xs font-extrabold text-indigo-950 truncate">
-                      {activeLanguage.name} ({activeLanguage.nativeName})
-                    </p>
+                    <p className="text-xs font-bold text-[#111827] truncate">{activeLanguage.name}</p>
+                    <p className="text-[11px] text-[#6B7280] truncate">{langRoadmap}</p>
                   </div>
                 </div>
-                <span className="text-[10px] font-black px-2 py-1 bg-white text-indigo-600 rounded-lg shadow-3xs shrink-0 border border-indigo-100">
-                  Đổi ▾
-                </span>
+                <ChevronsUpDownIcon className="w-4 h-4 text-[#9CA3AF] shrink-0" />
               </button>
 
-              {/* Navigation Items in Drawer */}
-              <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-2 mb-1.5">
-                {isLanguageChosen ? `Danh mục ${activeLanguage.name}` : "Điều hướng"}
-              </div>
-
-              <nav className="space-y-1 overflow-y-auto flex-1 pr-1">
-                {displayNavItems.map((item) => {
-                  const { href, label, icon } = item;
-                  const isActive = pathname === href || (href !== "/" && pathname.startsWith(href));
-                  return (
-                    <Link
-                      key={href + label}
-                      href={href}
-                      target={item.openInNewTab ? "_blank" : undefined}
-                      rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-                      onClick={() => setIsMobileDrawerOpen(false)}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                        isActive
-                          ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
-                          : "text-gray-700 hover:text-indigo-600 hover:bg-gray-50 active:bg-gray-100"
-                      }`}
-                    >
-                      <span className="text-base shrink-0">{icon}</span>
-                      <span className="flex-1 truncate">{label}</span>
-                      {isActive && <span className="text-xs font-black">●</span>}
-                    </Link>
-                  );
-                })}
+              {/* Grouped Navigation Items */}
+              <nav className="space-y-4 overflow-y-auto flex-1 pr-1 no-scrollbar">
+                {groupedItems.map((group) => (
+                  <div key={group.key} className="space-y-0.5">
+                    <div className="px-2 pb-1 text-[10px] font-bold text-[#9CA3AF] uppercase tracking-[0.08em]">
+                      {group.label}
+                    </div>
+                    {group.items.map((item) => {
+                      const { href, label } = item;
+                      const isActive = pathname === href || (href !== "/" && pathname.startsWith(href));
+                      return (
+                        <Link
+                          key={href + label}
+                          href={href}
+                          target={item.openInNewTab ? "_blank" : undefined}
+                          rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+                          onClick={() => setIsMobileDrawerOpen(false)}
+                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] transition-all cursor-pointer ${
+                            isActive
+                              ? "bg-[#FFF1F3] text-[#C81E45] font-semibold border border-[#FBD5DC]/80"
+                              : "text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6] font-medium"
+                          }`}
+                        >
+                          <NavHrefIcon href={href} className={`w-4 h-4 shrink-0 ${isActive ? "text-[#C81E45]" : "text-[#6B7280]"}`} />
+                          <span className="flex-1 truncate">{label}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ))}
               </nav>
             </div>
 
             {/* Drawer Footer */}
-            <div className="p-4 border-t border-gray-100 bg-gray-50/70 space-y-2 shrink-0">
-              <button
-                onClick={() => {
-                  setIsMobileDrawerOpen(false);
-                  handleSyncClick();
-                }}
-                className="w-full py-2 px-3 bg-white border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition text-xs font-bold flex items-center justify-center gap-2 shadow-3xs cursor-pointer"
-              >
-                <span>🔄</span>
-                <span>Đồng bộ dữ liệu</span>
-              </button>
-
+            <div className="p-4 border-t border-[#EAECEF] bg-[#F8F9FA] space-y-2 shrink-0">
               {isAuthenticated && user ? (
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-black text-xs flex items-center justify-center shrink-0">
-                      {user.username.slice(0, 1).toUpperCase()}
-                    </span>
-                    <span className="text-xs font-bold text-gray-800 truncate">{user.username}</span>
+                <>
+                  <div className="flex items-center justify-between gap-2 pb-1">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="w-7 h-7 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] font-bold text-xs flex items-center justify-center shrink-0">
+                        {user.username.slice(0, 1).toUpperCase()}
+                      </span>
+                      <span className="text-xs font-bold text-[#111827] truncate">{user.username}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileDrawerOpen(false);
+                        handleLogout();
+                      }}
+                      className="text-[11px] font-semibold text-[#C81E45] px-2 py-1 rounded-lg hover:bg-[#FFF1F3]"
+                    >
+                      Đăng xuất
+                    </button>
                   </div>
                   <button
+                    type="button"
                     onClick={() => {
                       setIsMobileDrawerOpen(false);
-                      handleLogout();
+                      handleSyncClick();
                     }}
-                    className="text-[11px] font-bold text-red-600 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50 transition-colors"
+                    className="w-full py-2 px-3 bg-white border border-[#EAECEF] text-[#374151] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    Đăng xuất
+                    <RefreshIcon className="w-3.5 h-3.5" />
+                    <span>Đồng bộ dữ liệu</span>
                   </button>
-                </div>
+                </>
               ) : (
                 <button
+                  type="button"
                   onClick={() => {
                     setIsMobileDrawerOpen(false);
                     openAuthModal("Đăng nhập để lưu từ vựng và đồng bộ tiến độ học tập");
                   }}
-                  className="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition text-xs font-extrabold shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-2.5 px-3 bg-[#C81E45] hover:bg-[#A61738] text-white rounded-xl transition text-xs font-bold cursor-pointer"
                 >
-                  <span>🔑</span>
-                  <span>Đăng nhập / Đăng ký</span>
+                  Đăng nhập
                 </button>
               )}
             </div>
@@ -577,64 +682,62 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* Mobile Bottom Navigation Bar: 4 Core Tabs + 1 Drawer Trigger */}
-      <nav 
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-gray-200 flex items-center justify-around w-full h-14 px-1 select-none shadow-lg"
-      >
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#EAECEF] flex items-center justify-around w-full h-14 px-1 select-none">
         <Link
           href="/"
-          className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer ${
-            pathname === "/" ? "text-indigo-600 font-extrabold" : "text-gray-500 hover:text-gray-900"
+          className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-colors ${
+            pathname === "/" ? "text-[#C81E45] font-bold" : "text-[#6B7280] hover:text-[#111827]"
           }`}
         >
-          <span className="text-lg leading-none">🏠</span>
-          <span className="text-[10px] mt-0.5 tracking-tight font-semibold">Trang chủ</span>
+          <HomeIcon className="w-5 h-5" />
+          <span className="text-[10px] mt-0.5 font-medium">Trang chủ</span>
         </Link>
 
         <Link
           href="/curriculum"
-          className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer ${
-            pathname.startsWith("/curriculum") ? "text-indigo-600 font-extrabold" : "text-gray-500 hover:text-gray-900"
+          className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-colors ${
+            pathname.startsWith("/curriculum") ? "text-[#C81E45] font-bold" : "text-[#6B7280] hover:text-[#111827]"
           }`}
         >
-          <span className="text-lg leading-none">📚</span>
-          <span className="text-[10px] mt-0.5 tracking-tight font-semibold">Giáo trình</span>
+          <BookOpenIcon className="w-5 h-5" />
+          <span className="text-[10px] mt-0.5 font-medium">Giáo trình</span>
         </Link>
 
         <Link
           href="/flashcard/all"
-          className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer ${
-            pathname.startsWith("/flashcard") ? "text-indigo-600 font-extrabold" : "text-gray-500 hover:text-gray-900"
+          className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-colors ${
+            pathname.startsWith("/flashcard") ? "text-[#C81E45] font-bold" : "text-[#6B7280] hover:text-[#111827]"
           }`}
         >
-          <span className="text-lg leading-none">🎴</span>
-          <span className="text-[10px] mt-0.5 tracking-tight font-semibold">Flashcard</span>
+          <LayersIcon className="w-5 h-5" />
+          <span className="text-[10px] mt-0.5 font-medium">Flashcard</span>
         </Link>
 
         <Link
           href="/notebooks"
-          className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer ${
-            pathname.startsWith("/notebooks") ? "text-indigo-600 font-extrabold" : "text-gray-500 hover:text-gray-900"
+          className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-colors ${
+            pathname.startsWith("/notebooks") ? "text-[#C81E45] font-bold" : "text-[#6B7280] hover:text-[#111827]"
           }`}
         >
-          <span className="text-lg leading-none">📓</span>
-          <span className="text-[10px] mt-0.5 tracking-tight font-semibold">Sổ tay</span>
+          <BookmarkIcon className="w-5 h-5" />
+          <span className="text-[10px] mt-0.5 font-medium">Sổ tay</span>
         </Link>
 
         <button
           type="button"
           onClick={() => setIsMobileDrawerOpen(true)}
-          className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-all cursor-pointer ${
-            isMobileDrawerOpen ? "text-indigo-600 font-extrabold" : "text-gray-500 hover:text-gray-900"
+          className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-colors cursor-pointer ${
+            isMobileDrawerOpen ? "text-[#C81E45] font-bold" : "text-[#6B7280] hover:text-[#111827]"
           }`}
         >
           <span className="text-lg leading-none">☰</span>
-          <span className="text-[10px] mt-0.5 tracking-tight font-semibold">Menu</span>
+          <span className="text-[10px] mt-0.5 font-medium">Menu</span>
         </button>
       </nav>
 
       {/* Sync Dialog */}
-      <SyncDialog 
+      <SyncDialog
         isOpen={showSyncDialog}
         onClose={() => setShowSyncDialog(false)}
         onSyncComplete={() => window.location.reload()}

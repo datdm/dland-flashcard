@@ -1,0 +1,98 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useLanguageSetting } from "@/hooks/useLanguageSetting";
+import { useStreak } from "@/hooks/useStreak";
+import { SearchIcon, FlameIcon } from "./NavIcons";
+
+interface PageMeta {
+  section: string;
+  title: string;
+}
+
+function resolvePageMeta(pathname: string, langName: string): PageMeta {
+  if (pathname === "/") return { section: "Học tập", title: "Trang chủ" };
+  if (pathname.startsWith("/search")) return { section: "Học tập", title: "Tra cứu từ điển" };
+  if (pathname.startsWith("/curriculum")) return { section: "Học tập", title: "Giáo trình" };
+  if (pathname.startsWith("/exam")) return { section: "Học tập", title: "Luyện thi JLPT" };
+  if (pathname.startsWith("/grammar")) return { section: "Học tập", title: "Thư viện Ngữ pháp" };
+  if (pathname.startsWith("/kanji")) return { section: "Học tập", title: "Thư viện Kanji" };
+  if (pathname.startsWith("/vocabulary")) return { section: "Học tập", title: `Kho từ vựng ${langName}` };
+  if (pathname.startsWith("/practice")) return { section: "Luyện tập", title: "Luyện chuyên sâu" };
+  if (pathname.startsWith("/conjugation")) return { section: "Luyện tập", title: "Luyện chia 13 thể" };
+  if (pathname.startsWith("/translate")) return { section: "Luyện tập", title: "Dịch văn bản" };
+  if (pathname.startsWith("/flashcard")) return { section: "Luyện tập", title: "Ôn tập Flashcard" };
+  if (pathname.startsWith("/shadowing")) return { section: "Luyện tập", title: "Luyện nghe Shadowing" };
+  if (pathname.startsWith("/kaiwa")) return { section: "Luyện tập", title: "Lộ trình Kaiwa" };
+  if (pathname.startsWith("/ipa")) return { section: "Luyện tập", title: "Luyện phát âm IPA" };
+  if (pathname.startsWith("/notebooks")) return { section: "Cá nhân", title: `Sổ tay ${langName}` };
+  if (pathname.startsWith("/history")) return { section: "Cá nhân", title: "Lịch sử học tập" };
+  if (pathname.startsWith("/settings")) return { section: "Cá nhân", title: "Cài đặt hệ thống" };
+  if (pathname.startsWith("/admin")) return { section: "Quản trị", title: "Quản trị hệ thống" };
+  if (pathname.startsWith("/blog")) return { section: "Cẩm nang", title: "Blog học ngôn ngữ" };
+  return { section: "Học tập", title: "Dland Language" };
+}
+
+export default function TopHeaderBar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { activeLanguage, isLanguageChosen } = useLanguageSetting();
+  const streak = useStreak();
+  const [quickQuery, setQuickQuery] = useState("");
+
+  // Hide on first-time language landing page or immersive chat/live pages
+  if (!isLanguageChosen && pathname === "/") return null;
+  if (pathname.startsWith("/chat")) return null;
+
+  const { section, title } = resolvePageMeta(pathname, activeLanguage.name);
+
+  const handleQuickSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = quickQuery.trim();
+    if (!trimmed) {
+      router.push("/search");
+      return;
+    }
+    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
+    setQuickQuery("");
+  };
+
+  return (
+    <header className="hidden md:flex sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-[#EAECEF] h-[64px] px-6 lg:px-8 items-center justify-between gap-4 shrink-0">
+      {/* Left: Section breadcrumb + Page title */}
+      <div className="min-w-0">
+        <div className="text-[11px] font-medium text-[#9CA3AF] leading-tight">
+          {activeLanguage.name} <span className="mx-1 text-gray-300">/</span> {section}
+        </div>
+        <h2 className="text-[15px] font-bold text-[#111827] tracking-tight truncate mt-0.5 leading-snug">
+          {title}
+        </h2>
+      </div>
+
+      {/* Right: Quick search input + Streak badge */}
+      <div className="flex items-center gap-3 shrink-0">
+        <form onSubmit={handleQuickSearch} className="relative w-56 lg:w-64">
+          <SearchIcon className="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={quickQuery}
+            onChange={(e) => setQuickQuery(e.target.value)}
+            placeholder="Tra nhanh từ vựng..."
+            className="w-full h-9 pl-9 pr-3.5 rounded-full bg-[#F3F4F6]/80 hover:bg-[#F3F4F6] focus:bg-white border border-transparent focus:border-[#E5E7EB] text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#C81E45]/10 transition-all"
+          />
+        </form>
+
+        <Link
+          href="/history"
+          className="h-9 px-3.5 rounded-full bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-[#92400E] text-xs font-bold inline-flex items-center gap-1.5 transition-colors shrink-0"
+          title="Chuỗi ngày học liên tiếp"
+        >
+          <FlameIcon className="w-3.5 h-3.5 text-[#D97706]" />
+          <span>{streak.currentStreak} ngày</span>
+        </Link>
+      </div>
+    </header>
+  );
+}

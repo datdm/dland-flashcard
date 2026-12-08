@@ -2,13 +2,25 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --font-sans: "Google Sans", Arial, "MS Pゴシック", "MS PGothic", sans-serif, "Noto Color Emoji";
+  --font-sans: "Be Vietnam Pro", "Google Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif, "Noto Color Emoji";
+  --color-brand: #c81e45;
+  --color-brand-hover: #a61738;
+  --color-brand-soft: #fff1f3;
+  --color-brand-border: #fbd5dc;
+  --color-canvas: #f8f9fa;
+  --color-border-subtle: #eaecef;
 }
 
 :root {
-  --background: #f9fafb;
+  --background: #f8f9fa;
   --foreground: #111827;
-  --font-sans: "Google Sans", Arial, "MS Pゴシック", "MS PGothic", sans-serif, "Noto Color Emoji";
+  --brand: #c81e45;
+  --brand-hover: #a61738;
+  --brand-soft: #fff1f3;
+  --brand-border: #fbd5dc;
+  --surface: #ffffff;
+  --border-subtle: #eaecef;
+  --font-sans: "Be Vietnam Pro", "Google Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif, "Noto Color Emoji";
 }
 
 html,
@@ -18,14 +30,19 @@ input,
 optgroup,
 select,
 textarea {
-  font-family: "Google Sans", Arial, "MS Pゴシック", "MS PGothic", sans-serif, "Noto Color Emoji";
+  font-family: var(--font-sans);
 }
 
-/* Ưu tiên font MS Pゴシック cho các khối nội dung tiếng Nhật */
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Ưu tiên font Nhật sắc nét cho các khối nội dung tiếng Nhật */
 [lang="ja"],
 .font-japanese,
 .font-jp {
-  font-family: "MS Pゴシック", "MS PGothic", "Google Sans", Arial, sans-serif, "Noto Color Emoji";
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Be Vietnam Pro", sans-serif;
 }
 
 /* Hide scrollbar utility across all browsers (Chrome, Safari, Edge, Firefox) */

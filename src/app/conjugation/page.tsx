@@ -445,31 +445,21 @@ export default function JapaneseConjugationPage() {
       {/* Breadcrumb Bar */}
       <BreadcrumbNav items={[{ label: "Luyện Chia 13 Thể", icon: "🔀" }]} />
 
-      {/* Header Banner (Compact Minimalist - Light Theme matching background) */}
-      <div className={`rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-2xs border relative overflow-hidden transition-all duration-300 bg-gradient-to-r ${
-        activeLanguage.code === "en"
-          ? "from-white via-blue-50/40 to-indigo-50/30 border-blue-100/80"
-          : activeLanguage.code === "de"
-          ? "from-white via-amber-50/40 to-orange-50/30 border-amber-100/80"
-          : activeLanguage.code === "ko"
-          ? "from-white via-rose-50/40 to-pink-50/30 border-rose-100/80"
-          : activeLanguage.code === "zh"
-          ? "from-white via-red-50/40 to-amber-50/30 border-red-100/80"
-          : "from-white via-teal-50/40 to-indigo-50/30 border-teal-100/80"
-      }`}>
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 relative z-10">
+      {/* Header Banner (Clean Editorial Style) */}
+      <div className="rounded-2xl bg-white px-4 py-3.5 sm:px-5 sm:py-4 border border-[#EAECEF]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="px-2 py-0.5 rounded-md text-[9px] font-bold tracking-wider uppercase shrink-0 border bg-teal-50 text-teal-700 border-teal-200/80">
-              Tiếng Nhật (JA)
+            <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold tracking-wider uppercase shrink-0 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
+              Tiếng Nhật (JP)
             </span>
-            <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200/80 rounded-md text-[10px] font-bold shrink-0 hidden sm:inline">
+            <span className="px-2 py-0.5 bg-[#F8F9FA] text-[#4B5563] border border-[#EAECEF] rounded-lg text-[10px] font-semibold shrink-0 hidden sm:inline">
               13 Thể Chuẩn JLPT
             </span>
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-base font-extrabold text-gray-900 tracking-tight truncate">
-                Luyện Chia 13 Thể Động Từ Tiếng Nhật 🇯🇵
+              <h1 className="text-sm sm:text-base font-bold text-[#111827] tracking-tight truncate">
+                Luyện Chia 13 Thể Động Từ Tiếng Nhật
               </h1>
-              <p className="text-[11px] text-gray-500 truncate hidden sm:block">
+              <p className="text-[11px] text-[#6B7280] truncate hidden sm:block">
                 Lý thuyết phân nhóm, công thức biến âm 13 thể, thực hành phản xạ & tạo kho động từ AI ({allVerbs.length} từ)
               </p>
             </div>
@@ -478,36 +468,33 @@ export default function JapaneseConjugationPage() {
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap shrink-0">
             <button
               onClick={() => setActiveTab("theory")}
-              className={`px-3 py-1.5 rounded-lg sm:rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
                 activeTab === "theory"
-                  ? "bg-indigo-600 text-white shadow-xs"
-                  : "bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 shadow-3xs"
+                  ? "bg-[#C81E45] text-white border-[#C81E45]"
+                  : "bg-white hover:bg-gray-50 text-[#4B5563] border-[#E5E7EB]"
               }`}
             >
-              <span>📖</span>
-              <span>Lý thuyết (13 thể)</span>
+              Lý thuyết (13 thể)
             </button>
             <button
               onClick={() => setActiveTab("practice")}
-              className={`px-3 py-1.5 rounded-lg sm:rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
                 activeTab === "practice"
-                  ? "bg-indigo-600 text-white shadow-xs"
-                  : "bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 shadow-3xs"
+                  ? "bg-[#C81E45] text-white border-[#C81E45]"
+                  : "bg-white hover:bg-gray-50 text-[#4B5563] border-[#E5E7EB]"
               }`}
             >
-              <span>✍️</span>
-              <span>Thực hành</span>
+              Thực hành
             </button>
             <button
               onClick={() => setActiveTab("ai-vocab")}
-              className={`px-3 py-1.5 rounded-lg sm:rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
                 activeTab === "ai-vocab"
-                  ? "bg-indigo-600 text-white shadow-xs"
-                  : "bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 shadow-3xs"
+                  ? "bg-[#C81E45] text-white border-[#C81E45]"
+                  : "bg-white hover:bg-gray-50 text-[#4B5563] border-[#E5E7EB]"
               }`}
             >
-              <span>🤖</span>
-              <span>Kho Từ AI ({allVerbs.length})</span>
+              Kho Từ AI ({allVerbs.length})
             </button>
             <button
               onClick={() => {
@@ -515,10 +502,9 @@ export default function JapaneseConjugationPage() {
                 handleGenerateAiVerbs({ switchToVerb: true });
               }}
               disabled={isGeneratingAi}
-              className="px-3 py-1.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1 disabled:opacity-60 cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC] font-semibold text-xs transition-all disabled:opacity-60 cursor-pointer"
             >
-              <span>{isGeneratingAi ? "⏳" : "✨"}</span>
-              <span>{isGeneratingAi ? "Đang tạo..." : "+ AI Tạo Từ Mới"}</span>
+              {isGeneratingAi ? "Đang tạo..." : "+ AI Tạo Từ Mới"}
             </button>
           </div>
         </div>

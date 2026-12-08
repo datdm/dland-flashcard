@@ -340,22 +340,22 @@ export default function TranslatePage() {
       <BreadcrumbNav items={[{ label: "Dịch Văn Bản AI", icon: "🌐" }]} />
 
       {/* Top Banner & Control Bar */}
-      <div className="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAECEF] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-teal-400 flex items-center justify-center text-white shadow-md text-xl shrink-0">
-            🌐
+          <div className="w-10 h-10 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC] flex items-center justify-center text-[#C81E45] text-sm font-bold shrink-0">
+            AI
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-black text-gray-900 tracking-tight">
-                Dịch Văn Bản Tiện Ích (Extension Style)
+              <h1 className="text-base sm:text-lg font-bold text-[#111827] tracking-tight">
+                Dịch Văn Bản Song Ngữ
               </h1>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
                 PRO
               </span>
             </div>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Tự động dịch tức thì khi gõ, hỗ trợ phát âm chuẩn bản xứ và bẻ khóa phân tích từ vựng chi tiết
+            <p className="text-xs text-[#6B7280] mt-0.5">
+              Tự động dịch tức thì khi gõ, hỗ trợ phát âm chuẩn bản xứ và phân tích từ vựng chi tiết
             </p>
           </div>
         </div>

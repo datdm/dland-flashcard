@@ -90,41 +90,21 @@ export default function ExamHubPage() {
         {/* Breadcrumb Bar */}
         <BreadcrumbNav items={[{ label: "Luyện Thi JLPT", icon: "📝" }]} />
 
-        {/* Header Hero Banner (Compact Minimalist - Light Theme matching background) */}
-        <div className={`rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-2xs border relative overflow-hidden transition-all duration-300 bg-gradient-to-r ${
-          activeLanguage.code === "en"
-            ? "from-white via-blue-50/40 to-indigo-50/30 border-blue-100/80"
-            : activeLanguage.code === "de"
-            ? "from-white via-amber-50/40 to-orange-50/30 border-amber-100/80"
-            : activeLanguage.code === "ko"
-            ? "from-white via-rose-50/40 to-pink-50/30 border-rose-100/80"
-            : activeLanguage.code === "zh"
-            ? "from-white via-red-50/40 to-amber-50/30 border-red-100/80"
-            : "from-white via-teal-50/40 to-indigo-50/30 border-teal-100/80"
-        }`}>
+        {/* Header Hero Banner (Clean Editorial Style) */}
+        <div className="rounded-2xl bg-white px-4 py-3.5 sm:px-5 sm:py-4 border border-[#EAECEF]">
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold tracking-wider uppercase shrink-0 border ${
-                activeLanguage.code === "en"
-                  ? "bg-blue-50 text-blue-700 border-blue-200/80"
-                  : activeLanguage.code === "de"
-                  ? "bg-amber-50 text-amber-800 border-amber-200/80"
-                  : activeLanguage.code === "ko"
-                  ? "bg-rose-50 text-rose-700 border-rose-200/80"
-                  : activeLanguage.code === "zh"
-                  ? "bg-red-50 text-red-700 border-red-200/80"
-                  : "bg-teal-50 text-teal-700 border-teal-200/80"
-              }`}>
+              <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold tracking-wider uppercase shrink-0 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
                 {activeLanguage.name} ({activeLanguage.code.toUpperCase()})
               </span>
-              <span className="px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/80 rounded-md text-[10px] font-bold shrink-0 hidden sm:inline">
+              <span className="px-2 py-0.5 bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] rounded-lg text-[10px] font-bold shrink-0 hidden sm:inline">
                 N1 ➔ N5
               </span>
               <div className="min-w-0">
-                <h1 className="text-sm sm:text-base font-black text-gray-900 truncate">
+                <h1 className="text-sm sm:text-base font-bold text-[#111827] truncate">
                   Luyện Thi & Thi Thử JLPT Trực Tuyến
                 </h1>
-                <p className="text-[11px] text-gray-500 truncate hidden lg:block">
+                <p className="text-[11px] text-[#6B7280] truncate hidden lg:block">
                   Thi thử thời gian thực, đề chính thức các năm, chấm điểm & giải thích chi tiết
                 </p>
               </div>
@@ -134,18 +114,16 @@ export default function ExamHubPage() {
               <button
                 type="button"
                 onClick={() => setHistoryModalConfig({ isOpen: true, exam: null })}
-                className="px-3 py-1.5 rounded-lg sm:rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-200/80 transition-all flex items-center gap-1 cursor-pointer active:scale-98 shadow-3xs"
+                className="px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 text-[#92400E] font-semibold text-xs border border-[#FDE68A] transition-all flex items-center gap-1 cursor-pointer"
               >
-                <span>📜</span>
                 <span>Lịch sử ({results.length})</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setShowStructureModal(true)}
-                className="px-3 py-1.5 rounded-lg sm:rounded-xl bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs border border-gray-200 shadow-3xs transition-all flex items-center gap-1 cursor-pointer active:scale-98"
+                className="px-3 py-1.5 rounded-xl bg-white hover:bg-gray-50 text-[#374151] font-semibold text-xs border border-[#E5E7EB] transition-all flex items-center gap-1 cursor-pointer"
               >
-                <span>📋</span>
                 <span>Cấu trúc đề</span>
               </button>
 
@@ -153,9 +131,8 @@ export default function ExamHubPage() {
                 <button
                   type="button"
                   onClick={() => setShowUploadModal(true)}
-                  className="px-3 py-1.5 rounded-lg sm:rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-98"
+                  className="px-3 py-1.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-semibold text-xs transition-all flex items-center gap-1 cursor-pointer"
                 >
-                  <span>📥</span>
                   <span>Nhập đề</span>
                 </button>
               )}

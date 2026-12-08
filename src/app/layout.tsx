@@ -8,6 +8,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import AuthModal from "@/components/AuthModal";
 import Footer from "@/components/Footer";
 import FloatingAiChatWidget from "@/components/FloatingAiChatWidget";
+import TopHeaderBar from "@/components/TopHeaderBar";
 
 export const metadata: Metadata = {
   title: "Dland Language — Nền tảng học ngôn ngữ đa năng",
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap"
           rel="stylesheet"
         />
         <script
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           crossOrigin="anonymous"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-gray-50 text-gray-900 overflow-x-clip">
+      <body className="min-h-full flex flex-col bg-[#F8F9FA] text-[#111827] overflow-x-clip">
         <AuthProvider>
           <AutoImport />
           <Navbar />
@@ -38,7 +39,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <GlobalApiLoading />
           <AuthModal />
           <FloatingAiChatWidget />
-          <main id="main-content" className="flex-1 md:pl-64 transition-all duration-300 ease-in-out w-full min-w-0 flex flex-col justify-between min-h-screen">
+          <main id="main-content" className="flex-1 md:pl-60 transition-all duration-300 ease-in-out w-full min-w-0 flex flex-col justify-between min-h-screen">
+            <TopHeaderBar />
             <div className="flex-1 w-full pb-16 md:pb-8">{children}</div>
             <Footer />
           </main>

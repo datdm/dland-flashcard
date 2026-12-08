@@ -71,23 +71,18 @@ export default function LanguageLandingPage() {
   return (
     <div className="w-full min-h-screen">
       {/* ── Hero ── */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 text-white">
-        {/* Decorative blobs */}
-        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-white/5 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 -left-16 w-80 h-80 rounded-full bg-white/5 blur-3xl pointer-events-none" />
-
+      <div className="relative overflow-hidden bg-white border-b border-[#EAECEF] text-[#111827]">
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-center">
           {/* Logo pill */}
-          <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 text-xs font-bold tracking-wider uppercase mb-6 shadow-sm">
-            <span className="text-lg">🌐</span>
+          <div className="inline-flex items-center gap-2 bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] rounded-full px-4 py-1.5 text-xs font-bold tracking-wider uppercase mb-6">
             <span>Dland Language Platform</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight mb-4 drop-shadow-sm">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight mb-4 text-[#111827]">
             Học ngôn ngữ theo<br />
-            <span className="text-yellow-300">cách thông minh hơn</span>
+            <span className="text-[#C81E45]">cách thông minh hơn</span>
           </h1>
-          <p className="text-sm sm:text-base text-white/80 max-w-2xl mx-auto mb-8 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#6B7280] max-w-2xl mx-auto mb-8 leading-relaxed">
             Nền tảng đa ngôn ngữ tích hợp Flashcard SRS, AI Gia Sư, Ngữ pháp chuyên sâu và Luyện thi
             bài bản — tất cả trong một ứng dụng duy nhất.
           </p>
@@ -95,16 +90,16 @@ export default function LanguageLandingPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <a
               href="#choose-language"
-              className="px-6 py-3 bg-white text-indigo-700 font-extrabold rounded-2xl shadow-lg hover:bg-yellow-50 transition-all text-sm sm:text-base"
+              className="px-6 py-3 bg-[#C81E45] hover:bg-[#A61738] text-white font-bold rounded-xl transition-all text-sm sm:text-base"
             >
-              🚀 Bắt đầu học ngay
+              Bắt đầu học ngay
             </a>
             {!isAuthenticated && (
               <button
                 onClick={() => openAuthModal("Đăng nhập để lưu tiến độ và đồng bộ trên mọi thiết bị")}
-                className="px-6 py-3 bg-white/15 backdrop-blur-sm border border-white/30 text-white font-semibold rounded-2xl hover:bg-white/25 transition-all text-sm sm:text-base"
+                className="px-6 py-3 bg-white border border-[#D1D5DB] text-[#374151] font-semibold rounded-xl hover:bg-gray-50 transition-all text-sm sm:text-base cursor-pointer"
               >
-                🔑 Đăng nhập / Đăng ký
+                Đăng nhập / Đăng ký
               </button>
             )}
           </div>
@@ -237,18 +232,18 @@ export default function LanguageLandingPage() {
       {/* ── Bottom CTA ── */}
       {!isAuthenticated && (
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 text-center">
-          <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-3xl p-8 text-white shadow-xl">
-            <h2 className="text-xl sm:text-2xl font-extrabold mb-2">
+          <div className="bg-[#111827] rounded-3xl p-8 text-white">
+            <h2 className="text-xl sm:text-2xl font-bold mb-2">
               Lưu tiến độ học tập của bạn
             </h2>
-            <p className="text-sm text-white/80 mb-6 max-w-md mx-auto">
+            <p className="text-sm text-gray-300 mb-6 max-w-md mx-auto">
               Đăng ký miễn phí để đồng bộ flashcard, sổ tay và lịch sử học tập trên mọi thiết bị.
             </p>
             <button
               onClick={() => openAuthModal("Đăng ký để lưu tiến độ và đồng bộ trên mọi thiết bị")}
-              className="px-8 py-3 bg-white text-indigo-700 font-extrabold rounded-2xl shadow-lg hover:bg-yellow-50 transition-all text-sm"
+              className="px-8 py-3 bg-[#C81E45] hover:bg-[#A61738] text-white font-bold rounded-xl transition-all text-sm cursor-pointer"
             >
-              🎉 Đăng ký miễn phí
+              Đăng ký miễn phí
             </button>
           </div>
         </div>

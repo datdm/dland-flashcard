@@ -20,35 +20,30 @@ export default function BreadcrumbNav({ items, extraQuickLinks }: BreadcrumbNavP
   const langCode = activeLanguage.code;
 
   return (
-    <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
+    <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
       {/* Breadcrumb Path */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 flex-wrap">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-medium text-[#6B7280] flex-wrap">
         <Link
           href="/"
-          className="hover:text-indigo-600 transition-colors flex items-center gap-1 font-bold text-gray-600 hover:underline"
+          className="hover:text-[#C81E45] transition-colors font-semibold text-[#4B5563]"
         >
-          <span>🏠</span>
-          <span>Trang chủ</span>
+          Trang chủ
         </Link>
 
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
           return (
             <React.Fragment key={idx}>
-              <span className="text-gray-300 font-normal">/</span>
+              <span className="text-[#D1D5DB]">/</span>
               {item.href && !isLast ? (
                 <Link
                   href={item.href}
-                  className="hover:text-indigo-600 transition-colors font-bold text-gray-600 hover:underline flex items-center gap-1"
+                  className="hover:text-[#C81E45] transition-colors font-semibold text-[#4B5563]"
                 >
-                  {item.icon && <span>{item.icon}</span>}
-                  <span>{item.label}</span>
+                  {item.label}
                 </Link>
               ) : (
-                <span className="text-indigo-600 font-extrabold flex items-center gap-1">
-                  {item.icon && <span>{item.icon}</span>}
-                  <span>{item.label}</span>
-                </span>
+                <span className="text-[#C81E45] font-semibold">{item.label}</span>
               )}
             </React.Fragment>
           );
@@ -56,55 +51,49 @@ export default function BreadcrumbNav({ items, extraQuickLinks }: BreadcrumbNavP
       </nav>
 
       {/* Quick Jump Links Bar */}
-      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <div className="flex items-center gap-1.5 flex-wrap">
         <Link
           href="/flashcard/all"
-          className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-white border border-gray-200/90 hover:border-indigo-400 hover:text-indigo-600 text-gray-700 rounded-xl text-xs font-bold transition-all shadow-3xs flex items-center gap-1 sm:gap-1.5 active:scale-98"
+          className="px-2.5 py-1 bg-white border border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45] text-[#4B5563] rounded-lg text-[11px] font-semibold transition-colors"
         >
-          <span>🎴</span>
-          <span className="hidden xs:inline">Ôn </span>Flashcard
+          Flashcard
         </Link>
         <Link
           href="/curriculum"
-          className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-white border border-gray-200/90 hover:border-indigo-400 hover:text-indigo-600 text-gray-700 rounded-xl text-xs font-bold transition-all shadow-3xs flex items-center gap-1 sm:gap-1.5 active:scale-98"
+          className="px-2.5 py-1 bg-white border border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45] text-[#4B5563] rounded-lg text-[11px] font-semibold transition-colors"
         >
-          <span>📚</span>
-          <span>Giáo trình</span>
+          Giáo trình
         </Link>
         {langCode === "ja" && (
           <>
             <Link
               href="/exam"
-              className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-white border border-gray-200/90 hover:border-indigo-400 hover:text-indigo-600 text-gray-700 rounded-xl text-xs font-bold transition-all shadow-3xs flex items-center gap-1 sm:gap-1.5 active:scale-98"
+              className="px-2.5 py-1 bg-white border border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45] text-[#4B5563] rounded-lg text-[11px] font-semibold transition-colors"
             >
-              <span>📝</span>
-              <span>Luyện Thi JLPT</span>
+              Luyện thi JLPT
             </Link>
             <Link
-              href="/kanji"
-              className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-white border border-gray-200/90 hover:border-indigo-400 hover:text-indigo-600 text-gray-700 rounded-xl text-xs font-bold transition-all shadow-3xs flex items-center gap-1 sm:gap-1.5 active:scale-98"
+              href="/conjugation"
+              className="px-2.5 py-1 bg-white border border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45] text-[#4B5563] rounded-lg text-[11px] font-semibold transition-colors"
             >
-              <span>🉐</span>
-              <span>Kho Kanji</span>
+              Chia 13 thể
             </Link>
           </>
         )}
         <Link
           href="/notebooks"
-          className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-white border border-gray-200/90 hover:border-indigo-400 hover:text-indigo-600 text-gray-700 rounded-xl text-xs font-bold transition-all shadow-3xs flex items-center gap-1 sm:gap-1.5 active:scale-98"
+          className="px-2.5 py-1 bg-white border border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45] text-[#4B5563] rounded-lg text-[11px] font-semibold transition-colors"
         >
-          <span>📓</span>
-          <span>Sổ tay</span>
+          Sổ tay
         </Link>
         {extraQuickLinks &&
           extraQuickLinks.map((link, idx) => (
             <Link
               key={idx}
               href={link.href}
-              className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-white border border-gray-200/90 hover:border-indigo-400 hover:text-indigo-600 text-gray-700 rounded-xl text-xs font-bold transition-all shadow-3xs flex items-center gap-1 sm:gap-1.5 active:scale-98"
+              className="px-2.5 py-1 bg-white border border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45] text-[#4B5563] rounded-lg text-[11px] font-semibold transition-colors"
             >
-              <span>{link.icon}</span>
-              <span>{link.label}</span>
+              {link.label}
             </Link>
           ))}
       </div>

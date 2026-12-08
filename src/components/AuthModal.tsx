@@ -85,29 +85,29 @@ export default function AuthModal() {
 
         {/* Icon & Title */}
         <div className="text-center mb-6">
-          <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-2xl text-indigo-600 shadow-sm">
-            {mode === "login" ? "🔑" : "✨"}
+          <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#FFF1F3] border border-[#FBD5DC] flex items-center justify-center text-lg font-extrabold text-[#C81E45]">
+            {mode === "login" ? "DL" : "+"}
           </div>
-          <h2 className="text-xl font-extrabold text-gray-900">
+          <h2 className="text-xl font-bold text-[#111827]">
             {mode === "login" ? "Đăng Nhập Tài Khoản" : "Tạo Tài Khoản Mới"}
           </h2>
-          <p className="text-xs text-gray-500 mt-1 max-w-xs mx-auto leading-relaxed">
+          <p className="text-xs text-[#6B7280] mt-1 max-w-xs mx-auto leading-relaxed">
             {reason || "Đăng nhập để lưu từ vựng vào sổ tay, theo dõi tiến độ và học tập không giới hạn!"}
           </p>
         </div>
 
         {/* Tabs */}
-        <div className="flex bg-gray-100 p-1 rounded-2xl mb-5">
+        <div className="flex bg-[#F3F4F6] p-1 rounded-xl mb-5">
           <button
             type="button"
             onClick={() => {
               setMode("login");
               setError("");
             }}
-            className={`flex-1 py-2 text-xs font-extrabold rounded-xl transition-all ${
+            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
               mode === "login"
-                ? "bg-white text-indigo-600 shadow-xs"
-                : "text-gray-500 hover:text-gray-800"
+                ? "bg-white text-[#C81E45] shadow-3xs"
+                : "text-[#6B7280] hover:text-[#111827]"
             }`}
           >
             Đăng Nhập
@@ -118,10 +118,10 @@ export default function AuthModal() {
               setMode("register");
               setError("");
             }}
-            className={`flex-1 py-2 text-xs font-extrabold rounded-xl transition-all ${
+            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
               mode === "register"
-                ? "bg-white text-indigo-600 shadow-xs"
-                : "text-gray-500 hover:text-gray-800"
+                ? "bg-white text-[#C81E45] shadow-3xs"
+                : "text-[#6B7280] hover:text-[#111827]"
             }`}
           >
             Đăng Ký
@@ -183,7 +183,7 @@ export default function AuthModal() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs tracking-wide shadow-md shadow-indigo-200 transition-all disabled:opacity-50 flex items-center justify-center gap-2 active:scale-98"
+            className="w-full mt-2 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs tracking-wide transition-all disabled:opacity-50 flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
           >
             {loading ? (
               <span>Đang xử lý...</span>

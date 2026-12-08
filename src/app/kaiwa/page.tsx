@@ -63,51 +63,31 @@ export default function KaiwaRoadmapPage() {
       {/* Breadcrumb Bar */}
       <BreadcrumbNav items={[{ label: "Luyện Kaiwa", icon: "💬" }]} />
 
-      {/* Hero Header (Compact Minimalist - Light Theme matching background) */}
-      <div className={`rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-2xs mb-3.5 border transition-all duration-300 bg-gradient-to-r ${
-        activeLanguage.code === "en"
-          ? "from-white via-blue-50/40 to-indigo-50/30 border-blue-100/80"
-          : activeLanguage.code === "de"
-          ? "from-white via-amber-50/40 to-orange-50/30 border-amber-100/80"
-          : activeLanguage.code === "ko"
-          ? "from-white via-rose-50/40 to-pink-50/30 border-rose-100/80"
-          : activeLanguage.code === "zh"
-          ? "from-white via-red-50/40 to-amber-50/30 border-red-100/80"
-          : "from-white via-teal-50/40 to-indigo-50/30 border-teal-100/80"
-      }`}>
+      {/* Hero Header (Clean Editorial Style) */}
+      <div className="rounded-2xl bg-white px-4 py-3.5 sm:px-5 sm:py-4 border border-[#EAECEF]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold tracking-wider uppercase shrink-0 border ${
-              activeLanguage.code === "en"
-                ? "bg-blue-50 text-blue-700 border-blue-200/80"
-                : activeLanguage.code === "de"
-                ? "bg-amber-50 text-amber-800 border-amber-200/80"
-                : activeLanguage.code === "ko"
-                ? "bg-rose-50 text-rose-700 border-rose-200/80"
-                : activeLanguage.code === "zh"
-                ? "bg-red-50 text-red-700 border-red-200/80"
-                : "bg-teal-50 text-teal-700 border-teal-200/80"
-            }`}>
+            <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold tracking-wider uppercase shrink-0 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
               {activeLanguage.name} ({activeLanguage.code.toUpperCase()})
             </span>
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-base font-extrabold text-gray-900 tracking-tight truncate">
+              <h1 className="text-sm sm:text-base font-bold text-[#111827] tracking-tight truncate">
                 Lộ Trình Học Kaiwa 3 Tháng
               </h1>
-              <p className="text-[11px] text-gray-500 truncate hidden sm:block">
+              <p className="text-[11px] text-[#6B7280] truncate hidden sm:block">
                 Luyện phản xạ giao tiếp tự nhiên từ số 0 đến tự tin nói chuyện đời thường
               </p>
             </div>
           </div>
 
           {/* Progress Widget (Slim) */}
-          <div className="bg-white rounded-xl px-3.5 py-1.5 border border-gray-200/80 shadow-3xs shrink-0 flex items-center gap-2.5">
-            <div className="text-xs font-semibold text-gray-600 shrink-0">
-              Tiến trình: <span className="text-indigo-600 font-bold">{completedCount}/{totalWeeks} Tuần</span> ({percentCompleted}%)
+          <div className="bg-[#F8F9FA] rounded-xl px-3.5 py-1.5 border border-[#EAECEF] shrink-0 flex items-center gap-2.5">
+            <div className="text-xs font-semibold text-[#4B5563] shrink-0">
+              Tiến trình: <span className="text-[#C81E45] font-bold">{completedCount}/{totalWeeks} Tuần</span> ({percentCompleted}%)
             </div>
-            <div className="w-20 sm:w-28 bg-gray-100 rounded-full h-1.5 overflow-hidden border border-gray-200">
+            <div className="w-20 sm:w-28 bg-[#E5ECF6] rounded-full h-1.5 overflow-hidden">
               <div 
-                className="bg-gradient-to-r from-emerald-500 to-teal-500 h-1.5 rounded-full transition-all duration-500" 
+                className="bg-[#2563EB] h-1.5 rounded-full transition-all duration-500" 
                 style={{ width: `${percentCompleted}%` }}
               ></div>
             </div>

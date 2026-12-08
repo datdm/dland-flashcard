@@ -249,37 +249,17 @@ export default function NotebooksPage() {
         {/* Breadcrumb Bar */}
         <BreadcrumbNav items={[{ label: "Sổ tay từ vựng", icon: "📓" }]} />
 
-        {/* Header Banner (Compact Minimalist - Light Theme matching background) */}
-        <div className={`rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-2xs border transition-all duration-300 bg-gradient-to-r ${
-          activeLanguage.code === "en"
-            ? "from-white via-blue-50/40 to-indigo-50/30 border-blue-100/80"
-            : activeLanguage.code === "de"
-            ? "from-white via-amber-50/40 to-orange-50/30 border-amber-100/80"
-            : activeLanguage.code === "ko"
-            ? "from-white via-rose-50/40 to-pink-50/30 border-rose-100/80"
-            : activeLanguage.code === "zh"
-            ? "from-white via-red-50/40 to-amber-50/30 border-red-100/80"
-            : "from-white via-teal-50/40 to-indigo-50/30 border-teal-100/80"
-        }`}>
+        {/* Header Banner (Clean Editorial Light Style) */}
+        <div className="rounded-2xl bg-white px-4 py-3.5 sm:px-5 sm:py-4 border border-[#EAECEF]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold tracking-wider uppercase shrink-0 border ${
-                activeLanguage.code === "en"
-                  ? "bg-blue-50 text-blue-700 border-blue-200/80"
-                  : activeLanguage.code === "de"
-                  ? "bg-amber-50 text-amber-800 border-amber-200/80"
-                  : activeLanguage.code === "ko"
-                  ? "bg-rose-50 text-rose-700 border-rose-200/80"
-                  : activeLanguage.code === "zh"
-                  ? "bg-red-50 text-red-700 border-red-200/80"
-                  : "bg-teal-50 text-teal-700 border-teal-200/80"
-              }`}>
+              <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold tracking-wider uppercase shrink-0 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
                 {activeLanguage.name} ({activeLanguage.code.toUpperCase()})
               </span>
               <div className="min-w-0">
-                <h1 className="text-sm sm:text-base font-bold text-gray-900 truncate">Sổ Tay & Bộ Sưu Tập Từ Vựng</h1>
-                <p className="text-[11px] text-gray-500 truncate hidden md:block">
-                  Quản lý nhóm từ vựng cá nhân, xuất/nhập JSON dễ dàng
+                <h1 className="text-sm sm:text-base font-bold text-[#111827] truncate">Sổ Tay & Bộ Sưu Tập Từ Vựng</h1>
+                <p className="text-[11px] text-[#6B7280] truncate hidden md:block">
+                  Quản lý nhóm từ vựng cá nhân theo ngôn ngữ, xuất/nhập JSON dễ dàng
                 </p>
               </div>
             </div>
@@ -288,25 +268,25 @@ export default function NotebooksPage() {
               {hasVocabulary && (
                 <Link
                   href="/flashcard/all-notebooks"
-                  className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg sm:rounded-xl text-xs transition-colors shadow-xs flex items-center gap-1"
+                  className="px-3.5 py-1.5 bg-[#C81E45] hover:bg-[#A61738] text-white font-semibold rounded-xl text-xs transition-colors flex items-center gap-1"
                 >
-                  <span>🎴 Flashcard tất cả</span>
+                  <span>Ôn Flashcard tất cả</span>
                 </Link>
               )}
               {user?.isAdmin && notebooks.length > 0 && (
                 <button
                   onClick={handleExportAll}
-                  className="px-3 py-1.5 bg-white hover:bg-gray-50 text-gray-700 font-bold rounded-lg sm:rounded-xl border border-gray-200 shadow-3xs text-xs transition-colors flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1.5 bg-white hover:bg-gray-50 text-[#374151] font-semibold rounded-xl border border-[#E5E7EB] text-xs transition-colors flex items-center gap-1 cursor-pointer"
                 >
-                  <span>💾 Export</span>
+                  <span>Export</span>
                 </button>
               )}
               {user?.isAdmin && (
                 <button
                   onClick={() => fileRef.current?.click()}
-                  className="px-3 py-1.5 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-bold rounded-lg sm:rounded-xl border border-white/20 text-xs transition-colors flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1.5 bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] font-semibold rounded-xl border border-[#FBD5DC] text-xs transition-colors flex items-center gap-1 cursor-pointer"
                 >
-                  <span>📥 Import</span>
+                  <span>Import</span>
                 </button>
               )}
               <input ref={fileRef} type="file" accept=".json" className="sr-only" onChange={handleImportFile} />
@@ -327,8 +307,8 @@ export default function NotebooksPage() {
       )}
 
       {/* Create new notebook form */}
-      <div className="bg-white rounded-3xl p-5 border border-gray-100 shadow-2xs mb-6">
-        <h2 className="text-sm font-bold text-gray-900 mb-3">Tạo Sổ tay mới</h2>
+      <div className="bg-white rounded-2xl p-5 border border-[#EAECEF] mb-6">
+        <h2 className="text-sm font-bold text-[#111827] mb-3">Tạo sổ tay mới</h2>
         <div className="flex gap-2">
           <input
             type="text"
@@ -336,14 +316,14 @@ export default function NotebooksPage() {
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleCreate()}
             placeholder="Ví dụ: Từ vựng giao tiếp hàng ngày, N3 Động từ..."
-            className="flex-1 rounded-2xl border border-gray-200 px-4 py-3 text-xs focus:outline-none focus:border-indigo-500 shadow-2xs"
+            className="flex-1 rounded-xl border border-[#E5E7EB] px-4 py-2.5 text-xs focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10"
           />
           <button
             onClick={handleCreate}
             disabled={!newName.trim()}
-            className="bg-indigo-600 text-white rounded-2xl px-5 py-3 text-xs font-bold hover:bg-indigo-700 disabled:opacity-40 transition-colors shadow-xs"
+            className="bg-[#C81E45] text-white rounded-xl px-5 py-2.5 text-xs font-semibold hover:bg-[#A61738] disabled:opacity-40 transition-colors cursor-pointer"
           >
-            + Tạo Sổ Tay
+            + Tạo sổ tay
           </button>
         </div>
       </div>

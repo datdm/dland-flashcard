@@ -1,35 +1,190 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
+import { useState, useEffect, useMemo, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { searchMultilingualDictionary, DictionaryItem } from "@/lib/services/dictionaryService";
 import { useProgress } from "@/hooks/useProgress";
-import { useNotebooks } from "@/hooks/useNotebooks";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import AddToNotebookModal from "@/components/AddToNotebookModal";
 import KanjiDrawModal from "@/components/KanjiDrawModal";
 import MaziiQuickLookupModal from "@/components/MaziiQuickLookupModal";
-import BreadcrumbNav from "@/components/BreadcrumbNav";
+import { PenIcon, VolumeIcon } from "@/components/NavIcons";
 
-export default function DictionarySearchPage() {
-  const [query, setQuery] = useState("");
+interface StarterDictionaryItem extends DictionaryItem {
+  posTag: "noun" | "verb" | "adj";
+  romaji?: string;
+  example?: string;
+}
+
+const STARTER_WORDS_BY_LANG: Record<string, StarterDictionaryItem[]> = {
+  ja: [
+    {
+      id: "starter-ja-1",
+      kanji: "勉強",
+      hiragana: "べんきょう",
+      romaji: "benkyou",
+      meaning: "Học tập",
+      level: "N5",
+      posTag: "noun",
+      example: "毎日日本語を勉強します。",
+    },
+    {
+      id: "starter-ja-2",
+      kanji: "図書館",
+      hiragana: "としょかん",
+      romaji: "toshokan",
+      meaning: "Thư viện",
+      level: "N5",
+      posTag: "noun",
+      example: "図書館で本を読みます。",
+    },
+    {
+      id: "starter-ja-3",
+      kanji: "食べる",
+      hiragana: "たべる",
+      romaji: "taberu",
+      meaning: "Ăn",
+      level: "N5",
+      posTag: "verb",
+      example: "朝ごはんを食べました。",
+    },
+    {
+      id: "starter-ja-4",
+      kanji: "静か",
+      hiragana: "しずか",
+      romaji: "shizuka",
+      meaning: "Yên tĩnh",
+      level: "N5",
+      posTag: "adj",
+      example: "ここはとても静かです。",
+    },
+    {
+      id: "starter-ja-5",
+      kanji: "継続",
+      hiragana: "けいぞく",
+      romaji: "keizoku",
+      meaning: "Sự duy trì, liên tục",
+      level: "N3",
+      posTag: "noun",
+      example: "継続は力なり。",
+    },
+  ],
+  en: [
+    {
+      id: "starter-en-1",
+      kanji: "Routine",
+      hiragana: "/ruːˈtiːn/",
+      romaji: "/ruːˈtiːn/",
+      meaning: "Thói quen, lịch trình thường ngày",
+      level: "Band 5.0-5.5",
+      posTag: "noun",
+      example: "Having a study routine helps you stay focused.",
+    },
+    {
+      id: "starter-en-2",
+      kanji: "Achieve",
+      hiragana: "/əˈtʃiːv/",
+      romaji: "/əˈtʃiːv/",
+      meaning: "Đạt được, hoàn thành",
+      level: "Band 5.0-5.5",
+      posTag: "verb",
+      example: "She worked hard to achieve IELTS 7.5.",
+    },
+    {
+      id: "starter-en-3",
+      kanji: "Essential",
+      hiragana: "/ɪˈsen.ʃəl/",
+      romaji: "/ɪˈsen.ʃəl/",
+      meaning: "Thiết yếu, cực kỳ quan trọng",
+      level: "Band 6.0-6.5",
+      posTag: "adj",
+      example: "Vocabulary is essential for reading comprehension.",
+    },
+  ],
+  de: [
+    {
+      id: "starter-de-1",
+      kanji: "die Bibliothek",
+      hiragana: "/biblioˈteːk/",
+      romaji: "/biblioˈteːk/",
+      meaning: "Thư viện",
+      level: "A1",
+      posTag: "noun",
+      example: "Ich lerne oft in der Bibliothek.",
+    },
+    {
+      id: "starter-de-2",
+      kanji: "lernen",
+      hiragana: "/ˈlɛʁnən/",
+      romaji: "/ˈlɛʁnən/",
+      meaning: "Học tập",
+      level: "A1",
+      posTag: "verb",
+      example: "Wir lernen jeden Tag Deutsch.",
+    },
+    {
+      id: "starter-de-3",
+      kanji: "ruhig",
+      hiragana: "/ˈʁuːɪç/",
+      romaji: "/ˈʁuːɪç/",
+      meaning: "Yên tĩnh, bình tĩnh",
+      level: "A1",
+      posTag: "adj",
+      example: "Das Zimmer ist sehr ruhig.",
+    },
+  ],
+};
+
+function inferPosTag(item: DictionaryItem): "noun" | "verb" | "adj" {
+  const starter = item as Partial<StarterDictionaryItem>;
+  if (starter.posTag) return starter.posTag;
+  const text = `${item.meaning || ""} ${item.phonetic || ""} ${item.hiragana || ""}`.toLowerCase();
+  if (
+    text.includes("động từ") ||
+    text.includes("verb") ||
+    (item.hiragana && (item.hiragana.endsWith("る") || item.hiragana.endsWith("う") || item.hiragana.endsWith("く") || item.hiragana.endsWith("す") || item.hiragana.endsWith("む") || item.hiragana.endsWith("ぶ") || item.hiragana.endsWith("ぬ") || item.hiragana.endsWith("つ")))
+  ) {
+    return "verb";
+  }
+  if (
+    text.includes("tính từ") ||
+    text.includes("adj") ||
+    (item.hiragana && item.hiragana.endsWith("い") && item.hiragana.length >= 2)
+  ) {
+    return "adj";
+  }
+  return "noun";
+}
+
+function DictionarySearchContent() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q") || "";
+
+  const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<DictionaryItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [activePos, setActivePos] = useState<"ALL" | "noun" | "verb" | "adj">("ALL");
   const [activeLevel, setActiveLevel] = useState<string>("ALL");
   const [selectedWordForNotebook, setSelectedWordForNotebook] = useState<DictionaryItem | null>(null);
-  const [targetNotebookId, setTargetNotebookId] = useState<string>("");
-  const [duplicateError, setDuplicateError] = useState<string | null>(null);
   const [showDrawModal, setShowDrawModal] = useState<boolean>(false);
   const [quickLookupWord, setQuickLookupWord] = useState<DictionaryItem | null>(null);
 
   const { activeLanguage } = useLanguageSetting();
   const langCode = activeLanguage.code;
+  const { getVocabProgress } = useProgress();
 
-  const { getVocabProgress, toggleLearned, toggleFavorite } = useProgress();
-  const { notebooks, addVocab, checkDuplicate } = useNotebooks();
+  // Sync URL ?q= parameter when navigating from TopHeaderBar quick search
+  useEffect(() => {
+    const qParam = searchParams.get("q");
+    if (qParam !== null && qParam !== query) {
+      setQuery(qParam);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   useEffect(() => {
     setActiveLevel("ALL");
+    setActivePos("ALL");
   }, [langCode]);
 
   useEffect(() => {
@@ -56,7 +211,7 @@ export default function DictionarySearchPage() {
           setLoading(false);
         }
       }
-    }, 250);
+    }, 220);
 
     return () => {
       clearTimeout(timer);
@@ -68,354 +223,263 @@ export default function DictionarySearchPage() {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = langCode === "de" ? "de-DE" : langCode === "en" ? "en-US" : "ja-JP";
+      utterance.lang =
+        langCode === "de"
+          ? "de-DE"
+          : langCode === "en"
+          ? "en-US"
+          : langCode === "ko"
+          ? "ko-KR"
+          : langCode === "zh"
+          ? "zh-CN"
+          : "ja-JP";
       utterance.rate = 0.9;
       window.speechSynthesis.speak(utterance);
     }
   };
 
-  const handleAddToNotebook = async () => {
-    if (!selectedWordForNotebook || !targetNotebookId) return;
-
-    if (selectedWordForNotebook.kanji && selectedWordForNotebook.hiragana) {
-      const duplicates = checkDuplicate(targetNotebookId, selectedWordForNotebook.kanji, selectedWordForNotebook.hiragana);
-      if (duplicates && duplicates.length > 0) {
-        const otherDuplicates = duplicates.filter((d) => d.notebookId !== targetNotebookId);
-        if (otherDuplicates.length > 0) {
-          const notebookNames = Array.from(new Set(otherDuplicates.map((d) => `"${d.notebookName}"`))).join(", ");
-          setDuplicateError(`Từ này đã có trong sổ tay: ${notebookNames}`);
-        } else {
-          setDuplicateError("Từ này đã có trong sổ tay này");
-        }
-        return;
-      }
-    }
-
-    const vocab = await addVocab(targetNotebookId, {
-      kanji: selectedWordForNotebook.kanji || "",
-      hiragana: selectedWordForNotebook.hiragana || "",
-      onyomi: selectedWordForNotebook.onyomi || "",
-      meaning: selectedWordForNotebook.meaning || "",
-      phonetic: selectedWordForNotebook.phonetic || ""
-    });
-
-    if (vocab) {
-      setSelectedWordForNotebook(null);
-      setTargetNotebookId("");
-      setDuplicateError(null);
-    }
-  };
+  const starterList = STARTER_WORDS_BY_LANG[langCode] || STARTER_WORDS_BY_LANG.ja;
+  const baseList: DictionaryItem[] = query.trim() ? results : starterList;
 
   const filteredResults = useMemo(() => {
-    if (activeLevel === "ALL") return results;
-    return results.filter((item) => item.level === activeLevel);
-  }, [results, activeLevel]);
+    return baseList.filter((item) => {
+      if (activePos !== "ALL" && inferPosTag(item) !== activePos) return false;
+      if (activeLevel !== "ALL" && item.level !== activeLevel) return false;
+      return true;
+    });
+  }, [baseList, activePos, activeLevel]);
 
-  const levelOptions = langCode === "en"
-    ? ["ALL", "Band 4.0-4.5", "Band 5.0-5.5", "Band 6.0-6.5", "Band 7.0+"]
-    : langCode === "de"
-    ? ["ALL", "A1", "A2", "B1", "B2"]
-    : ["ALL", "N5", "N4", "N3", "N2", "N1"];
+  const levelOptions =
+    langCode === "en"
+      ? ["ALL", "Band 4.0-4.5", "Band 5.0-5.5", "Band 6.0-6.5", "Band 7.0+"]
+      : langCode === "de"
+      ? ["ALL", "A1", "A2", "B1", "B2"]
+      : ["ALL", "N5", "N4", "N3", "N2", "N1"];
 
-  const headerTitle = langCode === "en"
-    ? "Tra Cứu Từ Điển Anh - Việt 🇬🇧"
-    : langCode === "de"
-    ? "Tra Cứu Từ Điển Đức - Việt 🇩🇪"
-    : "Tra Cứu Từ Điển Nhật - Việt 🇯🇵";
-
-  const headerSubtitle = langCode === "en"
-    ? "Tra cứu Từ vựng IELTS 7.0 (52 Tuần), Oxford 3000 & Ngữ pháp Tiếng Anh"
-    : langCode === "de"
-    ? "Tra cứu Từ vựng Goethe A1 & Giáo trình Netzwerk neu A1"
-    : "Tra cứu nghĩa Tiếng Việt 100% (Kho N5-N2, Mazii & Jisho Auto-Translate)";
-
-  const searchPlaceholder = langCode === "en"
-    ? "Nhập từ tiếng Anh hoặc tiếng Việt (vd: Routine, Schedule, Thói quen)..."
-    : langCode === "de"
-    ? "Nhập từ tiếng Đức hoặc tiếng Việt (vd: Hallo, Danke, Xin chào)..."
-    : "Nhập từ cần tìm (vd: 日本語, にほんご, nihongo, tiếng nhật)...";
+  const posFilters: Array<{ id: "ALL" | "noun" | "verb" | "adj"; label: string }> = [
+    { id: "ALL", label: "Tất cả" },
+    { id: "noun", label: "Danh từ" },
+    { id: "verb", label: "Động từ" },
+    { id: "adj", label: "Tính từ" },
+  ];
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-6">
-      {/* Breadcrumb & Screen Navigation Bar */}
-      <BreadcrumbNav items={[{ label: "Tra cứu từ điển", icon: "🔍" }]} />
-
-      {/* Header Banner (Compact Minimalist - Light Theme matching background) */}
-      <div className={`rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-2xs mb-3.5 border transition-all duration-300 bg-gradient-to-r ${
-        activeLanguage.code === "en"
-          ? "from-white via-blue-50/40 to-indigo-50/30 border-blue-100/80"
-          : activeLanguage.code === "de"
-          ? "from-white via-amber-50/40 to-orange-50/30 border-amber-100/80"
-          : activeLanguage.code === "ko"
-          ? "from-white via-rose-50/40 to-pink-50/30 border-rose-100/80"
-          : activeLanguage.code === "zh"
-          ? "from-white via-red-50/40 to-amber-50/30 border-red-100/80"
-          : "from-white via-teal-50/40 to-indigo-50/30 border-teal-100/80"
-      }`}>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold tracking-wider uppercase shrink-0 border ${
-              activeLanguage.code === "en"
-                ? "bg-blue-50 text-blue-700 border-blue-200/80"
-                : activeLanguage.code === "de"
-                ? "bg-amber-50 text-amber-800 border-amber-200/80"
-                : activeLanguage.code === "ko"
-                ? "bg-rose-50 text-rose-700 border-rose-200/80"
-                : activeLanguage.code === "zh"
-                ? "bg-red-50 text-red-700 border-red-200/80"
-                : "bg-teal-50 text-teal-700 border-teal-200/80"
-            }`}>
-              {activeLanguage.name} ({activeLanguage.code.toUpperCase()})
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-sm sm:text-base font-extrabold text-gray-900 tracking-tight truncate">{headerTitle}</h1>
-              <p className="text-[11px] text-gray-500 truncate hidden sm:block">
-                {headerSubtitle}
-              </p>
-            </div>
-          </div>
-
-          <Link
-            href="/"
-            className="px-3 py-1.5 rounded-lg sm:rounded-xl bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs border border-gray-200 shadow-3xs transition-all flex items-center gap-1 active:scale-98 shrink-0"
-          >
-            <span>←</span> Trang Chủ
-          </Link>
-        </div>
+    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+      {/* Page Heading */}
+      <div>
+        <h1 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
+          Tra cứu từ điển
+        </h1>
+        <p className="text-xs sm:text-[13px] text-[#6B7280] mt-1">
+          Tìm kiếm tức thì, nghe phát âm chuẩn và lưu trực tiếp vào sổ tay cá nhân.
+        </p>
       </div>
 
-      {/* Search Input Box */}
-      <div className="mb-4 flex items-center gap-2">
-        <div className="relative flex-1">
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                (e.target as HTMLInputElement).blur();
-              }
-            }}
-            placeholder={searchPlaceholder}
-            className="w-full rounded-2xl border border-indigo-200 bg-white px-5 py-4 text-base focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 shadow-sm"
-          />
-          {query ? (
+      {/* Search & Filter Card (Exact Mockup Design) */}
+      <div className="bg-white rounded-2xl border border-[#EAECEF] p-4 sm:p-5 space-y-3.5">
+        <div className="flex items-center gap-2.5">
+          <div className="relative flex-1">
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  (e.target as HTMLInputElement).blur();
+                }
+              }}
+              placeholder="Nhập từ vựng, cách đọc hoặc nghĩa tiếng Việt..."
+              className="w-full rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10 transition-all"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#4B5563] text-sm p-1 cursor-pointer"
+                aria-label="Xóa từ khóa"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          {langCode === "ja" && (
             <button
-              onClick={() => setQuery("")}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-lg leading-none p-1 cursor-pointer"
+              type="button"
+              onClick={() => setShowDrawModal((prev) => !prev)}
+              className={`h-[42px] px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+                showDrawModal
+                  ? "bg-[#C81E45] text-white border-[#C81E45]"
+                  : "bg-white hover:bg-[#FFF1F3] text-[#374151] hover:text-[#C81E45] border-[#E5E7EB] hover:border-[#FBD5DC]"
+              }`}
+              title={showDrawModal ? "Đóng bảng vẽ Kanji" : "Vẽ nét chữ Hán Kanji để tra từ"}
             >
-              ✕
+              <PenIcon className="w-4 h-4" />
+              <span className="hidden sm:inline">{showDrawModal ? "Đóng bảng vẽ" : "Vẽ Kanji"}</span>
             </button>
-          ) : (
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xl">🔍</span>
           )}
         </div>
 
-        {langCode === "ja" && (
-          <button
-            type="button"
-            onClick={() => setShowDrawModal((prev) => !prev)}
-            className={`w-14 h-14 rounded-2xl ${
-              showDrawModal
-                ? "bg-indigo-900 text-white ring-4 ring-indigo-200"
-                : "bg-indigo-600 hover:bg-indigo-700 text-white"
-            } transition-all flex items-center justify-center cursor-pointer shadow-md shadow-indigo-200 shrink-0 active:scale-95 text-xl`}
-            title={showDrawModal ? "Đóng bảng vẽ Kanji" : "Vẽ nét chữ Hán Kanji để tra từ"}
-            aria-label="Vẽ Kanji để tra từ"
-          >
-            <span>{showDrawModal ? "✕" : "🖌️"}</span>
-          </button>
+        {/* Inline Kanji Handwriting Pad */}
+        {langCode === "ja" && showDrawModal && (
+          <div className="pt-1">
+            <KanjiDrawModal
+              isOpen={showDrawModal}
+              onClose={() => setShowDrawModal(false)}
+              variant="inline"
+              onSelectKanji={(kanji) => {
+                setQuery((prev) => (prev ? `${prev}${kanji}` : kanji));
+              }}
+            />
+          </div>
         )}
+
+        {/* POS Pills + Level Pills */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            {posFilters.map((f) => {
+              const active = activePos === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setActivePos(f.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+                    active
+                      ? "bg-[#C81E45] text-white border-[#C81E45]"
+                      : "bg-white text-[#4B5563] border-[#E5E7EB] hover:border-[#D1D5DB] hover:text-[#111827]"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {query.trim() && (
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {levelOptions.map((lvl) => (
+                <button
+                  key={lvl}
+                  type="button"
+                  onClick={() => setActiveLevel(lvl)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shrink-0 border ${
+                    activeLevel === lvl
+                      ? "bg-[#FFF1F3] text-[#C81E45] border-[#FBD5DC]"
+                      : "bg-[#F8F9FA] text-[#6B7280] border-transparent hover:bg-[#F3F4F6]"
+                  }`}
+                >
+                  {lvl === "ALL" ? "Mọi cấp độ" : lvl}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Inline Kanji Handwriting Pad */}
-      {langCode === "ja" && showDrawModal && (
-        <KanjiDrawModal
-          isOpen={showDrawModal}
-          onClose={() => setShowDrawModal(false)}
-          variant="inline"
-          onSelectKanji={(kanji) => {
-            setQuery((prev) => (prev ? `${prev}${kanji}` : kanji));
-          }}
-        />
-      )}
-
-      {/* Level Filters */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
-        {levelOptions.map((lvl) => (
-          <button
-            key={lvl}
-            onClick={() => setActiveLevel(lvl)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeLevel === lvl
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
-            }`}
-          >
-            {lvl === "ALL" ? "Tất cả Cấp độ" : lvl}
-          </button>
-        ))}
-      </div>
-
-      {/* Search Results List */}
+      {/* Results List */}
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-indigo-600 font-medium">
+        <div className="bg-white rounded-2xl border border-[#EAECEF] py-14 text-center text-sm text-[#6B7280] font-medium">
           Đang tra cứu từ điển...
         </div>
-      ) : !query.trim() ? (
-        <div className="bg-white rounded-3xl p-10 text-center text-gray-400 border border-gray-100 shadow-2xs">
-          <div className="text-4xl mb-2">🔍</div>
-          <p className="font-semibold text-gray-700">Hãy nhập từ vựng để bắt đầu tra cứu</p>
-          <p className="text-xs text-gray-400 mt-1">Tra cứu từ vựng học thuật & nghĩa Tiếng Việt chuẩn xác</p>
-        </div>
       ) : filteredResults.length === 0 ? (
-        <div className="bg-white rounded-3xl p-10 text-center text-gray-400 border border-gray-100">
-          Không tìm thấy kết quả nào phù hợp với từ khóa "{query}"
+        <div className="bg-white rounded-2xl border border-[#EAECEF] py-14 text-center text-sm text-[#6B7280]">
+          Không tìm thấy từ vựng phù hợp với &ldquo;{query}&rdquo;.
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="text-xs font-semibold text-gray-400 px-1">
-            Tìm thấy {filteredResults.length} kết quả:
-          </div>
+          {query.trim() && (
+            <div className="text-xs font-medium text-[#6B7280] px-0.5">
+              Tìm thấy <strong className="text-[#111827]">{filteredResults.length}</strong> kết quả
+            </div>
+          )}
+
           {filteredResults.map((item) => {
             const prog = getVocabProgress(item.id);
             const textToSpeak = item.kanji || item.hiragana || "";
+            const posTag = inferPosTag(item);
+            const starterExtra = item as Partial<StarterDictionaryItem>;
+            const subReading =
+              starterExtra.romaji ||
+              (langCode === "en" && item.hiragana) ||
+              (item.onyomi ? `Âm Hán: ${item.onyomi}` : "");
 
             return (
               <div
                 key={item.id}
-                className={`bg-white rounded-2xl p-4 sm:p-5 border transition-all shadow-2xs hover:shadow-md ${
-                  prog.learned ? "border-emerald-200 bg-emerald-50/30" : "border-gray-100"
+                className={`bg-white rounded-2xl p-4 sm:p-5 border transition-all flex flex-col sm:flex-row sm:items-start justify-between gap-4 ${
+                  prog.learned
+                    ? "border-emerald-200 bg-emerald-50/20"
+                    : "border-[#EAECEF] hover:border-[#FBD5DC]"
                 }`}
               >
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
-                  {/* Left: Word Information */}
-                  <div className="flex-1 min-w-0 space-y-1.5">
-                    {/* Header: Word + Reading + Badges */}
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <button
-                        type="button"
-                        onClick={() => setQuickLookupWord(item)}
-                        className="text-2xl sm:text-3xl font-black text-gray-900 hover:text-indigo-600 transition-colors text-left inline-flex items-center gap-1.5 cursor-pointer group"
-                        title="Xem chi tiết từ điển Mazii & câu ví dụ"
-                      >
-                        <span className="tracking-tight whitespace-nowrap">{item.kanji || item.hiragana}</span>
-                      </button>
-                      {item.kanji && item.hiragana && langCode === "ja" && (
-                        <span className="text-sm sm:text-base font-semibold text-indigo-600 font-mono">
-                          ({item.hiragana})
-                        </span>
-                      )}
-                      {item.level && (
-                        <span className={`px-2.5 py-0.5 text-[10px] font-bold rounded-md ${
-                          item.level.includes("Band") || item.level.includes("IELTS")
-                            ? "bg-gradient-to-r from-amber-500 to-indigo-600 text-white shadow-3xs"
-                            : "bg-indigo-100 text-indigo-700"
-                        }`}>
-                          {item.level}
-                        </span>
-                      )}
-                      {item.source && (
-                        <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-emerald-100 text-emerald-800">
-                          {item.source}
-                        </span>
-                      )}
+                {/* Left Word Block */}
+                <div className="min-w-0 flex-1">
+                  {/* Furigana stacked above Kanji */}
+                  {langCode === "ja" && item.kanji && item.hiragana && (
+                    <div className="text-[11px] font-medium text-[#6B7280] font-jp leading-tight">
+                      {item.hiragana}
                     </div>
+                  )}
 
-                    {/* Phiên âm IPA & Furigana & Âm Hán Row */}
-                    <div className="flex items-center gap-2 flex-wrap pt-0.5">
-                      {langCode === "en" && (item.hiragana || (item.phonetic && item.phonetic.includes("/"))) && (
-                        <span className="text-xs font-black text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-lg font-mono shadow-3xs flex items-center gap-1">
-                          <span>🗣️ Phiên âm IPA:</span>
-                          <span className="text-purple-950 font-extrabold">
-                            {item.hiragana && item.hiragana.startsWith("/") 
-                              ? item.hiragana 
-                              : (item.phonetic && item.phonetic.includes("/") ? item.phonetic : `/${item.hiragana}/`)}
-                          </span>
-                        </span>
-                      )}
-
-                      {langCode === "de" && item.hiragana && item.hiragana !== item.kanji && (
-                        <span className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg font-mono">
-                          🗣️ {item.hiragana}
-                        </span>
-                      )}
-
-                      {item.onyomi && (
-                        <span className="text-xs font-bold text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-lg">
-                          {langCode === "ja" ? "Âm Hán: " : langCode === "zh" ? "Âm Hán: " : langCode === "ko" ? "Âm Hán Hàn: " : "Ghi chú: "}{item.onyomi}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Meaning */}
-                    <p className="text-sm sm:text-base font-medium text-emerald-800 leading-relaxed select-text pt-0.5">
-                      {item.meaning}
-                    </p>
-
-                    {item.phonetic && !item.phonetic.startsWith("Phiên âm chuẩn IPA") && (
-                      <p className="text-xs text-gray-400 italic">{item.phonetic}</p>
-                    )}
-                  </div>
-
-                  {/* Right / Bottom on mobile: Actions */}
-                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pt-2.5 sm:pt-0 border-t border-gray-100 sm:border-0 flex-wrap sm:flex-nowrap justify-end">
+                  <div className="flex items-center gap-2 flex-wrap mt-0.5">
                     <button
                       type="button"
                       onClick={() => setQuickLookupWord(item)}
-                      className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95"
-                      title="Xem chi tiết từ điển Mazii & câu ví dụ"
+                      className="text-xl font-bold text-[#111827] hover:text-[#C81E45] transition-colors font-jp text-left cursor-pointer"
+                      title="Xem chi tiết từ điển & câu ví dụ"
                     >
-                      <span>🔍</span>
-                      <span>Chi tiết</span>
+                      {item.kanji || item.hiragana}
                     </button>
 
-                    {textToSpeak && (
-                      <button
-                        onClick={() => speakText(textToSpeak)}
-                        className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl bg-gray-50 hover:bg-indigo-50 text-gray-600 hover:text-indigo-600 flex items-center justify-center transition-all text-base cursor-pointer active:scale-95"
-                        title="Nghe đọc"
-                      >
-                        🔊
-                      </button>
+                    <span className="px-2 py-0.5 rounded-full bg-[#F3F4F6] text-[#6B7280] text-[10px] font-semibold">
+                      {posTag}
+                    </span>
+
+                    {item.level && (
+                      <span className="px-2 py-0.5 rounded-full bg-[#FFF1F3] text-[#C81E45] text-[10px] font-semibold">
+                        {item.level}
+                      </span>
                     )}
-
-                    <button
-                      onClick={() => toggleFavorite(item.id)}
-                      className={`w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-lg transition-all cursor-pointer active:scale-95 ${
-                        prog.favorite ? "bg-yellow-50 text-yellow-400" : "bg-gray-50 text-gray-300 hover:text-yellow-400"
-                      }`}
-                      title="Yêu thích"
-                    >
-                      ★
-                    </button>
-
-                    <button
-                      onClick={() => toggleLearned(item.id)}
-                      className={`w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl font-bold flex items-center justify-center text-xs transition-all cursor-pointer active:scale-95 ${
-                        prog.learned ? "bg-emerald-600 text-white" : "bg-gray-50 text-gray-300 hover:text-emerald-500"
-                      }`}
-                      title="Đã học"
-                    >
-                      {prog.learned ? "✓" : "○"}
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        setSelectedWordForNotebook(item);
-                        setDuplicateError(null);
-                        if (notebooks.length > 0) {
-                          setTargetNotebookId(notebooks[0].id);
-                        } else {
-                          setTargetNotebookId("NEW");
-                        }
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold transition-all cursor-pointer active:scale-95"
-                      title="Thêm vào sổ tay"
-                    >
-                      + Sổ tay
-                    </button>
                   </div>
+
+                  {subReading && (
+                    <div className="text-xs text-[#6B7280] mt-0.5">{subReading}</div>
+                  )}
+
+                  <p className="text-sm font-semibold text-[#111827] mt-1.5 leading-snug select-text">
+                    {item.meaning}
+                  </p>
+
+                  {(starterExtra.example || item.phonetic) && (
+                    <p className="text-xs text-[#6B7280] mt-1 font-jp">
+                      {starterExtra.example ? `VD: ${starterExtra.example}` : item.phonetic}
+                    </p>
+                  )}
+                </div>
+
+                {/* Right Action Buttons (Exact Mockup: Nghe + Lưu) */}
+                <div className="flex items-center gap-2 shrink-0 self-end sm:self-start">
+                  {textToSpeak && (
+                    <button
+                      type="button"
+                      onClick={() => speakText(textToSpeak)}
+                      className="px-3.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-white hover:bg-gray-50 text-[#374151] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      title="Nghe phát âm"
+                    >
+                      <VolumeIcon className="w-3.5 h-3.5 text-[#6B7280]" />
+                      <span>Nghe</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedWordForNotebook(item)}
+                    className="px-3.5 py-1.5 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC] text-xs font-semibold transition-colors cursor-pointer"
+                    title="Lưu vào sổ tay cá nhân"
+                  >
+                    Lưu
+                  </button>
                 </div>
               </div>
             );
@@ -431,7 +495,6 @@ export default function DictionarySearchPage() {
           onSuccess={() => setSelectedWordForNotebook(null)}
         />
       )}
-
 
       {/* Mazii Quick Lookup Detail Modal */}
       {quickLookupWord && (
@@ -453,5 +516,19 @@ export default function DictionarySearchPage() {
         />
       )}
     </div>
+  );
+}
+
+export default function DictionarySearchPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 text-sm text-[#6B7280]">
+          Đang tải từ điển...
+        </div>
+      }
+    >
+      <DictionarySearchContent />
+    </Suspense>
   );
 }
