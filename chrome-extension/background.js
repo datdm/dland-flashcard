@@ -607,7 +607,7 @@ async function handleAiAnalyzeText(text) {
   const cleanText = text.trim();
   const apiUrl = await getStoredApiUrl();
 
-  const systemInstruction = `Bạn là gia sư AI cao cấp chuyên phân tích Ngữ Pháp & Từ Vựng Tiếng Nhật của ứng dụng Dland Language.
+  const systemInstruction = `Bạn là gia sư AI cao cấp chuyên phân tích Ngữ Pháp & Từ Vựng Tiếng Nhật của ứng dụng LearnD.
 Hãy phân tích chi tiết văn bản/từ vựng/câu tiếng Nhật sau: "${cleanText}".
 
 Vui lòng trình bày rõ ràng bằng tiếng Việt, Markdown đẹp mắt, cấu trúc gồm 4 phần:
@@ -642,7 +642,7 @@ Vui lòng trình bày rõ ràng bằng tiếng Việt, Markdown đẹp mắt, c�
   // Fallback if server/API is unreachable
   return {
     originalText: cleanText,
-    analysisText: `🎯 **Dịch nghĩa**: ${cleanText}\n\n🈁 **Phân tích từ vựng**: "${cleanText}"\n\n📚 **Phân tích ngữ pháp**: Vui lòng kiểm tra kết nối API Server hoặc mở ứng dụng Web App Dland Language để xem phân tích AI đầy đủ nhất!`,
+    analysisText: `🎯 **Dịch nghĩa**: ${cleanText}\n\n🈁 **Phân tích từ vựng**: "${cleanText}"\n\n📚 **Phân tích ngữ pháp**: Vui lòng kiểm tra kết nối API Server hoặc mở ứng dụng Web App LearnD để xem phân tích AI đầy đủ nhất!`,
     provider: "fallback",
   };
 }

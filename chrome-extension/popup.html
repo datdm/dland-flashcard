@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dland Language - Sổ Tay Flashcard</title>
+  <title>LearnD - Sổ Tay Flashcard</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -11,9 +11,18 @@
     <!-- Header -->
     <header class="header">
       <div class="brand">
-        <div class="brand-logo">🌐</div>
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            <path d="M9 7h6" />
+            <path d="M9 11h4" />
+          </svg>
+        </div>
         <div>
-          <h1 class="brand-title">Dland Language</h1>
+          <div class="brand-title-row">
+            <h1 class="brand-title">LearnD</h1>
+            <span class="brand-pill">Extension</span>
+          </div>
           <div class="sync-status" id="syncStatus">
             <span class="status-dot" id="statusDot"></span>
             <span id="syncStatusText">Đang tải...</span>
@@ -24,8 +33,8 @@
         <button type="button" class="btn-icon" id="btnOpenSettings" title="Cài đặt kết nối & Database">
           <span>⚙️</span>
         </button>
-        <a href="https://dland-flashcard.vercel.app/" target="_blank" class="btn-open-web" id="headerWebLink" title="Mở trang Web App">
-          <span>🌐 Web App</span>
+        <a href="https://dland-flashcard.vercel.app/" target="_blank" class="btn-open-web" id="headerWebLink" title="Mở trang Web App LearnD">
+          <span>Web App ↗</span>
         </a>
       </div>
     </header>
@@ -41,7 +50,7 @@
             <span>🔑 Đăng nhập</span>
           </button>
           <button type="button" class="btn-auth btn-auth-outline" id="btnSyncFromWeb" title="Tự động đồng bộ từ tab Web App đang mở">
-            <span>🔗 Đồng bộ từ Web App</span>
+            <span>🔗 Đồng bộ Web</span>
           </button>
         </div>
       </div>
@@ -52,16 +61,15 @@
       <div class="option-tool-item">
         <span class="option-tool-icon">🔍</span>
         <div class="option-tool-text">
-          <span class="option-tool-title">Tooltip Mazii khi bôi đen</span>
+          <span class="option-tool-title">Tooltip Mazii & AI khi bôi đen</span>
           <span class="option-tool-status" id="quickTooltipStatusText">Đang BẬT</span>
         </div>
       </div>
-      <label class="toggle-switch" title="Bật/Tắt hiển thị Tooltip Mazii nổi khi bôi đen từ vựng tiếng Nhật">
+      <label class="toggle-switch" title="Bật/Tắt hiển thị Tooltip nổi khi bôi đen từ vựng">
         <input type="checkbox" id="quickTooltipToggle" checked>
         <span class="slider round"></span>
       </label>
     </div>
-
 
     <!-- Stats Banner -->
     <div class="stats-row">
@@ -74,7 +82,7 @@
         <span class="stat-label">Tổng từ vựng</span>
       </div>
       <button type="button" class="btn-new-notebook" id="btnOpenNewNbModal">
-        <span>➕ Tạo sổ mới</span>
+        <span>＋ Tạo sổ mới</span>
       </button>
     </div>
 
@@ -98,7 +106,7 @@
     <div class="modal-backdrop" id="loginModal" style="display: none;">
       <div class="modal-card">
         <div class="modal-header">
-          <h3 id="authModalTitle">🔑 Đăng Nhập Tài Khoản</h3>
+          <h3 id="authModalTitle">🔑 Đăng Nhập LearnD</h3>
           <button type="button" class="btn-close" id="btnCloseLoginModal">✕</button>
         </div>
         <div class="modal-body">
@@ -107,7 +115,7 @@
             <button type="button" class="auth-tab-btn" id="tabAuthRegister">Đăng ký mới</button>
           </div>
 
-          <p class="modal-desc" id="authModalDesc">Đăng nhập tài khoản để đồng bộ sổ tay tự động với Database máy chủ.</p>
+          <p class="modal-desc" id="authModalDesc">Đăng nhập tài khoản LearnD để đồng bộ sổ tay tự động với Database máy chủ.</p>
           <div id="loginErrorMsg" class="form-error" style="display: none;"></div>
 
           <div class="api-notice-pill">
@@ -125,7 +133,7 @@
             <span class="helper-icon">💡</span>
             <div class="helper-text" id="authHelperText">
               • Đăng nhập tài khoản của bạn để tự động tải sổ tay từ máy chủ.<br>
-              • Hoặc bấm <b>"🔗 Đồng bộ từ Web"</b> nếu bạn đã đăng nhập sẵn trên tab Web App!
+              • Hoặc bấm <b>"🔗 Đồng bộ từ Web"</b> nếu bạn đã đăng nhập sẵn trên tab LearnD!
             </div>
           </div>
         </div>
@@ -179,11 +187,10 @@
             </div>
             <div class="input-with-presets">
               <input type="text" id="settingApiUrl" placeholder="https://dland-flashcard.vercel.app" readonly disabled />
-              <button type="button" class="btn-preset admin-preset" id="presetApiRender" title="Đặt về Render Cloud" disabled>Render</button>
+              <button type="button" class="btn-preset admin-preset" id="presetApiRender" title="Đặt về Cloud" disabled>Cloud</button>
               <button type="button" class="btn-preset admin-preset" id="presetApiLocal" title="Đặt về Localhost:3001" disabled>Port 3001</button>
             </div>
           </div>
-
 
           <!-- Connection test -->
           <div class="connection-test-row">
@@ -208,7 +215,7 @@
           <div class="switch-row">
             <div>
               <div class="switch-title">Tooltip tra cứu Mazii</div>
-              <div class="switch-desc">Hiện nút tra từ nổi khi bôi đen chữ tiếng Nhật trên trang web</div>
+              <div class="switch-desc">Hiện nút tra từ nổi khi bôi đen chữ trên trang web</div>
             </div>
             <label class="toggle-switch">
               <input type="checkbox" id="settingTooltipEnabled" checked>
@@ -240,7 +247,7 @@
     <div class="modal-backdrop" id="adminUnlockModal" style="display: none; z-index: 60;">
       <div class="modal-card modal-card-sm">
         <div class="modal-header">
-          <h3>👑 Mở Khóa Quyền Quản Trị (Admin)</h3>
+          <h3>👑 Mở Khóa Quyền Quản Trị</h3>
           <button type="button" class="btn-close" id="btnCloseAdminUnlockModal">✕</button>
         </div>
         <div class="modal-body">
@@ -248,8 +255,8 @@
           <div id="adminUnlockError" class="form-error" style="display: none;"></div>
           <label>Mã Quản Trị Viên (Admin Key / Password)</label>
           <input type="password" id="adminPasscodeInput" placeholder="Nhập mã Admin..." autocomplete="off" spellcheck="false" data-lpignore="true" />
-          <div style="font-size: 10px; color: #64748b; margin-top: 4px;">
-            💡 Nếu bạn đã đăng nhập tài khoản có quyền Admin trên Web App, hãy bấm "Đồng bộ từ Web App" để tự động kích hoạt.
+          <div style="font-size: 11px; color: #6b7280; margin-top: 4px;">
+            💡 Nếu bạn đã đăng nhập tài khoản có quyền Admin trên Web App, hãy bấm "Đồng bộ từ Web" để tự động kích hoạt.
           </div>
         </div>
         <div class="modal-footer">
@@ -258,7 +265,6 @@
         </div>
       </div>
     </div>
-
 
     <!-- New Notebook Modal -->
     <div class="modal-backdrop" id="newNbModal" style="display: none;">
@@ -328,7 +334,7 @@
           </div>
 
           <div id="addWordKanjiGroup" style="display: none; margin-top: 10px;">
-            <label style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">⛩️ Hán tự & Từ vựng liên quan (Mazii)</label>
+            <label style="font-size: 11px; font-weight: 700; color: #6b7280; text-transform: uppercase;">⛩️ Hán tự & Từ vựng liên quan (Mazii)</label>
             <div id="addWordKanjiContainer" style="margin-top: 6px;"></div>
           </div>
         </div>
@@ -341,7 +347,7 @@
 
     <!-- Footer Guide -->
     <footer class="footer">
-      <span>💡 Bôi đen bất kỳ từ vựng nào trên trang web để hiện tooltip tra Mazii!</span>
+      <span>💡 Bôi đen từ bất kỳ trên trang web để Tra Mazii, Dịch nhanh hoặc nhờ AI Phân tích!</span>
     </footer>
   </div>
 

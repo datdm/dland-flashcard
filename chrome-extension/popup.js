@@ -315,7 +315,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <span>🔑 Đăng nhập</span>
             </button>
             <button type="button" class="btn-auth btn-auth-outline" id="btnSyncFromWeb" title="Tự động đồng bộ từ tab Web App đang mở">
-              <span>🔗 Đồng bộ từ Web App</span>
+              <span>🔗 Đồng bộ Web</span>
             </button>
           </div>
         </div>
@@ -861,7 +861,7 @@ document.addEventListener("DOMContentLoaded", () => {
     isRegisterMode = false;
     tabAuthLogin.classList.add("active");
     tabAuthRegister?.classList.remove("active");
-    if (authModalTitle) authModalTitle.textContent = "🔑 Đăng Nhập Tài Khoản";
+    if (authModalTitle) authModalTitle.textContent = "🔑 Đăng Nhập LearnD";
     if (authModalDesc) authModalDesc.textContent = "Đăng nhập tài khoản để đồng bộ sổ tay tự động với Database máy chủ.";
     if (btnSubmitLogin) btnSubmitLogin.textContent = "Đăng nhập";
     if (authHelperText) {

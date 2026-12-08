@@ -1,4 +1,4 @@
-/* Dland Language Extension - Content Script Styles */
+/* LearnD Extension - Content Script Styles (Crimson-Blush Editorial Theme) */
 
 /* 1. Floating Selection Tooltip */
 .dland-tooltip-container {
@@ -8,7 +8,13 @@
   user-select: none !important;
   display: flex !important;
   align-items: center !important;
-  gap: 4px !important;
+  gap: 5px !important;
+  padding: 4px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(8px) !important;
+  border: 1px solid #fbd5dc !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 10px 26px rgba(17, 24, 39, 0.16), 0 2px 8px rgba(200, 30, 69, 0.12) !important;
   animation: dland-fade-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
 }
@@ -16,26 +22,24 @@
 .dland-tooltip-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  gap: 5px;
+  background: #c81e45;
   color: #ffffff !important;
   font-size: 12px !important;
   font-weight: 700 !important;
-  padding: 6px 12px !important;
+  padding: 6px 11px !important;
   border-radius: 9999px !important;
-  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4), 0 2px 6px rgba(0, 0, 0, 0.1) !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border: 1px solid transparent !important;
   cursor: pointer !important;
-  line-height: 1.4 !important;
-  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+  line-height: 1.35 !important;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease !important;
   white-space: nowrap !important;
   text-decoration: none !important;
 }
 
 .dland-tooltip-btn:hover {
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.55), 0 2px 8px rgba(0, 0, 0, 0.15) !important;
-  background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(200, 30, 69, 0.3) !important;
 }
 
 .dland-tooltip-btn:active {
@@ -43,7 +47,7 @@
 }
 
 .dland-tooltip-icon {
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1;
 }
 
@@ -54,7 +58,7 @@
   left: 0 !important;
   right: 0 !important;
   bottom: 0 !important;
-  background: rgba(15, 23, 42, 0.65) !important;
+  background: rgba(17, 24, 39, 0.58) !important;
   backdrop-filter: blur(4px) !important;
   z-index: 2147483647 !important;
   display: flex !important;
@@ -70,22 +74,23 @@
   background: #ffffff !important;
   width: 100% !important;
   max-width: 480px !important;
-  border-radius: 24px !important;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
+  border-radius: 20px !important;
+  border: 1px solid #eaecef !important;
+  box-shadow: 0 25px 50px -12px rgba(17, 24, 39, 0.28) !important;
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
-  animation: dland-scale-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  color: #1e293b !important;
+  animation: dland-scale-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  color: #111827 !important;
   text-align: left !important;
   box-sizing: border-box !important;
 }
 
 /* Modal Header */
 .dland-modal-header {
-  padding: 18px 22px !important;
-  background: linear-gradient(to right, #f8fafc, #f1f5f9) !important;
-  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 16px 20px !important;
+  background: #fff5f6 !important;
+  border-bottom: 1px solid #fbd5dc !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -94,7 +99,7 @@
 .dland-modal-title {
   font-size: 15px !important;
   font-weight: 800 !important;
-  color: #0f172a !important;
+  color: #111827 !important;
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
@@ -104,12 +109,12 @@
 .dland-modal-close-btn {
   background: transparent !important;
   border: none !important;
-  font-size: 18px !important;
-  color: #64748b !important;
+  font-size: 17px !important;
+  color: #6b7280 !important;
   cursor: pointer !important;
-  width: 32px !important;
-  height: 32px !important;
-  border-radius: 10px !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 9px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -118,13 +123,13 @@
 }
 
 .dland-modal-close-btn:hover {
-  background: #e2e8f0 !important;
-  color: #0f172a !important;
+  background: #ffffff !important;
+  color: #c81e45 !important;
 }
 
 /* Modal Body */
 .dland-modal-body {
-  padding: 20px 24px !important;
+  padding: 18px 22px !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 14px !important;
@@ -142,10 +147,10 @@
 
 .dland-form-label {
   font-size: 11px !important;
-  font-weight: 700 !important;
+  font-weight: 800 !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.05em !important;
-  color: #64748b !important;
+  letter-spacing: 0.04em !important;
+  color: #6b7280 !important;
   margin: 0 !important;
 }
 
@@ -153,23 +158,24 @@
 .dland-select,
 .dland-textarea {
   width: 100% !important;
-  padding: 10px 14px !important;
-  border-radius: 12px !important;
-  border: 1px solid #cbd5e1 !important;
-  background: #ffffff !important;
+  padding: 10px 13px !important;
+  border-radius: 11px !important;
+  border: 1px solid #eaecef !important;
+  background: #fafafb !important;
   font-size: 13px !important;
-  color: #0f172a !important;
+  color: #111827 !important;
   outline: none !important;
   box-sizing: border-box !important;
-  transition: border-color 0.15s, box-shadow 0.15s !important;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s !important;
   font-family: inherit !important;
 }
 
 .dland-input-text:focus,
 .dland-select:focus,
 .dland-textarea:focus {
-  border-color: #6366f1 !important;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+  background: #ffffff !important;
+  border-color: #c81e45 !important;
+  box-shadow: 0 0 0 3px rgba(200, 30, 69, 0.14) !important;
 }
 
 .dland-textarea {
@@ -179,10 +185,10 @@
 
 /* Quick Mazii Result Preview Box */
 .dland-preview-box {
-  background: #f8fafc !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 16px !important;
-  padding: 14px !important;
+  background: #fff5f6 !important;
+  border: 1px solid #fbd5dc !important;
+  border-radius: 14px !important;
+  padding: 14px 16px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -191,44 +197,46 @@
 
 .dland-preview-word {
   font-size: 22px !important;
-  font-weight: 800 !important;
-  color: #1e1b4b !important;
+  font-weight: 900 !important;
+  color: #111827 !important;
   line-height: 1.2 !important;
 }
 
 .dland-preview-reading {
   font-size: 13px !important;
   font-weight: 700 !important;
-  color: #4f46e5 !important;
-  margin-top: 2px !important;
+  color: #c81e45 !important;
+  margin-top: 3px !important;
 }
 
 .dland-speak-btn {
   width: 36px !important;
   height: 36px !important;
-  border-radius: 12px !important;
-  background: #eef2ff !important;
-  border: 1px solid #c7d2fe !important;
-  color: #4f46e5 !important;
+  border-radius: 11px !important;
+  background: #ffffff !important;
+  border: 1px solid #fbd5dc !important;
+  color: #c81e45 !important;
   cursor: pointer !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   font-size: 16px !important;
   transition: all 0.15s !important;
-  shrink: 0 !important;
+  flex-shrink: 0 !important;
 }
 
 .dland-speak-btn:hover {
-  background: #e0e7ff !important;
-  transform: scale(1.05);
+  background: #c81e45 !important;
+  border-color: #c81e45 !important;
+  color: #ffffff !important;
+  transform: scale(1.04);
 }
 
 /* Modal Footer */
 .dland-modal-footer {
-  padding: 16px 24px !important;
-  background: #f8fafc !important;
-  border-top: 1px solid #e2e8f0 !important;
+  padding: 14px 22px !important;
+  background: #fafafb !important;
+  border-top: 1px solid #eaecef !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
@@ -236,11 +244,11 @@
 }
 
 .dland-btn-cancel {
-  padding: 10px 18px !important;
-  border-radius: 12px !important;
+  padding: 9px 16px !important;
+  border-radius: 11px !important;
   background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  color: #475569 !important;
+  border: 1px solid #eaecef !important;
+  color: #374151 !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   cursor: pointer !important;
@@ -248,26 +256,28 @@
 }
 
 .dland-btn-cancel:hover {
-  background: #f1f5f9 !important;
+  background: #fff5f6 !important;
+  border-color: #fbd5dc !important;
+  color: #c81e45 !important;
 }
 
 .dland-btn-save {
-  padding: 10px 22px !important;
-  border-radius: 12px !important;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  padding: 9px 20px !important;
+  border-radius: 11px !important;
+  background: #c81e45 !important;
   border: none !important;
   color: #ffffff !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: 800 !important;
   cursor: pointer !important;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3) !important;
+  box-shadow: 0 4px 12px rgba(200, 30, 69, 0.25) !important;
   transition: all 0.15s !important;
 }
 
 .dland-btn-save:hover {
-  opacity: 0.95 !important;
+  background: #a61738 !important;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4) !important;
+  box-shadow: 0 6px 16px rgba(200, 30, 69, 0.34) !important;
 }
 
 .dland-btn-save:disabled {
@@ -280,19 +290,19 @@
   position: fixed !important;
   bottom: 24px !important;
   right: 24px !important;
-  background: #0f172a !important;
+  background: #111827 !important;
   color: #ffffff !important;
-  padding: 12px 20px !important;
-  border-radius: 16px !important;
+  padding: 12px 18px !important;
+  border-radius: 14px !important;
   font-size: 13px !important;
-  font-weight: 600 !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 12px 28px -5px rgba(17, 24, 39, 0.32) !important;
   z-index: 2147483647 !important;
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
   animation: dland-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
 
 /* Animations */
@@ -302,7 +312,7 @@
 }
 
 @keyframes dland-scale-in {
-  from { opacity: 0; transform: scale(0.95); }
+  from { opacity: 0; transform: scale(0.96); }
   to { opacity: 1; transform: scale(1); }
 }
 
@@ -315,21 +325,21 @@
 .dland-sync-badge {
   font-size: 11px !important;
   font-weight: 700 !important;
-  padding: 3px 8px !important;
-  border-radius: 20px !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
   white-space: nowrap !important;
 }
 
 .dland-sync-badge.synced {
-  background: #dcfce7 !important;
-  color: #15803d !important;
-  border: 1px solid #86efac !important;
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  border: 1px solid #a7f3d0 !important;
 }
 
 .dland-sync-badge.local {
-  background: #f1f5f9 !important;
-  color: #475569 !important;
-  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #4b5563 !important;
+  border: 1px solid #eaecef !important;
 }
 
 /* Red error banner inside lookup dialog */
@@ -337,7 +347,7 @@
   display: none !important;
   background: #fef2f2 !important;
   color: #b91c1c !important;
-  border: 1px solid #f87171 !important;
+  border: 1px solid #fca5a5 !important;
   border-radius: 12px !important;
   padding: 10px 14px !important;
   font-size: 12px !important;
@@ -345,7 +355,6 @@
   line-height: 1.4 !important;
   align-items: center !important;
   gap: 8px !important;
-  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.12) !important;
   margin-bottom: 4px !important;
 }
 
@@ -355,9 +364,9 @@
 
 /* Red toast notification */
 .dland-toast.error {
-  background: #dc2626 !important;
+  background: #b91c1c !important;
   color: #ffffff !important;
-  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.45) !important;
+  box-shadow: 0 8px 20px rgba(185, 28, 28, 0.4) !important;
 }
 
 /* 5. Kanji & Related Vocabulary Section */
@@ -369,14 +378,13 @@
 }
 
 .dland-kanji-card {
-  background: #f8fafc !important;
-  border: 1px solid #e2e8f0 !important;
+  background: #fff5f6 !important;
+  border: 1px solid #fbd5dc !important;
   border-radius: 14px !important;
   padding: 12px 14px !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
 }
 
 .dland-kanji-header {
@@ -388,11 +396,11 @@
 .dland-kanji-char {
   font-size: 24px !important;
   font-weight: 900 !important;
-  color: #4f46e5 !important;
-  background: #eef2ff !important;
-  border: 1px solid #c7d2fe !important;
-  width: 40px !important;
-  height: 40px !important;
+  color: #c81e45 !important;
+  background: #ffffff !important;
+  border: 1px solid #fbd5dc !important;
+  width: 42px !important;
+  height: 42px !important;
   border-radius: 12px !important;
   display: flex !important;
   align-items: center !important;
@@ -411,7 +419,7 @@
 .dland-kanji-han {
   font-size: 13px !important;
   font-weight: 800 !important;
-  color: #0f172a !important;
+  color: #111827 !important;
   display: flex !important;
   align-items: center !important;
   gap: 6px !important;
@@ -419,36 +427,36 @@
 
 .dland-kanji-level-badge {
   font-size: 10px !important;
-  font-weight: 700 !important;
-  background: #f1f5f9 !important;
-  color: #475569 !important;
+  font-weight: 800 !important;
+  background: #ffffff !important;
+  color: #c81e45 !important;
   padding: 1px 6px !important;
   border-radius: 6px !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid #fbd5dc !important;
 }
 
 .dland-kanji-readings {
   font-size: 11px !important;
-  color: #64748b !important;
+  color: #6b7280 !important;
   display: flex !important;
   gap: 8px !important;
   flex-wrap: wrap !important;
 }
 
 .dland-kanji-detail-text {
-  font-size: 11px !important;
-  color: #334155 !important;
-  line-height: 1.4 !important;
+  font-size: 11.5px !important;
+  color: #374151 !important;
+  line-height: 1.45 !important;
   background: #ffffff !important;
-  padding: 6px 10px !important;
-  border-radius: 8px !important;
-  border: 1px dashed #cbd5e1 !important;
+  padding: 7px 10px !important;
+  border-radius: 9px !important;
+  border: 1px dashed #fbd5dc !important;
 }
 
 .dland-kanji-ex-title {
   font-size: 11px !important;
-  font-weight: 700 !important;
-  color: #4338ca !important;
+  font-weight: 800 !important;
+  color: #881337 !important;
   margin-top: 2px !important;
 }
 
@@ -460,11 +468,11 @@
 
 .dland-kanji-ex-chip {
   background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid #eaecef !important;
   border-radius: 8px !important;
   padding: 4px 8px !important;
   font-size: 11px !important;
-  color: #1e293b !important;
+  color: #111827 !important;
   cursor: pointer !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -474,37 +482,42 @@
 }
 
 .dland-kanji-ex-chip:hover {
-  border-color: #6366f1 !important;
-  background: #eef2ff !important;
-  color: #4338ca !important;
+  border-color: #c81e45 !important;
+  background: #fff1f3 !important;
+  color: #881337 !important;
   transform: translateY(-1px) !important;
 }
 
 .dland-ex-w {
   font-weight: 800 !important;
-  color: #0f172a !important;
+  color: #111827 !important;
 }
 
 .dland-ex-p {
-  color: #6366f1 !important;
-  font-weight: 600 !important;
+  color: #c81e45 !important;
+  font-weight: 700 !important;
 }
 
 .dland-ex-m {
-  color: #475569 !important;
+  color: #4b5563 !important;
 }
 
 /* 6. Translation Tooltip Buttons & Translate Dialog */
 .dland-tooltip-btn-primary {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+  background: #c81e45 !important;
+}
+
+.dland-tooltip-btn-primary:hover {
+  background: #a61738 !important;
 }
 
 .dland-tooltip-btn-secondary {
-  background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%) !important;
+  background: #111827 !important;
 }
 
 .dland-tooltip-btn-secondary:hover {
-  background: linear-gradient(135deg, #0f766e 0%, #0369a1 100%) !important;
+  background: #1f2937 !important;
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.28) !important;
 }
 
 .dland-translate-lang-bar {
@@ -512,71 +525,80 @@
   align-items: center !important;
   justify-content: space-between !important;
   gap: 8px !important;
-  background: #f8fafc !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 14px !important;
+  background: #fff5f6 !important;
+  border: 1px solid #fbd5dc !important;
+  border-radius: 12px !important;
   padding: 8px 12px !important;
 }
 
 .dland-select-sm {
   flex: 1 !important;
   padding: 6px 10px !important;
-  border-radius: 10px !important;
-  border: 1px solid #cbd5e1 !important;
+  border-radius: 9px !important;
+  border: 1px solid #eaecef !important;
   background: #ffffff !important;
   font-size: 12px !important;
   font-weight: 700 !important;
-  color: #0f172a !important;
+  color: #111827 !important;
   outline: none !important;
+}
+
+.dland-select-sm:focus {
+  border-color: #c81e45 !important;
 }
 
 .dland-translate-arrow {
   font-weight: 900 !important;
-  color: #64748b !important;
+  color: #c81e45 !important;
 }
 
 .dland-icon-btn {
-  background: #f1f5f9 !important;
-  border: 1px solid #cbd5e1 !important;
-  color: #475569 !important;
+  background: #ffffff !important;
+  border: 1px solid #eaecef !important;
+  color: #374151 !important;
   font-size: 11px !important;
   font-weight: 700 !important;
-  padding: 3px 8px !important;
+  padding: 4px 9px !important;
   border-radius: 8px !important;
   cursor: pointer !important;
   transition: all 0.15s !important;
 }
 
 .dland-icon-btn:hover {
-  background: #e2e8f0 !important;
-  color: #0f172a !important;
+  background: #fff1f3 !important;
+  border-color: #fbd5dc !important;
+  color: #c81e45 !important;
 }
 
 .dland-translate-result-box {
-  background: #f8fafc !important;
-  border: 1px solid #cbd5e1 !important;
+  background: #fafafb !important;
+  border: 1px solid #eaecef !important;
   border-radius: 12px !important;
   padding: 12px 14px !important;
   font-size: 14px !important;
   font-weight: 600 !important;
-  color: #0f172a !important;
+  color: #111827 !important;
   min-height: 80px !important;
-  line-height: 1.5 !important;
+  line-height: 1.55 !important;
   word-break: break-word !important;
 }
 
 .dland-translate-loading {
-  color: #6366f1 !important;
+  color: #c81e45 !important;
   font-weight: 700 !important;
 }
 
 /* 7. AI Analysis Tooltip & Modal Styles */
 .dland-tooltip-btn-ai {
-  background: linear-gradient(135deg, #7c3aed 0%, #c026d3 100%) !important;
+  background: #fff1f3 !important;
+  color: #c81e45 !important;
+  border: 1px solid #fbd5dc !important;
 }
 
 .dland-tooltip-btn-ai:hover {
-  background: linear-gradient(135deg, #6d28d9 0%, #a21caf 100%) !important;
+  background: #ffe4e8 !important;
+  color: #a61738 !important;
+  border-color: #f43f5e !important;
 }
 
 .dland-ai-dialog {
@@ -586,7 +608,6 @@
 .dland-ai-result-box {
   line-height: 1.6 !important;
   font-size: 13px !important;
-  color: #334155 !important;
+  color: #1f2937 !important;
   white-space: pre-wrap !important;
 }
-

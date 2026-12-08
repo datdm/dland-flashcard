@@ -653,22 +653,22 @@
     dialog.className = "dland-modal-dialog dland-ai-dialog";
 
     dialog.innerHTML = `
-      <div class="dland-modal-header" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #ffffff;">
+      <div class="dland-modal-header" style="background: linear-gradient(135deg, #c81e45 0%, #9f1239 100%); border-bottom-color: #881337; color: #ffffff;">
         <div style="display: flex; align-items: center; gap: 8px;">
           <h3 class="dland-modal-title" style="color: #ffffff;">
-            <span>🤖</span> AI Phân Tích Từ Vựng & Ngữ Pháp
+            <span>🤖</span> LearnD AI Phân Tích Từ Vựng & Ngữ Pháp
           </h3>
-          <span class="dland-sync-badge synced" id="dland-ai-provider" style="background: rgba(255,255,255,0.2); color: #ffffff; border-color: rgba(255,255,255,0.3);">✨ Gemini AI</span>
+          <span class="dland-sync-badge synced" id="dland-ai-provider" style="background: rgba(255,255,255,0.18); color: #ffffff; border-color: rgba(255,255,255,0.32);">✨ Gemini AI</span>
         </div>
         <button type="button" class="dland-modal-close-btn" style="color: #ffffff;" title="Đóng">✕</button>
       </div>
 
       <div class="dland-modal-body">
         <!-- Source Preview -->
-        <div class="dland-preview-box" style="background: #faf5ff; border-color: #e9d5ff;">
+        <div class="dland-preview-box" style="background: #fff5f6; border-color: #fbd5dc;">
           <div>
-            <div class="dland-preview-word" style="color: #581c87; font-size: 18px;">${escapeHtml(textToAnalyze)}</div>
-            <div class="dland-preview-reading" style="color: #7e22ce;">Phân tích từ vựng, ngữ pháp & bối cảnh</div>
+            <div class="dland-preview-word" style="color: #111827; font-size: 18px;">${escapeHtml(textToAnalyze)}</div>
+            <div class="dland-preview-reading" style="color: #c81e45;">Phân tích từ vựng, ngữ pháp & bối cảnh</div>
           </div>
           <button type="button" class="dland-speak-btn" id="dland-ai-speak-btn" title="Phát âm tiếng Nhật">🔊</button>
         </div>
@@ -676,7 +676,7 @@
         <!-- AI Output Box -->
         <div class="dland-form-group">
           <label class="dland-form-label">Phân tích chi tiết từ AI</label>
-          <div class="dland-translate-result-box dland-ai-result-box" id="dland-ai-result-box" style="min-height: 140px; background: #fafafa;">
+          <div class="dland-translate-result-box dland-ai-result-box" id="dland-ai-result-box" style="min-height: 140px; background: #fafafb;">
             <span class="dland-translate-loading">⏳ AI đang phân tích chi tiết từ vựng và ngữ pháp...</span>
           </div>
         </div>
@@ -687,7 +687,7 @@
         <div style="display: flex; gap: 8px;">
           <button type="button" class="dland-icon-btn" id="dland-ai-copy-btn">📋 Sao chép</button>
           <button type="button" class="dland-btn-cancel" id="dland-ai-close-btn">Đóng</button>
-          <button type="button" class="dland-btn-save" id="dland-ai-retry-btn" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">⚡ Phân tích lại</button>
+          <button type="button" class="dland-btn-save" id="dland-ai-retry-btn">⚡ Phân tích lại</button>
         </div>
       </div>
     `;
@@ -716,12 +716,12 @@
     const formatMarkdownToHtml = (md) => {
       if (!md) return "";
       let html = escapeHtml(md);
-      html = html.replace(/^### (.*$)/gim, '<h4 style="font-size: 13px; font-weight: 800; color: #4c1d95; margin: 12px 0 6px 0;">$1</h4>');
-      html = html.replace(/^## (.*$)/gim, '<h3 style="font-size: 14px; font-weight: 800; color: #4338ca; margin: 14px 0 8px 0;">$1</h3>');
-      html = html.replace(/\*\*(.*?)\*\*/g, '<strong style="color: #1e1b4b; font-weight: 800;">$1</strong>');
+      html = html.replace(/^### (.*$)/gim, '<h4 style="font-size: 13px; font-weight: 800; color: #881337; margin: 12px 0 6px 0;">$1</h4>');
+      html = html.replace(/^## (.*$)/gim, '<h3 style="font-size: 14px; font-weight: 800; color: #c81e45; margin: 14px 0 8px 0;">$1</h3>');
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong style="color: #111827; font-weight: 800;">$1</strong>');
       html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
-      html = html.replace(/^\s*[\-\*]\s+(.*$)/gim, '<li style="margin-left: 16px; margin-bottom: 4px; color: #334155;">$1</li>');
-      html = html.replace(/^\s*(\d+)\.\s+(.*$)/gim, '<div style="font-weight: 700; color: #4338ca; margin-top: 10px; margin-bottom: 4px;">$1. $2</div>');
+      html = html.replace(/^\s*[\-\*]\s+(.*$)/gim, '<li style="margin-left: 16px; margin-bottom: 4px; color: #374151;">$1</li>');
+      html = html.replace(/^\s*(\d+)\.\s+(.*$)/gim, '<div style="font-weight: 800; color: #c81e45; margin-top: 10px; margin-bottom: 4px;">$1. $2</div>');
       html = html.replace(/\n/g, "<br>");
       return html;
     };
@@ -1001,7 +1001,7 @@
 
     // Check if extension context is valid
     if (!chrome.runtime?.id) {
-      displayReading.innerHTML = `⚠️ Tiện ích vừa được cập nhật. <a href="javascript:location.reload()" style="color: #4f46e5; text-decoration: underline; font-weight: 700;">Bấm F5 tải lại trang</a> để tra Mazii!`;
+      displayReading.innerHTML = `⚠️ Tiện ích vừa được cập nhật. <a href="javascript:location.reload()" style="color: #c81e45; text-decoration: underline; font-weight: 700;">Bấm F5 tải lại trang</a> để tra Mazii!`;
       if (authBadge) {
         authBadge.textContent = "⚠️ Vui lòng F5";
         authBadge.className = "dland-sync-badge local";

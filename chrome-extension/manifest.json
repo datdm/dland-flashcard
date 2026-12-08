@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Dland Language - Sổ Tay & Tra Mazii",
-  "version": "1.1.0",
-  "description": "Hiển thị toàn bộ sổ tay, đồng bộ tài khoản & Database với web app Dland Language, tra cứu Mazii nhanh khi bôi đen từ vựng tiếng Nhật trên mọi trang web.",
+  "name": "LearnD - Sổ Tay & Tra Mazii",
+  "version": "1.2.0",
+  "description": "LearnD - Học ngôn ngữ mọi thứ mà bạn biết. Quản lý sổ tay, đồng bộ tài khoản & Database, tra cứu Mazii, dịch nhanh và phân tích AI ngay khi bôi đen trên mọi trang web.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -10,7 +10,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Dland Language - Sổ Tay & Đồng Bộ Database",
+    "default_title": "LearnD - Sổ Tay & Đồng Bộ Database",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -27,7 +27,6 @@
     "tabs"
   ],
   "host_permissions": [
-    "https://dland-flashcard.vercel.app/*",
     "https://dland-flashcard.vercel.app/*",
     "https://mazii.net/*",
     "http://localhost:3000/*",
