@@ -2,8 +2,9 @@
 
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { Vocabulary, VocabProgress, WORD_TYPE_STYLES, WordType, getFieldLabels, getSpeechLangCode, getLanguageMetadata } from "@/types";
-import VocabularyListItem from "@/components/VocabularyListItem";
 import { DialogueLine, generateVocabDialogue } from "./LessonExerciseSection";
+import { hiraganaToRomaji } from "@/lib/japaneseConjugation";
+import { SearchIcon, VolumeIcon, StarIcon } from "@/components/NavIcons";
 
 interface Props {
   vocabulary: Vocabulary[];
@@ -257,133 +258,190 @@ export default function LessonVocabSection({
 
   return (
     <div className="space-y-4">
-      {/* Sub-Mode Switcher Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-gray-100 shadow-2xs">
-        <div className="flex bg-slate-100/80 p-1 rounded-xl text-xs font-bold gap-1 self-start sm:self-auto w-full sm:w-auto">
-          <button
-            onClick={() => setMode("list")}
-            className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-              mode === "list"
-                ? "bg-white text-indigo-700 shadow-xs font-extrabold"
-                : "text-gray-500 hover:text-gray-900"
-            }`}
-          >
-            <span>📋 Danh sách</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700">
-              {totalCount}
-            </span>
-          </button>
-
-          <button
-            onClick={() => {
-              setStudyIndex(0);
-              setIsFlipped(false);
-              setMode("study");
-            }}
-            className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-              mode === "study"
-                ? "bg-white text-indigo-700 shadow-xs font-extrabold"
-                : "text-gray-500 hover:text-gray-900"
-            }`}
-          >
-            <span>🎴 Chế độ học Thẻ</span>
-          </button>
-
-          <button
-            onClick={handleStartQuiz}
-            className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-              mode === "quiz"
-                ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs font-extrabold"
-                : "text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100/70"
-            }`}
-          >
-            <span>🎯 Làm trắc nghiệm Pass</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900 font-black">
-              {learnedCount}/{totalCount}
-            </span>
-          </button>
-        </div>
-
-        {/* Progress Tracker Snippet */}
-        <div className="flex items-center gap-2 self-end sm:self-auto text-xs">
-          <span className="text-gray-400 font-medium">Đã Pass:</span>
-          <span className="font-extrabold text-emerald-600">
-            {learnedCount}/{totalCount} ({percentLearned}%)
-          </span>
-        </div>
-      </div>
-
-      {/* ============================================================ */}
-      {/* 1. LIST MODE */}
-      {/* ============================================================ */}
-      {mode === "list" && (
-        <div className="space-y-4">
-          {/* Quick Action Banner */}
-          <div className="bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 p-4 rounded-2xl border border-indigo-100/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <h4 className="text-sm font-extrabold text-indigo-950 flex items-center gap-1.5">
-                <span>🚀 Lộ trình bài học từ vựng</span>
-                <span className="text-[11px] bg-indigo-200/80 text-indigo-800 px-2 py-0.5 rounded-full">
-                  {learnedCount >= totalCount ? "Hoàn thành 100% 🎉" : `Còn ${totalCount - learnedCount} từ chưa Pass`}
-                </span>
-              </h4>
-              <p className="text-xs text-gray-600">
-                Hãy lướt qua thẻ học để ghi nhớ, sau đó làm trắc nghiệm để hệ thống tự động ghi nhận <strong>Pass</strong> từ vựng nhé!
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 w-full md:w-auto">
-              <button
-                onClick={() => {
-                  setStudyIndex(0);
-                  setIsFlipped(false);
-                  setMode("study");
-                }}
-                className="flex-1 md:flex-initial px-4 py-2 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center justify-center gap-1.5"
-              >
-                <span>🎴 Học thẻ</span>
-              </button>
-              <button
-                onClick={handleStartQuiz}
-                className="flex-1 md:flex-initial px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs hover:opacity-95 flex items-center justify-center gap-1.5"
-              >
-                <span>🎯 Làm trắc nghiệm Pass</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Search bar */}
-          <div className="relative">
+      {/* Compact Editorial Toolbar (Search + Mode Pills) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        {mode === "list" ? (
+          <div className="relative w-full sm:w-72">
+            <SearchIcon className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isJa ? "🔍 Tìm nhanh từ vựng (Hán tự, Hiragana, Nghĩa tiếng Việt)..." : `🔍 Tìm nhanh từ vựng (${labels.kanji}, ${labels.hiragana}, Nghĩa tiếng Việt)...`}
-              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-2xs"
+              placeholder={isJa ? "Tìm từ vựng, cách đọc, nghĩa..." : `Tìm từ vựng (${labels.kanji}, nghĩa)...`}
+              className="w-full h-9 pl-8 pr-7 bg-white border border-[#EAECEF] rounded-xl text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10 transition-all"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#4B5563] text-xs cursor-pointer"
+                aria-label="Xóa tìm kiếm"
               >
                 ✕
               </button>
             )}
           </div>
-
-          {/* Items */}
-          <div className="space-y-2.5">
-            {filteredVocab.map((v) => (
-              <VocabularyListItem
-                key={v.id}
-                vocab={v}
-                progress={getVocabProgress(v.id)}
-                onToggleLearned={toggleLearned}
-                onToggleFavorite={toggleFavorite}
-                langCode={langCode}
-              />
-            ))}
+        ) : (
+          <div className="text-xs font-medium text-[#6B7280]">
+            Đã thuộc: <strong className="text-[#C81E45]">{learnedCount}/{totalCount}</strong> ({percentLearned}%)
           </div>
+        )}
+
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          <button
+            type="button"
+            onClick={() => setMode("list")}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+              mode === "list"
+                ? "bg-[#C81E45] text-white border-[#C81E45]"
+                : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
+            }`}
+          >
+            Danh sách ({totalCount})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setStudyIndex(0);
+              setIsFlipped(false);
+              setMode("study");
+            }}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+              mode === "study"
+                ? "bg-[#C81E45] text-white border-[#C81E45]"
+                : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
+            }`}
+          >
+            Học thẻ
+          </button>
+
+          <button
+            type="button"
+            onClick={handleStartQuiz}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+              mode === "quiz"
+                ? "bg-[#C81E45] text-white border-[#C81E45]"
+                : "bg-[#FFF1F3] text-[#C81E45] border-[#FBD5DC] hover:bg-[#FFE4E8]"
+            }`}
+          >
+            Trắc nghiệm ({learnedCount}/{totalCount})
+          </button>
+        </div>
+      </div>
+
+      {/* ============================================================ */}
+      {/* 1. LIST MODE (Clean Editorial Cards Matching Mockup)         */}
+      {/* ============================================================ */}
+      {mode === "list" && (
+        <div className="space-y-3">
+          {filteredVocab.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-[#EAECEF] py-10 text-center text-xs text-[#6B7280]">
+              Không tìm thấy từ vựng phù hợp với &ldquo;{searchQuery}&rdquo;.
+            </div>
+          ) : (
+            filteredVocab.map((v) => {
+              const prog = getVocabProgress(v.id);
+              const mainText = v.kanji || v.hiragana || "";
+              const furigana = isJa && v.kanji && v.hiragana && v.kanji !== v.hiragana ? v.hiragana : undefined;
+              const inlineRomaji = isJa
+                ? (v as any).romaji || (v.hiragana ? hiraganaToRomaji(v.hiragana) : "")
+                : v.phonetic || (v.kanji && v.hiragana && v.kanji !== v.hiragana ? v.hiragana : "");
+              const exampleText = (v as any).example as string | undefined;
+              const exampleMeaning = (v as any).exampleMeaning as string | undefined;
+              const fallbackDialogue = !exampleText && isJa ? generateVocabDialogue(v, langCode)?.[0] : null;
+              const displayExample = exampleText
+                ? exampleMeaning
+                  ? `${exampleText} (${exampleMeaning})`
+                  : exampleText
+                : fallbackDialogue
+                ? `${fallbackDialogue.textJa} (${fallbackDialogue.textVi})`
+                : v.onyomi
+                ? `Hán Việt: ${v.onyomi}`
+                : undefined;
+
+              return (
+                <div
+                  key={v.id}
+                  className={`bg-white rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 border transition-all flex items-start justify-between gap-4 ${
+                    prog.learned
+                      ? "border-emerald-200/80 hover:border-emerald-300"
+                      : "border-[#EAECEF] hover:border-[#FBD5DC]"
+                  }`}
+                >
+                  {/* Left Editorial Word Stack */}
+                  <div className="min-w-0 flex-1">
+                    {furigana && (
+                      <div className="text-[11px] font-medium text-[#6B7280] font-jp leading-tight">
+                        {furigana}
+                      </div>
+                    )}
+
+                    <div className="flex items-baseline gap-2 flex-wrap mt-0.5">
+                      <span className="text-lg sm:text-xl font-bold text-[#111827] font-jp leading-snug select-text">
+                        {mainText}
+                      </span>
+                      {inlineRomaji && (
+                        <span className="text-xs text-[#6B7280] font-normal">
+                          {inlineRomaji}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="text-[13px] sm:text-sm font-bold text-[#C81E45] mt-1 leading-snug select-text">
+                      {v.meaning}
+                    </div>
+
+                    {displayExample && (
+                      <p className="text-xs text-[#6B7280] mt-1 font-jp leading-relaxed">
+                        {exampleText || fallbackDialogue ? `VD: ${displayExample}` : displayExample}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Right Compact Actions */}
+                  <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+                    {mainText && (
+                      <button
+                        type="button"
+                        onClick={() => speakText(mainText)}
+                        className="w-8 h-8 rounded-xl border border-[#EAECEF] bg-white hover:bg-[#FFF1F3] hover:border-[#FBD5DC] text-[#6B7280] hover:text-[#C81E45] flex items-center justify-center transition-colors cursor-pointer"
+                        title="Nghe phát âm"
+                      >
+                        <VolumeIcon className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(v.id)}
+                      className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+                        prog.favorite
+                          ? "bg-amber-50 border-amber-200 text-amber-500"
+                          : "bg-white border-[#EAECEF] text-[#9CA3AF] hover:text-amber-500 hover:border-amber-200"
+                      }`}
+                      title={prog.favorite ? "Bỏ yêu thích" : "Đánh dấu yêu thích"}
+                    >
+                      <StarIcon className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleLearned(v.id)}
+                      className={`h-8 px-3 rounded-xl text-[11px] font-semibold border transition-colors cursor-pointer ${
+                        prog.learned
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100/70"
+                          : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
+                      }`}
+                      title={prog.learned ? "Đã thuộc" : "Đánh dấu đã thuộc"}
+                    >
+                      {prog.learned ? "Đã thuộc" : "Đánh dấu"}
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       )}
 

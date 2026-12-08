@@ -284,7 +284,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen text-indigo-600 font-medium">
+      <div className="flex items-center justify-center min-h-[60vh] text-[#6B7280] text-sm font-medium">
         Đang tải bài học...
       </div>
     );
@@ -293,187 +293,162 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
   if (!lesson) {
     return (
       <div className="p-8 text-center max-w-lg mx-auto">
-        <h2 className="text-xl font-bold text-gray-800 mb-2">Không tìm thấy bài học</h2>
-        <p className="text-gray-500 text-sm mb-4">Bài học bạn yêu cầu không tồn tại hoặc đã bị xóa.</p>
-        <Link href="/curriculum" className="text-indigo-600 font-medium hover:underline text-sm">
+        <h2 className="text-lg font-bold text-[#111827] mb-2">Không tìm thấy bài học</h2>
+        <p className="text-[#6B7280] text-xs mb-4">Bài học bạn yêu cầu không tồn tại hoặc đã bị xóa.</p>
+        <Link href="/curriculum" className="text-[#C81E45] font-semibold hover:underline text-xs">
           ← Quay lại danh sách giáo trình
         </Link>
       </div>
     );
   }
 
+  // Extract compact lesson tag like "Bài 01" from lesson.name if present
+  const lessonNumMatch = lesson.name.match(/(?:Bài|Lesson|Tuần|Week|Kapitel)\s*(\d+)/i);
+  const lessonBadgeText = lessonNumMatch
+    ? `${lesson.level ? `${lesson.level} · ` : ""}Bài ${String(lessonNumMatch[1]).padStart(2, "0")}`
+    : lesson.level || lesson.curriculum || "Bài học";
+
+  const statusPill = isAllComplete
+    ? {
+        label: "Đã hoàn thành",
+        cls: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+      }
+    : overallPercentage > 0
+    ? {
+        label: `Đang học (${overallPercentage}%)`,
+        cls: "bg-amber-50 text-amber-700 border-amber-200/80",
+      }
+    : {
+        label: "Chưa học",
+        cls: "bg-white text-[#6B7280] border-[#EAECEF]",
+      };
+
   return (
     <AuthGuard featureName="Bài Học Giáo Trình Chi Tiết" description="Đăng nhập để theo dõi bài học, làm bài tập tổng hợp và mở rộng thực hành AI.">
-      <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-28 space-y-5 sm:space-y-6">
-        {/* Back Link */}
-        <div>
-          <Link href="/curriculum" className="text-xs text-indigo-600 font-medium hover:underline flex items-center gap-1">
-            ← Danh sách Lộ trình Bài học
-          </Link>
-        </div>
-
-        {/* Lesson Header */}
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-gray-100 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 text-xs font-bold rounded-md bg-indigo-100 text-indigo-700">
-                  {lesson.level || "Minna"}
+      <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-24 space-y-5">
+        {/* Top Hero Card (Clean Soft Blush Editorial Style) */}
+        <div className="rounded-2xl bg-gradient-to-r from-[#FFF7F9] via-[#FFF4F6] to-[#FFF8FA] border border-[#FBD5DC]/80 px-5 py-5 sm:px-6 sm:py-5">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[11px] font-bold">
+                  {lessonBadgeText}
                 </span>
-                {lesson.curriculum && (
-                  <span className="text-xs text-gray-400 font-medium">{lesson.curriculum}</span>
-                )}
+                <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${statusPill.cls}`}>
+                  {statusPill.label}
+                </span>
               </div>
-              <h1 className="text-2xl font-extrabold text-gray-900 mt-2">{lesson.name}</h1>
+
+              <h1 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight mt-2.5 leading-snug">
+                {lesson.name}
+              </h1>
+
               {lesson.description && (
-                <p className="text-sm text-gray-500 mt-1 leading-relaxed">{lesson.description}</p>
+                <p className="text-xs sm:text-[13px] text-[#6B7280] mt-1 font-jp leading-relaxed">
+                  {lesson.description}
+                </p>
               )}
+
+              {/* Slim Lesson Progress Bar */}
+              <div className="mt-4 max-w-sm">
+                <div className="flex items-center justify-between text-[11px] mb-1.5">
+                  <span className="font-medium text-[#6B7280]">Tiến độ bài học</span>
+                  <span className="font-bold text-[#C81E45] tabular-nums">{overallPercentage}%</span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-white/90 border border-[#FBD5DC]/50 overflow-hidden">
+                  <div
+                    className="h-full bg-[#C81E45] rounded-full transition-all duration-500"
+                    style={{ width: `${overallPercentage}%` }}
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="flex gap-2 items-center flex-wrap sm:flex-nowrap shrink-0">
-              {/* Dynamic Auto-Calculated Lesson Completion Status Badge */}
-              {isAllComplete ? (
-                <div className="px-4 py-2.5 bg-emerald-50 border border-emerald-300 text-emerald-800 font-black rounded-2xl text-xs flex items-center gap-2 shadow-xs">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>✅ Đã hoàn thành bài học (100%)</span>
-                </div>
-              ) : (
-                <div className="px-4 py-2.5 bg-amber-50 border border-amber-200 text-amber-800 font-extrabold rounded-2xl text-xs flex items-center gap-2 shadow-2xs">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping" />
-                  <span>⏳ Đang học ({overallPercentage}%)</span>
-                </div>
-              )}
-
+            {/* Subtle Right Navigation Actions */}
+            <div className="flex items-center gap-2 shrink-0">
+              <Link
+                href="/curriculum"
+                className="px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white text-[#4B5563] hover:text-[#111827] border border-[#EAECEF] text-xs font-semibold transition-colors"
+              >
+                ← Giáo trình
+              </Link>
               <Link
                 href={`/flashcard/lesson/${lesson.id}`}
-                className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-2xl shadow-md shadow-indigo-200 hover:opacity-95 transition-opacity text-center flex items-center justify-center gap-2 text-xs"
+                className="px-3.5 py-1.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-semibold transition-colors"
               >
-                <span>🎴 Flashcard Ôn tập</span>
+                Ôn Flashcard
               </Link>
             </div>
           </div>
-
-          {/* Lesson Progress Tracking Bar (4 Required Items) */}
-          <div className="bg-indigo-50/40 rounded-2xl p-4 border border-indigo-50/50 flex flex-col md:flex-row md:items-center justify-between gap-4 mt-5">
-            <div className="space-y-1">
-              <h4 className="text-xs font-extrabold text-indigo-900 flex items-center gap-1.5">
-                📈 TIẾN ĐỘ BẮT BUỘC ĐỂ HOÀN THÀNH BÀI HỌC
-              </h4>
-              <p className="text-[11px] text-gray-500 font-medium">
-                {kanjiCount > 0
-                  ? "Cần hoàn thành 100% Từ vựng, Ngữ pháp, Hán tự và Đạt điểm Bài tập để mở khóa Hoàn thành bài học."
-                  : "Cần hoàn thành 100% Từ vựng, Ngữ pháp và Đạt điểm Bài tập để mở khóa Hoàn thành bài học."}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
-              <div className="flex items-center gap-1.5">
-                <span className="text-gray-500">📝 Từ vựng:</span>
-                <span className={`px-2 py-0.5 rounded-lg border font-bold ${
-                  isVocabComplete ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-white text-gray-800 border-gray-100"
-                }`}>
-                  {learnedVocabCount}/{vocabCount} ({vocabCount > 0 ? Math.round((learnedVocabCount / vocabCount) * 100) : 100}%)
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <span className="text-gray-500">📖 Ngữ pháp:</span>
-                <span className={`px-2 py-0.5 rounded-lg border font-bold ${
-                  isGrammarComplete ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-white text-gray-800 border-gray-100"
-                }`}>
-                  {learnedGrammarCount}/{grammarCount} ({grammarCount > 0 ? Math.round((learnedGrammarCount / grammarCount) * 100) : 100}%)
-                </span>
-              </div>
-
-              {kanjiCount > 0 && (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-gray-500">📚 Hán tự:</span>
-                  <span className={`px-2 py-0.5 rounded-lg border font-bold ${
-                    isKanjiComplete ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-white text-gray-800 border-gray-100"
-                  }`}>
-                    {learnedKanjiCount}/{kanjiCount} ({Math.round((learnedKanjiCount / kanjiCount) * 100)}%)
-                  </span>
-                </div>
-              )}
-
-              <div className="flex items-center gap-1.5">
-                <span className="text-gray-500">✏️ Bài tập:</span>
-                <span className={`px-2 py-0.5 rounded-lg border font-bold ${
-                  isExercisePassed ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-amber-50 text-amber-800 border-amber-200"
-                }`}>
-                  {isExercisePassed ? "✓ Đã Pass" : "Cần làm"}
-                </span>
-              </div>
-            </div>
-          </div>
         </div>
 
-        {/* Content Navigation Tabs */}
-        <div className="flex border-b border-gray-100 mt-6 gap-4 overflow-x-auto no-scrollbar pb-1">
+        {/* Clean Minimalist Underline Tab Bar */}
+        <div className="flex items-center gap-6 border-b border-[#EAECEF] px-1 overflow-x-auto no-scrollbar">
           <button
+            type="button"
             onClick={() => setActiveTab("vocab")}
-            className={`pb-3 font-extrabold text-xs sm:text-sm transition-colors border-b-2 whitespace-nowrap ${
+            className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
               activeTab === "vocab"
-                ? "border-indigo-600 text-indigo-600"
-                : "border-transparent text-gray-400 hover:text-gray-600"
+                ? "border-[#C81E45] text-[#C81E45] font-bold"
+                : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
             }`}
           >
-            📝 Từ vựng ({learnedVocabCount}/{vocabCount})
+            Từ vựng
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab("grammar")}
-            className={`pb-3 font-extrabold text-xs sm:text-sm transition-colors border-b-2 whitespace-nowrap ${
+            className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
               activeTab === "grammar"
-                ? "border-indigo-600 text-indigo-600"
-                : "border-transparent text-gray-400 hover:text-gray-600"
+                ? "border-[#C81E45] text-[#C81E45] font-bold"
+                : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
             }`}
           >
-            📖 Ngữ pháp ({learnedGrammarCount}/{grammarCount})
+            Ngữ pháp
           </button>
 
           {kanjiCount > 0 && (
             <button
+              type="button"
               onClick={() => setActiveTab("kanji")}
-              className={`pb-3 font-extrabold text-xs sm:text-sm transition-colors border-b-2 whitespace-nowrap ${
+              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
                 activeTab === "kanji"
-                  ? "border-indigo-600 text-indigo-600"
-                  : "border-transparent text-gray-400 hover:text-gray-600"
+                  ? "border-[#C81E45] text-[#C81E45] font-bold"
+                  : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
               }`}
             >
-              🉐 Kanji ({learnedKanjiCount}/{kanjiCount})
+              Kanji
             </button>
           )}
 
           <button
+            type="button"
             onClick={() => setActiveTab("exercise")}
-            className={`pb-3 font-extrabold text-xs sm:text-sm transition-colors border-b-2 whitespace-nowrap flex items-center gap-1.5 ${
+            className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 ${
               activeTab === "exercise"
-                ? "border-indigo-600 text-indigo-600"
-                : "border-transparent text-gray-400 hover:text-gray-600"
+                ? "border-[#C81E45] text-[#C81E45] font-bold"
+                : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
             }`}
           >
-            <span>✏️ Bài tập bắt buộc</span>
-            <span className={`px-1.5 py-0.2 rounded-md text-[9px] font-black ${
-              isExercisePassed ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
-            }`}>
-              {isExercisePassed ? "✓ Pass" : "Cần làm"}
-            </span>
+            <span>Bài tập nhanh</span>
+            {isExercisePassed && (
+              <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                Đạt
+              </span>
+            )}
           </button>
 
-          {/* Grouped AI Practice Tab */}
           <button
+            type="button"
             onClick={() => setActiveTab("ai_practice")}
-            className={`pb-3 font-extrabold text-xs sm:text-sm transition-colors border-b-2 whitespace-nowrap flex items-center gap-1.5 ${
+            className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
               activeTab === "ai_practice"
-                ? "border-indigo-600 text-indigo-600"
-                : "border-transparent text-gray-400 hover:text-gray-600"
+                ? "border-[#C81E45] text-[#C81E45] font-bold"
+                : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
             }`}
           >
-            <span>🤖 Luyện tập thêm (AI)</span>
-            <span className="px-1.5 py-0.2 rounded-md text-[9px] font-bold bg-indigo-100 text-indigo-700">
-              3 Kỹ năng
-            </span>
+            Luyện tập AI
           </button>
         </div>
 
