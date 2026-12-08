@@ -15,7 +15,12 @@ interface PageMeta {
 function resolvePageMeta(pathname: string, langName: string): PageMeta {
   if (pathname === "/") return { section: "Học tập", title: "Trang chủ" };
   if (pathname.startsWith("/search")) return { section: "Học tập", title: "Tra cứu từ điển" };
-  if (pathname.startsWith("/curriculum")) return { section: "Học tập", title: "Giáo trình" };
+  if (pathname.startsWith("/curriculum")) {
+    return {
+      section: "Học tập",
+      title: langName === "Tiếng Nhật" ? "Giáo trình (N5–N2)" : "Giáo trình",
+    };
+  }
   if (pathname.startsWith("/exam")) return { section: "Học tập", title: "Luyện thi JLPT" };
   if (pathname.startsWith("/grammar")) return { section: "Học tập", title: "Thư viện Ngữ pháp" };
   if (pathname.startsWith("/kanji")) return { section: "Học tập", title: "Thư viện Kanji" };
