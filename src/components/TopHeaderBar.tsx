@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import { useStreak } from "@/hooks/useStreak";
 import { useAuth } from "@/context/AuthContext";
-import { SearchIcon, FlameIcon, BrandLogoIcon, ChevronsUpDownIcon } from "./NavIcons";
+import { SearchIcon, FlameIcon } from "./NavIcons";
 
 interface PageMeta {
   section: string;
@@ -49,8 +49,8 @@ export default function TopHeaderBar() {
   const streak = useStreak();
   const [quickQuery, setQuickQuery] = useState("");
 
-  // Hide on first-time language landing page or immersive chat/live pages
-  if (!isLanguageChosen && pathname === "/") return null;
+  // Hide when no language has been chosen yet (LanguageLandingPage has its own navbar) or on immersive chat pages
+  if (!isLanguageChosen) return null;
   if (pathname.startsWith("/chat")) return null;
 
   const { section, title } = resolvePageMeta(pathname, activeLanguage.name);
@@ -68,46 +68,27 @@ export default function TopHeaderBar() {
 
   return (
     <header className="hidden md:flex sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-[#EAECEF] h-[64px] px-6 lg:px-8 items-center justify-between gap-4 shrink-0">
-      {/* Left: Brand (when logged out & sidebar hidden) + Section breadcrumb + Page title */}
-      <div className="flex items-center gap-4 min-w-0">
-        {!isAuthenticated && (
-          <>
-            <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-              <div className="w-8 h-8 rounded-xl bg-[#C81E45] flex items-center justify-center text-white shadow-xs group-hover:bg-[#A61738] transition-colors">
-                <BrandLogoIcon className="w-[18px] h-[18px]" />
-              </div>
-              <div className="leading-tight">
-                <div className="font-extrabold text-[#111827] text-sm tracking-tight">LearnD</div>
-                <div className="text-[10px] text-[#6B7280] font-medium">
-                  Học ngôn ngữ mọi thứ mà bạn biết
-                </div>
-              </div>
-            </Link>
-            <div className="h-7 w-px bg-[#EAECEF] shrink-0" />
-          </>
-        )}
-
-        <div className="min-w-0">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] font-medium text-[#9CA3AF] leading-tight">
-            <Link href="/" className="hover:text-[#C81E45] transition-colors">
-              {activeLanguage.name}
-            </Link>
-            <span className="text-gray-300">/</span>
-            <span>{section}</span>
-            {pathname !== "/" && (
-              <>
-                <span className="text-gray-300">/</span>
-                <span className="text-[#C81E45] font-semibold truncate">{title}</span>
-              </>
-            )}
-          </nav>
-          <h2 className="text-[15px] font-bold text-[#111827] tracking-tight truncate mt-0.5 leading-snug">
-            {title}
-          </h2>
-        </div>
+      {/* Left: Section breadcrumb + Page title */}
+      <div className="min-w-0">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] font-medium text-[#9CA3AF] leading-tight">
+          <Link href="/" className="hover:text-[#C81E45] transition-colors">
+            {activeLanguage.name}
+          </Link>
+          <span className="text-gray-300">/</span>
+          <span>{section}</span>
+          {pathname !== "/" && (
+            <>
+              <span className="text-gray-300">/</span>
+              <span className="text-[#C81E45] font-semibold truncate">{title}</span>
+            </>
+          )}
+        </nav>
+        <h2 className="text-[15px] font-bold text-[#111827] tracking-tight truncate mt-0.5 leading-snug">
+          {title}
+        </h2>
       </div>
 
-      {/* Right: Quick search input + Auth/Streak controls */}
+      {/* Right: Quick search input + Streak/Login control */}
       <div className="flex items-center gap-2.5 shrink-0">
         <form onSubmit={handleQuickSearch} className="relative w-52 lg:w-64">
           <SearchIcon className="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -130,24 +111,13 @@ export default function TopHeaderBar() {
             <span>{streak.currentStreak} ngày</span>
           </Link>
         ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event("open-language-modal"))}
-              className="h-9 px-3 rounded-full bg-[#FFF1F3] hover:bg-[#FFE4E8] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold inline-flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
-              title="Đổi ngôn ngữ học tập"
-            >
-              <span>{activeLanguage.name}</span>
-              <ChevronsUpDownIcon className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => openAuthModal("Đăng nhập để mở menu học tập đầy đủ và đồng bộ tiến độ cá nhân")}
-              className="h-9 px-4 rounded-full bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
-            >
-              Đăng nhập
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={() => openAuthModal("Đăng nhập để lưu tiến độ và đồng bộ trên mọi thiết bị")}
+            className="h-9 px-4 rounded-full bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
+          >
+            Đăng nhập
+          </button>
         )}
       </div>
     </header>

@@ -77,7 +77,7 @@ router.post('/login', async (req: Request, res: Response) => {
   try {
     // Find user
     const result = await pool.query(
-      'SELECT id, username, password_hash, created_at, is_admin FROM users WHERE username = $1',
+      'SELECT id, username, password_hash, created_at, is_admin, is_locked FROM users WHERE username = $1',
       [username]
     );
 
@@ -92,6 +92,13 @@ router.post('/login', async (req: Request, res: Response) => {
 
     if (!isValidPassword) {
       return res.status(401).json({ error: 'Invalid username or password' });
+    }
+
+    if (user.is_locked) {
+      return res.status(403).json({
+        error: 'Tài khoản của bạn đã bị khóa bởi quản trị viên.',
+        code: 'ACCOUNT_LOCKED',
+      });
     }
 
     // Generate JWT
@@ -121,7 +128,7 @@ router.post('/login', async (req: Request, res: Response) => {
 router.get('/verify', authenticate, async (req: AuthRequest, res: Response) => {
   try {
     const result = await pool.query(
-      'SELECT id, username, created_at, is_admin FROM users WHERE id = $1',
+      'SELECT id, username, created_at, is_admin, is_locked FROM users WHERE id = $1',
       [req.userId]
     );
 
@@ -130,6 +137,13 @@ router.get('/verify', authenticate, async (req: AuthRequest, res: Response) => {
     }
 
     const user = result.rows[0];
+
+    if (user.is_locked) {
+      return res.status(403).json({
+        error: 'Tài khoản của bạn đã bị khóa bởi quản trị viên.',
+        code: 'ACCOUNT_LOCKED',
+      });
+    }
 
     res.json({
       success: true,

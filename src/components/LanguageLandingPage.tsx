@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import { useAuth } from "@/context/AuthContext";
+import { BrandLogoIcon } from "@/components/NavIcons";
 
 const LANGUAGE_FEATURES: Record<string, { icon: string; highlights: string[]; badge?: string }> = {
   ja: {
@@ -56,7 +58,7 @@ const FEATURES = [
 
 export default function LanguageLandingPage() {
   const { supportedLanguages, selectDraftLanguage, saveLanguage } = useLanguageSetting();
-  const { isAuthenticated, openAuthModal } = useAuth();
+  const { user, isAuthenticated, openAuthModal, logout } = useAuth();
   const [selecting, setSelecting] = useState<string | null>(null);
 
   const handleSelectLanguage = async (code: string) => {
@@ -69,7 +71,67 @@ export default function LanguageLandingPage() {
   };
 
   return (
-    <div className="w-full min-h-screen">
+    <div className="w-full min-h-screen bg-[#F8F9FA]">
+      {/* ── Dedicated Navbar for Language Selection Screen ── */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#EAECEF]">
+        <div className="w-full px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-2.5 min-w-0 group">
+            <div className="w-9 h-9 rounded-xl bg-[#C81E45] flex items-center justify-center text-white shadow-xs group-hover:bg-[#A61738] transition-colors shrink-0">
+              <BrandLogoIcon className="w-5 h-5" />
+            </div>
+            <div className="min-w-0 leading-tight">
+              <div className="font-extrabold text-[#111827] text-base tracking-tight truncate">
+                LearnD
+              </div>
+              <div className="text-[11px] text-[#6B7280] font-medium truncate hidden sm:block">
+                Học ngôn ngữ mọi thứ mà bạn biết
+              </div>
+            </div>
+          </Link>
+
+          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#4B5563]">
+            <a href="#choose-language" className="hover:text-[#C81E45] transition-colors">
+              Chọn ngôn ngữ
+            </a>
+            <a href="#features" className="hover:text-[#C81E45] transition-colors">
+              Tính năng nổi bật
+            </a>
+            <Link href="/blog" className="hover:text-[#C81E45] transition-colors">
+              Cẩm nang học tập
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {isAuthenticated && user ? (
+              <>
+                <span className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold">
+                  {user.username}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirm("Bạn có chắc muốn đăng xuất?")) logout();
+                  }}
+                  className="px-3.5 py-1.5 rounded-full bg-white hover:bg-gray-50 border border-[#EAECEF] text-[#4B5563] hover:text-[#111827] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Đăng xuất
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => openAuthModal("Đăng nhập để đồng bộ tiến độ học tập trên mọi thiết bị")}
+                  className="px-4 py-2 rounded-full bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Đăng nhập / Đăng ký
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+
       {/* ── Hero ── */}
       <div className="relative overflow-hidden bg-white border-b border-[#EAECEF] text-[#111827]">
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-center">
@@ -203,7 +265,7 @@ export default function LanguageLandingPage() {
       </div>
 
       {/* ── Features Grid ── */}
-      <div className="bg-gray-50/70 border-t border-gray-100">
+      <div id="features" className="bg-gray-50/70 border-t border-gray-100">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
           <div className="text-center mb-8 sm:mb-10">
             <div className="inline-block bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3">

@@ -8,6 +8,7 @@ export interface AdminUser {
   createdAt: string;
   lastSyncAt: string | null;
   isAdmin: boolean;
+  isLocked: boolean;
   activeLanguage: string;
   vocabLearnedCount: number;
   grammarLearnedCount: number;
@@ -22,6 +23,7 @@ export interface AdminUserDetail {
     createdAt: string;
     lastSyncAt: string | null;
     isAdmin: boolean;
+    isLocked: boolean;
   };
   data: {
     curriculums: any[];
@@ -69,6 +71,30 @@ export async function fetchAdminUserDetail(userId: string): Promise<AdminUserDet
   }
 
   return response.json();
+}
+
+export async function toggleAdminUserLock(
+  userId: string,
+  isLocked: boolean
+): Promise<{ id: string; username: string; isLocked: boolean }> {
+  const token = getAuthToken();
+  if (!token) throw new Error("Chưa đăng nhập.");
+
+  const response = await fetch(`${API_URL}/api/admin/users/${userId}/lock`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ isLocked }),
+  });
+
+  const data = await response.json();
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || "Không thể cập nhật trạng thái khóa tài khoản.");
+  }
+
+  return data.user;
 }
 
 export async function exportSystemFullDatabase(): Promise<{ success: boolean; data?: any; error?: string }> {

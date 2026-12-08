@@ -187,11 +187,17 @@ async function trackedFetch(input: RequestInfo | URL, init?: RequestInit): Promi
         handleSessionExpired();
       } else {
         let errMsg = 'Có lỗi xảy ra khi kết nối server';
+        let errCode = '';
         try {
           const data = await response.clone().json();
           errMsg = data.error || errMsg;
+          errCode = data.code || '';
         } catch {}
-        triggerErrorNotification(errMsg);
+        if (response.status === 403 && errCode === 'ACCOUNT_LOCKED') {
+          handleSessionExpired(errMsg);
+        } else {
+          triggerErrorNotification(errMsg);
+        }
       }
     }
     return response;

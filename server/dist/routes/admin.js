@@ -17,6 +17,7 @@ router.get('/users', auth_1.authenticate, adminAuth_1.requireAdmin, async (req, 
         u.created_at, 
         u.last_sync_at, 
         u.is_admin,
+        u.is_locked,
         (SELECT data_value FROM user_data WHERE user_id = u.id AND data_key = 'flashcash-settings') as settings,
         (SELECT data_value FROM user_data WHERE user_id = u.id AND data_key = 'flashcash-progress') as progress,
         (SELECT data_value FROM user_data WHERE user_id = u.id AND data_key = 'flashcash-grammar-progress') as grammar_progress,
@@ -42,6 +43,7 @@ router.get('/users', auth_1.authenticate, adminAuth_1.requireAdmin, async (req, 
                 createdAt: row.created_at,
                 lastSyncAt: row.last_sync_at,
                 isAdmin: !!row.is_admin,
+                isLocked: !!row.is_locked,
                 activeLanguage: settings.activeLangCode || 'ja',
                 vocabLearnedCount,
                 grammarLearnedCount,
@@ -64,7 +66,7 @@ router.get('/users/:userId', auth_1.authenticate, adminAuth_1.requireAdmin, asyn
     const { userId } = req.params;
     try {
         // Verify user exists
-        const userCheck = await db_1.default.query('SELECT id, username, created_at, last_sync_at, is_admin FROM users WHERE id = $1', [userId]);
+        const userCheck = await db_1.default.query('SELECT id, username, created_at, last_sync_at, is_admin, is_locked FROM users WHERE id = $1', [userId]);
         if (userCheck.rows.length === 0) {
             return res.status(404).json({ error: 'User not found' });
         }
@@ -83,6 +85,7 @@ router.get('/users/:userId', auth_1.authenticate, adminAuth_1.requireAdmin, asyn
                 createdAt: user.created_at,
                 lastSyncAt: user.last_sync_at,
                 isAdmin: !!user.is_admin,
+                isLocked: !!user.is_locked,
             },
             data: {
                 curriculums: data['flashcash-curriculums']?.curriculums || [],
@@ -98,6 +101,40 @@ router.get('/users/:userId', auth_1.authenticate, adminAuth_1.requireAdmin, asyn
     catch (error) {
         console.error('Admin get user detail error:', error);
         res.status(500).json({ error: 'Failed to retrieve user details' });
+    }
+});
+// PATCH /api/admin/users/:userId/lock - Admin only: Lock or unlock a user account
+router.patch('/users/:userId/lock', auth_1.authenticate, adminAuth_1.requireAdmin, async (req, res) => {
+    const { userId } = req.params;
+    const { isLocked } = req.body;
+    if (typeof isLocked !== 'boolean') {
+        return res.status(400).json({ error: 'isLocked must be a boolean' });
+    }
+    if (req.userId === userId) {
+        return res.status(400).json({ error: 'Không thể tự khóa tài khoản quản trị viên của chính mình.' });
+    }
+    try {
+        const existing = await db_1.default.query('SELECT id, username, is_admin FROM users WHERE id = $1', [userId]);
+        if (existing.rows.length === 0) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+        if (existing.rows[0].is_admin) {
+            return res.status(403).json({ error: 'Không thể khóa tài khoản Quản trị viên.' });
+        }
+        const updated = await db_1.default.query('UPDATE users SET is_locked = $1 WHERE id = $2 RETURNING id, username, is_locked', [isLocked, userId]);
+        const row = updated.rows[0];
+        res.json({
+            success: true,
+            user: {
+                id: row.id,
+                username: row.username,
+                isLocked: !!row.is_locked,
+            },
+        });
+    }
+    catch (error) {
+        console.error('Admin lock/unlock user error:', error);
+        res.status(500).json({ error: 'Không thể cập nhật trạng thái khóa người dùng' });
     }
 });
 // GET /api/admin/nav-dev-overrides - Public endpoint: fetch admin's nav dev item overrides

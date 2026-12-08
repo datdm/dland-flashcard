@@ -1,11 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import pool from '../db';
 
 export interface AuthRequest extends Request {
   userId?: string;
 }
 
-export const authenticate = (req: AuthRequest, res: Response, next: NextFunction) => {
+export const authenticate = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -16,6 +17,19 @@ export const authenticate = (req: AuthRequest, res: Response, next: NextFunction
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
+    const lockCheck = await pool.query(
+      'SELECT is_locked FROM users WHERE id = $1',
+      [decoded.userId]
+    );
+    if (lockCheck.rows.length === 0) {
+      return res.status(401).json({ error: 'User not found' });
+    }
+    if (lockCheck.rows[0].is_locked) {
+      return res.status(403).json({
+        error: 'Tài khoản của bạn đã bị khóa bởi quản trị viên.',
+        code: 'ACCOUNT_LOCKED',
+      });
+    }
     req.userId = decoded.userId;
     next();
   } catch (error) {
