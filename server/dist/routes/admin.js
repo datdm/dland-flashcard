@@ -137,6 +137,31 @@ router.patch('/users/:userId/lock', auth_1.authenticate, adminAuth_1.requireAdmi
         res.status(500).json({ error: 'Không thể cập nhật trạng thái khóa người dùng' });
     }
 });
+// DELETE /api/admin/users/:userId - Admin only: Permanently delete a non-admin user account
+router.delete('/users/:userId', auth_1.authenticate, adminAuth_1.requireAdmin, async (req, res) => {
+    const { userId } = req.params;
+    if (req.userId === userId) {
+        return res.status(400).json({ error: 'Không thể tự xóa tài khoản quản trị viên của chính mình.' });
+    }
+    try {
+        const existing = await db_1.default.query('SELECT id, username, is_admin FROM users WHERE id = $1', [userId]);
+        if (existing.rows.length === 0) {
+            return res.status(404).json({ error: 'Không tìm thấy tài khoản người dùng.' });
+        }
+        if (existing.rows[0].is_admin) {
+            return res.status(403).json({ error: 'Không thể xóa tài khoản Quản trị viên.' });
+        }
+        const deleted = await db_1.default.query('DELETE FROM users WHERE id = $1 RETURNING id, username', [userId]);
+        res.json({
+            success: true,
+            deletedUser: deleted.rows[0],
+        });
+    }
+    catch (error) {
+        console.error('Admin delete user error:', error);
+        res.status(500).json({ error: 'Không thể xóa tài khoản người dùng.' });
+    }
+});
 // GET /api/admin/nav-dev-overrides - Public endpoint: fetch admin's nav dev item overrides
 // All users (including unauthenticated) can read this to know which items are dev-only
 router.get('/nav-dev-overrides', async (req, res) => {

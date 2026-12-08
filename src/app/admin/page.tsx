@@ -7,6 +7,7 @@ import {
   fetchAdminUsers,
   fetchAdminUserDetail,
   toggleAdminUserLock,
+  deleteAdminUser,
   AdminUser,
   AdminUserDetail,
 } from "@/lib/adminService";
@@ -27,13 +28,42 @@ import {
 } from "@/lib/curriculumRegistry";
 import type { Curriculum } from "@/types";
 
+type LearnedSourceType = "curriculum" | "notebook" | "other";
+
 interface LearnedVocabEntry {
   id: string;
   word: string;
   reading: string;
   meaning: string;
-  source: string;
+  sourceType: LearnedSourceType;
+  sourceId: string;
+  sourceName: string;
+  lessonName?: string;
+  lang: string;
   learnedAt?: string;
+}
+
+interface SourceOption {
+  id: string;
+  name: string;
+  type: LearnedSourceType;
+  lang: string;
+  count: number;
+}
+
+function inferLangCode(explicitLang?: string, id?: string, fallback = "ja"): string {
+  if (explicitLang && typeof explicitLang === "string") {
+    return explicitLang.toLowerCase();
+  }
+  if (id) {
+    const lower = id.toLowerCase();
+    if (lower.startsWith("de-") || lower.startsWith("de_")) return "de";
+    if (lower.startsWith("en-") || lower.startsWith("en_") || lower.startsWith("ielts")) return "en";
+    if (lower.startsWith("ko-") || lower.startsWith("ko_")) return "ko";
+    if (lower.startsWith("zh-") || lower.startsWith("zh_")) return "zh";
+    if (lower.startsWith("ja-") || lower.startsWith("ja_")) return "ja";
+  }
+  return fallback;
 }
 
 export default function AdminDashboardPage() {
@@ -47,9 +77,16 @@ export default function AdminDashboardPage() {
   const [loadingUsers, setLoadingUsers] = useState(true);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [lockingUserId, setLockingUserId] = useState<string | null>(null);
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [userLangFilter, setUserLangFilter] = useState<string>("all");
+
+  // Filters inside User Detail -> Learned Vocabulary
   const [learnedSearch, setLearnedSearch] = useState("");
+  const [learnedLangFilter, setLearnedLangFilter] = useState<string>("all");
+  const [learnedSourceTypeFilter, setLearnedSourceTypeFilter] = useState<"all" | "curriculum" | "notebook">("all");
+  const [learnedSourceIdFilter, setLearnedSourceIdFilter] = useState<string>("all");
+
   const [error, setError] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [adminView, setAdminView] = useState<"users" | "curriculums" | "config" | "backup">("users");
@@ -67,12 +104,15 @@ export default function AdminDashboardPage() {
     [openLanguages]
   );
 
-  // Reset language filter if previously selected language was closed
+  // Reset language filters if previously selected language was closed
   useEffect(() => {
     if (userLangFilter !== "all" && !openLangCodes.has(userLangFilter)) {
       setUserLangFilter("all");
     }
-  }, [userLangFilter, openLangCodes]);
+    if (learnedLangFilter !== "all" && !openLangCodes.has(learnedLangFilter)) {
+      setLearnedLangFilter("all");
+    }
+  }, [userLangFilter, learnedLangFilter, openLangCodes]);
 
   useEffect(() => {
     fetchCurriculumRegistry().then((reg) => {
@@ -129,6 +169,9 @@ export default function AdminDashboardPage() {
     setError(null);
     setUserDetail(null);
     setLearnedSearch("");
+    setLearnedLangFilter("all");
+    setLearnedSourceTypeFilter("all");
+    setLearnedSourceIdFilter("all");
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("sync-loading-start"));
     }
@@ -180,6 +223,33 @@ export default function AdminDashboardPage() {
       setError(msg);
     } finally {
       setLockingUserId(null);
+    }
+  };
+
+  const handleDeleteUser = async (target: { id: string; username: string }) => {
+    const confirmMsg = `CẢNH BÁO: Bạn có chắc muốn XÓA VĨNH VIỄN tài khoản "${target.username}"?\nToàn bộ dữ liệu tiến độ, sổ tay và bản sao lưu của người dùng này sẽ bị xóa và không thể khôi phục.`;
+
+    if (typeof window !== "undefined" && !window.confirm(confirmMsg)) {
+      return;
+    }
+
+    setDeletingUserId(target.id);
+    setError(null);
+    setActionNotice(null);
+
+    try {
+      const deleted = await deleteAdminUser(target.id);
+      setUsers((prev) => prev.filter((u) => u.id !== deleted.id));
+      if (selectedUserId === deleted.id) {
+        setSelectedUserId(null);
+        setUserDetail(null);
+      }
+      setActionNotice(`Đã xóa vĩnh viễn tài khoản "${deleted.username}".`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Không thể xóa tài khoản người dùng.";
+      setError(msg);
+    } finally {
+      setDeletingUserId(null);
     }
   };
 
@@ -268,24 +338,39 @@ export default function AdminDashboardPage() {
     return Array.from(map.values());
   }, [userDetail, systemCurriculums]);
 
-  // Learned vocabulary list ONLY (from progress where learned === true)
+  // Learned vocabulary list ONLY (from progress where learned === true), scoped to open languages
   const learnedVocabList = useMemo<LearnedVocabEntry[]>(() => {
     if (!userDetail) return [];
     const progress = userDetail.data.progress || {};
+    const userActiveLang = userDetail.data.settings?.activeLangCode || "ja";
 
     const vocabLookup = new Map<
       string,
-      { kanji?: string; hiragana?: string; meaning?: string; source: string }
+      {
+        kanji?: string;
+        hiragana?: string;
+        meaning?: string;
+        sourceType: LearnedSourceType;
+        sourceId: string;
+        sourceName: string;
+        lessonName?: string;
+        lang: string;
+      }
     >();
 
     mergedCurriculums.forEach((c) => {
+      const curLang = inferLangCode(c.lang, c.id, "ja");
       (c.lessons || []).forEach((l) => {
         (l.vocabulary || []).forEach((v) => {
           vocabLookup.set(v.id, {
             kanji: v.kanji,
             hiragana: v.hiragana,
             meaning: v.meaning,
-            source: `${c.name} • ${l.name}`,
+            sourceType: "curriculum",
+            sourceId: `cur:${c.id}`,
+            sourceName: c.name,
+            lessonName: l.name,
+            lang: curLang,
           });
         });
       });
@@ -294,31 +379,53 @@ export default function AdminDashboardPage() {
     const notebooks = Array.isArray(userDetail.data.notebooks)
       ? userDetail.data.notebooks
       : [];
-    notebooks.forEach((nb: { name?: string; vocabulary?: Array<{ id: string; kanji?: string; hiragana?: string; meaning?: string }> }) => {
-      (nb.vocabulary || []).forEach((v) => {
-        if (!vocabLookup.has(v.id)) {
-          vocabLookup.set(v.id, {
-            kanji: v.kanji,
-            hiragana: v.hiragana,
-            meaning: v.meaning,
-            source: `Sổ tay: ${nb.name || "Cá nhân"}`,
-          });
-        }
-      });
-    });
+    notebooks.forEach(
+      (nb: {
+        id?: string;
+        name?: string;
+        lang?: string;
+        language?: string;
+        vocabulary?: Array<{ id: string; kanji?: string; hiragana?: string; meaning?: string }>;
+      }) => {
+        const nbId = nb.id || nb.name || "default";
+        const nbLang = inferLangCode(nb.lang || nb.language, nbId, userActiveLang);
+        (nb.vocabulary || []).forEach((v) => {
+          if (!vocabLookup.has(v.id)) {
+            vocabLookup.set(v.id, {
+              kanji: v.kanji,
+              hiragana: v.hiragana,
+              meaning: v.meaning,
+              sourceType: "notebook",
+              sourceId: `nb:${nbId}`,
+              sourceName: nb.name || "Sổ tay cá nhân",
+              lang: nbLang,
+            });
+          }
+        });
+      }
+    );
 
     const entries: LearnedVocabEntry[] = [];
     Object.entries(progress).forEach(([id, p]) => {
       if (!p?.learned) return;
       const info = vocabLookup.get(id);
+      const lang = info?.lang || inferLangCode(undefined, id, userActiveLang);
+      if (openLangCodes.size > 0 && !openLangCodes.has(lang)) {
+        return;
+      }
       const word = info?.kanji || info?.hiragana || id;
-      const reading = info?.kanji && info?.hiragana && info.kanji !== info.hiragana ? info.hiragana : "";
+      const reading =
+        info?.kanji && info?.hiragana && info.kanji !== info.hiragana ? info.hiragana : "";
       entries.push({
         id,
         word,
         reading,
         meaning: info?.meaning || "Chưa có nghĩa trong dữ liệu giáo trình",
-        source: info?.source || "Tiến độ đã lưu",
+        sourceType: info?.sourceType || "other",
+        sourceId: info?.sourceId || "other",
+        sourceName: info?.sourceName || "Tiến độ đã lưu",
+        lessonName: info?.lessonName,
+        lang,
         learnedAt: p.learnedAt,
       });
     });
@@ -330,20 +437,92 @@ export default function AdminDashboardPage() {
     });
 
     return entries;
-  }, [userDetail, mergedCurriculums]);
+  }, [userDetail, mergedCurriculums, openLangCodes]);
 
+  // Count learned words per open language
+  const learnedLangCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    openLanguages.forEach((l) => {
+      counts[l.code] = 0;
+    });
+    learnedVocabList.forEach((item) => {
+      counts[item.lang] = (counts[item.lang] || 0) + 1;
+    });
+    return counts;
+  }, [learnedVocabList, openLanguages]);
+
+  // Step 1: filter learned vocab by language
+  const learnedByLang = useMemo(() => {
+    if (learnedLangFilter === "all") return learnedVocabList;
+    return learnedVocabList.filter((item) => item.lang === learnedLangFilter);
+  }, [learnedVocabList, learnedLangFilter]);
+
+  // Counts by source type within selected language
+  const learnedSourceTypeCounts = useMemo(() => {
+    let curriculum = 0;
+    let notebook = 0;
+    learnedByLang.forEach((item) => {
+      if (item.sourceType === "curriculum") curriculum += 1;
+      else if (item.sourceType === "notebook") notebook += 1;
+    });
+    return { all: learnedByLang.length, curriculum, notebook };
+  }, [learnedByLang]);
+
+  // Step 2: filter learned vocab by source type (curriculum / notebook)
+  const learnedByType = useMemo(() => {
+    if (learnedSourceTypeFilter === "all") return learnedByLang;
+    return learnedByLang.filter((item) => item.sourceType === learnedSourceTypeFilter);
+  }, [learnedByLang, learnedSourceTypeFilter]);
+
+  // Available specific curriculums / notebooks to filter within current language & type
+  const availableSources = useMemo<SourceOption[]>(() => {
+    const map = new Map<string, SourceOption>();
+    learnedByType.forEach((item) => {
+      if (item.sourceType === "other") return;
+      const existing = map.get(item.sourceId);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(item.sourceId, {
+          id: item.sourceId,
+          name: item.sourceName,
+          type: item.sourceType,
+          lang: item.lang,
+          count: 1,
+        });
+      }
+    });
+    return Array.from(map.values()).sort((a, b) => b.count - a.count);
+  }, [learnedByType]);
+
+  // Reset specific source filter if no longer valid
+  useEffect(() => {
+    if (
+      learnedSourceIdFilter !== "all" &&
+      !availableSources.some((s) => s.id === learnedSourceIdFilter)
+    ) {
+      setLearnedSourceIdFilter("all");
+    }
+  }, [learnedSourceIdFilter, availableSources]);
+
+  // Step 3: filter by specific curriculum/notebook + search term
   const filteredLearnedVocab = useMemo(() => {
-    if (!learnedSearch.trim()) return learnedVocabList;
+    let list = learnedByType;
+    if (learnedSourceIdFilter !== "all") {
+      list = list.filter((item) => item.sourceId === learnedSourceIdFilter);
+    }
+    if (!learnedSearch.trim()) return list;
     const term = learnedSearch.toLowerCase().trim();
-    return learnedVocabList.filter(
+    return list.filter(
       (item) =>
         item.word.toLowerCase().includes(term) ||
         item.reading.toLowerCase().includes(term) ||
         item.meaning.toLowerCase().includes(term) ||
-        item.source.toLowerCase().includes(term) ||
+        item.sourceName.toLowerCase().includes(term) ||
+        (item.lessonName || "").toLowerCase().includes(term) ||
         item.id.toLowerCase().includes(term)
     );
-  }, [learnedVocabList, learnedSearch]);
+  }, [learnedByType, learnedSourceIdFilter, learnedSearch]);
 
   const getOpenLanguageInfo = (code?: string) => {
     const resolvedCode = code || "ja";
@@ -402,7 +581,7 @@ export default function AdminDashboardPage() {
             Bảng Điều Khiển Quản Trị Viên
           </h1>
           <p className="text-sm text-gray-600 mt-1 leading-relaxed">
-            Quản lý tài khoản học viên theo các ngôn ngữ đang mở, khóa/mở khóa người dùng và theo dõi từ vựng đã học.
+            Quản lý tài khoản học viên theo các ngôn ngữ đang mở, khóa/mở khóa hoặc xóa tài khoản và theo dõi từ vựng đã học.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5 shrink-0">
@@ -620,12 +799,14 @@ export default function AdminDashboardPage() {
                   filteredUsers.map((u) => {
                     const isSelected = selectedUserId === u.id;
                     const langInfo = getOpenLanguageInfo(u.activeLanguage);
-                    const isBusy = lockingUserId === u.id;
+                    const isLockBusy = lockingUserId === u.id;
+                    const isDeleteBusy = deletingUserId === u.id;
+                    const isBusy = isLockBusy || isDeleteBusy;
 
                     return (
                       <div
                         key={u.id}
-                        className={`w-full p-3 rounded-2xl border transition-all flex items-center justify-between gap-2.5 ${
+                        className={`w-full p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 ${
                           isSelected
                             ? "bg-[#FFF5F6] border-[#FBD5DC]"
                             : u.isLocked
@@ -665,19 +846,31 @@ export default function AdminDashboardPage() {
                           </p>
                         </button>
 
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => handleToggleLockUser(u)}
-                          title={u.isLocked ? "Mở khóa tài khoản" : "Khóa tài khoản"}
-                          className={`shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer disabled:opacity-50 ${
-                            u.isLocked
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                              : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
-                          }`}
-                        >
-                          {isBusy ? "..." : u.isLocked ? "🔓 Mở" : "🔒 Khóa"}
-                        </button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleToggleLockUser(u)}
+                            title={u.isLocked ? "Mở khóa tài khoản" : "Khóa tài khoản"}
+                            className={`px-2 py-1.5 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer disabled:opacity-50 ${
+                              u.isLocked
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                                : "bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"
+                            }`}
+                          >
+                            {isLockBusy ? "..." : u.isLocked ? "🔓 Mở" : "🔒 Khóa"}
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleDeleteUser(u)}
+                            title="Xóa vĩnh viễn tài khoản"
+                            className="px-2 py-1.5 rounded-xl text-[11px] font-bold border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            {isDeleteBusy ? "..." : "🗑️"}
+                          </button>
+                        </div>
                       </div>
                     );
                   })
@@ -686,7 +879,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          {/* Right column: User Details (Profile + ONLY Learned Vocabulary) */}
+          {/* Right column: User Details (Profile + ONLY Learned Vocabulary with filters) */}
           <div className="lg:col-span-8">
             <FullScreenLoading
               show={loadingDetail}
@@ -704,7 +897,7 @@ export default function AdminDashboardPage() {
               </div>
             ) : userDetail ? (
               <div className="space-y-4">
-                {/* Profile Card with Lock/Unlock Action */}
+                {/* Profile Card with Lock/Unlock & Delete Actions */}
                 <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#EAECEF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -744,15 +937,18 @@ export default function AdminDashboardPage() {
                   </div>
 
                   {!userDetail.user.isAdmin && (
-                    <div className="shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        disabled={lockingUserId === userDetail.user.id}
+                        disabled={
+                          lockingUserId === userDetail.user.id ||
+                          deletingUserId === userDetail.user.id
+                        }
                         onClick={() => handleToggleLockUser(userDetail.user)}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 border ${
+                        className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 border ${
                           userDetail.user.isLocked
                             ? "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600"
-                            : "bg-red-50 hover:bg-red-100 text-red-700 border-red-200"
+                            : "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200"
                         }`}
                       >
                         {lockingUserId === userDetail.user.id
@@ -761,11 +957,25 @@ export default function AdminDashboardPage() {
                           ? "🔓 Mở khóa tài khoản"
                           : "🔒 Khóa tài khoản"}
                       </button>
+
+                      <button
+                        type="button"
+                        disabled={
+                          lockingUserId === userDetail.user.id ||
+                          deletingUserId === userDetail.user.id
+                        }
+                        onClick={() => handleDeleteUser(userDetail.user)}
+                        className="px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 border border-red-200 bg-red-50 hover:bg-red-100 text-red-700"
+                      >
+                        {deletingUserId === userDetail.user.id
+                          ? "Đang xóa..."
+                          : "🗑️ Xóa tài khoản"}
+                      </button>
                     </div>
                   )}
                 </div>
 
-                {/* ONLY Learned Vocabulary Section */}
+                {/* ONLY Learned Vocabulary Section with Language + Curriculum/Notebook Filters */}
                 <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#EAECEF] space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAECEF] pb-4">
                     <div>
@@ -773,7 +983,7 @@ export default function AdminDashboardPage() {
                         Từ vựng đã học
                       </h3>
                       <p className="text-xs text-gray-500 mt-0.5">
-                        Danh sách toàn bộ từ vựng học viên đã đánh dấu đã thuộc.
+                        Lọc theo ngôn ngữ đang mở, giáo trình hoặc sổ tay cá nhân của học viên.
                       </p>
                     </div>
                     <span className="self-start sm:self-auto px-3 py-1 bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-extrabold rounded-xl">
@@ -782,61 +992,206 @@ export default function AdminDashboardPage() {
                   </div>
 
                   {learnedVocabList.length > 0 && (
-                    <div>
-                      <input
-                        type="text"
-                        value={learnedSearch}
-                        onChange={(e) => setLearnedSearch(e.target.value)}
-                        placeholder="Tìm từ vựng, cách đọc, nghĩa hoặc giáo trình..."
-                        className="w-full text-xs border border-[#EAECEF] rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#C81E45] bg-[#FAFAFB]"
-                      />
+                    <div className="space-y-3 bg-[#FAFAFB] p-3.5 rounded-xl border border-[#EAECEF]">
+                      {/* Row 1: Filter by Open Languages */}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1">
+                          Ngôn ngữ:
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setLearnedLangFilter("all")}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                            learnedLangFilter === "all"
+                              ? "bg-[#C81E45] text-white"
+                              : "bg-white text-gray-600 border border-[#EAECEF] hover:bg-gray-100"
+                          }`}
+                        >
+                          🌐 Tất cả ({learnedVocabList.length})
+                        </button>
+                        {openLanguages.map((lang) => (
+                          <button
+                            key={lang.code}
+                            type="button"
+                            onClick={() => setLearnedLangFilter(lang.code)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                              learnedLangFilter === lang.code
+                                ? "bg-[#C81E45] text-white"
+                                : "bg-white text-gray-600 border border-[#EAECEF] hover:bg-gray-100"
+                            }`}
+                          >
+                            <span>{lang.flag}</span>
+                            <span>{lang.name}</span>
+                            <span className="opacity-80">({learnedLangCounts[lang.code] || 0})</span>
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Row 2: Filter by Source Type (Curriculum vs Notebook) */}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1">
+                          Nguồn:
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setLearnedSourceTypeFilter("all")}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                            learnedSourceTypeFilter === "all"
+                              ? "bg-gray-900 text-white"
+                              : "bg-white text-gray-600 border border-[#EAECEF] hover:bg-gray-100"
+                          }`}
+                        >
+                          Tất cả ({learnedSourceTypeCounts.all})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLearnedSourceTypeFilter("curriculum")}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                            learnedSourceTypeFilter === "curriculum"
+                              ? "bg-[#C81E45] text-white"
+                              : "bg-white text-gray-600 border border-[#EAECEF] hover:bg-gray-100"
+                          }`}
+                        >
+                          📚 Giáo trình ({learnedSourceTypeCounts.curriculum})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLearnedSourceTypeFilter("notebook")}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                            learnedSourceTypeFilter === "notebook"
+                              ? "bg-amber-600 text-white"
+                              : "bg-white text-gray-600 border border-[#EAECEF] hover:bg-gray-100"
+                          }`}
+                        >
+                          📓 Sổ tay ({learnedSourceTypeCounts.notebook})
+                        </button>
+                      </div>
+
+                      {/* Row 3: Specific Curriculums & Notebooks Filter */}
+                      {availableSources.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#EAECEF]">
+                          <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1">
+                            Chi tiết:
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setLearnedSourceIdFilter("all")}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                              learnedSourceIdFilter === "all"
+                                ? "bg-gray-800 text-white"
+                                : "bg-white text-gray-600 border border-[#EAECEF] hover:bg-gray-100"
+                            }`}
+                          >
+                            Tất cả ({learnedByType.length})
+                          </button>
+                          {availableSources.map((src) => {
+                            const isActive = learnedSourceIdFilter === src.id;
+                            return (
+                              <button
+                                key={src.id}
+                                type="button"
+                                onClick={() => setLearnedSourceIdFilter(src.id)}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1 max-w-full ${
+                                  isActive
+                                    ? src.type === "notebook"
+                                      ? "bg-amber-600 text-white"
+                                      : "bg-[#C81E45] text-white"
+                                    : "bg-white text-gray-700 border border-[#EAECEF] hover:bg-gray-100"
+                                }`}
+                              >
+                                <span>{src.type === "notebook" ? "📓" : "📚"}</span>
+                                <span className="truncate max-w-[200px]">{src.name}</span>
+                                <span className="opacity-80">({src.count})</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {/* Search input */}
+                      <div className="pt-1">
+                        <input
+                          type="text"
+                          value={learnedSearch}
+                          onChange={(e) => setLearnedSearch(e.target.value)}
+                          placeholder="Tìm từ vựng, cách đọc, nghĩa, giáo trình hoặc sổ tay..."
+                          className="w-full text-xs border border-[#EAECEF] rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#C81E45] bg-white"
+                        />
+                      </div>
                     </div>
                   )}
 
                   {learnedVocabList.length === 0 ? (
                     <div className="text-center py-14 text-sm text-gray-400">
-                      Học viên này chưa học từ vựng nào.
+                      Học viên này chưa học từ vựng nào thuộc các ngôn ngữ đang mở.
                     </div>
                   ) : filteredLearnedVocab.length === 0 ? (
                     <div className="text-center py-10 text-sm text-gray-400">
-                      Không tìm thấy từ vựng đã học nào khớp với &ldquo;{learnedSearch}&rdquo;.
+                      Không có từ vựng đã học nào khớp với bộ lọc hiện tại.
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[540px] overflow-y-auto pr-1 no-scrollbar">
-                      {filteredLearnedVocab.map((item) => (
-                        <div
-                          key={item.id}
-                          className="p-4 rounded-xl border border-[#EAECEF] bg-[#FAFAFB]/60 hover:border-[#FBD5DC] hover:bg-[#FFF5F6]/40 transition-colors flex flex-col justify-between gap-2"
-                        >
-                          <div>
-                            {item.reading && (
-                              <div className="text-[11px] font-medium text-gray-400">
-                                {item.reading}
+                      {filteredLearnedVocab.map((item) => {
+                        const langInfo = getOpenLanguageInfo(item.lang);
+                        return (
+                          <div
+                            key={item.id}
+                            className="p-4 rounded-xl border border-[#EAECEF] bg-[#FAFAFB]/60 hover:border-[#FBD5DC] hover:bg-[#FFF5F6]/40 transition-colors flex flex-col justify-between gap-2"
+                          >
+                            <div>
+                              <div className="flex items-center justify-between gap-2 mb-1.5">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  {langInfo && (
+                                    <span className="px-1.5 py-0.5 bg-white border border-[#EAECEF] text-gray-700 text-[10px] font-bold rounded-md">
+                                      {langInfo.flag} {langInfo.name}
+                                    </span>
+                                  )}
+                                  {item.sourceType === "curriculum" ? (
+                                    <span className="px-1.5 py-0.5 bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[10px] font-bold rounded-md">
+                                      📚 Giáo trình
+                                    </span>
+                                  ) : item.sourceType === "notebook" ? (
+                                    <span className="px-1.5 py-0.5 bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold rounded-md">
+                                      📓 Sổ tay
+                                    </span>
+                                  ) : (
+                                    <span className="px-1.5 py-0.5 bg-gray-100 text-gray-600 text-[10px] font-bold rounded-md">
+                                      Tiến độ
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="shrink-0 px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold rounded-md">
+                                  ✓ Đã học
+                                </span>
                               </div>
-                            )}
-                            <div className="flex items-start justify-between gap-2">
-                              <span className="text-base font-extrabold text-gray-900 break-words">
-                                {item.word}
-                              </span>
-                              <span className="shrink-0 px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold rounded-md">
-                                ✓ Đã học
-                              </span>
-                            </div>
-                            <p className="text-sm font-bold text-[#C81E45] mt-1">
-                              {item.meaning}
-                            </p>
-                          </div>
 
-                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#EAECEF] text-[11px] text-gray-400">
-                            <span className="truncate">{item.source}</span>
-                            {item.learnedAt && (
-                              <span className="shrink-0 font-medium">
-                                {new Date(item.learnedAt).toLocaleDateString("vi-VN")}
+                              {item.reading && (
+                                <div className="text-[11px] font-medium text-gray-400">
+                                  {item.reading}
+                                </div>
+                              )}
+                              <div className="text-base font-extrabold text-gray-900 break-words">
+                                {item.word}
+                              </div>
+                              <p className="text-sm font-bold text-[#C81E45] mt-1">
+                                {item.meaning}
+                              </p>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#EAECEF] text-[11px] text-gray-500">
+                              <span className="truncate font-medium">
+                                {item.sourceName}
+                                {item.lessonName ? ` • ${item.lessonName}` : ""}
                               </span>
-                            )}
+                              {item.learnedAt && (
+                                <span className="shrink-0 text-gray-400">
+                                  {new Date(item.learnedAt).toLocaleDateString("vi-VN")}
+                                </span>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -846,7 +1201,7 @@ export default function AdminDashboardPage() {
                 <span className="text-4xl">📚</span>
                 <h3 className="font-bold text-gray-900 text-base">Chưa chọn Học viên</h3>
                 <p className="text-sm text-gray-500 max-w-sm">
-                  Chọn một học viên ở cột bên trái để xem danh sách từ vựng đã học hoặc khóa/mở khóa tài khoản.
+                  Chọn một học viên ở cột bên trái để xem từ vựng đã học, lọc theo ngôn ngữ / giáo trình / sổ tay hoặc khóa/xóa tài khoản.
                 </p>
               </div>
             )}

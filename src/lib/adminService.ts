@@ -97,6 +97,27 @@ export async function toggleAdminUserLock(
   return data.user;
 }
 
+export async function deleteAdminUser(
+  userId: string
+): Promise<{ id: string; username: string }> {
+  const token = getAuthToken();
+  if (!token) throw new Error("Chưa đăng nhập.");
+
+  const response = await fetch(`${API_URL}/api/admin/users/${userId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || "Không thể xóa tài khoản người dùng.");
+  }
+
+  return data.deletedUser;
+}
+
 export async function exportSystemFullDatabase(): Promise<{ success: boolean; data?: any; error?: string }> {
   const token = getAuthToken();
   if (!token) return { success: false, error: "Bạn phải đăng nhập quyền Admin." };
