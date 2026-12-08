@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useNotebooks } from "@/hooks/useNotebooks";
 import { useProgress } from "@/hooks/useProgress";
+import { useGrammarProgress } from "@/hooks/useGrammarProgress";
+import { useKanjiProgress } from "@/hooks/useKanjiProgress";
 import { useAuth } from "@/context/AuthContext";
 import { initializeSampleData } from "@/lib/storage";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
@@ -139,7 +141,9 @@ interface ActiveLessonSummary {
 export default function HomePage() {
   const { notebooks } = useNotebooks();
   const { progress } = useProgress();
-  const { user } = useAuth();
+  const { progress: grammarProgress } = useGrammarProgress();
+  const { progress: kanjiProgress } = useKanjiProgress();
+  const { user, isAuthenticated } = useAuth();
   const { activeLanguage, isLanguageChosen } = useLanguageSetting();
   const [inProgressLesson, setInProgressLesson] = useState<ActiveLessonSummary | null>(null);
   const [dailyWordOffset, setDailyWordOffset] = useState<number>(0);
@@ -155,6 +159,9 @@ export default function HomePage() {
   // Compute daily learned progress (default daily target: 20 words)
   const DAILY_TARGET = 20;
   const { learnedToday, dailyPercent } = useMemo(() => {
+    if (!isAuthenticated) {
+      return { learnedToday: 0, dailyPercent: 0 };
+    }
     const todayStr = new Date().toISOString().slice(0, 10);
     let count = 0;
     for (const item of Object.values(progress)) {
@@ -164,77 +171,110 @@ export default function HomePage() {
     }
     const pct = Math.min(100, Math.round((count / DAILY_TARGET) * 100));
     return { learnedToday: count, dailyPercent: pct };
-  }, [progress]);
+  }, [progress, isAuthenticated]);
 
-  // Resolve current in-progress lesson from active language's curriculum
+  // Resolve current in-progress lesson strictly for the logged-in account
   useEffect(() => {
-    if (!isLanguageChosen) return;
+    if (!isLanguageChosen || !isAuthenticated || !user) {
+      setInProgressLesson(null);
+      return;
+    }
+
     let mounted = true;
     async function resolveContinueLesson() {
       try {
         const repo = getCurriculumRepository();
         const groups = await repo.getCurriculums(activeLanguage.code);
-        const allLessons: Array<{ id: string; name: string; bookName: string; vocabIds: string[] }> = [];
+
+        let bestMatch: (ActiveLessonSummary & { latestLearnedAt: number }) | null = null;
 
         for (const group of groups || []) {
           for (const book of group.books || []) {
             for (const lesson of book.lessons || []) {
               const vocabIds = (lesson.vocabulary || []).map((v: any) => v.id).filter(Boolean);
-              if (vocabIds.length > 0) {
-                allLessons.push({
-                  id: lesson.id,
-                  name: lesson.name,
-                  bookName: book.name,
-                  vocabIds,
-                });
+              const grammarIds = (lesson.grammarPoints || []).map((g: any) => g.id).filter(Boolean);
+              const kanjiIds = (lesson.kanjiItems || []).map((k: any) => k.id).filter(Boolean);
+
+              const totalItems = vocabIds.length + grammarIds.length + kanjiIds.length;
+              if (totalItems === 0) continue;
+
+              let learnedItems = 0;
+              let latestLearnedAt = 0;
+
+              for (const id of vocabIds) {
+                const p = progress[id];
+                if (p?.learned) {
+                  learnedItems++;
+                  if (p.learnedAt) {
+                    const ts = Date.parse(p.learnedAt);
+                    if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
+                  }
+                }
+              }
+
+              for (const id of grammarIds) {
+                const p = grammarProgress[id];
+                if (p?.learned) {
+                  learnedItems++;
+                  if (p.learnedAt) {
+                    const ts = Date.parse(p.learnedAt);
+                    if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
+                  }
+                }
+              }
+
+              for (const id of kanjiIds) {
+                const p = kanjiProgress[id];
+                if (p?.learned) {
+                  learnedItems++;
+                  if (p.learnedAt) {
+                    const ts = Date.parse(p.learnedAt);
+                    if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
+                  }
+                }
+              }
+
+              // Only show lessons that the logged-in user has actually started and not yet finished
+              if (learnedItems > 0 && learnedItems < totalItems) {
+                const pct = Math.round((learnedItems / totalItems) * 100);
+                if (!bestMatch || latestLearnedAt > bestMatch.latestLearnedAt) {
+                  bestMatch = {
+                    title: `${lesson.name} · ${book.name}`,
+                    href: `/curriculum/${lesson.id}`,
+                    percent: pct,
+                    learned: learnedItems,
+                    total: totalItems,
+                    latestLearnedAt,
+                  };
+                }
               }
             }
           }
         }
 
-        if (!mounted || allLessons.length === 0) {
-          if (mounted) setInProgressLesson(null);
-          return;
-        }
-
-        // Prefer a lesson currently in progress (0 < learned < total), else first uncompleted lesson
-        let chosen = allLessons[0];
-        let bestPercent = 0;
-        let bestLearned = 0;
-
-        for (const l of allLessons) {
-          const learnedCount = l.vocabIds.filter((id) => progress[id]?.learned).length;
-          const pct = Math.round((learnedCount / l.vocabIds.length) * 100);
-          if (learnedCount > 0 && learnedCount < l.vocabIds.length) {
-            chosen = l;
-            bestPercent = pct;
-            bestLearned = learnedCount;
-            break;
-          }
-          if (learnedCount === 0 && bestLearned === 0) {
-            chosen = l;
-            bestPercent = 0;
-          }
-        }
-
         if (mounted) {
-          setInProgressLesson({
-            title: `${chosen.name} · ${chosen.bookName}`,
-            href: `/curriculum/${chosen.id}`,
-            percent: bestPercent,
-            learned: bestLearned,
-            total: chosen.vocabIds.length,
-          });
+          if (bestMatch) {
+            setInProgressLesson({
+              title: bestMatch.title,
+              href: bestMatch.href,
+              percent: bestMatch.percent,
+              learned: bestMatch.learned,
+              total: bestMatch.total,
+            });
+          } else {
+            setInProgressLesson(null);
+          }
         }
       } catch {
         if (mounted) setInProgressLesson(null);
       }
     }
+
     resolveContinueLesson();
     return () => {
       mounted = false;
     };
-  }, [activeLanguage.code, isLanguageChosen, progress]);
+  }, [activeLanguage.code, isLanguageChosen, isAuthenticated, user, progress, grammarProgress, kanjiProgress]);
 
   const ttsLang =
     activeLanguage.code === "en"
@@ -615,10 +655,10 @@ export default function HomePage() {
             <h3 className="text-sm sm:text-[15px] font-bold text-[#111827] mt-1 truncate">
               {inProgressLesson.title}
             </h3>
-            <div className="mt-2.5 w-full max-w-sm h-2 bg-[#E5ECF6] rounded-full overflow-hidden">
+            <div className="mt-2.5 w-full max-w-sm h-1.5 bg-[#F1F3F5] rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#2563EB] rounded-full transition-all duration-500"
-                style={{ width: `${Math.max(inProgressLesson.percent, 6)}%` }}
+                className="h-full bg-[#C81E45] rounded-full transition-all duration-500"
+                style={{ width: `${inProgressLesson.percent}%` }}
               />
             </div>
           </div>
