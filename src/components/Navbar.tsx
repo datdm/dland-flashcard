@@ -251,19 +251,33 @@ export default function Navbar() {
   useEffect(() => {
     const saved = localStorage.getItem("sidebar_collapsed");
     if (saved === "true") setIsCollapsed(true);
+
+    const handleOpenLangModal = () => setShowLangModal(true);
+    window.addEventListener("open-language-modal", handleOpenLangModal);
+    return () => {
+      window.removeEventListener("open-language-modal", handleOpenLangModal);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setIsMobileDrawerOpen(false);
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
     const mainEl = document.getElementById("main-content");
     if (mainEl) {
       mainEl.classList.remove("md:pl-64", "md:pl-20", "md:pl-60", "md:pl-[72px]");
-      if (isCollapsed) {
-        mainEl.classList.add("md:pl-[72px]");
-      } else {
-        mainEl.classList.add("md:pl-60");
+      if (isAuthenticated) {
+        if (isCollapsed) {
+          mainEl.classList.add("md:pl-[72px]");
+        } else {
+          mainEl.classList.add("md:pl-60");
+        }
       }
     }
-  }, [isCollapsed]);
+  }, [isCollapsed, isAuthenticated]);
 
   const toggleSidebar = () => {
     const newVal = !isCollapsed;
@@ -286,7 +300,8 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Desktop Left Sidebar (240px Clean Editorial Style) */}
+      {/* Desktop Left Sidebar (Shown ONLY when authenticated) */}
+      {isAuthenticated && (
       <aside
         className={`hidden md:flex fixed top-0 left-0 bottom-0 ${
           isCollapsed ? "w-[72px] px-2.5 py-4" : "w-60 px-3.5 py-4"
@@ -495,18 +510,21 @@ export default function Navbar() {
           )}
         </div>
       </aside>
+      )}
 
       {/* Mobile Top Header */}
       <header className="md:hidden sticky top-0 z-30 flex items-center justify-between bg-white border-b border-[#EAECEF] px-3.5 h-14">
         <div className="flex items-center gap-2.5 min-w-0">
-          <button
-            type="button"
-            onClick={() => setIsMobileDrawerOpen(true)}
-            className="w-9 h-9 rounded-xl bg-[#F8F9FA] hover:bg-[#FFF1F3] text-[#374151] hover:text-[#C81E45] flex items-center justify-center text-base font-bold border border-[#EAECEF] transition-colors shrink-0 cursor-pointer"
-            title="Mở menu danh mục"
-          >
-            ☰
-          </button>
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => setIsMobileDrawerOpen(true)}
+              className="w-9 h-9 rounded-xl bg-[#F8F9FA] hover:bg-[#FFF1F3] text-[#374151] hover:text-[#C81E45] flex items-center justify-center text-base font-bold border border-[#EAECEF] transition-colors shrink-0 cursor-pointer"
+              title="Mở menu danh mục"
+            >
+              ☰
+            </button>
+          )}
           <Link href="/" className="flex items-center gap-2 min-w-0">
             <span className="w-7 h-7 rounded-lg bg-[#C81E45] flex items-center justify-center text-white shrink-0">
               <BrandLogoIcon className="w-4 h-4" />
@@ -554,8 +572,8 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Left Sidebar Drawer */}
-      {isMobileDrawerOpen && (
+      {/* Mobile Left Sidebar Drawer (Shown ONLY when authenticated) */}
+      {isAuthenticated && isMobileDrawerOpen && (
         <div className="md:hidden fixed inset-0 z-[120] flex animate-in fade-in duration-150">
           <div
             className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
@@ -695,7 +713,8 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile Bottom Navigation Bar (Shown ONLY when authenticated) */}
+      {isAuthenticated && (
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#EAECEF] flex items-center justify-around w-full h-14 px-1 select-none">
         <Link
           href="/"
@@ -748,6 +767,7 @@ export default function Navbar() {
           <span className="text-[10px] mt-0.5 font-medium">Menu</span>
         </button>
       </nav>
+      )}
 
       {/* Sync Dialog */}
       <SyncDialog

@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <GlobalApiLoading />
           <AuthModal />
           <FloatingAiChatWidget />
-          <main id="main-content" className="flex-1 md:pl-60 transition-all duration-300 ease-in-out w-full min-w-0 flex flex-col justify-between min-h-screen">
+          <main id="main-content" className="flex-1 transition-all duration-300 ease-in-out w-full min-w-0 flex flex-col justify-between min-h-screen">
             <TopHeaderBar />
             <div className="flex-1 w-full pb-16 md:pb-8">{children}</div>
             <Footer />
