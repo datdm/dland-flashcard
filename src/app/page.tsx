@@ -19,17 +19,21 @@ import {
   BookOpenIcon,
   StarIcon,
   BookmarkIcon,
+  RefreshIcon,
 } from "@/components/NavIcons";
 
 interface DailyWordItem {
   word: string;
   reading?: string;
-  romaji: string;
+  romaji?: string;
   meta: string;
   meaning: string;
-  example: string;
-  exampleVi: string;
+  example?: string;
+  exampleVi?: string;
   ttsLang: string;
+  notebookId?: string;
+  notebookName?: string;
+  fromNotebook?: boolean;
 }
 
 const DAILY_WORDS_BY_LANG: Record<string, DailyWordItem[]> = {
@@ -139,6 +143,11 @@ export default function HomePage() {
   const { user } = useAuth();
   const { activeLanguage, isLanguageChosen } = useLanguageSetting();
   const [inProgressLesson, setInProgressLesson] = useState<ActiveLessonSummary | null>(null);
+  const [dailyWordOffset, setDailyWordOffset] = useState<number>(0);
+
+  useEffect(() => {
+    setDailyWordOffset(0);
+  }, [activeLanguage.code]);
 
   useEffect(() => {
     initializeSampleData();
@@ -228,13 +237,71 @@ export default function HomePage() {
     };
   }, [activeLanguage.code, isLanguageChosen, progress]);
 
+  const ttsLang =
+    activeLanguage.code === "en"
+      ? "en-US"
+      : activeLanguage.code === "de"
+      ? "de-DE"
+      : activeLanguage.code === "ko"
+      ? "ko-KR"
+      : activeLanguage.code === "zh"
+      ? "zh-CN"
+      : "ja-JP";
+
+  // Build Word of the Day pool from user's notebooks for the active language (prioritize unlearned words)
+  const dailyWordPool = useMemo<DailyWordItem[]>(() => {
+    const unlearned: DailyWordItem[] = [];
+    const allNotebookWords: DailyWordItem[] = [];
+
+    for (const nb of notebooks) {
+      for (const v of nb.vocabulary || []) {
+        const mainWord = (v.kanji || v.hiragana || "").trim();
+        if (!mainWord) continue;
+
+        const reading =
+          v.kanji && v.hiragana && v.kanji.trim() !== v.hiragana.trim()
+            ? v.hiragana.trim()
+            : undefined;
+
+        const metaParts: string[] = [];
+        if (v.wordType) metaParts.push(v.wordType);
+        if (v.onyomi) metaParts.push(`Hán Việt: ${v.onyomi}`);
+        if (v.phonetic && v.phonetic !== reading) metaParts.push(v.phonetic);
+
+        const item: DailyWordItem = {
+          word: mainWord,
+          reading,
+          meta: metaParts.join(" · ") || `Sổ tay ${activeLanguage.name}`,
+          meaning: v.meaning || "Chưa có nghĩa",
+          ttsLang,
+          notebookId: nb.id,
+          notebookName: nb.name,
+          fromNotebook: true,
+        };
+
+        allNotebookWords.push(item);
+        if (!progress[v.id]?.learned) {
+          unlearned.push(item);
+        }
+      }
+    }
+
+    if (unlearned.length > 0) return unlearned;
+    if (allNotebookWords.length > 0) return allNotebookWords;
+    return DAILY_WORDS_BY_LANG[activeLanguage.code] || DAILY_WORDS_BY_LANG.ja;
+  }, [notebooks, progress, activeLanguage.code, activeLanguage.name, ttsLang]);
+
   // Show the language-agnostic landing page for first-time / no-language-set users
   if (!isLanguageChosen) {
     return <LanguageLandingPage />;
   }
 
-  const wordPool = DAILY_WORDS_BY_LANG[activeLanguage.code] || DAILY_WORDS_BY_LANG.ja;
-  const dailyWord = wordPool[0];
+  // Pick deterministic word for today + user manual offset
+  const todaySeed = (() => {
+    const d = new Date();
+    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  })();
+  const dailyWord = dailyWordPool[(todaySeed + dailyWordOffset) % dailyWordPool.length];
 
   const speakWord = (text: string, lang: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -285,17 +352,17 @@ export default function HomePage() {
   const remainingToday = Math.max(0, DAILY_TARGET - learnedToday);
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+    <div className="w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
       {/* Row 1: Top Bento Grid (Hero Welcome + Word of the Day) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* Left: Hero Welcome Card */}
-        <div className="lg:col-span-7 rounded-2xl bg-[#F4F8FF] border border-[#DCE7FF] p-5 sm:p-6 flex flex-col justify-between gap-5">
-          <div className="flex items-start justify-between gap-4">
+        <div className="lg:col-span-7 rounded-2xl bg-[#F4F8FF] border border-[#DCE7FF] p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5">
+          <div className="flex items-start justify-between gap-3 sm:gap-4">
             <div className="min-w-0 flex-1">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FFE4E8] text-[#C81E45] text-[11px] font-semibold">
+              <span className="inline-flex items-center px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#FFE4E8] text-[#C81E45] text-[10px] sm:text-[11px] font-semibold">
                 {levelBadgeText}
               </span>
-              <h1 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight mt-3">
+              <h1 className="text-lg sm:text-2xl font-bold text-[#111827] tracking-tight mt-2.5 sm:mt-3">
                 Xin chào, {user ? user.username : "Học viên"}!
               </h1>
               <p className="text-xs sm:text-[13px] text-[#4B5563] mt-1.5 leading-relaxed max-w-md">
@@ -355,21 +422,41 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Right: Word of the Day Card */}
-        <div className="lg:col-span-5 rounded-2xl bg-white border border-[#EAECEF] p-5 sm:p-6 flex flex-col justify-between gap-3">
+        {/* Right: Word of the Day Card (Pulled from User's Notebooks) */}
+        <div className="lg:col-span-5 rounded-2xl bg-white border border-[#EAECEF] p-4 sm:p-6 flex flex-col justify-between gap-3">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-semibold">
-                Từ vựng hôm nay
-              </span>
-              <button
-                type="button"
-                onClick={() => speakWord(dailyWord.word, dailyWord.ttsLang)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border border-[#E5E7EB] bg-white hover:bg-gray-50 text-[#374151] text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <VolumeIcon className="w-3.5 h-3.5 text-[#6B7280]" />
-                <span>Nghe</span>
-              </button>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="inline-flex items-center px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[10px] sm:text-[11px] font-semibold shrink-0">
+                  Từ vựng hôm nay
+                </span>
+                {dailyWord.fromNotebook && (
+                  <span className="text-[10px] font-semibold text-[#6B7280] truncate">
+                    · Sổ tay
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {dailyWordPool.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setDailyWordOffset((prev) => prev + 1)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-[#E5E7EB] bg-white hover:bg-gray-50 text-[#6B7280] hover:text-[#111827] text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer"
+                    title="Đổi từ khác trong sổ tay"
+                  >
+                    <RefreshIcon className="w-3 h-3" />
+                    <span className="hidden sm:inline">Đổi</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => speakWord(dailyWord.word, dailyWord.ttsLang)}
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl border border-[#E5E7EB] bg-white hover:bg-gray-50 text-[#374151] text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <VolumeIcon className="w-3.5 h-3.5 text-[#6B7280]" />
+                  <span>Nghe</span>
+                </button>
+              </div>
             </div>
 
             {dailyWord.reading && (
@@ -377,21 +464,48 @@ export default function HomePage() {
                 {dailyWord.reading}
               </div>
             )}
-            <div className="text-2xl sm:text-[26px] font-bold text-[#111827] font-jp leading-tight mt-0.5">
+            <div className="text-xl sm:text-[26px] font-bold text-[#111827] font-jp leading-tight mt-0.5">
               {dailyWord.word}
             </div>
             <div className="text-[11px] text-[#6B7280] mt-1">
-              {dailyWord.romaji} · {dailyWord.meta}
+              {dailyWord.romaji ? `${dailyWord.romaji} · ${dailyWord.meta}` : dailyWord.meta}
             </div>
             <p className="text-[13px] sm:text-sm font-semibold text-[#111827] mt-2">
               {dailyWord.meaning}
             </p>
           </div>
 
-          <div className="rounded-xl bg-[#F8F9FA] border border-[#F1F3F5] px-3.5 py-2.5">
-            <div className="text-xs font-semibold text-[#111827] font-jp">{dailyWord.example}</div>
-            <div className="text-[11px] text-[#6B7280] mt-0.5">{dailyWord.exampleVi}</div>
-          </div>
+          {dailyWord.fromNotebook && dailyWord.notebookId ? (
+            <Link
+              href={`/notebooks/${dailyWord.notebookId}`}
+              className="rounded-xl bg-[#F8F9FA] hover:bg-[#FFF1F3]/60 border border-[#F1F3F5] hover:border-[#FBD5DC] px-3.5 py-2.5 flex items-center justify-between gap-2 transition-colors"
+            >
+              <div className="min-w-0">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                  Nguồn từ vựng
+                </div>
+                <div className="text-xs font-semibold text-[#111827] truncate mt-0.5">
+                  Sổ tay: {dailyWord.notebookName}
+                </div>
+              </div>
+              <span className="text-xs font-semibold text-[#C81E45] shrink-0">Mở sổ →</span>
+            </Link>
+          ) : (
+            <div className="rounded-xl bg-[#F8F9FA] border border-[#F1F3F5] px-3.5 py-2.5">
+              {dailyWord.example && (
+                <div className="text-xs font-semibold text-[#111827] font-jp">{dailyWord.example}</div>
+              )}
+              {dailyWord.exampleVi && (
+                <div className="text-[11px] text-[#6B7280] mt-0.5">{dailyWord.exampleVi}</div>
+              )}
+              <Link
+                href="/notebooks"
+                className="inline-block text-[11px] font-semibold text-[#C81E45] hover:underline mt-1.5"
+              >
+                + Lưu từ vào sổ tay để học từ của riêng bạn →
+              </Link>
+            </div>
+          )}
         </div>
       </div>
 

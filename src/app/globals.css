@@ -38,6 +38,13 @@ body {
   color: var(--foreground);
 }
 
+/* Mobile typography slightly tighter and cleaner */
+@media (max-width: 639px) {
+  html {
+    font-size: 14px;
+  }
+}
+
 /* Ưu tiên font Nhật sắc nét cho các khối nội dung tiếng Nhật */
 [lang="ja"],
 .font-japanese,
