@@ -1590,68 +1590,34 @@ ${item.audioScript}。
   const renderQuestionCountModeToggle = (
     type: "reading" | "listening" | "jlpt_vocab" | "jlpt_grammar",
     mondaiNum: number,
-    themeColor: "teal" | "amber" | "indigo" | "purple"
+    _themeColor?: "teal" | "amber" | "indigo" | "purple"
   ) => {
     const officialCount = getMondaiOfficialCount(type, selectedLevel, mondaiNum);
-    const colorClasses = {
-      teal: {
-        activeText: "text-teal-700",
-        activeRing: "ring-teal-200",
-        badge: "bg-teal-100 text-teal-800",
-      },
-      amber: {
-        activeText: "text-amber-700",
-        activeRing: "ring-amber-200",
-        badge: "bg-amber-100 text-amber-800",
-      },
-      indigo: {
-        activeText: "text-[#C81E45]",
-        activeRing: "ring-[#FBD5DC]",
-        badge: "bg-[#FFE4E8] text-[#881337]",
-      },
-      purple: {
-        activeText: "text-[#C81E45]",
-        activeRing: "ring-[#FBD5DC]",
-        badge: "bg-[#FFE4E8] text-[#881337]",
-      },
-    }[themeColor];
 
     return (
-      <div className="space-y-1.5 pt-2 border-t border-gray-100">
-        <div className="flex items-center justify-between">
-          <label className="text-[10px] text-gray-500 font-bold uppercase tracking-wider flex items-center gap-1">
-            <span>🎯</span> Số lượng câu hỏi:
-          </label>
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${colorClasses.badge}`}>
-            {questionCountMode === "full" ? `Full ${officialCount} câu chuẩn đề` : "Luyện nhanh (1-5 câu)"}
-          </span>
-        </div>
-        <div className="grid grid-cols-2 gap-1.5 p-1 bg-gray-100/80 rounded-xl">
-          <button
-            type="button"
-            onClick={() => setQuestionCountMode("quick")}
-            className={`py-2 px-2 rounded-lg text-xs font-bold transition-all text-center flex flex-col items-center gap-0.5 cursor-pointer ${
-              questionCountMode === "quick"
-                ? "bg-white text-gray-900 shadow-xs"
-                : "text-gray-500 hover:text-gray-900"
-            }`}
-          >
-            <span className="flex items-center gap-1">⚡ Luyện nhanh</span>
-            <span className="text-[10px] font-normal text-gray-400">1 - 5 câu (~3s)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setQuestionCountMode("full")}
-            className={`py-2 px-2 rounded-lg text-xs font-bold transition-all text-center flex flex-col items-center gap-0.5 cursor-pointer ${
-              questionCountMode === "full"
-                ? `bg-white ${colorClasses.activeText} shadow-xs ring-1 ${colorClasses.activeRing}`
-                : "text-gray-500 hover:text-gray-900"
-            }`}
-          >
-            <span className="flex items-center gap-1">🏛️ Chuẩn đề thi</span>
-            <span className="text-[10px] font-semibold text-gray-700">Đủ {officialCount} câu</span>
-          </button>
-        </div>
+      <div className="inline-flex items-center p-1 bg-white/90 border border-[#FBD5DC] rounded-xl gap-1 shrink-0">
+        <button
+          type="button"
+          onClick={() => setQuestionCountMode("quick")}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+            questionCountMode === "quick"
+              ? "bg-[#C81E45] text-white"
+              : "text-[#4B5563] hover:text-[#111827]"
+          }`}
+        >
+          Luyện nhanh (1–5 câu)
+        </button>
+        <button
+          type="button"
+          onClick={() => setQuestionCountMode("full")}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+            questionCountMode === "full"
+              ? "bg-[#C81E45] text-white"
+              : "text-[#4B5563] hover:text-[#111827]"
+          }`}
+        >
+          Chuẩn đề ({officialCount} câu)
+        </button>
       </div>
     );
   };
@@ -1689,575 +1655,202 @@ ${item.audioScript}。
           </button>
         </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-        {/* Left Control Panel */}
-        <div className="lg:col-span-1 space-y-4">
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAECEF] space-y-3.5">
-            <h2 className="text-sm font-bold text-[#111827]">
-              Cấu hình bài luyện tập
-            </h2>
+      {/* Horizontal Skill Tabs (Clean Underline Style) */}
+      <div className="flex items-center gap-5 border-b border-[#EAECEF] px-1 overflow-x-auto no-scrollbar">
+        {(SKILLS_BY_LANG[selectedLang] || SKILLS_BY_LANG.ja).map((item) => {
+          const active = selectedType === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setSelectedType(item.id as any)}
+              className={`pb-2.5 text-xs sm:text-sm transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
+                active
+                  ? "border-[#C81E45] text-[#C81E45] font-bold"
+                  : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
+              }`}
+              title={item.desc}
+            >
+              {item.name.replace(/^[^\p{L}\p{N}]+/u, "").trim()}
+            </button>
+          );
+        })}
+      </div>
 
-            {/* Step 1: Select Level FIRST */}
-            <div className="space-y-1.5">
-              <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                1. Chọn Trình độ / Cấp độ ({selectedLang.toUpperCase()}):
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {(LEVELS_BY_LANG[selectedLang] || LEVELS_BY_LANG.ja).map((lvl) => (
-                  <button
-                    key={lvl}
-                    type="button"
-                    onClick={() => setSelectedLevel(lvl)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer border ${
-                      selectedLevel === lvl
-                        ? selectedLang === "en"
-                          ? "bg-[#C81E45] border-[#C81E45] text-white shadow-xs"
-                          : selectedLang === "de"
-                          ? "bg-amber-600 border-amber-600 text-white shadow-xs"
-                          : "bg-teal-600 border-teal-600 text-white shadow-xs"
-                        : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
-                    }`}
-                  >
-                    {lvl}
-                  </button>
-                ))}
-              </div>
-            </div>
+      {/* Compact Blush Configuration Panel (Full Width — Zero Vertical Bloat) */}
+      <div className="rounded-2xl bg-gradient-to-r from-[#FFF6F8] via-[#FFF1F4] to-[#FFE9EE] border border-[#FBD5DC] p-4 sm:p-5 space-y-4">
+        {/* Top Row: Level Pills + Mode Toggle + Generate CTA */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-bold text-[#6B7280] mr-1">Cấp độ:</span>
+            {(LEVELS_BY_LANG[selectedLang] || LEVELS_BY_LANG.ja).map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => setSelectedLevel(lvl)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer border ${
+                  selectedLevel === lvl
+                    ? "bg-[#C81E45] border-[#C81E45] text-white"
+                    : "bg-white text-[#4B5563] border-[#FBD5DC] hover:text-[#C81E45]"
+                }`}
+              >
+                {lvl}
+              </button>
+            ))}
+          </div>
 
-            {/* Step 2: Select Skill */}
-            <div className="space-y-1.5 pt-2 border-t border-gray-100">
-              <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                2. Chọn Kỹ năng học ({selectedLevel}):
-              </label>
-              <div className="grid grid-cols-1 gap-1.5">
-                {(SKILLS_BY_LANG[selectedLang] || SKILLS_BY_LANG.ja).map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => setSelectedType(item.id as any)}
-                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                      selectedType === item.id
-                        ? selectedLang === "en" 
-                          ? "border-[#C81E45] bg-[#FFF1F3]/50 ring-2 ring-[#FBD5DC]"
-                          : selectedLang === "de"
-                          ? "border-amber-600 bg-amber-50/50 ring-2 ring-amber-300"
-                          : "border-teal-600 bg-teal-50/50 ring-2 ring-teal-300"
-                        : "border-gray-200 bg-white hover:border-gray-300"
-                    }`}
-                  >
-                    <div className="text-xs font-bold text-gray-800">{item.name}</div>
-                    <div className="text-[10px] text-gray-500 mt-0.5">{item.desc}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            {selectedLang === "ja" && selectedType === "reading" &&
+              renderQuestionCountModeToggle("reading", Number(selectedReadingMondai))}
+            {selectedLang === "ja" && selectedType === "listening" &&
+              renderQuestionCountModeToggle("listening", Number(selectedListeningMondai))}
+            {selectedLang === "ja" && selectedType === "jlpt_vocab" &&
+              renderQuestionCountModeToggle("jlpt_vocab", selectedVocabMondai)}
+            {selectedLang === "ja" && selectedType === "jlpt_grammar" &&
+              renderQuestionCountModeToggle("jlpt_grammar", selectedGrammarMondai)}
 
-            {/* Step 3: Select Mondai for JLPT Reading / Listening */}
-            {selectedLang === "ja" && selectedType === "reading" ? (
-              <div className="space-y-3 pt-2 border-t border-gray-100">
-                <div className="flex items-center justify-between">
-                  <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                    3. Chọn Mondai Đọc hiểu ({selectedLevel}) - Chọn 1:
-                  </label>
-                  <span className="text-[10px] text-teal-600 font-bold">
-                    Mondai {selectedReadingMondai}
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 gap-1.5">
-                  {readingMondais.map((m) => {
-                    const isSelected = selectedReadingMondai === m.mondaiNumber;
-                    return (
-                      <button
-                        key={m.mondaiNumber}
-                        type="button"
-                        onClick={() => setSelectedReadingMondai(m.mondaiNumber)}
-                        className={`px-3.5 py-2.5 rounded-2xl text-left text-xs font-bold border transition-all cursor-pointer flex items-center justify-between ${
-                          isSelected
-                            ? "bg-teal-600 border-teal-600 text-white shadow-xs ring-2 ring-teal-200"
-                            : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span>{isSelected ? "🔘" : "⚪"}</span>
-                            <span>{m.mondaiName}</span>
-                          </div>
-                          <div className={`text-[10px] font-normal mt-0.5 pl-5 ${isSelected ? "text-teal-100" : "text-gray-500"}`}>
-                            {m.mondaiSubtitle}
-                          </div>
-                        </div>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-lg font-bold ${isSelected ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600"}`}>
-                          {m.count} bài
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Step 4: Topic Selection for Reading */}
-                <div className="space-y-2 pt-2 border-t border-gray-100">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                      4. Chọn chủ đề bài đọc:
-                    </label>
-                    <span className="text-[10px] text-teal-700 font-bold bg-teal-50 px-2 py-0.5 rounded-lg border border-teal-200/60">
-                      {activeTopic}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(POPULAR_TOPICS_BY_LANG[selectedLang] || POPULAR_TOPICS_BY_LANG.ja).map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedTopic(t.name);
-                          setCustomTopic("");
-                        }}
-                        className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
-                          selectedTopic === t.name && !customTopic
-                            ? "bg-teal-600 border-teal-600 text-white shadow-xs"
-                            : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
-                        }`}
-                      >
-                        {t.icon} {t.name}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="space-y-1 pt-1">
-                    <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                      Hoặc tự nhập chủ đề theo ý muốn:
-                    </label>
-                    <input
-                      type="text"
-                      value={customTopic}
-                      onChange={(e) => setCustomTopic(e.target.value)}
-                      placeholder="Ví dụ: Phỏng vấn xin việc, AI và việc làm, Lễ hội Nhật Bản..."
-                      className="w-full rounded-xl border border-gray-200 p-2.5 text-xs focus:outline-none focus:border-teal-500 shadow-3xs"
-                    />
-                  </div>
-                </div>
-
-                {/* Step 5: Mode Selector & AI Generate Button */}
-                {renderQuestionCountModeToggle("reading", Number(selectedReadingMondai), "teal")}
-
-                <button
-                  type="button"
-                  onClick={handleGenerate}
-                  disabled={generating}
-                  className="w-full mt-1 py-3.5 rounded-2xl text-xs font-bold text-white bg-gradient-to-r from-teal-600 to-[#A61738] hover:opacity-95 shadow-md shadow-teal-200 transition-all cursor-pointer disabled:opacity-50"
-                >
-                  <div className="flex items-center justify-center gap-1.5">
-                    <span>
-                      {generating
-                        ? "🤖 Đang biên soạn..."
-                        : questionCountMode === "full"
-                        ? `✨ Biên soạn Chuẩn đề thi (${getMondaiOfficialCount("reading", selectedLevel, Number(selectedReadingMondai))} câu)`
-                        : "✨ Biên soạn Đọc hiểu bằng AI"}
-                    </span>
-                  </div>
-                  <span className="block text-[10px] font-normal opacity-90 mt-0.5">
-                    Mondai {selectedReadingMondai} • {questionCountMode === "full" ? `Full ${getMondaiOfficialCount("reading", selectedLevel, Number(selectedReadingMondai))} câu theo bộ đề` : "Luyện nhanh"} • {activeTopic}
-                  </span>
-                </button>
-              </div>
-            ) : selectedLang === "ja" && selectedType === "listening" ? (
-              <div className="space-y-3 pt-2 border-t border-gray-100">
-                <div className="flex items-center justify-between">
-                  <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                    3. Chọn Mondai Nghe hiểu ({selectedLevel}) - Chọn 1:
-                  </label>
-                  <span className="text-[10px] text-amber-600 font-bold">
-                    Mondai {selectedListeningMondai}
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 gap-1.5">
-                  {listeningMondais.map((m) => {
-                    const isSelected = selectedListeningMondai === m.mondaiNumber;
-                    return (
-                      <button
-                        key={m.mondaiNumber}
-                        type="button"
-                        onClick={() => setSelectedListeningMondai(m.mondaiNumber)}
-                        className={`px-3.5 py-2.5 rounded-2xl text-left text-xs font-bold border transition-all cursor-pointer flex items-center justify-between ${
-                          isSelected
-                            ? "bg-amber-600 border-amber-600 text-white shadow-xs ring-2 ring-amber-200"
-                            : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span>{isSelected ? "🔘" : "⚪"}</span>
-                            <span>{m.mondaiName}</span>
-                          </div>
-                          <div className={`text-[10px] font-normal mt-0.5 pl-5 ${isSelected ? "text-amber-100" : "text-gray-500"}`}>
-                            {m.mondaiSubtitle}
-                          </div>
-                        </div>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-lg font-bold ${isSelected ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600"}`}>
-                          {m.count} câu
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Step 4: Topic Selection for Listening */}
-                <div className="space-y-2 pt-2 border-t border-gray-100">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                      4. Chọn chủ đề bài nghe:
-                    </label>
-                    <span className="text-[10px] text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200/60">
-                      {activeTopic}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(POPULAR_TOPICS_BY_LANG[selectedLang] || POPULAR_TOPICS_BY_LANG.ja).map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedTopic(t.name);
-                          setCustomTopic("");
-                        }}
-                        className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
-                          selectedTopic === t.name && !customTopic
-                            ? "bg-amber-600 border-amber-600 text-white shadow-xs"
-                            : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
-                        }`}
-                      >
-                        {t.icon} {t.name}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="space-y-1 pt-1">
-                    <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                      Hoặc tự nhập chủ đề theo ý muốn:
-                    </label>
-                    <input
-                      type="text"
-                      value={customTopic}
-                      onChange={(e) => setCustomTopic(e.target.value)}
-                      placeholder="Ví dụ: Đặt bàn ăn, Chuyển nhà trọ, Họp công ty, Mất ví tiền..."
-                      className="w-full rounded-xl border border-gray-200 p-2.5 text-xs focus:outline-none focus:border-amber-500 shadow-3xs"
-                    />
-                  </div>
-                </div>
-
-                {/* Step 5: Mode Selector & AI Generate Button */}
-                {renderQuestionCountModeToggle("listening", Number(selectedListeningMondai), "amber")}
-
-                <button
-                  type="button"
-                  onClick={handleGenerate}
-                  disabled={generating}
-                  className="w-full mt-1 py-3.5 rounded-2xl text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-orange-600 hover:opacity-95 shadow-md shadow-amber-200 transition-all cursor-pointer disabled:opacity-50"
-                >
-                  <div className="flex items-center justify-center gap-1.5">
-                    <span>
-                      {generating
-                        ? "🤖 Đang biên soạn..."
-                        : questionCountMode === "full"
-                        ? `🎧 Biên soạn Chuẩn đề thi (${getMondaiOfficialCount("listening", selectedLevel, Number(selectedListeningMondai))} câu)`
-                        : "🎧 Biên soạn Nghe hiểu bằng AI"}
-                    </span>
-                  </div>
-                  <span className="block text-[10px] font-normal opacity-90 mt-0.5">
-                    Mondai {selectedListeningMondai} • {questionCountMode === "full" ? `Full ${getMondaiOfficialCount("listening", selectedLevel, Number(selectedListeningMondai))} câu theo bộ đề` : "Luyện nhanh"} • {activeTopic}
-                  </span>
-                </button>
-              </div>
-            ) : selectedLang === "ja" && selectedType === "jlpt_vocab" ? (
-              <div className="space-y-3 pt-2 border-t border-gray-100">
-                <div className="flex items-center justify-between">
-                  <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                    3. Chọn Mondai Từ vựng ({selectedLevel}) - Chọn 1:
-                  </label>
-                  <span className="text-[10px] text-[#C81E45] font-bold">
-                    Mondai {selectedVocabMondai}
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 gap-1.5">
-                  {vocabMondais.map((m) => {
-                    const isSelected = selectedVocabMondai === m.mondaiNumber;
-                    return (
-                      <button
-                        key={m.mondaiNumber}
-                        type="button"
-                        onClick={() => setSelectedVocabMondai(m.mondaiNumber)}
-                        className={`px-3.5 py-2.5 rounded-2xl text-left text-xs font-bold border transition-all cursor-pointer flex items-center justify-between ${
-                          isSelected
-                            ? "bg-[#C81E45] border-[#C81E45] text-white shadow-xs ring-2 ring-[#FBD5DC]"
-                            : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span>{isSelected ? "🔘" : "⚪"}</span>
-                            <span>{m.mondaiName}</span>
-                          </div>
-                          <div className={`text-[10px] font-normal mt-0.5 pl-5 ${isSelected ? "text-[#FFE4E8]" : "text-gray-500"}`}>
-                            {m.mondaiSubtitle}
-                          </div>
-                        </div>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-lg font-bold ${isSelected ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600"}`}>
-                          JLPT {selectedLevel}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Step 4: Topic Selection */}
-                <div className="space-y-2 pt-2 border-t border-gray-100">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                      4. Chọn chủ đề luyện tập:
-                    </label>
-                    <span className="text-[10px] text-[#C81E45] font-bold bg-[#FFF1F3] px-2 py-0.5 rounded-lg border border-[#FBD5DC]">
-                      {activeTopic}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(POPULAR_TOPICS_BY_LANG[selectedLang] || POPULAR_TOPICS_BY_LANG.ja).map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedTopic(t.name);
-                          setCustomTopic("");
-                        }}
-                        className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
-                          selectedTopic === t.name && !customTopic
-                            ? "bg-[#C81E45] border-[#C81E45] text-white shadow-xs"
-                            : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
-                        }`}
-                      >
-                        {t.icon} {t.name}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="space-y-1 pt-1">
-                    <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                      Hoặc tự nhập chủ đề theo ý muốn:
-                    </label>
-                    <input
-                      type="text"
-                      value={customTopic}
-                      onChange={(e) => setCustomTopic(e.target.value)}
-                      placeholder="Ví dụ: Đời sống công sở, Mua sắm, Động vật, Môi trường..."
-                      className="w-full rounded-xl border border-gray-200 p-2.5 text-xs focus:outline-none focus:border-[#C81E45] shadow-3xs"
-                    />
-                  </div>
-                </div>
-
-                {/* Step 5: Mode Selector & AI Generate Button */}
-                {renderQuestionCountModeToggle("jlpt_vocab", selectedVocabMondai, "indigo")}
-
-                <button
-                  type="button"
-                  onClick={handleGenerate}
-                  disabled={generating}
-                  className="w-full mt-1 py-3.5 rounded-2xl text-xs font-bold text-white bg-gradient-to-r from-[#C81E45] to-[#A61738] hover:opacity-95 shadow-md shadow-[#FBD5DC]/50 transition-all cursor-pointer disabled:opacity-50"
-                >
-                  <div className="flex items-center justify-center gap-1.5">
-                    <span>
-                      {generating
-                        ? "🤖 Đang biên soạn..."
-                        : questionCountMode === "full"
-                        ? `🈁 Biên soạn Chuẩn đề thi (${getMondaiOfficialCount("jlpt_vocab", selectedLevel, selectedVocabMondai)} câu)`
-                        : "🈁 Biên soạn Từ vựng bằng AI"}
-                    </span>
-                  </div>
-                  <span className="block text-[10px] font-normal opacity-90 mt-0.5">
-                    Mondai {selectedVocabMondai} • {questionCountMode === "full" ? `Full ${getMondaiOfficialCount("jlpt_vocab", selectedLevel, selectedVocabMondai)} câu theo bộ đề` : "Luyện nhanh"} • {activeTopic}
-                  </span>
-                </button>
-              </div>
-            ) : selectedLang === "ja" && selectedType === "jlpt_grammar" ? (
-              <div className="space-y-3 pt-2 border-t border-gray-100">
-                <div className="flex items-center justify-between">
-                  <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                    3. Chọn Mondai Ngữ pháp ({selectedLevel}) - Chọn 1:
-                  </label>
-                  <span className="text-[10px] text-[#C81E45] font-bold">
-                    Mondai {selectedGrammarMondai}
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 gap-1.5">
-                  {grammarMondais.map((m) => {
-                    const isSelected = selectedGrammarMondai === m.mondaiNumber;
-                    return (
-                      <button
-                        key={m.mondaiNumber}
-                        type="button"
-                        onClick={() => setSelectedGrammarMondai(m.mondaiNumber)}
-                        className={`px-3.5 py-2.5 rounded-2xl text-left text-xs font-bold border transition-all cursor-pointer flex items-center justify-between ${
-                          isSelected
-                            ? "bg-[#C81E45] border-[#C81E45] text-white shadow-xs ring-2 ring-[#FBD5DC]"
-                            : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span>{isSelected ? "🔘" : "⚪"}</span>
-                            <span>{m.mondaiName}</span>
-                          </div>
-                          <div className={`text-[10px] font-normal mt-0.5 pl-5 ${isSelected ? "text-[#FFE4E8]" : "text-gray-500"}`}>
-                            {m.mondaiSubtitle}
-                          </div>
-                        </div>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-lg font-bold ${isSelected ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600"}`}>
-                          JLPT {selectedLevel}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Step 4: Topic Selection */}
-                <div className="space-y-2 pt-2 border-t border-gray-100">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                      4. Chọn chủ đề luyện tập:
-                    </label>
-                    <span className="text-[10px] text-[#C81E45] font-bold bg-[#FFF1F3] px-2 py-0.5 rounded-lg border border-[#FBD5DC]">
-                      {activeTopic}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(POPULAR_TOPICS_BY_LANG[selectedLang] || POPULAR_TOPICS_BY_LANG.ja).map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedTopic(t.name);
-                          setCustomTopic("");
-                        }}
-                        className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
-                          selectedTopic === t.name && !customTopic
-                            ? "bg-[#C81E45] border-[#C81E45] text-white shadow-xs"
-                            : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
-                        }`}
-                      >
-                        {t.icon} {t.name}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="space-y-1 pt-1">
-                    <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                      Hoặc tự nhập chủ đề theo ý muốn:
-                    </label>
-                    <input
-                      type="text"
-                      value={customTopic}
-                      onChange={(e) => setCustomTopic(e.target.value)}
-                      placeholder="Ví dụ: Quan điểm cá nhân, Nhờ vả, Xin lỗi, Giải thích..."
-                      className="w-full rounded-xl border border-gray-200 p-2.5 text-xs focus:outline-none focus:border-[#C81E45] shadow-3xs"
-                    />
-                  </div>
-                </div>
-
-                {/* Step 5: Mode Selector & AI Generate Button */}
-                {renderQuestionCountModeToggle("jlpt_grammar", selectedGrammarMondai, "purple")}
-
-                <button
-                  type="button"
-                  onClick={handleGenerate}
-                  disabled={generating}
-                  className="w-full mt-1 py-3.5 rounded-2xl text-xs font-bold text-white bg-gradient-to-r from-[#C81E45] to-[#A61738] hover:opacity-95 shadow-md shadow-[#FBD5DC]/50 transition-all cursor-pointer disabled:opacity-50"
-                >
-                  <div className="flex items-center justify-center gap-1.5">
-                    <span>
-                      {generating
-                        ? "🤖 Đang biên soạn..."
-                        : questionCountMode === "full"
-                        ? `📐 Biên soạn Chuẩn đề thi (${getMondaiOfficialCount("jlpt_grammar", selectedLevel, selectedGrammarMondai)} câu)`
-                        : "📐 Biên soạn Ngữ pháp bằng AI"}
-                    </span>
-                  </div>
-                  <span className="block text-[10px] font-normal opacity-90 mt-0.5">
-                    Mondai {selectedGrammarMondai} • {questionCountMode === "full" ? `Full ${getMondaiOfficialCount("jlpt_grammar", selectedLevel, selectedGrammarMondai)} câu theo bộ đề` : "Luyện nhanh"} • {activeTopic}
-                  </span>
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="space-y-1.5 pt-2 border-t border-gray-100">
-                  <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                    3. Chọn chủ đề luyện tập:
-                  </label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(POPULAR_TOPICS_BY_LANG[selectedLang] || POPULAR_TOPICS_BY_LANG.ja).map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedTopic(t.name);
-                          setCustomTopic("");
-                        }}
-                        className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
-                          selectedTopic === t.name && !customTopic
-                            ? selectedLang === "en" 
-                              ? "bg-[#C81E45] border-[#C81E45] text-white shadow-xs"
-                              : selectedLang === "de"
-                              ? "bg-amber-600 border-amber-600 text-white shadow-xs"
-                              : "bg-teal-600 border-teal-600 text-white shadow-xs"
-                            : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
-                        }`}
-                      >
-                        {t.icon} {t.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Hoặc nhập chủ đề tự chọn:</label>
-                  <input
-                    type="text"
-                    value={customTopic}
-                    onChange={(e) => setCustomTopic(e.target.value)}
-                    placeholder="Ví dụ: Phỏng vấn xin việc, đi bác sĩ..."
-                    className="w-full rounded-xl border border-gray-200 p-2.5 text-xs focus:outline-none focus:border-teal-500 shadow-3xs"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleGenerate}
-                  disabled={generating}
-                  className={`w-full py-3.5 rounded-2xl text-xs font-bold text-white transition-all shadow-md cursor-pointer ${
-                    generating
-                      ? "bg-gray-400 cursor-not-allowed"
-                      : selectedLang === "en"
-                      ? "bg-gradient-to-r from-[#C81E45] to-[#A61738] hover:opacity-95 shadow-[#FBD5DC]/50"
-                      : selectedLang === "de"
-                      ? "bg-gradient-to-r from-amber-600 to-red-600 hover:opacity-95 shadow-amber-200"
-                      : "bg-gradient-to-r from-teal-600 to-[#A61738] hover:opacity-95 shadow-teal-200"
-                  }`}
-                >
-                  {generating ? "🤖 Đang biên soạn nội dung..." : `🚀 Tạo bài luyện tập ${selectedLevel} bằng AI`}
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={generating}
+              className="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#C81E45] hover:bg-[#A61738] transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+            >
+              {generating ? "Đang biên soạn..." : `Tạo bài luyện ${selectedLevel} bằng AI`}
+            </button>
           </div>
         </div>
 
-        {/* Right Exercises Area */}
-        <div className="lg:col-span-2 space-y-4">
+        {/* Mondai Selector Grid (only for JLPT Mondai skills) */}
+        {selectedLang === "ja" &&
+          (selectedType === "reading" ||
+            selectedType === "listening" ||
+            selectedType === "jlpt_vocab" ||
+            selectedType === "jlpt_grammar") && (
+            <div className="space-y-2 pt-3 border-t border-[#FBD5DC]/70">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#374151]">
+                  Chọn dạng bài (Mondai · {selectedLevel})
+                </span>
+                <span className="text-xs font-semibold text-[#C81E45]">
+                  Mondai{" "}
+                  {selectedType === "reading"
+                    ? selectedReadingMondai
+                    : selectedType === "listening"
+                    ? selectedListeningMondai
+                    : selectedType === "jlpt_vocab"
+                    ? selectedVocabMondai
+                    : selectedGrammarMondai}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
+                {(selectedType === "reading"
+                  ? readingMondais
+                  : selectedType === "listening"
+                  ? listeningMondais
+                  : selectedType === "jlpt_vocab"
+                  ? vocabMondais
+                  : grammarMondais
+                ).map((m: any) => {
+                  const activeNum =
+                    selectedType === "reading"
+                      ? selectedReadingMondai
+                      : selectedType === "listening"
+                      ? selectedListeningMondai
+                      : selectedType === "jlpt_vocab"
+                      ? selectedVocabMondai
+                      : selectedGrammarMondai;
+                  const isSelected = activeNum === m.mondaiNumber;
+
+                  return (
+                    <button
+                      key={m.mondaiNumber}
+                      type="button"
+                      onClick={() => {
+                        if (selectedType === "reading") setSelectedReadingMondai(m.mondaiNumber);
+                        else if (selectedType === "listening") setSelectedListeningMondai(m.mondaiNumber);
+                        else if (selectedType === "jlpt_vocab") setSelectedVocabMondai(m.mondaiNumber);
+                        else setSelectedGrammarMondai(m.mondaiNumber);
+                      }}
+                      className={`px-3.5 py-2.5 rounded-xl text-left border transition-all cursor-pointer flex items-start justify-between gap-2 ${
+                        isSelected
+                          ? "bg-[#C81E45] border-[#C81E45] text-white"
+                          : "bg-white/95 text-[#111827] border-white hover:border-[#FBD5DC]"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold truncate">{m.mondaiName}</div>
+                        <div
+                          className={`text-[11px] mt-0.5 line-clamp-1 ${
+                            isSelected ? "text-[#FFE4E8]" : "text-[#6B7280]"
+                          }`}
+                        >
+                          {m.mondaiSubtitle}
+                        </div>
+                      </div>
+                      <span
+                        className={`text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${
+                          isSelected
+                            ? "bg-white/20 text-white"
+                            : "bg-[#FFF1F3] text-[#C81E45]"
+                        }`}
+                      >
+                        {m.count
+                          ? `${m.count} ${selectedType === "reading" ? "bài" : "câu"}`
+                          : selectedLevel}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+        {/* Topic Pills + Inline Custom Topic Input */}
+        <div className="pt-3 border-t border-[#FBD5DC]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 flex-wrap flex-1">
+            <span className="text-xs font-bold text-[#6B7280] mr-1">Chủ đề:</span>
+            {(POPULAR_TOPICS_BY_LANG[selectedLang] || POPULAR_TOPICS_BY_LANG.ja).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setSelectedTopic(t.name);
+                  setCustomTopic("");
+                }}
+                className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                  selectedTopic === t.name && !customTopic
+                    ? "bg-[#C81E45] border-[#C81E45] text-white"
+                    : "bg-white text-[#4B5563] border-[#FBD5DC]/80 hover:border-[#C81E45] hover:text-[#C81E45]"
+                }`}
+              >
+                {t.name}
+              </button>
+            ))}
+          </div>
+
+          <input
+            type="text"
+            value={customTopic}
+            onChange={(e) => setCustomTopic(e.target.value)}
+            placeholder="Hoặc nhập chủ đề riêng..."
+            className="w-full lg:w-64 h-9 rounded-xl border border-[#FBD5DC] bg-white px-3.5 text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10 shrink-0"
+          />
+        </div>
+      </div>
+
+      {/* Full-Width Exercises Workspace */}
+      <div className="w-full space-y-4">
+        <div className="space-y-4">
           {generating ? (
-            <div className="bg-white rounded-3xl p-12 border border-gray-100 text-center flex flex-col items-center justify-center gap-3">
-              <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-xs text-gray-500 font-bold animate-pulse">
-                Gia sư AI đang viết đoạn văn, tạo câu hỏi & đánh Furigana...
+            <div className="bg-white rounded-2xl p-12 border border-[#EAECEF] text-center flex flex-col items-center justify-center gap-3">
+              <div className="w-9 h-9 border-4 border-[#C81E45] border-t-transparent rounded-full animate-spin"></div>
+              <p className="text-sm text-[#4B5563] font-semibold">
+                AI đang biên soạn bài luyện tập {selectedLevel} · {activeTopic}...
               </p>
             </div>
           ) : error ? (
-            <div className="bg-red-50 text-red-700 p-6 rounded-3xl border border-red-100 text-center">
+            <div className="bg-red-50 text-red-700 p-6 rounded-2xl border border-red-200 text-center">
               <p className="font-bold text-sm">Đã xảy ra lỗi</p>
               <p className="text-xs mt-1">{error}</p>
             </div>
@@ -2265,17 +1858,13 @@ ${item.audioScript}。
             <>
               {/* Top Action Bar when exercise is loaded */}
               {(kaiwaData || shadowingData.length > 0 || translationData.length > 0 || readingData || generatedListeningData || jlptVocabData || jlptGrammarData || slides.length > 0) && (
-                <div className="bg-white rounded-3xl p-4 sm:p-5 border border-gray-100 shadow-2xs flex flex-wrap items-center justify-between gap-3 mb-4">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`px-3 py-1 text-xs font-black rounded-xl border ${
-                      selectedLang === "en" ? "bg-[#FFE4E8] text-[#C81E45] border-[#FBD5DC]" :
-                      selectedLang === "de" ? "bg-amber-100 text-amber-800 border-amber-200" :
-                      "bg-teal-100 text-teal-800 border-teal-200"
-                    }`}>
+                <div className="bg-white rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 border border-[#EAECEF] flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="px-2.5 py-0.5 text-xs font-bold rounded-lg bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
                       {selectedLevel}
                     </span>
-                    <span className="text-xs sm:text-sm font-bold text-gray-800">
-                      Chủ đề: <span className="text-[#C81E45] font-extrabold">{activeTopic}</span>
+                    <span className="text-sm font-semibold text-[#111827]">
+                      Chủ đề: <strong className="text-[#C81E45]">{activeTopic}</strong>
                     </span>
                   </div>
 
@@ -2283,10 +1872,9 @@ ${item.audioScript}。
                     type="button"
                     onClick={handleGenerate}
                     disabled={generating}
-                    className="px-4 py-2 rounded-2xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5 bg-gradient-to-r from-[#C81E45] to-[#A61738] text-white hover:opacity-95 cursor-pointer disabled:opacity-50"
+                    className="px-4 py-1.5 rounded-xl text-xs font-bold bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC] transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    <span className={generating ? "animate-spin" : ""}>🔄</span>
-                    <span>Gen bài học mới (Từ vựng & nội dung khác)</span>
+                    Tạo bài khác
                   </button>
                 </div>
               )}
@@ -2299,7 +1887,7 @@ ${item.audioScript}。
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
                             💬 Hội Thoại {selectedLevel} (10 Lượt Lời)
                           </span>
                           <span className="text-xs text-gray-500 font-bold">
@@ -2318,7 +1906,7 @@ ${item.audioScript}。
                           className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer ${
                             isAutoplayingKaiwa
                               ? "bg-red-500 hover:bg-red-600 text-white shadow-red-200 animate-pulse"
-                              : "bg-gradient-to-r from-teal-600 to-emerald-600 hover:opacity-95 text-white shadow-teal-200"
+                              : "bg-gradient-to-r from-[#C81E45] to-[#A61738] hover:opacity-95 text-white shadow-[#FBD5DC]/50"
                           }`}
                         >
                           <span>{isAutoplayingKaiwa ? "⏹️ Dừng phát" : "▶️ Phát toàn bộ (10 câu)"}</span>
@@ -2358,7 +1946,7 @@ ${item.audioScript}。
                           onClick={() => setShowKaiwaRuby(!showKaiwaRuby)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                             showKaiwaRuby
-                              ? "bg-teal-600 text-white shadow-3xs"
+                              ? "bg-[#C81E45] text-white shadow-3xs"
                               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                           }`}
                         >
@@ -2369,7 +1957,7 @@ ${item.audioScript}。
                           onClick={() => setShowKaiwaMeaning(!showKaiwaMeaning)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                             showKaiwaMeaning
-                              ? "bg-teal-600 text-white shadow-3xs"
+                              ? "bg-[#C81E45] text-white shadow-3xs"
                               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                           }`}
                         >
@@ -2380,7 +1968,7 @@ ${item.audioScript}。
                           onClick={() => setShowKaiwaRomaji(!showKaiwaRomaji)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                             showKaiwaRomaji
-                              ? "bg-teal-600 text-white shadow-3xs"
+                              ? "bg-[#C81E45] text-white shadow-3xs"
                               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                           }`}
                         >
@@ -2390,8 +1978,8 @@ ${item.audioScript}。
                     </div>
 
                     {/* Speed Controls */}
-                    <div className="flex items-center justify-between bg-teal-50/40 p-3 rounded-2xl border border-teal-100 text-xs">
-                      <span className="font-bold text-teal-900">Tốc độ phát âm:</span>
+                    <div className="flex items-center justify-between bg-[#FFF1F3]/40 p-3 rounded-2xl border border-[#FBD5DC] text-xs">
+                      <span className="font-bold text-[#881337]">Tốc độ phát âm:</span>
                       <div className="flex gap-1.5">
                         {([0.6, 0.8, 1.0, 1.2] as const).map((rate) => (
                           <button
@@ -2399,7 +1987,7 @@ ${item.audioScript}。
                             onClick={() => setPlaybackRate(rate)}
                             className={`px-2.5 py-1 rounded-lg font-bold text-xs transition-all ${
                               playbackRate === rate
-                                ? "bg-teal-600 text-white shadow-3xs"
+                                ? "bg-[#C81E45] text-white shadow-3xs"
                                 : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
                             }`}
                           >
@@ -2428,7 +2016,7 @@ ${item.audioScript}。
                           {isSpeakerA && (
                             <div className="w-10 h-10 rounded-2xl bg-[#FFE4E8] border border-[#FBD5DC] text-[#C81E45] font-extrabold flex flex-col items-center justify-center shrink-0 shadow-3xs">
                               <span className="text-sm">👨‍💼</span>
-                              <span className="text-[9px] leading-none font-mono">A</span>
+                              <span className="text-[11px] leading-none font-mono">A</span>
                             </div>
                           )}
 
@@ -2436,7 +2024,7 @@ ${item.audioScript}。
                           <div
                             className={`max-w-[85%] sm:max-w-[78%] rounded-3xl p-5 border transition-all ${
                               isPlayingThis
-                                ? "ring-2 ring-teal-500 bg-teal-50/80 border-teal-300 shadow-md scale-[1.01]"
+                                ? "ring-2 ring-teal-500 bg-[#FFF1F3]/80 border-[#FBD5DC] shadow-md scale-[1.01]"
                                 : isSpeakerA
                                 ? "bg-white border-[#FBD5DC] shadow-2xs hover:border-[#FBD5DC]"
                                 : "bg-white border-emerald-100 shadow-2xs hover:border-emerald-200"
@@ -2459,7 +2047,7 @@ ${item.audioScript}。
                                 <button
                                   type="button"
                                   onClick={() => playSentence(turn.japanese)}
-                                  className="w-7 h-7 rounded-lg bg-gray-50 hover:bg-teal-50 text-teal-600 hover:text-teal-700 flex items-center justify-center text-xs transition-colors border border-gray-100"
+                                  className="w-7 h-7 rounded-lg bg-gray-50 hover:bg-[#FFF1F3] text-[#C81E45] hover:text-[#C81E45] flex items-center justify-center text-xs transition-colors border border-gray-100"
                                   title="Nghe câu này"
                                 >
                                   🔊
@@ -2524,7 +2112,7 @@ ${item.audioScript}。
                           {!isSpeakerA && (
                             <div className="w-10 h-10 rounded-2xl bg-emerald-100 border border-emerald-200 text-emerald-700 font-extrabold flex flex-col items-center justify-center shrink-0 shadow-3xs">
                               <span className="text-sm">👩‍💼</span>
-                              <span className="text-[9px] leading-none font-mono">B</span>
+                              <span className="text-[11px] leading-none font-mono">B</span>
                             </div>
                           )}
                         </div>
@@ -2593,7 +2181,7 @@ ${item.audioScript}。
                                   let optClasses = "border-gray-200 bg-white text-gray-800 hover:border-gray-300";
 
                                   if (isSelected) {
-                                    optClasses = "border-teal-600 bg-teal-50/80 text-teal-900 font-bold ring-2 ring-teal-300";
+                                    optClasses = "border-[#C81E45] bg-[#FFF1F3]/80 text-[#881337] font-bold ring-2 ring-teal-300";
                                   }
 
                                   if (isChecked) {
@@ -2637,7 +2225,7 @@ ${item.audioScript}。
                                   type="button"
                                   disabled={!currentAnswer?.optionId}
                                   onClick={() => checkKaiwaQuizAnswer(q.id)}
-                                  className="px-4 py-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shadow-3xs cursor-pointer"
+                                  className="px-4 py-2 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shadow-3xs cursor-pointer"
                                 >
                                   Kiểm tra đáp án
                                 </button>
@@ -2677,8 +2265,8 @@ ${item.audioScript}。
               {/* SHADOWING DISPLAY */}
               {selectedType === "shadowing" && shadowingData.length > 0 && (
                 <div className="space-y-4">
-                  <div className="bg-teal-50/50 rounded-2xl p-4 flex items-center justify-between border border-teal-100 text-xs">
-                    <span className="font-bold text-teal-800">Tốc độ phát âm:</span>
+                  <div className="bg-[#FFF1F3]/50 rounded-2xl p-4 flex items-center justify-between border border-[#FBD5DC] text-xs">
+                    <span className="font-bold text-[#881337]">Tốc độ phát âm:</span>
                     <div className="flex gap-2">
                       {([0.6, 0.8, 1.0, 1.2] as const).map((rate) => (
                         <button
@@ -2686,7 +2274,7 @@ ${item.audioScript}。
                           onClick={() => setPlaybackRate(rate)}
                           className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                             playbackRate === rate
-                              ? "bg-teal-600 text-white shadow-xs"
+                              ? "bg-[#C81E45] text-white shadow-xs"
                               : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
                           }`}
                         >
@@ -2717,7 +2305,7 @@ ${item.audioScript}。
                           <div className="flex flex-col gap-2 shrink-0">
                             <button
                               onClick={() => playSentence(item.japanese)}
-                              className="w-10 h-10 rounded-full bg-teal-50 hover:bg-teal-100 flex items-center justify-center text-lg text-teal-600 transition-colors"
+                              className="w-10 h-10 rounded-full bg-[#FFF1F3] hover:bg-[#FFE4E8] flex items-center justify-center text-lg text-[#C81E45] transition-colors"
                               title="Phát âm câu mẫu"
                             >
                               🔊
@@ -2766,7 +2354,7 @@ ${item.audioScript}。
 
                         {/* Pronunciation Score Feedback */}
                         {shadowingScores[idx] && (
-                          <div className="mt-2.5 p-3.5 rounded-2xl bg-teal-50/80 border border-teal-200/80 text-xs flex items-center justify-between gap-3">
+                          <div className="mt-2.5 p-3.5 rounded-2xl bg-[#FFF1F3]/80 border border-[#FBD5DC]/80 text-xs flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
                               <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-white text-xs ${
                                 shadowingScores[idx].score >= 80 ? "bg-emerald-500" : shadowingScores[idx].score >= 50 ? "bg-amber-500" : "bg-red-500"
@@ -2782,7 +2370,7 @@ ${item.audioScript}。
                                 </div>
                               </div>
                             </div>
-                            <span className="text-xs font-bold text-teal-700 shrink-0">Độ khớp {shadowingScores[idx].score}%</span>
+                            <span className="text-xs font-bold text-[#C81E45] shrink-0">Độ khớp {shadowingScores[idx].score}%</span>
                           </div>
                         )}
                       </div>
@@ -2807,7 +2395,7 @@ ${item.audioScript}。
                           {isJaToVi && (
                             <button
                               onClick={() => playSentence(item.source)}
-                              className="text-xs text-teal-600 hover:text-teal-800 font-bold flex items-center gap-1 cursor-pointer"
+                              className="text-xs text-[#C81E45] hover:text-[#881337] font-bold flex items-center gap-1 cursor-pointer"
                             >
                               🔊 Nghe mẫu
                             </button>
@@ -2833,7 +2421,7 @@ ${item.audioScript}。
                               setTranslationInputs((prev) => ({ ...prev, [idx]: e.target.value }))
                             }
                             placeholder="Nhập câu dịch tiếng Nhật hoặc tiếng Việt tương ứng..."
-                            className="w-full rounded-xl border border-gray-200 p-3 text-xs focus:outline-none focus:border-teal-500 shadow-3xs"
+                            className="w-full rounded-xl border border-gray-200 p-3 text-xs focus:outline-none focus:border-[#C81E45] shadow-3xs"
                           />
                         </div>
 
@@ -2846,7 +2434,7 @@ ${item.audioScript}。
                         <div className="flex items-center gap-2 flex-wrap">
                           <button
                             onClick={() => handleGradeTranslation(idx, item)}
-                            className="px-4 py-2 bg-gradient-to-r from-teal-600 to-[#A61738] text-white rounded-xl text-xs font-bold hover:opacity-90 shadow-2xs transition-all cursor-pointer flex items-center gap-1.5"
+                            className="px-4 py-2 bg-gradient-to-r from-[#C81E45] to-[#A61738] text-white rounded-xl text-xs font-bold hover:opacity-90 shadow-2xs transition-all cursor-pointer flex items-center gap-1.5"
                           >
                             <span>🎯</span>
                             <span>Chấm điểm & So sánh</span>
@@ -2874,7 +2462,7 @@ ${item.audioScript}。
 
                         {/* Score Feedback */}
                         {translationScores[idx] && (
-                          <div className="p-3.5 bg-gradient-to-r from-teal-50/80 to-[#FFE9EE] rounded-2xl border border-teal-200/80 text-xs flex items-center justify-between gap-3">
+                          <div className="p-3.5 bg-gradient-to-r from-teal-50/80 to-[#FFE9EE] rounded-2xl border border-[#FBD5DC]/80 text-xs flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
                               <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-white text-xs ${
                                 translationScores[idx].score >= 80 ? "bg-emerald-500" : translationScores[idx].score >= 50 ? "bg-amber-500" : "bg-red-500"
@@ -2929,19 +2517,19 @@ ${item.audioScript}。
                         onClick={() => setReadingViewMode("ai")}
                         className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
                           readingViewMode === "ai"
-                            ? "bg-white text-teal-800 shadow-xs ring-1 ring-black/5"
+                            ? "bg-white text-[#881337] shadow-xs ring-1 ring-black/5"
                             : "text-gray-600 hover:text-gray-900"
                         }`}
                       >
                         <span>🤖 Bài AI biên soạn Mondai {selectedReadingMondai}</span>
-                        {readingData && <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />}
+                        {readingData && <span className="w-2 h-2 rounded-full bg-[#C81E45] animate-pulse" />}
                       </button>
                       <button
                         type="button"
                         onClick={() => setReadingViewMode("extracted")}
                         className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
                           readingViewMode === "extracted"
-                            ? "bg-white text-teal-800 shadow-xs ring-1 ring-black/5"
+                            ? "bg-white text-[#881337] shadow-xs ring-1 ring-black/5"
                             : "text-gray-600 hover:text-gray-900"
                         }`}
                       >
@@ -2958,7 +2546,7 @@ ${item.audioScript}。
                           {/* Header Bar */}
                           <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-gray-100">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="px-3 py-1 bg-teal-50 text-teal-800 border border-teal-200 text-xs font-black rounded-lg">
+                              <span className="px-3 py-1 bg-[#FFF1F3] text-[#881337] border border-[#FBD5DC] text-xs font-black rounded-lg">
                                 {readingData.mondaiName || `問題 ${selectedReadingMondai}`}
                               </span>
                               {readingData.mondaiSubtitle && (
@@ -2977,7 +2565,7 @@ ${item.audioScript}。
                                 <button
                                   type="button"
                                   onClick={() => playSentence(readingData.passage || "")}
-                                  className="text-xs text-teal-700 hover:text-teal-900 font-bold flex items-center gap-1 cursor-pointer bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200 shadow-3xs"
+                                  className="text-xs text-[#C81E45] hover:text-[#881337] font-bold flex items-center gap-1 cursor-pointer bg-[#FFF1F3] px-3 py-1.5 rounded-xl border border-[#FBD5DC] shadow-3xs"
                                 >
                                   🔊 Nghe bài đọc (TTS)
                                 </button>
@@ -2987,7 +2575,7 @@ ${item.audioScript}。
                                 onClick={() => setShowPassageTranslation((prev) => !prev)}
                                 className={`text-xs font-bold flex items-center gap-1 px-3 py-1.5 rounded-xl transition-colors cursor-pointer border ${
                                   showPassageTranslation
-                                    ? "bg-teal-100 border-teal-300 text-teal-900"
+                                    ? "bg-[#FFE4E8] border-[#FBD5DC] text-[#881337]"
                                     : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
                                 }`}
                               >
@@ -3019,7 +2607,7 @@ ${item.audioScript}。
                                 />
                                 {showPassageTranslation && readingData.passageA.translation && (
                                   <div className="mt-3 pt-2.5 border-t border-amber-200/60 text-xs text-gray-700 leading-relaxed italic">
-                                    <span className="font-extrabold text-teal-800 not-italic block mb-1">Dịch nghĩa A:</span>
+                                    <span className="font-extrabold text-[#881337] not-italic block mb-1">Dịch nghĩa A:</span>
                                     {readingData.passageA.translation}
                                   </div>
                                 )}
@@ -3099,7 +2687,7 @@ ${item.audioScript}。
                               />
                               {showPassageTranslation && readingData.passage_translation && (
                                 <div className="mt-4 pt-3 border-t border-amber-200/50 text-xs text-gray-700 leading-relaxed italic">
-                                  <span className="font-extrabold text-teal-800 not-italic block mb-1">Bản dịch tiếng Việt:</span>
+                                  <span className="font-extrabold text-[#881337] not-italic block mb-1">Bản dịch tiếng Việt:</span>
                                   {readingData.passage_translation}
                                 </div>
                               )}
@@ -3173,13 +2761,13 @@ ${item.audioScript}。
                                 return (
                                   <div key={q.id || qIdx} className="p-5 rounded-2xl bg-gray-50/80 border border-gray-200/80 space-y-3">
                                     {q.passage && (
-                                      <div className="p-4 rounded-xl bg-teal-50/50 border border-teal-200/70 text-xs text-gray-900 space-y-2 mb-2 select-text">
-                                        <div className="text-[10px] text-teal-800 font-bold uppercase tracking-wider flex items-center justify-between">
+                                      <div className="p-4 rounded-xl bg-[#FFF1F3]/50 border border-[#FBD5DC]/70 text-xs text-gray-900 space-y-2 mb-2 select-text">
+                                        <div className="text-[10px] text-[#881337] font-bold uppercase tracking-wider flex items-center justify-between">
                                           <span>📖 Đoạn văn câu {qIdx + 1}:</span>
                                           <button
                                             type="button"
                                             onClick={() => playSentence(q.passage || "")}
-                                            className="text-[10px] text-teal-700 hover:text-teal-900 flex items-center gap-1 font-semibold cursor-pointer bg-white px-2 py-0.5 rounded-lg border border-teal-200"
+                                            className="text-[10px] text-[#C81E45] hover:text-[#881337] flex items-center gap-1 font-semibold cursor-pointer bg-white px-2 py-0.5 rounded-lg border border-[#FBD5DC]"
                                           >
                                             <span>🔊 Nghe đọc đoạn này</span>
                                           </button>
@@ -3192,7 +2780,7 @@ ${item.audioScript}。
                                           )}
                                         </div>
                                         {showPassageTranslation && q.passage_translation && (
-                                          <div className="text-[11px] text-teal-900/80 italic pt-1.5 border-t border-teal-200/50">
+                                          <div className="text-[11px] text-[#881337]/80 italic pt-1.5 border-t border-[#FBD5DC]/50">
                                             <span className="font-bold not-italic">Dịch nghĩa: </span>
                                             {q.passage_translation}
                                           </div>
@@ -3223,7 +2811,7 @@ ${item.audioScript}。
                                             optStyle = "border-gray-100 bg-gray-50 text-gray-400 opacity-60";
                                           }
                                         } else if (isSelected) {
-                                          optStyle = "border-teal-500 bg-teal-50 text-teal-900 font-bold ring-2 ring-teal-300";
+                                          optStyle = "border-[#C81E45] bg-[#FFF1F3] text-[#881337] font-bold ring-2 ring-teal-300";
                                         }
 
                                         return (
@@ -3250,7 +2838,7 @@ ${item.audioScript}。
                                           type="button"
                                           disabled={!userAnsId}
                                           onClick={() => checkGeneratedReadingAnswer(q)}
-                                          className="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+                                          className="px-5 py-2.5 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
                                         >
                                           Kiểm tra đáp án
                                         </button>
@@ -3324,7 +2912,7 @@ ${item.audioScript}。
                                   })}
                                 </div>
                                 {selectedOptionId && readingData.explanation && (
-                                  <div className="mt-3 p-4 bg-teal-50/40 rounded-xl border border-teal-200 text-xs text-gray-700 leading-relaxed">
+                                  <div className="mt-3 p-4 bg-[#FFF1F3]/40 rounded-xl border border-[#FBD5DC] text-xs text-gray-700 leading-relaxed">
                                     <strong>💡 Giải thích:</strong> {readingData.explanation}
                                   </div>
                                 )}
@@ -3345,7 +2933,7 @@ ${item.audioScript}。
                             type="button"
                             onClick={handleGenerate}
                             disabled={generating}
-                            className="px-6 py-3 bg-gradient-to-r from-teal-600 to-[#A61738] hover:opacity-95 text-white font-bold text-xs rounded-2xl shadow-md shadow-teal-200 transition-all cursor-pointer"
+                            className="px-6 py-3 bg-gradient-to-r from-[#C81E45] to-[#A61738] hover:opacity-95 text-white font-bold text-xs rounded-2xl shadow-md shadow-[#FBD5DC]/50 transition-all cursor-pointer"
                           >
                             {generating ? "🤖 Đang biên soạn bài đọc..." : `✨ Tạo bài đọc Mondai ${selectedReadingMondai} ngay`}
                           </button>
@@ -3357,7 +2945,7 @@ ${item.audioScript}。
                   {/* Extracted Past Exam Reading View */}
                   {readingViewMode === "extracted" && selectedLang === "ja" && (
                     <div className="space-y-6">
-                      <div className="bg-gradient-to-r from-teal-600 to-emerald-600 rounded-3xl p-6 text-white shadow-md shadow-teal-200">
+                      <div className="bg-gradient-to-r from-[#C81E45] to-[#A61738] rounded-3xl p-6 text-white shadow-md shadow-[#FBD5DC]/50">
                         <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
                           <span className="px-3 py-1 bg-white/20 text-white rounded-lg text-xs font-black uppercase">
                             📚 Đọc hiểu Đề thi thật {selectedLevel}
@@ -3388,7 +2976,7 @@ ${item.audioScript}。
                             <div key={p.id} className="bg-white rounded-3xl p-6 border border-gray-100 shadow-2xs space-y-5">
                               <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-gray-100">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="px-2.5 py-1 bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-black rounded-lg">
+                                  <span className="px-2.5 py-1 bg-[#FFF1F3] text-[#881337] border border-[#FBD5DC] text-[10px] font-black rounded-lg">
                                     {p.mondaiName}: {p.mondaiSubtitle}
                                   </span>
                                   <span className="px-2.5 py-1 bg-[#FFF1F3] text-[#C81E45] text-[10px] font-bold rounded-lg">
@@ -3403,7 +2991,7 @@ ${item.audioScript}。
                                 <button
                                   type="button"
                                   onClick={() => playSentence(p.passageText)}
-                                  className="text-xs text-teal-600 hover:text-teal-800 font-bold flex items-center gap-1 cursor-pointer bg-teal-50 px-3 py-1 rounded-xl"
+                                  className="text-xs text-[#C81E45] hover:text-[#881337] font-bold flex items-center gap-1 cursor-pointer bg-[#FFF1F3] px-3 py-1 rounded-xl"
                                 >
                                   🔊 Nghe bài đọc (TTS)
                                 </button>
@@ -3440,7 +3028,7 @@ ${item.audioScript}。
                                               optStyle = "border-gray-100 bg-gray-50 text-gray-400 opacity-60";
                                             }
                                           } else if (isSelected) {
-                                            optStyle = "border-teal-500 bg-teal-50 text-teal-900 font-bold ring-2 ring-teal-300";
+                                            optStyle = "border-[#C81E45] bg-[#FFF1F3] text-[#881337] font-bold ring-2 ring-teal-300";
                                           }
 
                                           return (
@@ -3465,7 +3053,7 @@ ${item.audioScript}。
                                             type="button"
                                             disabled={userAns === undefined}
                                             onClick={() => checkExamReadingAnswer(q.id, q.answers, q.question, q.explanation)}
-                                            className="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+                                            className="px-5 py-2.5 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
                                           >
                                             Kiểm tra đáp án
                                           </button>
@@ -3525,7 +3113,7 @@ ${item.audioScript}。
                           onClick={() => setActiveSlideTab(idx)}
                           className={`pb-2.5 font-bold text-xs border-b-2 whitespace-nowrap transition-colors ${
                             activeSlideTab === idx
-                              ? "border-teal-600 text-teal-600"
+                              ? "border-[#C81E45] text-[#C81E45]"
                               : "border-transparent text-gray-400 hover:text-gray-600"
                           }`}
                         >
@@ -3538,7 +3126,7 @@ ${item.audioScript}。
                     <div className="bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-2xl p-5 shadow-inner min-h-[160px] flex flex-col justify-between">
                       <div>
                         <div className="flex items-center gap-2 mb-2">
-                          <span className="px-2 py-0.5 bg-teal-500 text-white text-[9px] font-bold rounded">
+                          <span className="px-2 py-0.5 bg-[#C81E45] text-white text-[11px] font-bold rounded">
                             Slide {slides[activeSlideTab].slide_number}
                           </span>
                           <span className="text-[10px] text-[#FFE4E8]">
@@ -3572,7 +3160,7 @@ ${item.audioScript}。
                           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-3xs ${
                             recognizingIndex === activeSlideTab
                               ? "bg-red-500 text-white animate-pulse"
-                              : "bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200"
+                              : "bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC]"
                           }`}
                         >
                           🎙️ {recognizingIndex === activeSlideTab ? "Đang lắng nghe..." : "Nhấn để Nói"}
@@ -3589,7 +3177,7 @@ ${item.audioScript}。
                           }))
                         }
                         placeholder="Hãy nhấp 'Nhấn để Nói' rồi nói bằng tiếng Nhật hoặc tự chỉnh sửa nhập bài thuyết trình tại đây..."
-                        className="w-full rounded-xl border border-gray-200 p-3 text-xs focus:outline-none focus:border-teal-500 bg-white"
+                        className="w-full rounded-xl border border-gray-200 p-3 text-xs focus:outline-none focus:border-[#C81E45] bg-white"
                       />
                     </div>
                   </div>
@@ -3599,7 +3187,7 @@ ${item.audioScript}。
                     <button
                       onClick={handleEvaluatePresentation}
                       disabled={isEvaluating || (!presentationTranscripts[0] && !presentationTranscripts[1])}
-                      className="px-8 py-4 bg-gradient-to-r from-teal-600 to-[#A61738] hover:opacity-95 text-white font-bold rounded-2xl text-xs shadow-md shadow-teal-100 disabled:opacity-50 cursor-pointer"
+                      className="px-8 py-4 bg-gradient-to-r from-[#C81E45] to-[#A61738] hover:opacity-95 text-white font-bold rounded-2xl text-xs shadow-md shadow-teal-100 disabled:opacity-50 cursor-pointer"
                     >
                       {isEvaluating ? "🤖 AI Đang chấm điểm và phân tích câu..." : "🔍 Gửi AI nhận xét & Đánh giá"}
                     </button>
@@ -3622,7 +3210,7 @@ ${item.audioScript}。
                     <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-2xs space-y-6">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
                         <div>
-                          <span className="px-3.5 py-1 bg-teal-100 text-teal-800 text-[10px] font-bold rounded-full uppercase tracking-wider">
+                          <span className="px-3.5 py-1 bg-[#FFE4E8] text-[#881337] text-[10px] font-bold rounded-full uppercase tracking-wider">
                             Chấm điểm thuyết trình {isSecondCheck ? "(Lần 2)" : "(Lần 1)"}
                           </span>
                           <h3 className="font-extrabold text-gray-900 text-base mt-2">Kết quả đánh giá AI</h3>
@@ -3678,7 +3266,7 @@ ${item.audioScript}。
                       {evaluation.exercises && evaluation.exercises.length > 0 && (
                         <div className="space-y-4 border-t border-gray-100 pt-4">
                           <div>
-                            <span className="px-2 py-0.5 bg-[#FFF1F3] text-[#C81E45] text-[9px] font-bold rounded uppercase">
+                            <span className="px-2 py-0.5 bg-[#FFF1F3] text-[#C81E45] text-[11px] font-bold rounded uppercase">
                               Bài tập thực hành
                             </span>
                             <h4 className="text-xs font-extrabold text-gray-900 mt-1">💪 Luyện tập khắc phục lỗi sai:</h4>
@@ -3699,7 +3287,7 @@ ${item.audioScript}。
                                     {ex.options.map((option, oIdx) => {
                                       let optStyle = "border-gray-200 bg-white text-gray-700";
                                       if (selectedAns === option) {
-                                        optStyle = "border-teal-500 bg-teal-50 text-teal-800 font-bold ring-2 ring-teal-200";
+                                        optStyle = "border-[#C81E45] bg-[#FFF1F3] text-[#881337] font-bold ring-2 ring-teal-200";
                                       }
 
                                       if (exerciseChecked) {
@@ -3761,7 +3349,7 @@ ${item.audioScript}。
                         </div>
                         <button
                           onClick={handleRetakePresentation}
-                          className="px-5 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-2xl font-bold text-xs shadow-md transition-colors whitespace-nowrap"
+                          className="px-5 py-3 bg-[#C81E45] hover:bg-[#A61738] text-white rounded-2xl font-bold text-xs shadow-md transition-colors whitespace-nowrap"
                         >
                           🎙️ Trình bày lại (Lần 2)
                         </button>
@@ -3832,7 +3420,7 @@ ${item.audioScript}。
                                   className={`text-xs font-bold flex items-center gap-1.5 px-4 py-2 rounded-xl transition-all cursor-pointer shadow-xs ${
                                     isGenListeningPlaying
                                       ? "bg-amber-600 text-white animate-pulse shadow-amber-200"
-                                      : "bg-teal-600 hover:bg-teal-700 text-white shadow-teal-200"
+                                      : "bg-[#C81E45] hover:bg-[#A61738] text-white shadow-[#FBD5DC]/50"
                                   }`}
                                 >
                                   <span>{isGenListeningPlaying ? "⏸️" : "▶️"}</span>
@@ -3971,7 +3559,7 @@ ${item.audioScript}。
                                               className={`text-xs font-bold flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-3xs ${
                                                 playingQuestionId === qItem.id
                                                   ? "bg-amber-600 text-white animate-pulse shadow-amber-200"
-                                                  : "bg-teal-600 hover:bg-teal-700 text-white shadow-teal-200"
+                                                  : "bg-[#C81E45] hover:bg-[#A61738] text-white shadow-[#FBD5DC]/50"
                                               }`}
                                             >
                                               <span>{playingQuestionId === qItem.id ? "⏸️" : "▶️"}</span>
@@ -4294,7 +3882,7 @@ ${item.audioScript}。
                                     className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer shadow-xs ${
                                       isPlaying
                                         ? "bg-amber-600 text-white animate-pulse shadow-amber-200"
-                                        : "bg-teal-600 hover:bg-teal-700 text-white shadow-teal-200"
+                                        : "bg-[#C81E45] hover:bg-[#A61738] text-white shadow-[#FBD5DC]/50"
                                     }`}
                                   >
                                     <span>{isPlaying ? "⏸️" : "▶️"}</span>
@@ -4836,11 +4424,15 @@ ${item.audioScript}。
 
               {/* EMPTY VIEW STATE */}
               {!kaiwaData && !shadowingData.length && !translationData.length && !readingData && !slides.length && (selectedLang !== "ja" || (selectedType !== "reading" && selectedType !== "listening" && selectedType !== "jlpt_vocab" && selectedType !== "jlpt_grammar")) && (
-                <div className="bg-white rounded-3xl p-12 border border-gray-100 text-center text-gray-400 flex flex-col items-center justify-center gap-2">
-                  <div className="text-4xl">🏆</div>
-                  <h3 className="font-bold text-gray-900 text-sm mt-2">Chưa chọn nội dung học</h3>
-                  <p className="text-[11px] text-gray-500 max-w-sm">
-                    Vui lòng chọn kỹ năng và chủ đề bạn muốn luyện ở bảng điều khiển bên trái, sau đó nhấn nút &quot;Tạo bài học AI&quot; để tạo nội dung luyện tập chuyên sâu!
+                <div className="bg-white rounded-2xl p-10 border border-[#EAECEF] text-center flex flex-col items-center justify-center gap-2.5">
+                  <span className="px-3 py-1 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold">
+                    Sẵn sàng luyện tập
+                  </span>
+                  <h3 className="font-bold text-[#111827] text-base mt-1">
+                    Chưa có bài luyện tập nào được tạo
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#6B7280] max-w-md leading-relaxed">
+                    Chọn kỹ năng, cấp độ và chủ đề ở khung cấu hình phía trên, sau đó nhấn &ldquo;Tạo bài luyện {selectedLevel} bằng AI&rdquo; để bắt đầu.
                   </p>
                 </div>
               )}
@@ -4883,20 +4475,18 @@ ${item.audioScript}。
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="px-6 py-4 bg-gradient-to-r from-teal-700 via-indigo-800 to-purple-800 text-white flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">📊</span>
-                <div>
-                  <h3 className="font-extrabold text-sm flex items-center gap-2 flex-wrap">
-                    <span>Lịch Sử & Bảng Điểm Luyện Tập</span>
-                    <span className="px-2 py-0.5 bg-white/20 backdrop-blur-md rounded-lg text-xs font-bold">
-                      {activeLanguage.flag} {activeLanguage.name}
-                    </span>
-                  </h3>
-                  <p className="text-[10px] text-teal-100 font-medium mt-0.5">Theo dõi chặng đường rèn luyện và đối chiếu đáp án chuẩn</p>
-                </div>
+            <div className="px-6 py-4 bg-gradient-to-r from-[#C81E45] to-[#A61738] text-white flex items-center justify-between">
+              <div>
+                <h3 className="font-bold text-sm sm:text-base flex items-center gap-2 flex-wrap">
+                  <span>Lịch sử & Bảng điểm luyện tập</span>
+                  <span className="px-2 py-0.5 bg-white/20 rounded-full text-xs font-semibold">
+                    {activeLanguage.name}
+                  </span>
+                </h3>
+                <p className="text-xs text-[#FFE4E8] mt-0.5">Theo dõi chặng đường rèn luyện và đối chiếu đáp án chuẩn</p>
               </div>
               <button
+                type="button"
                 onClick={() => setShowHistoryModal(false)}
                 className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors font-bold text-sm cursor-pointer"
               >
@@ -4913,7 +4503,7 @@ ${item.audioScript}。
                 </div>
                 <div className="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-3xs text-center">
                   <div className="text-[10px] text-gray-400 font-bold uppercase">Điểm trung bình</div>
-                  <div className="text-2xl font-black text-teal-600 mt-1">
+                  <div className="text-2xl font-black text-[#C81E45] mt-1">
                     {modalFilteredHistory.length > 0 
                       ? Math.round(modalFilteredHistory.reduce((sum: number, item: PracticeHistoryEntry) => sum + (item.score || 0), 0) / modalFilteredHistory.length) 
                       : 0}
@@ -4975,8 +4565,8 @@ ${item.audioScript}。
                       )}
                       {entry.correctAnswer && (
                         <div className="pt-1.5 border-t border-gray-200/60">
-                          <span className="font-bold text-teal-700 text-[10px] uppercase block">Đáp án chuẩn / Câu gốc:</span>
-                          <span className="text-teal-900 font-bold">{entry.correctAnswer}</span>
+                          <span className="font-bold text-[#C81E45] text-[10px] uppercase block">Đáp án chuẩn / Câu gốc:</span>
+                          <span className="text-[#881337] font-bold">{entry.correctAnswer}</span>
                         </div>
                       )}
                       {entry.feedback && (
@@ -5049,14 +4639,14 @@ ${item.audioScript}。
           padding: 1px 2px;
         }
         .ruby-box ruby:hover {
-          background-color: rgba(79, 70, 229, 0.15);
+          background-color: rgba(200, 30, 69, 0.12);
         }
         .ruby-box rt {
-          font-size: 0.55em;
-          color: #4f46e5; /* indigo-600 */
-          letter-spacing: 0.05em;
+          font-size: 0.58em;
+          color: #C81E45;
+          letter-spacing: 0.04em;
           padding-bottom: 0.1em;
-          font-weight: normal;
+          font-weight: 500;
           user-select: none;
         }
       `}</style>
