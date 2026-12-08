@@ -1,7 +1,7 @@
 // Dland Language Flashcard - Background Service Worker (Manifest V3)
 
-const DEFAULT_WEB_URL = "https://dland-flashcard.vercel.app";
-const DEFAULT_API_URL = "https://dland-flashcard.vercel.app";
+const DEFAULT_WEB_URL = "https://flashcard-japanese-eight.vercel.app";
+const DEFAULT_API_URL = "https://dland-flashcard-be.onrender.com";
 
 // Default admin passcodes that can unlock Admin-only URL configuration
 const VALID_ADMIN_KEYS = ["admin", "admin123", "dland@admin", "dlandadmin", "secret", "888888"];
@@ -28,7 +28,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   if (!data.dland_notebooks || !Array.isArray(data.dland_notebooks) || data.dland_notebooks.length === 0) {
     toSet.dland_notebooks = [DEFAULT_NOTEBOOK];
   }
-  if (!data.dland_web_url) {
+  if (!data.dland_web_url || data.dland_web_url.includes("dland-flashcard.vercel.app")) {
     toSet.dland_web_url = DEFAULT_WEB_URL;
   }
   // Auto migrate or set Render as default API URL
@@ -201,7 +201,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 async function getStoredApiUrl() {
   const store = await chrome.storage.local.get(["dland_api_url"]);
   let apiUrl = store.dland_api_url;
-  if (!apiUrl || apiUrl.includes("onrender.com") || apiUrl.includes("flashcard-japanese")) {
+  if (!apiUrl || apiUrl.includes("vercel.app") || apiUrl.includes("localhost")) {
     apiUrl = DEFAULT_API_URL;
     await chrome.storage.local.set({ dland_api_url: DEFAULT_API_URL });
   }
@@ -242,10 +242,15 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         ])
         .then(async (res) => {
           let apiUrl = res.dland_api_url;
-          if (!apiUrl || apiUrl.includes("onrender.com") || apiUrl.includes("flashcard-japanese")) {
-    apiUrl = DEFAULT_API_URL;
-    await chrome.storage.local.set({ dland_api_url: DEFAULT_API_URL });
-  }
+          if (!apiUrl || apiUrl.includes("vercel.app") || apiUrl.includes("localhost")) {
+            apiUrl = DEFAULT_API_URL;
+            await chrome.storage.local.set({ dland_api_url: DEFAULT_API_URL });
+          }
+          let webUrl = res.dland_web_url;
+          if (!webUrl || webUrl.includes("dland-flashcard.vercel.app")) {
+            webUrl = DEFAULT_WEB_URL;
+            await chrome.storage.local.set({ dland_web_url: DEFAULT_WEB_URL });
+          }
 
           // Return immediately with the latest local stored notebooks and credentials
           sendResponse({
@@ -253,7 +258,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             authToken: res.dland_auth_token || null,
             user: res.dland_user || null,
             apiUrl: apiUrl,
-            webUrl: res.dland_web_url || DEFAULT_WEB_URL,
+            webUrl: webUrl,
             autoSync: res.dland_auto_sync !== false,
             tooltipEnabled: res.dland_tooltip_enabled !== false,
           });
@@ -354,13 +359,18 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         ])
         .then(async (res) => {
           let apiUrl = res.dland_api_url;
-          if (!apiUrl || apiUrl.includes("onrender.com") || apiUrl.includes("flashcard-japanese")) {
-    apiUrl = DEFAULT_API_URL;
-    await chrome.storage.local.set({ dland_api_url: DEFAULT_API_URL });
-  }
+          if (!apiUrl || apiUrl.includes("vercel.app") || apiUrl.includes("localhost")) {
+            apiUrl = DEFAULT_API_URL;
+            await chrome.storage.local.set({ dland_api_url: DEFAULT_API_URL });
+          }
+          let webUrl = res.dland_web_url;
+          if (!webUrl || webUrl.includes("dland-flashcard.vercel.app")) {
+            webUrl = DEFAULT_WEB_URL;
+            await chrome.storage.local.set({ dland_web_url: DEFAULT_WEB_URL });
+          }
           sendResponse({
             apiUrl: apiUrl,
-            webUrl: res.dland_web_url || DEFAULT_WEB_URL,
+            webUrl: webUrl,
             autoSync: res.dland_auto_sync !== false,
             tooltipEnabled: res.dland_tooltip_enabled !== false,
             isAuthenticated: !!res.dland_auth_token,
@@ -1044,6 +1054,7 @@ async function handleSyncFromOpenTabs() {
   const matchedTab = tabs.find((t) => {
     if (!t.url) return false;
     return (
+      t.url.includes("flashcard-japanese-eight.vercel.app") ||
       t.url.includes("dland-flashcard.vercel.app") ||
       t.url.includes("localhost:3000") ||
       t.url.startsWith(targetWebUrl)

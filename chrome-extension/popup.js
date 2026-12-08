@@ -1,13 +1,16 @@
 // Dland Language Flashcard - Popup Script (Manifest V3)
 
 document.addEventListener("DOMContentLoaded", () => {
+  const DEFAULT_WEB_URL = "https://flashcard-japanese-eight.vercel.app";
+  const DEFAULT_API_URL = "https://dland-flashcard-be.onrender.com";
+
   // App State
   let notebooks = [];
   let user = null;
   let authToken = null;
   let settings = {
-    webUrl: "https://dland-flashcard.vercel.app",
-    apiUrl: "https://dland-flashcard.vercel.app",
+    webUrl: DEFAULT_WEB_URL,
+    apiUrl: DEFAULT_API_URL,
     autoSync: true,
     tooltipEnabled: true,
   };
@@ -114,10 +117,14 @@ document.addEventListener("DOMContentLoaded", () => {
       notebooks = res.notebooks || [];
       authToken = res.authToken || null;
       user = res.user || null;
-      settings.webUrl = res.webUrl || "https://dland-flashcard.vercel.app";
+      let cleanWeb = res.webUrl;
+      if (!cleanWeb || cleanWeb.includes("dland-flashcard.vercel.app")) {
+        cleanWeb = DEFAULT_WEB_URL;
+      }
+      settings.webUrl = cleanWeb;
       let cleanApi = res.apiUrl;
       if (!cleanApi || cleanApi.includes("vercel.app") || cleanApi.includes("localhost")) {
-        cleanApi = "https://dland-flashcard.vercel.app";
+        cleanApi = DEFAULT_API_URL;
       }
       settings.apiUrl = cleanApi;
       settings.autoSync = res.autoSync !== false;
@@ -324,7 +331,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("btnOpenLoginModal")?.addEventListener("click", () => {
         loginErrorMsg.style.display = "none";
         if (loginCurrentApiDisplay) {
-          loginCurrentApiDisplay.textContent = settings.apiUrl || "https://dland-flashcard.vercel.app";
+          loginCurrentApiDisplay.textContent = settings.apiUrl || DEFAULT_API_URL;
         }
         loginModal.style.display = "flex";
         loginUsername?.focus?.();
@@ -609,7 +616,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target.closest("#btnOpenLoginModal")) {
       loginErrorMsg.style.display = "none";
       if (loginCurrentApiDisplay) {
-        loginCurrentApiDisplay.textContent = settings.apiUrl || "https://dland-flashcard.vercel.app";
+        loginCurrentApiDisplay.textContent = settings.apiUrl || DEFAULT_API_URL;
       }
       loginModal.style.display = "flex";
       loginUsername?.focus?.();
@@ -626,10 +633,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // 5. SETTINGS MODAL ACTIONS
   // =========================================================================
   btnOpenSettings?.addEventListener("click", () => {
-    settingWebUrl.value = settings.webUrl || "https://dland-flashcard.vercel.app";
+    settingWebUrl.value = settings.webUrl || DEFAULT_WEB_URL;
     let currentApi = settings.apiUrl;
     if (!currentApi || currentApi.includes("vercel.app") || currentApi.includes("localhost")) {
-      currentApi = "https://dland-flashcard.vercel.app";
+      currentApi = DEFAULT_API_URL;
     }
     settingApiUrl.value = currentApi;
     settingAutoSync.checked = settings.autoSync !== false;
@@ -720,7 +727,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Presets (Only work when unlocked by Admin)
   presetWebVercel?.addEventListener("click", () => {
     if (!presetWebVercel.disabled) {
-      settingWebUrl.value = "https://dland-flashcard.vercel.app";
+      settingWebUrl.value = DEFAULT_WEB_URL;
     }
   });
   presetWebLocal?.addEventListener("click", () => {
@@ -730,7 +737,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   presetApiRender?.addEventListener("click", () => {
     if (!presetApiRender.disabled) {
-      settingApiUrl.value = "https://dland-flashcard.vercel.app";
+      settingApiUrl.value = DEFAULT_API_URL;
     }
   });
   presetApiLocal?.addEventListener("click", () => {
@@ -743,7 +750,7 @@ document.addEventListener("DOMContentLoaded", () => {
   btnTestConnection?.addEventListener("click", () => {
     let urlToTest = (settingApiUrl?.value || "").trim();
     if (!urlToTest || urlToTest.includes("vercel.app") || urlToTest.includes("localhost")) {
-      urlToTest = "https://dland-flashcard.vercel.app";
+      urlToTest = DEFAULT_API_URL;
       if (settingApiUrl) settingApiUrl.value = urlToTest;
     }
     if (!urlToTest.startsWith("http://") && !urlToTest.startsWith("https://")) {
@@ -771,7 +778,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   function testDirectlyFromPopup(url) {
-    const targetUrl = (url || "https://dland-flashcard.vercel.app").replace(/\/$/, "");
+    const targetUrl = (url || DEFAULT_API_URL).replace(/\/$/, "");
     const startTime = Date.now();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
@@ -818,8 +825,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // Save Settings
   btnSaveSettings?.addEventListener("click", () => {
     const newSettings = {
-      webUrl: settingWebUrl.value.trim() || "https://dland-flashcard.vercel.app",
-      apiUrl: settingApiUrl.value.trim() || "https://dland-flashcard.vercel.app",
+      webUrl: settingWebUrl.value.trim() || DEFAULT_WEB_URL,
+      apiUrl: settingApiUrl.value.trim() || DEFAULT_API_URL,
       autoSync: settingAutoSync.checked,
       tooltipEnabled: settingTooltipEnabled.checked,
     };

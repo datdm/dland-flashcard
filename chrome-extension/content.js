@@ -54,19 +54,19 @@
       .replace(/'/g, "&#039;");
   }
 
-  // Check if current site is the Dland Web App
+  // Check if current site is the LearnD Web App
   function isDlandWebApp() {
     const host = window.location.hostname;
     const href = window.location.href;
     return (
-      host === "dland-flashcard.vercel.app" ||
-      (host === "localhost" && window.location.port === "3000") ||
-      href.includes("dland-flashcard.vercel.app")
+      host === "flashcard-japanese-eight.vercel.app" ||
+      href.includes("flashcard-japanese-eight.vercel.app") ||
+      (host === "localhost" && window.location.port === "3000")
     );
   }
 
   // =========================================================================
-  // 1. AUTO-SYNC FROM WEB APP (dland-flashcard.vercel.app / localhost:3000)
+  // 1. AUTO-SYNC FROM WEB APP (flashcard-japanese-eight.vercel.app / localhost:3000)
   // =========================================================================
   function extractSessionData() {
     try {

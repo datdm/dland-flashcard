@@ -27,7 +27,8 @@
     "tabs"
   ],
   "host_permissions": [
-    "https://dland-flashcard.vercel.app/*",
+    "https://flashcard-japanese-eight.vercel.app/*",
+    "https://dland-flashcard-be.onrender.com/*",
     "https://mazii.net/*",
     "http://localhost:3000/*",
     "http://localhost:3001/*",
