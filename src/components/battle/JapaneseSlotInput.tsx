@@ -59,7 +59,7 @@ export default function JapaneseSlotInput({
     setWrongFlash(false);
     setSubmitting(false);
     window.setTimeout(() => {
-      inputRef.current?.focus();
+      inputRef.current?.focus({ preventScroll: true });
     }, 30);
   }, [word.index, word.startedAt, word.hasKanji, defaultScriptMode]);
 
@@ -75,7 +75,7 @@ export default function JapaneseSlotInput({
     setRomajiAuto(next === "kana");
     setValue("");
     setWrongFlash(false);
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -116,7 +116,7 @@ export default function JapaneseSlotInput({
     if (!isCorrect) {
       setWrongFlash(true);
       setValue("");
-      inputRef.current?.focus();
+      inputRef.current?.focus({ preventScroll: true });
       window.setTimeout(() => setWrongFlash(false), 650);
     } else {
       setValue("");
@@ -184,7 +184,7 @@ export default function JapaneseSlotInput({
             type="button"
             onClick={() => {
               setRomajiAuto((v) => !v);
-              inputRef.current?.focus();
+              inputRef.current?.focus({ preventScroll: true });
             }}
             className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
               romajiAuto
@@ -201,7 +201,7 @@ export default function JapaneseSlotInput({
       {/* 1-Box-Per-Character Interactive Slot Input */}
       <form onSubmit={handleSubmit} className="space-y-3">
         <div
-          onClick={() => inputRef.current?.focus()}
+          onClick={() => inputRef.current?.focus({ preventScroll: true })}
           className={`relative rounded-xl border-2 p-3.5 sm:p-4 cursor-text transition-colors ${
             wrongFlash
               ? "border-red-500 bg-red-50/60"

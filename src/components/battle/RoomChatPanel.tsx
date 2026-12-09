@@ -21,11 +21,11 @@ export default function RoomChatPanel({
   const [tab, setTab] = useState<"chat" | "combat">("chat");
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (tab === "chat") {
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (tab === "chat" && messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
     }
   }, [messages.length, tab]);
 
@@ -91,7 +91,10 @@ export default function RoomChatPanel({
       {/* Body */}
       {tab === "chat" ? (
         <>
-          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
+          <div
+            ref={messagesContainerRef}
+            className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5"
+          >
             {messages.length === 0 ? (
               <div className="text-xs text-[#9CA3AF] text-center py-8">
                 Chưa có tin nhắn nào. Hãy gửi lời chào võ sĩ hoặc cổ vũ trận đấu!
@@ -131,7 +134,6 @@ export default function RoomChatPanel({
                 );
               })
             )}
-            <div ref={bottomRef} />
           </div>
 
           <form
