@@ -203,7 +203,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     syncService.logout();
     setUser(null);
     setIsAuthenticated(false);
-    window.dispatchEvent(new Event("auth-state-changed"));
+    setAuthModalConfig({ isOpen: false });
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("user-logged-out"));
+      window.dispatchEvent(new Event("auth-state-changed"));
+      // Full clean navigation to "/" so all page states, forms, and DOM inputs are completely cleared
+      window.location.replace("/");
+    }
   }, []);
 
   return (

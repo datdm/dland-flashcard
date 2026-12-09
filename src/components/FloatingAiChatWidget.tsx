@@ -60,6 +60,25 @@ export default function FloatingAiChatWidget() {
     autoSpeakRef.current = autoSpeak;
   }, [autoSpeak]);
 
+  // Clear chat history, input, and attachments on logout or session expiry
+  useEffect(() => {
+    const handleResetChat = () => {
+      setMessages([]);
+      setInput("");
+      setSelectedImages([]);
+      setIsOpen(false);
+      setIsFullscreen(false);
+      setIsLoading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    };
+    window.addEventListener("user-logged-out", handleResetChat);
+    window.addEventListener("auth-session-expired", handleResetChat);
+    return () => {
+      window.removeEventListener("user-logged-out", handleResetChat);
+      window.removeEventListener("auth-session-expired", handleResetChat);
+    };
+  }, []);
+
   const ttsLang =
     activeLanguage.code === "de"
       ? "de-DE"

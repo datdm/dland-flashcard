@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
@@ -48,6 +48,16 @@ export default function TopHeaderBar() {
   const { isAuthenticated, openAuthModal } = useAuth();
   const streak = useStreak();
   const [quickQuery, setQuickQuery] = useState("");
+
+  useEffect(() => {
+    const clearInput = () => setQuickQuery("");
+    window.addEventListener("user-logged-out", clearInput);
+    window.addEventListener("auth-session-expired", clearInput);
+    return () => {
+      window.removeEventListener("user-logged-out", clearInput);
+      window.removeEventListener("auth-session-expired", clearInput);
+    };
+  }, []);
 
   // Hide when no language has been chosen yet (LanguageLandingPage has its own navbar) or on immersive chat pages
   if (!isLanguageChosen) return null;

@@ -145,6 +145,7 @@ export function dispatchAllDataUpdatedEvents(): void {
   window.dispatchEvent(new CustomEvent('exams-updated'));
   window.dispatchEvent(new CustomEvent('exam-results-updated'));
   window.dispatchEvent(new CustomEvent('exam-progress-updated'));
+  window.dispatchEvent(new CustomEvent('mazii-history-updated'));
   window.dispatchEvent(new CustomEvent('storage'));
 }
 
@@ -686,14 +687,19 @@ export function clearLocalData(options?: { keepLanguage?: boolean; silent?: bool
   const keepLanguage = options?.keepLanguage ?? false;
   const keysToRemove = new Set<string>(Object.values(StorageKeys));
 
-  // Also collect all dynamic user-scoped keys (exam progress, shadowing, AI verbs, etc.)
+  // Also collect all dynamic user-scoped keys (exam progress, shadowing, AI verbs, lesson activities, etc.)
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (!k) continue;
     if (k === AUTH_TOKEN_KEY || k === USER_KEY || k === LAST_SYNC_KEY || k === DATA_OWNER_KEY) continue;
     if (GLOBAL_CACHE_KEYS.has(k)) continue;
     if (keepLanguage && k === StorageKeys.TARGET_LANGUAGE) continue;
-    if (k.startsWith('flashcash-') || k.startsWith('dland_') || k.startsWith('dland')) {
+    if (
+      k.startsWith('flashcash-') ||
+      k.startsWith('dland_') ||
+      k.startsWith('dland') ||
+      k.startsWith('activities-lesson-')
+    ) {
       keysToRemove.add(k);
     }
   }
@@ -707,6 +713,13 @@ export function clearLocalData(options?: { keepLanguage?: boolean; silent?: bool
     if (key !== AUTH_TOKEN_KEY && key !== USER_KEY && key !== LAST_SYNC_KEY && key !== DATA_OWNER_KEY && !GLOBAL_CACHE_KEYS.has(key)) {
       localStorage.removeItem(key);
     }
+  }
+
+  // Clear all sessionStorage data as well
+  try {
+    sessionStorage.clear();
+  } catch {
+    // ignore storage errors
   }
 
   if (!options?.silent) {

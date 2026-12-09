@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
@@ -15,6 +15,30 @@ export default function AuthModal() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const resetForm = useCallback(() => {
+    setUsername("");
+    setPassword("");
+    setConfirmPassword("");
+    setError("");
+    setMode("login");
+  }, []);
+
+  // Always clear form inputs when modal closes or user logs out / session expires
+  useEffect(() => {
+    if (!isOpen) {
+      resetForm();
+    }
+  }, [isOpen, resetForm]);
+
+  useEffect(() => {
+    window.addEventListener("user-logged-out", resetForm);
+    window.addEventListener("auth-session-expired", resetForm);
+    return () => {
+      window.removeEventListener("user-logged-out", resetForm);
+      window.removeEventListener("auth-session-expired", resetForm);
+    };
+  }, [resetForm]);
 
   if (!isOpen) return null;
 
@@ -43,6 +67,7 @@ export default function AuthModal() {
       if (mode === "login") {
         const res = await login(username, password);
         if (res.success) {
+          resetForm();
           closeAuthModal();
           if (onSuccess) onSuccess();
           router.push("/");
@@ -54,6 +79,7 @@ export default function AuthModal() {
         if (res.success) {
           // Auto login after register
           const loginRes = await login(username, password);
+          resetForm();
           closeAuthModal();
           if (loginRes.success && onSuccess) onSuccess();
           router.push("/");
@@ -147,6 +173,7 @@ export default function AuthModal() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Nhập tên đăng nhập..."
+              autoComplete="off"
               autoFocus
               className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#FBD5DC] transition-all font-medium"
             />
@@ -161,6 +188,7 @@ export default function AuthModal() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Nhập mật khẩu..."
+              autoComplete="new-password"
               className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#FBD5DC] transition-all font-medium"
             />
           </div>
@@ -175,6 +203,7 @@ export default function AuthModal() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Nhập lại mật khẩu..."
+                autoComplete="new-password"
                 className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#FBD5DC] transition-all font-medium"
               />
             </div>
