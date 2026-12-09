@@ -257,6 +257,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
         const books: CurriculumBook[] = [];
 
         if (level === "N5") {
+          const kanjiN5Data = await fetchJsonData<{
+            lessons: DetailedLesson[];
+          }>("/data/n5-kanji-minna.json");
+          const kanjiN5Lessons = kanjiN5Data?.lessons || [];
+          const kanjiN5Total = kanjiN5Lessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
+
           const superMasterData = await fetchJsonData<{
             curriculums: Array<{
               id: string;
@@ -285,12 +291,27 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
               publisher: "3A Corporation",
               tag: "Phổ biến nhất",
               icon: "📘",
-              description: "Bộ giáo trình chuẩn mực và phổ biến nhất thế giới để bắt đầu học tiếng Nhật: 25 bài học từ vựng, mẫu câu, ngữ pháp và chữ Hán N5.",
+              description: "Bộ giáo trình chuẩn mực và phổ biến nhất thế giới để bắt đầu học tiếng Nhật: 25 bài học từ vựng và ngữ pháp N5.",
               totalLessons: data.lessons.length,
               totalVocab,
               totalGrammar,
               totalKanji,
               lessons: data.lessons,
+              status: "completed"
+            },
+            {
+              id: "n5-kanji-minna",
+              name: "Luyện chữ Hán Minna Sơ cấp 1 (Bài 1 ➔ 20)",
+              level: "N5",
+              publisher: "3A Corporation / VNJPCLUB",
+              tag: "Hán tự N5",
+              icon: "✍️",
+              description: "Trọn bộ 20 bài Luyện chữ Hán Minna no Nihongo Sơ cấp 1 gồm âm Hán Việt, âm On/Kun, bộ thủ, nét vẽ SVG và từ ghép.",
+              totalLessons: kanjiN5Lessons.length,
+              totalVocab: 0,
+              totalGrammar: 0,
+              totalKanji: kanjiN5Total,
+              lessons: kanjiN5Lessons,
               status: "completed"
             },
             {
@@ -355,6 +376,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             }
           );
         } else if (level === "N4") {
+          const kanjiN4Data = await fetchJsonData<{
+            lessons: DetailedLesson[];
+          }>("/data/n4-kanji-minna.json");
+          const kanjiN4Lessons = kanjiN4Data?.lessons || [];
+          const kanjiN4Total = kanjiN4Lessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
+
           books.push(
             {
               id: "n4-minna-2",
@@ -363,12 +390,27 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
               publisher: "3A Corporation",
               tag: "Phổ biến nhất",
               icon: "📘",
-              description: "Hoàn thiện toàn bộ ngữ pháp sơ cấp với 25 bài học từ Bài 26 đến Bài 50, tạo nền tảng vững chắc lên trung cấp N3.",
+              description: "Hoàn thiện toàn bộ từ vựng và ngữ pháp sơ cấp với 25 bài học từ Bài 26 đến Bài 50, tạo nền tảng vững chắc lên trung cấp N3.",
               totalLessons: data.lessons.length,
               totalVocab,
               totalGrammar,
               totalKanji,
               lessons: data.lessons,
+              status: "completed"
+            },
+            {
+              id: "n4-kanji-minna",
+              name: "Luyện chữ Hán Minna Sơ cấp 2 (Bài 21 ➔ 50)",
+              level: "N4",
+              publisher: "3A Corporation / VNJPCLUB",
+              tag: "Hán tự N4",
+              icon: "✍️",
+              description: "Trọn bộ 30 bài Luyện chữ Hán Minna no Nihongo Sơ cấp 2 gồm âm Hán Việt, âm On/Kun, bộ thủ, nét vẽ SVG và từ ghép.",
+              totalLessons: kanjiN4Lessons.length,
+              totalVocab: 0,
+              totalGrammar: 0,
+              totalKanji: kanjiN4Total,
+              lessons: kanjiN4Lessons,
               status: "completed"
             },
             {
