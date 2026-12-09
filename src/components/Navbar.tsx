@@ -50,48 +50,6 @@ const JA_CURRICULUM_CHILDREN: NavItem[] = [
     label: "Sơ cấp nền tảng",
     icon: "📚",
     shortTag: "N5",
-    overviewLabel: "Trang Sơ cấp nền tảng",
-    children: [
-      {
-        id: "n5-minna-1",
-        href: "/curriculum?level=N5&book=n5-minna-1",
-        label: "Minna no Nihongo I (Bài 1–25)",
-        icon: "📘",
-      },
-      {
-        id: "n5-kanji-minna",
-        href: "/curriculum?level=N5&book=n5-kanji-minna",
-        label: "Luyện chữ Hán Minna 1 (Bài 1–20)",
-        icon: "✍️",
-      },
-      {
-        id: "default-n5-super-master-tango",
-        href: "/curriculum?level=N5&book=default-n5-super-master-tango",
-        label: "N5 Speed Master (Từ vựng & Ngữ pháp)",
-        icon: "⚡",
-      },
-      {
-        id: "n5-genki-1",
-        href: "/curriculum?level=N5&book=n5-genki-1",
-        label: "Genki I (Sơ cấp 1)",
-        icon: "📗",
-        badge: "Sắp ra mắt",
-      },
-      {
-        id: "n5-soumatome",
-        href: "/curriculum?level=N5&book=n5-soumatome",
-        label: "Nihongo Soumatome N5",
-        icon: "📙",
-        badge: "Sắp ra mắt",
-      },
-      {
-        id: "n5-marugoto-a1",
-        href: "/curriculum?level=N5&book=n5-marugoto-a1",
-        label: "Marugoto A1",
-        icon: "📕",
-        badge: "Sắp ra mắt",
-      },
-    ],
   },
   {
     id: "ja-n4",
@@ -99,35 +57,6 @@ const JA_CURRICULUM_CHILDREN: NavItem[] = [
     label: "Sơ trung cấp",
     icon: "📚",
     shortTag: "N4",
-    overviewLabel: "Trang Sơ trung cấp",
-    children: [
-      {
-        id: "n4-minna-2",
-        href: "/curriculum?level=N4&book=n4-minna-2",
-        label: "Minna no Nihongo II (Bài 26–50)",
-        icon: "📘",
-      },
-      {
-        id: "n4-kanji-minna",
-        href: "/curriculum?level=N4&book=n4-kanji-minna",
-        label: "Luyện chữ Hán Minna 2 (Bài 21–50)",
-        icon: "✍️",
-      },
-      {
-        id: "n4-genki-2",
-        href: "/curriculum?level=N4&book=n4-genki-2",
-        label: "Genki II (Sơ cấp 2)",
-        icon: "📗",
-        badge: "Sắp ra mắt",
-      },
-      {
-        id: "n4-soumatome",
-        href: "/curriculum?level=N4&book=n4-soumatome",
-        label: "Nihongo Soumatome N4",
-        icon: "📙",
-        badge: "Sắp ra mắt",
-      },
-    ],
   },
   {
     id: "ja-n3",
@@ -135,36 +64,6 @@ const JA_CURRICULUM_CHILDREN: NavItem[] = [
     label: "Trung cấp thực chiến",
     icon: "📚",
     shortTag: "N3",
-    overviewLabel: "Trang Trung cấp thực chiến",
-    children: [
-      {
-        id: "n3-soumatome",
-        href: "/curriculum?level=N3&book=n3-soumatome",
-        label: "Giáo trình N3 Chuẩn JLPT",
-        icon: "📙",
-      },
-      {
-        id: "n3-shinkanzen",
-        href: "/curriculum?level=N3&book=n3-shinkanzen",
-        label: "Shinkanzen Master N3",
-        icon: "📕",
-        badge: "Sắp ra mắt",
-      },
-      {
-        id: "n3-try",
-        href: "/curriculum?level=N3&book=n3-try",
-        label: "Try! JLPT N3",
-        icon: "📗",
-        badge: "Sắp ra mắt",
-      },
-      {
-        id: "n3-mimikara",
-        href: "/curriculum?level=N3&book=n3-mimikara",
-        label: "Mimi Kara Oboeru N3",
-        icon: "🎧",
-        badge: "Sắp ra mắt",
-      },
-    ],
   },
   {
     id: "ja-n2",
@@ -172,29 +71,6 @@ const JA_CURRICULUM_CHILDREN: NavItem[] = [
     label: "Trung cao cấp",
     icon: "📚",
     shortTag: "N2",
-    overviewLabel: "Trang Trung cao cấp",
-    children: [
-      {
-        id: "n2-shinkanzen",
-        href: "/curriculum?level=N2&book=n2-shinkanzen",
-        label: "Giáo trình N2 Chuẩn JLPT",
-        icon: "📕",
-      },
-      {
-        id: "n2-soumatome",
-        href: "/curriculum?level=N2&book=n2-soumatome",
-        label: "Nihongo Soumatome N2",
-        icon: "📙",
-        badge: "Sắp ra mắt",
-      },
-      {
-        id: "n2-try",
-        href: "/curriculum?level=N2&book=n2-try",
-        label: "Try! JLPT N2",
-        icon: "📗",
-        badge: "Sắp ra mắt",
-      },
-    ],
   },
 ];
 
@@ -216,9 +92,6 @@ function isHrefActive(href: string, pathname: string, currentSearch: string): bo
     const targetParams = new URLSearchParams(targetQuery);
     for (const [k, v] of targetParams.entries()) {
       if (currentParams.get(k) !== v) return false;
-    }
-    if (!targetParams.has("book") && currentParams.has("book")) {
-      return false;
     }
     return true;
   }
@@ -641,13 +514,26 @@ export default function Navbar() {
                 onClick={() => {
                   if (isMobile) setIsMobileDrawerOpen(false);
                 }}
-                className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] transition-all ${
+                className={`group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] transition-all ${
                   active
                     ? "bg-[#FFF1F3] text-[#C81E45] font-semibold border border-[#FBD5DC]/80"
                     : "text-[#374151] hover:text-[#111827] hover:bg-[#F3F4F6] font-medium border border-transparent"
                 }`}
               >
-                <span className="truncate leading-snug">{child.label}</span>
+                <div className="flex items-center gap-2 min-w-0">
+                  {child.shortTag && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
+                        active
+                          ? "bg-[#C81E45] text-white"
+                          : "bg-[#F3F4F6] text-[#4B5563] group-hover:bg-white"
+                      }`}
+                    >
+                      {child.shortTag}
+                    </span>
+                  )}
+                  <span className="truncate leading-snug">{child.label}</span>
+                </div>
                 {child.badge && (
                   <span className="px-1.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-[9.5px] font-bold shrink-0">
                     {child.badge}
