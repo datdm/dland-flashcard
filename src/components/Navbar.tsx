@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
 import SyncDialog from "./SyncDialog";
 import LanguageSelectModal from "./LanguageSelectModal";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
@@ -25,13 +25,234 @@ import {
 export type NavGroupKey = "study" | "practice" | "personal";
 
 export interface NavItem {
+  id?: string;
   href: string;
   label: string;
   icon: string;
   group?: NavGroupKey;
+  /** Label shown in the highlighted overview pill inside a drill-down submenu (e.g. "Trang Giáo trình") */
+  overviewLabel?: string;
+  /** Optional short pill tag shown beside label (e.g. "N5", "N4") */
+  shortTag?: string;
+  /** Optional status badge (e.g. "Sắp ra mắt") */
+  badge?: string;
   isComingSoon?: boolean;
   isDevOnly?: boolean;
   openInNewTab?: boolean;
+  /** Recursive nested submenu children (supports unlimited depth) */
+  children?: NavItem[];
+}
+
+const JA_CURRICULUM_CHILDREN: NavItem[] = [
+  {
+    id: "ja-n5",
+    href: "/curriculum?level=N5",
+    label: "Sơ cấp nền tảng",
+    icon: "📚",
+    shortTag: "N5",
+    overviewLabel: "Trang Sơ cấp nền tảng",
+    children: [
+      {
+        id: "n5-minna-1",
+        href: "/curriculum?level=N5&book=n5-minna-1",
+        label: "Minna no Nihongo I (Bài 1–25)",
+        icon: "📘",
+      },
+      {
+        id: "n5-kanji-minna",
+        href: "/curriculum?level=N5&book=n5-kanji-minna",
+        label: "Luyện chữ Hán Minna 1 (Bài 1–20)",
+        icon: "✍️",
+      },
+      {
+        id: "default-n5-super-master-tango",
+        href: "/curriculum?level=N5&book=default-n5-super-master-tango",
+        label: "N5 Speed Master (Từ vựng & Ngữ pháp)",
+        icon: "⚡",
+      },
+      {
+        id: "n5-genki-1",
+        href: "/curriculum?level=N5&book=n5-genki-1",
+        label: "Genki I (Sơ cấp 1)",
+        icon: "📗",
+        badge: "Sắp ra mắt",
+      },
+      {
+        id: "n5-soumatome",
+        href: "/curriculum?level=N5&book=n5-soumatome",
+        label: "Nihongo Soumatome N5",
+        icon: "📙",
+        badge: "Sắp ra mắt",
+      },
+      {
+        id: "n5-marugoto-a1",
+        href: "/curriculum?level=N5&book=n5-marugoto-a1",
+        label: "Marugoto A1",
+        icon: "📕",
+        badge: "Sắp ra mắt",
+      },
+    ],
+  },
+  {
+    id: "ja-n4",
+    href: "/curriculum?level=N4",
+    label: "Sơ trung cấp",
+    icon: "📚",
+    shortTag: "N4",
+    overviewLabel: "Trang Sơ trung cấp",
+    children: [
+      {
+        id: "n4-minna-2",
+        href: "/curriculum?level=N4&book=n4-minna-2",
+        label: "Minna no Nihongo II (Bài 26–50)",
+        icon: "📘",
+      },
+      {
+        id: "n4-kanji-minna",
+        href: "/curriculum?level=N4&book=n4-kanji-minna",
+        label: "Luyện chữ Hán Minna 2 (Bài 21–50)",
+        icon: "✍️",
+      },
+      {
+        id: "n4-genki-2",
+        href: "/curriculum?level=N4&book=n4-genki-2",
+        label: "Genki II (Sơ cấp 2)",
+        icon: "📗",
+        badge: "Sắp ra mắt",
+      },
+      {
+        id: "n4-soumatome",
+        href: "/curriculum?level=N4&book=n4-soumatome",
+        label: "Nihongo Soumatome N4",
+        icon: "📙",
+        badge: "Sắp ra mắt",
+      },
+    ],
+  },
+  {
+    id: "ja-n3",
+    href: "/curriculum?level=N3",
+    label: "Trung cấp thực chiến",
+    icon: "📚",
+    shortTag: "N3",
+    overviewLabel: "Trang Trung cấp thực chiến",
+    children: [
+      {
+        id: "n3-soumatome",
+        href: "/curriculum?level=N3&book=n3-soumatome",
+        label: "Giáo trình N3 Chuẩn JLPT",
+        icon: "📙",
+      },
+      {
+        id: "n3-shinkanzen",
+        href: "/curriculum?level=N3&book=n3-shinkanzen",
+        label: "Shinkanzen Master N3",
+        icon: "📕",
+        badge: "Sắp ra mắt",
+      },
+      {
+        id: "n3-try",
+        href: "/curriculum?level=N3&book=n3-try",
+        label: "Try! JLPT N3",
+        icon: "📗",
+        badge: "Sắp ra mắt",
+      },
+      {
+        id: "n3-mimikara",
+        href: "/curriculum?level=N3&book=n3-mimikara",
+        label: "Mimi Kara Oboeru N3",
+        icon: "🎧",
+        badge: "Sắp ra mắt",
+      },
+    ],
+  },
+  {
+    id: "ja-n2",
+    href: "/curriculum?level=N2",
+    label: "Trung cao cấp",
+    icon: "📚",
+    shortTag: "N2",
+    overviewLabel: "Trang Trung cao cấp",
+    children: [
+      {
+        id: "n2-shinkanzen",
+        href: "/curriculum?level=N2&book=n2-shinkanzen",
+        label: "Giáo trình N2 Chuẩn JLPT",
+        icon: "📕",
+      },
+      {
+        id: "n2-soumatome",
+        href: "/curriculum?level=N2&book=n2-soumatome",
+        label: "Nihongo Soumatome N2",
+        icon: "📙",
+        badge: "Sắp ra mắt",
+      },
+      {
+        id: "n2-try",
+        href: "/curriculum?level=N2&book=n2-try",
+        label: "Try! JLPT N2",
+        icon: "📗",
+        badge: "Sắp ra mắt",
+      },
+    ],
+  },
+];
+
+function SearchParamsSync({ onChange }: { onChange: (search: string) => void }) {
+  const searchParams = useSearchParams();
+  const str = searchParams.toString();
+  useEffect(() => {
+    onChange(str);
+  }, [str, onChange]);
+  return null;
+}
+
+function isHrefActive(href: string, pathname: string, currentSearch: string): boolean {
+  if (!href) return false;
+  if (href.includes("?")) {
+    const [targetPath, targetQuery] = href.split("?");
+    if (pathname !== targetPath) return false;
+    const currentParams = new URLSearchParams(currentSearch);
+    const targetParams = new URLSearchParams(targetQuery);
+    for (const [k, v] of targetParams.entries()) {
+      if (currentParams.get(k) !== v) return false;
+    }
+    if (!targetParams.has("book") && currentParams.has("book")) {
+      return false;
+    }
+    return true;
+  }
+  if (href === "/") return pathname === "/";
+  if (href === "/curriculum") {
+    return pathname === "/curriculum" && !currentSearch;
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function isBranchActive(item: NavItem, pathname: string, currentSearch: string): boolean {
+  if (isHrefActive(item.href, pathname, currentSearch)) return true;
+  if (item.href === "/curriculum" && (pathname === "/curriculum" || pathname.startsWith("/curriculum/"))) {
+    return true;
+  }
+  if (item.href.includes("?")) {
+    const [targetPath, targetQuery] = item.href.split("?");
+    if (pathname === targetPath) {
+      const currentParams = new URLSearchParams(currentSearch);
+      const targetParams = new URLSearchParams(targetQuery);
+      let allMatch = true;
+      for (const [k, v] of targetParams.entries()) {
+        if (currentParams.get(k) !== v) {
+          allMatch = false;
+          break;
+        }
+      }
+      if (allMatch) return true;
+    }
+  }
+  if (item.children?.length) {
+    return item.children.some((child) => isBranchActive(child, pathname, currentSearch));
+  }
+  return false;
 }
 
 const NAV_GROUP_LABELS: Record<NavGroupKey, string> = {
@@ -169,7 +390,14 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
       return [
         { href: "/", label: "Trang chủ", icon: "🏠", group: "study" },
         { href: "/search", label: "Tra cứu từ điển", icon: "🔍", group: "study" },
-        { href: "/curriculum", label: "Giáo trình (N5–N2)", icon: "📚", group: "study" },
+        {
+          href: "/curriculum",
+          label: "Giáo trình (N5–N2)",
+          icon: "📚",
+          group: "study",
+          overviewLabel: "Trang Giáo trình",
+          children: JA_CURRICULUM_CHILDREN,
+        },
         { href: "/exam", label: "Luyện thi JLPT", icon: "📝", group: "study" },
         { href: "/battle", label: "Đấu trường online", icon: "⚔️", group: "practice" },
         { href: "/practice", label: "Luyện chuyên sâu", icon: "🏆", group: "practice" },
@@ -197,11 +425,18 @@ export default function Navbar() {
   const [showLangModal, setShowLangModal] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+  const [menuStack, setMenuStack] = useState<NavItem[]>([]);
+  const [currentSearch, setCurrentSearch] = useState("");
   const { activeLanguage, primaryLangCode, isLanguageChosen } = useLanguageSetting();
 
   useEffect(() => {
     setIsMobileDrawerOpen(false);
-  }, [pathname]);
+  }, [pathname, currentSearch]);
+
+  // Reset submenu drill-down when switching active language
+  useEffect(() => {
+    setMenuStack([]);
+  }, [activeLanguage.code]);
 
   useEffect(() => {
     if (isMobileDrawerOpen) {
@@ -284,7 +519,146 @@ export default function Navbar() {
   const toggleSidebar = () => {
     const newVal = !isCollapsed;
     setIsCollapsed(newVal);
+    if (newVal) {
+      setMenuStack([]);
+    }
     localStorage.setItem("sidebar_collapsed", String(newVal));
+  };
+
+  const openSubmenu = (item: NavItem) => {
+    if (isCollapsed) {
+      setIsCollapsed(false);
+      localStorage.setItem("sidebar_collapsed", "false");
+    }
+    setMenuStack((prev) => [...prev, item]);
+  };
+
+  const popSubmenu = () => {
+    setMenuStack((prev) => prev.slice(0, -1));
+  };
+
+  const currentSubmenuParent = menuStack.length > 0 ? menuStack[menuStack.length - 1] : null;
+  const previousSubmenuLabel =
+    menuStack.length > 1 ? menuStack[menuStack.length - 2].label : "Danh mục chính";
+
+  const renderDrilldownSubmenu = (isMobile: boolean) => {
+    if (!currentSubmenuParent) return null;
+    const overviewHref = currentSubmenuParent.href;
+    const overviewLabel =
+      currentSubmenuParent.overviewLabel || `Trang ${currentSubmenuParent.label}`;
+    const isOverviewActive = isHrefActive(overviewHref, pathname, currentSearch);
+
+    return (
+      <div className="flex flex-col flex-1 min-h-0 animate-in fade-in slide-in-from-right-2 duration-150">
+        {/* Submenu Header with Back Action */}
+        <div className="pb-2.5 mb-3 border-b border-[#EAECEF] space-y-1">
+          <button
+            type="button"
+            onClick={popSubmenu}
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6B7280] hover:text-[#C81E45] transition-colors cursor-pointer px-1 py-0.5 -ml-1 rounded-md"
+          >
+            <ChevronLeftIcon className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{previousSubmenuLabel}</span>
+          </button>
+          <div className="px-1 flex items-center justify-between gap-2">
+            <h3 className="text-[15px] font-extrabold text-[#111827] tracking-tight truncate">
+              {currentSubmenuParent.label}
+            </h3>
+            {currentSubmenuParent.shortTag && (
+              <span className="px-2 py-0.5 rounded-md bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[10px] font-bold shrink-0">
+                {currentSubmenuParent.shortTag}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Highlighted Overview Link Pill (Matches Reference UI) */}
+        <Link
+          href={overviewHref}
+          onClick={() => {
+            if (isMobile) setIsMobileDrawerOpen(false);
+          }}
+          className={`mb-2.5 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] font-bold transition-colors ${
+            isOverviewActive
+              ? "bg-[#C81E45] text-white shadow-2xs"
+              : "bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45]"
+          }`}
+        >
+          <span className="truncate">{overviewLabel}</span>
+          <span className="text-sm leading-none shrink-0" aria-hidden="true">
+            →
+          </span>
+        </Link>
+
+        {/* Submenu Children List */}
+        <div className="space-y-1 overflow-y-auto flex-1 pr-0.5 no-scrollbar">
+          {(currentSubmenuParent.children || []).map((child) => {
+            const hasGrandChildren = Boolean(child.children && child.children.length > 0);
+            const active = hasGrandChildren
+              ? isBranchActive(child, pathname, currentSearch)
+              : isHrefActive(child.href, pathname, currentSearch);
+            const key = child.id || child.href + child.label;
+
+            if (hasGrandChildren) {
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => openSubmenu(child)}
+                  className={`w-full group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] transition-all cursor-pointer text-left ${
+                    active
+                      ? "bg-[#FFF1F3]/80 text-[#C81E45] font-semibold border border-[#FBD5DC]/70"
+                      : "text-[#374151] hover:text-[#111827] hover:bg-[#F3F4F6] font-medium border border-transparent"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    {child.shortTag && (
+                      <span
+                        className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
+                          active
+                            ? "bg-[#C81E45] text-white"
+                            : "bg-[#F3F4F6] text-[#4B5563] group-hover:bg-white"
+                        }`}
+                      >
+                        {child.shortTag}
+                      </span>
+                    )}
+                    <span className="truncate leading-snug">{child.label}</span>
+                  </div>
+                  <ChevronRightIcon
+                    className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+                      active ? "text-[#C81E45]" : "text-[#9CA3AF] group-hover:text-[#4B5563]"
+                    }`}
+                  />
+                </button>
+              );
+            }
+
+            return (
+              <Link
+                key={key}
+                href={child.href}
+                onClick={() => {
+                  if (isMobile) setIsMobileDrawerOpen(false);
+                }}
+                className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] transition-all ${
+                  active
+                    ? "bg-[#FFF1F3] text-[#C81E45] font-semibold border border-[#FBD5DC]/80"
+                    : "text-[#374151] hover:text-[#111827] hover:bg-[#F3F4F6] font-medium border border-transparent"
+                }`}
+              >
+                <span className="truncate leading-snug">{child.label}</span>
+                {child.badge && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-[9.5px] font-bold shrink-0">
+                    {child.badge}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    );
   };
 
   const handleSyncClick = () => {
@@ -320,6 +694,10 @@ export default function Navbar() {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <SearchParamsSync onChange={setCurrentSearch} />
+      </Suspense>
+
       {/* Desktop Left Sidebar */}
       <aside
         className={`hidden md:flex fixed top-0 left-0 bottom-0 ${
@@ -398,53 +776,103 @@ export default function Navbar() {
             {!isCollapsed && <ChevronsUpDownIcon className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />}
           </button>
 
-          {/* Grouped Navigation Sections */}
-          <nav className="space-y-4 overflow-y-auto flex-1 pr-0.5 no-scrollbar">
-            {groupedItems.map((group) => (
-              <div key={group.key} className="space-y-0.5">
-                {!isCollapsed && (
-                  <div className="px-2.5 pb-1.5 text-[10px] font-bold text-[#9CA3AF] uppercase tracking-[0.08em]">
-                    {group.label}
-                  </div>
-                )}
-                {group.items.map((item) => {
-                  const { href, label } = item;
-                  const isActive = pathname === href || (href !== "/" && pathname.startsWith(href));
-                  return (
-                    <Link
-                      key={href + label}
-                      href={href}
-                      target={item.openInNewTab ? "_blank" : undefined}
-                      rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-                      title={isCollapsed ? label : undefined}
-                      className={`relative flex items-center gap-2.5 py-2 rounded-xl text-[13px] transition-all cursor-pointer ${
-                        isCollapsed ? "justify-center px-0" : "px-2.5"
-                      } ${
-                        isActive
-                          ? "bg-[#FFF1F3] text-[#C81E45] font-semibold border border-[#FBD5DC]/70"
-                          : "text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]/80 font-medium border border-transparent"
-                      }`}
-                    >
-                      {isActive && !isCollapsed && (
-                        <span className="absolute -left-3.5 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[#C81E45]" />
-                      )}
-                      <NavHrefIcon
+          {/* Grouped Navigation Sections OR Drilled-Down Submenu */}
+          {!isCollapsed && currentSubmenuParent ? (
+            renderDrilldownSubmenu(false)
+          ) : (
+            <nav className="space-y-4 overflow-y-auto flex-1 pr-0.5 no-scrollbar">
+              {groupedItems.map((group) => (
+                <div key={group.key} className="space-y-0.5">
+                  {!isCollapsed && (
+                    <div className="px-2.5 pb-1.5 text-[10px] font-bold text-[#9CA3AF] uppercase tracking-[0.08em]">
+                      {group.label}
+                    </div>
+                  )}
+                  {group.items.map((item) => {
+                    const { href, label } = item;
+                    const hasChildren = Boolean(item.children && item.children.length > 0);
+                    const isActive = hasChildren
+                      ? isBranchActive(item, pathname, currentSearch)
+                      : pathname === href || (href !== "/" && pathname.startsWith(href));
+
+                    if (hasChildren) {
+                      return (
+                        <button
+                          key={href + label}
+                          type="button"
+                          onClick={() => openSubmenu(item)}
+                          title={isCollapsed ? label : undefined}
+                          className={`w-full group relative flex items-center gap-2.5 py-2 rounded-xl text-[13px] transition-all cursor-pointer ${
+                            isCollapsed ? "justify-center px-0" : "px-2.5"
+                          } ${
+                            isActive
+                              ? "bg-[#FFF1F3] text-[#C81E45] font-semibold border border-[#FBD5DC]/70"
+                              : "text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]/80 font-medium border border-transparent"
+                          }`}
+                        >
+                          {isActive && !isCollapsed && (
+                            <span className="absolute -left-3.5 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[#C81E45]" />
+                          )}
+                          <NavHrefIcon
+                            href={href}
+                            className={`w-[16px] h-[16px] shrink-0 ${
+                              isActive ? "text-[#C81E45]" : "text-[#6B7280]"
+                            }`}
+                          />
+                          {!isCollapsed && (
+                            <>
+                              <span className="flex-1 text-left whitespace-nowrap overflow-hidden text-ellipsis leading-snug">
+                                {label}
+                              </span>
+                              <ChevronRightIcon
+                                className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+                                  isActive
+                                    ? "text-[#C81E45]"
+                                    : "text-[#9CA3AF] group-hover:text-[#4B5563]"
+                                }`}
+                              />
+                            </>
+                          )}
+                        </button>
+                      );
+                    }
+
+                    return (
+                      <Link
+                        key={href + label}
                         href={href}
-                        className={`w-[16px] h-[16px] shrink-0 ${
-                          isActive ? "text-[#C81E45]" : "text-[#6B7280]"
+                        target={item.openInNewTab ? "_blank" : undefined}
+                        rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+                        title={isCollapsed ? label : undefined}
+                        className={`relative flex items-center gap-2.5 py-2 rounded-xl text-[13px] transition-all cursor-pointer ${
+                          isCollapsed ? "justify-center px-0" : "px-2.5"
+                        } ${
+                          isActive
+                            ? "bg-[#FFF1F3] text-[#C81E45] font-semibold border border-[#FBD5DC]/70"
+                            : "text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]/80 font-medium border border-transparent"
                         }`}
-                      />
-                      {!isCollapsed && (
-                        <span className="whitespace-nowrap overflow-hidden text-ellipsis leading-snug">
-                          {label}
-                        </span>
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
-            ))}
-          </nav>
+                      >
+                        {isActive && !isCollapsed && (
+                          <span className="absolute -left-3.5 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[#C81E45]" />
+                        )}
+                        <NavHrefIcon
+                          href={href}
+                          className={`w-[16px] h-[16px] shrink-0 ${
+                            isActive ? "text-[#C81E45]" : "text-[#6B7280]"
+                          }`}
+                        />
+                        {!isCollapsed && (
+                          <span className="whitespace-nowrap overflow-hidden text-ellipsis leading-snug">
+                            {label}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              ))}
+            </nav>
+          )}
         </div>
 
         {/* Bottom Pinned Account Card (Exact Mockup Design) */}
@@ -653,37 +1081,74 @@ export default function Navbar() {
                 <ChevronsUpDownIcon className="w-4 h-4 text-[#9CA3AF] shrink-0" />
               </button>
 
-              {/* Grouped Navigation Items */}
-              <nav className="space-y-4 overflow-y-auto flex-1 pr-1 no-scrollbar">
-                {groupedItems.map((group) => (
-                  <div key={group.key} className="space-y-0.5">
-                    <div className="px-2 pb-1 text-[10px] font-bold text-[#9CA3AF] uppercase tracking-[0.08em]">
-                      {group.label}
+              {/* Grouped Navigation Items OR Drilled-Down Submenu */}
+              {currentSubmenuParent ? (
+                renderDrilldownSubmenu(true)
+              ) : (
+                <nav className="space-y-4 overflow-y-auto flex-1 pr-1 no-scrollbar">
+                  {groupedItems.map((group) => (
+                    <div key={group.key} className="space-y-0.5">
+                      <div className="px-2 pb-1 text-[10px] font-bold text-[#9CA3AF] uppercase tracking-[0.08em]">
+                        {group.label}
+                      </div>
+                      {group.items.map((item) => {
+                        const { href, label } = item;
+                        const hasChildren = Boolean(item.children && item.children.length > 0);
+                        const isActive = hasChildren
+                          ? isBranchActive(item, pathname, currentSearch)
+                          : pathname === href || (href !== "/" && pathname.startsWith(href));
+
+                        if (hasChildren) {
+                          return (
+                            <button
+                              key={href + label}
+                              type="button"
+                              onClick={() => openSubmenu(item)}
+                              className={`w-full group flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] transition-all cursor-pointer text-left ${
+                                isActive
+                                  ? "bg-[#FFF1F3] text-[#C81E45] font-semibold border border-[#FBD5DC]/80"
+                                  : "text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6] font-medium"
+                              }`}
+                            >
+                              <NavHrefIcon
+                                href={href}
+                                className={`w-4 h-4 shrink-0 ${isActive ? "text-[#C81E45]" : "text-[#6B7280]"}`}
+                              />
+                              <span className="flex-1 truncate">{label}</span>
+                              <ChevronRightIcon
+                                className={`w-3.5 h-3.5 shrink-0 ${
+                                  isActive ? "text-[#C81E45]" : "text-[#9CA3AF]"
+                                }`}
+                              />
+                            </button>
+                          );
+                        }
+
+                        return (
+                          <Link
+                            key={href + label}
+                            href={href}
+                            target={item.openInNewTab ? "_blank" : undefined}
+                            rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+                            onClick={() => setIsMobileDrawerOpen(false)}
+                            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] transition-all cursor-pointer ${
+                              isActive
+                                ? "bg-[#FFF1F3] text-[#C81E45] font-semibold border border-[#FBD5DC]/80"
+                                : "text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6] font-medium"
+                            }`}
+                          >
+                            <NavHrefIcon
+                              href={href}
+                              className={`w-4 h-4 shrink-0 ${isActive ? "text-[#C81E45]" : "text-[#6B7280]"}`}
+                            />
+                            <span className="flex-1 truncate">{label}</span>
+                          </Link>
+                        );
+                      })}
                     </div>
-                    {group.items.map((item) => {
-                      const { href, label } = item;
-                      const isActive = pathname === href || (href !== "/" && pathname.startsWith(href));
-                      return (
-                        <Link
-                          key={href + label}
-                          href={href}
-                          target={item.openInNewTab ? "_blank" : undefined}
-                          rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-                          onClick={() => setIsMobileDrawerOpen(false)}
-                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] transition-all cursor-pointer ${
-                            isActive
-                              ? "bg-[#FFF1F3] text-[#C81E45] font-semibold border border-[#FBD5DC]/80"
-                              : "text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6] font-medium"
-                          }`}
-                        >
-                          <NavHrefIcon href={href} className={`w-4 h-4 shrink-0 ${isActive ? "text-[#C81E45]" : "text-[#6B7280]"}`} />
-                          <span className="flex-1 truncate">{label}</span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                ))}
-              </nav>
+                  ))}
+                </nav>
+              )}
             </div>
 
             {/* Drawer Footer */}

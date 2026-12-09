@@ -76,12 +76,13 @@ interface ComputedLesson {
 function CurriculumContent() {
   const searchParams = useSearchParams();
   const urlLevel = searchParams.get("level") as JLPTLevel | null;
+  const urlBook = searchParams.get("book");
 
   const [groups, setGroups] = useState<CurriculumLevelGroup[]>([]);
   const [activeLevel, setActiveLevel] = useState<JLPTLevel>(
     urlLevel && JLPT_LEVEL_ORDER.includes(urlLevel) ? urlLevel : "N5"
   );
-  const [activeBookId, setActiveBookId] = useState<string>("");
+  const [activeBookId, setActiveBookId] = useState<string>(urlBook || "");
   const [loading, setLoading] = useState(true);
   const [enData, setEnData] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -96,7 +97,14 @@ function CurriculumContent() {
     if (urlLevel && JLPT_LEVEL_ORDER.includes(urlLevel)) {
       setActiveLevel(urlLevel);
     }
-  }, [urlLevel]);
+    if (urlBook) {
+      setActiveBookId(urlBook);
+    } else if (urlLevel) {
+      setActiveBookId("");
+    }
+    setSearchQuery("");
+    setStatusFilter("all");
+  }, [urlLevel, urlBook]);
 
   useEffect(() => {
     async function loadData() {
