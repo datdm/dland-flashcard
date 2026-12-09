@@ -276,12 +276,16 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             superMasterLessons = superMasterData.curriculums[0].lessons.map((l) => ({
               ...l,
               level: "N5" as JLPTLevel,
-              curriculum: "N5 Speed Master 語彙"
+              curriculum: "N5 Speed Master (Từ vựng & Ngữ pháp)"
             }));
           }
 
           let smVocab = 0;
-          superMasterLessons.forEach((l) => (smVocab += l.vocabulary?.length || 0));
+          let smGrammar = 0;
+          superMasterLessons.forEach((l) => {
+            smVocab += l.vocabulary?.length || 0;
+            smGrammar += l.grammarPoints?.length || 0;
+          });
 
           books.push(
             {
@@ -316,15 +320,15 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             },
             {
               id: "default-n5-super-master-tango",
-              name: "N5 Speed Master 語彙",
+              name: "N5 Speed Master (Từ vựng & Ngữ pháp)",
               level: "N5",
               publisher: "Natsumesha (Speed Master)",
-              tag: "Từ vựng Theo Chủ Đề",
+              tag: "Từ vựng & Ngữ pháp",
               icon: "🎴",
-              description: "Bộ giáo trình ôn luyện từ vựng N5 cấp tốc chuẩn Natsumesha (スピードマスター) gồm 1000+ từ vựng phân loại theo chủ đề đời sống, gia đình, công việc và giao tiếp.",
+              description: "Trọn bộ Speed Master N5 gồm 30 bài Từ vựng theo chủ đề và 31 bài Ngữ pháp trọng tâm ôn thi JLPT N5 cấp tốc.",
               totalLessons: superMasterLessons.length,
               totalVocab: smVocab,
-              totalGrammar: 0,
+              totalGrammar: smGrammar,
               totalKanji: 0,
               lessons: superMasterLessons,
               status: "completed"

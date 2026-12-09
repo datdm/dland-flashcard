@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updatedAt": "2026-12-09T13:57:52.785Z",
+  "updatedAt": "2026-12-09T14:18:02.541Z",
   "languages": {
     "ja": {
       "code": "ja",
@@ -39,17 +39,17 @@
         },
         {
           "id": "default-n5-super-master-tango",
-          "name": "N5 Speed Master 語彙",
+          "name": "N5 Speed Master (Từ vựng & Ngữ pháp)",
           "level": "N5",
           "file": "/data/n5-super-master.json",
           "format": "curriculums",
           "publisher": "Natsumesha (Speed Master)",
-          "tag": "Từ vựng Theo Chủ Đề",
+          "tag": "Từ vựng & Ngữ pháp",
           "icon": "⚡",
-          "totalLessons": 30,
-          "totalVocab": 300,
-          "totalGrammar": 0,
-          "description": "30 bài từ vựng trọng tâm thi JLPT N5 siêu tốc cấp tốc."
+          "totalLessons": 31,
+          "totalVocab": 841,
+          "totalGrammar": 83,
+          "description": "Trọn bộ Speed Master N5 gồm 30 bài Từ vựng (841 từ) và 31 bài Ngữ pháp (83 mẫu câu) trọng tâm thi JLPT N5."
         },
         {
           "id": "n5-genki-1",
