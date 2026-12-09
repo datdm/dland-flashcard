@@ -101,15 +101,24 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
   const isKanjiComplete = kanjiCount === 0 || learnedKanjiCount >= kanjiCount;
   const isExerciseComplete = isExercisePassed;
 
-  const isAllComplete = isVocabComplete && isGrammarComplete && isKanjiComplete && isExerciseComplete;
+  const hasExerciseSection = vocabCount > 0 || grammarCount > 0;
+  const isAllComplete =
+    isVocabComplete &&
+    isGrammarComplete &&
+    isKanjiComplete &&
+    (!hasExerciseSection || isExerciseComplete);
 
   // Calculate Overall Lesson Completion Percentage
-  const totalCriteria = (vocabCount > 0 ? 1 : 0) + (grammarCount > 0 ? 1 : 0) + (kanjiCount > 0 ? 1 : 0) + 1; // +1 for Exercise
+  const totalCriteria =
+    (vocabCount > 0 ? 1 : 0) +
+    (grammarCount > 0 ? 1 : 0) +
+    (kanjiCount > 0 ? 1 : 0) +
+    (hasExerciseSection ? 1 : 0);
   let completedCriteria = 0;
-  if (isVocabComplete) completedCriteria++;
-  if (isGrammarComplete) completedCriteria++;
-  if (isKanjiComplete) completedCriteria++;
-  if (isExerciseComplete) completedCriteria++;
+  if (vocabCount > 0 && isVocabComplete) completedCriteria++;
+  if (grammarCount > 0 && isGrammarComplete) completedCriteria++;
+  if (kanjiCount > 0 && isKanjiComplete) completedCriteria++;
+  if (hasExerciseSection && isExerciseComplete) completedCriteria++;
   const overallPercentage = totalCriteria > 0 ? Math.round((completedCriteria / totalCriteria) * 100) : 0;
 
   // Auto-update Lesson Completion in Curriculum History
@@ -153,11 +162,12 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
       const repo = getCurriculumRepository();
       const data = await repo.getLessonById(id);
 
-      // Enrich kanjiItems with svgStrokes from KanjiRepository
+      // Enrich kanjiItems with svgStrokes from KanjiRepository when missing
       if (data && data.kanjiItems && data.kanjiItems.length > 0) {
         const kanjiRepo = getKanjiRepository();
         const enrichedKanjiItems = await Promise.all(
           data.kanjiItems.map(async (item) => {
+            if (item.svgStrokes && item.svgStrokes.length > 0) return item;
             const fullKanji = await kanjiRepo.getKanjiByChar(item.kanji);
             if (fullKanji && fullKanji.svgStrokes) {
               return {
@@ -169,6 +179,15 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
           })
         );
         data.kanjiItems = enrichedKanjiItems;
+      }
+
+      if (data) {
+        const hasV = (data.vocabulary?.length || 0) > 0;
+        const hasG = (data.grammarPoints?.length || 0) > 0;
+        const hasK = (data.kanjiItems?.length || 0) > 0;
+        if (hasV) setActiveTab("vocab");
+        else if (hasG) setActiveTab("grammar");
+        else if (hasK) setActiveTab("kanji");
       }
 
       setLesson(data);
@@ -200,7 +219,8 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
         const res = await fetch("/api/curriculum/activities", {
           method: "POST",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-Silent-Loading": "1"
           },
           body: JSON.stringify({
             level: lesson?.level || "N5",
@@ -372,41 +392,47 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
               >
                 ← Giáo trình
               </Link>
-              <Link
-                href={`/flashcard/lesson/${lesson.id}`}
-                className="px-3.5 py-1.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-semibold transition-colors"
-              >
-                Ôn Flashcard
-              </Link>
+              {vocabCount > 0 && (
+                <Link
+                  href={`/flashcard/lesson/${lesson.id}`}
+                  className="px-3.5 py-1.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-semibold transition-colors"
+                >
+                  Ôn Flashcard
+                </Link>
+              )}
             </div>
           </div>
         </div>
 
         {/* Clean Minimalist Underline Tab Bar */}
         <div className="flex items-center gap-6 border-b border-[#EAECEF] px-1 overflow-x-auto no-scrollbar">
-          <button
-            type="button"
-            onClick={() => setActiveTab("vocab")}
-            className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
-              activeTab === "vocab"
-                ? "border-[#C81E45] text-[#C81E45] font-bold"
-                : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
-            }`}
-          >
-            Từ vựng
-          </button>
+          {vocabCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("vocab")}
+              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
+                activeTab === "vocab"
+                  ? "border-[#C81E45] text-[#C81E45] font-bold"
+                  : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
+              }`}
+            >
+              Từ vựng
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("grammar")}
-            className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
-              activeTab === "grammar"
-                ? "border-[#C81E45] text-[#C81E45] font-bold"
-                : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
-            }`}
-          >
-            Ngữ pháp
-          </button>
+          {grammarCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("grammar")}
+              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
+                activeTab === "grammar"
+                  ? "border-[#C81E45] text-[#C81E45] font-bold"
+                  : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
+              }`}
+            >
+              Ngữ pháp
+            </button>
+          )}
 
           {kanjiCount > 0 && (
             <button
@@ -422,34 +448,38 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("exercise")}
-            className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 ${
-              activeTab === "exercise"
-                ? "border-[#C81E45] text-[#C81E45] font-bold"
-                : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
-            }`}
-          >
-            <span>Bài tập nhanh</span>
-            {isExercisePassed && (
-              <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                Đạt
-              </span>
-            )}
-          </button>
+          {hasExerciseSection && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("exercise")}
+              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 ${
+                activeTab === "exercise"
+                  ? "border-[#C81E45] text-[#C81E45] font-bold"
+                  : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
+              }`}
+            >
+              <span>Bài tập nhanh</span>
+              {isExercisePassed && (
+                <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                  Đạt
+                </span>
+              )}
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("ai_practice")}
-            className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
-              activeTab === "ai_practice"
-                ? "border-[#C81E45] text-[#C81E45] font-bold"
-                : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
-            }`}
-          >
-            Luyện tập AI
-          </button>
+          {hasExerciseSection && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("ai_practice")}
+              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
+                activeTab === "ai_practice"
+                  ? "border-[#C81E45] text-[#C81E45] font-bold"
+                  : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
+              }`}
+            >
+              Luyện tập AI
+            </button>
+          )}
         </div>
 
         {/* Tab Content */}

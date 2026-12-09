@@ -31,7 +31,8 @@ export default function GlobalApiLoading() {
         if (
           url.pathname.startsWith("/api/chat") ||
           url.pathname.startsWith("/api/translate") ||
-          url.pathname.startsWith("/api/practice/generate")
+          url.pathname.startsWith("/api/practice/generate") ||
+          url.pathname.startsWith("/api/curriculum/activities")
         ) {
           return false;
         }
