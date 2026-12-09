@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updatedAt": "2026-09-30T15:24:00.000Z",
+  "updatedAt": "2026-12-09T12:35:53.266Z",
   "languages": {
     "ja": {
       "code": "ja",
@@ -18,8 +18,8 @@
           "tag": "Phổ biến nhất",
           "icon": "📘",
           "totalLessons": 25,
-          "totalVocab": 681,
-          "totalGrammar": 76,
+          "totalVocab": 1052,
+          "totalGrammar": 169,
           "description": "Toàn bộ 25 bài học Minna no Nihongo I đầy đủ: Từ vựng, Ngữ pháp và Hán tự N5."
         },
         {
@@ -88,8 +88,8 @@
           "tag": "Phổ biến nhất",
           "icon": "📘",
           "totalLessons": 25,
-          "totalVocab": 665,
-          "totalGrammar": 87,
+          "totalVocab": 1137,
+          "totalGrammar": 149,
           "description": "Toàn bộ 25 bài học Minna no Nihongo II nâng cao cho trình độ JLPT N4."
         },
         {
