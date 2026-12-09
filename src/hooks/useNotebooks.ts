@@ -638,6 +638,7 @@ export function useNotebooks() {
 
   return {
     notebooks,
+    allNotebooks,
     refreshNotebooks,
     save,
     createNotebook,

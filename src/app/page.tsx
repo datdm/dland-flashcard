@@ -43,7 +43,7 @@ interface ActiveLessonSummary {
 }
 
 export default function HomePage() {
-  const { notebooks } = useNotebooks();
+  const { notebooks, allNotebooks } = useNotebooks();
   const { progress } = useProgress();
   const { progress: grammarProgress } = useGrammarProgress();
   const { progress: kanjiProgress } = useKanjiProgress();
@@ -51,11 +51,7 @@ export default function HomePage() {
   const { activeLanguage, isLanguageChosen } = useLanguageSetting();
   const [curriculumGroups, setCurriculumGroups] = useState<CurriculumLevelGroup[]>([]);
   const [inProgressLesson, setInProgressLesson] = useState<ActiveLessonSummary | null>(null);
-  const [dailyWordOffset, setDailyWordOffset] = useState<number>(0);
-
-  useEffect(() => {
-    setDailyWordOffset(0);
-  }, [activeLanguage.code]);
+  const [dailyWordIndex, setDailyWordIndex] = useState<number>(0);
 
   // Load real curriculum repository data for the active language
   useEffect(() => {
@@ -198,24 +194,21 @@ export default function HomePage() {
     };
   }, [activeLanguage.code, isLanguageChosen, isAuthenticated, user, progress, grammarProgress, kanjiProgress]);
 
-  const ttsLang =
-    activeLanguage.code === "en"
-      ? "en-US"
-      : activeLanguage.code === "de"
-      ? "de-DE"
-      : activeLanguage.code === "ko"
-      ? "ko-KR"
-      : activeLanguage.code === "zh"
-      ? "zh-CN"
-      : "ja-JP";
+  const resolveTtsLang = (langCode?: string) => {
+    if (langCode === "en") return "en-US";
+    if (langCode === "de") return "de-DE";
+    if (langCode === "ko") return "ko-KR";
+    if (langCode === "zh") return "zh-CN";
+    return "ja-JP";
+  };
 
-  // Build Word of the Day pool strictly from the logged-in user's real notebooks
+  // Build Word of the Day pool from ALL of the logged-in user's notebooks
   const dailyWordPool = useMemo<DailyWordItem[]>(() => {
     if (!isAuthenticated) return [];
-    const unlearned: DailyWordItem[] = [];
     const allNotebookWords: DailyWordItem[] = [];
 
-    for (const nb of notebooks) {
+    for (const nb of allNotebooks) {
+      const nbTtsLang = resolveTtsLang(nb.lang || "ja");
       for (const v of nb.vocabulary || []) {
         const mainWord = (v.kanji || v.hiragana || "").trim();
         if (!mainWord) continue;
@@ -230,26 +223,40 @@ export default function HomePage() {
         if (v.onyomi) metaParts.push(`Hán Việt: ${v.onyomi}`);
         if (v.phonetic && v.phonetic !== reading) metaParts.push(v.phonetic);
 
-        const item: DailyWordItem = {
+        allNotebookWords.push({
           word: mainWord,
           reading,
-          meta: metaParts.join(" · ") || `Sổ tay ${activeLanguage.name}`,
+          meta: metaParts.join(" · ") || `Sổ tay: ${nb.name}`,
           meaning: v.meaning || "Chưa có nghĩa",
-          ttsLang,
+          ttsLang: nbTtsLang,
           notebookId: nb.id,
           notebookName: nb.name,
-        };
-
-        allNotebookWords.push(item);
-        if (!progress[v.id]?.learned) {
-          unlearned.push(item);
-        }
+        });
       }
     }
 
-    if (unlearned.length > 0) return unlearned;
     return allNotebookWords;
-  }, [isAuthenticated, notebooks, progress, activeLanguage.name, ttsLang]);
+  }, [isAuthenticated, allNotebooks]);
+
+  // Pick a random word whenever the notebook pool loads or changes
+  useEffect(() => {
+    if (dailyWordPool.length === 0) {
+      setDailyWordIndex(0);
+      return;
+    }
+    setDailyWordIndex(Math.floor(Math.random() * dailyWordPool.length));
+  }, [dailyWordPool.length]);
+
+  const pickRandomDailyWord = () => {
+    if (dailyWordPool.length <= 1) return;
+    setDailyWordIndex((prev) => {
+      let next = Math.floor(Math.random() * dailyWordPool.length);
+      if (next === prev) {
+        next = (prev + 1) % dailyWordPool.length;
+      }
+      return next;
+    });
+  };
 
   // Real roadmap level cards built directly from curriculum repository data
   const realLevelCards = useMemo(() => {
@@ -300,14 +307,10 @@ export default function HomePage() {
     return <LanguageLandingPage />;
   }
 
-  // Pick deterministic word for today + user manual offset (null if notebook empty / logged out)
-  const todaySeed = (() => {
-    const d = new Date();
-    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  })();
+  // Random word from all user notebooks (null if notebooks empty / logged out)
   const dailyWord =
     dailyWordPool.length > 0
-      ? dailyWordPool[(todaySeed + dailyWordOffset) % dailyWordPool.length]
+      ? dailyWordPool[dailyWordIndex % dailyWordPool.length]
       : null;
 
   const speakWord = (text: string, lang: string) => {
@@ -449,9 +452,9 @@ export default function HomePage() {
                     {dailyWordPool.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => setDailyWordOffset((prev) => prev + 1)}
+                        onClick={pickRandomDailyWord}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-[#E5E7EB] bg-white hover:bg-gray-50 text-[#6B7280] hover:text-[#111827] text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer"
-                        title="Đổi từ khác trong sổ tay"
+                        title="Chọn ngẫu nhiên từ khác từ tất cả sổ tay"
                       >
                         <RefreshIcon className="w-3 h-3" />
                         <span className="hidden sm:inline">Đổi</span>
@@ -508,7 +511,7 @@ export default function HomePage() {
                 <h2 className="text-sm sm:text-base font-bold text-[#111827] mt-3">
                   {!isAuthenticated
                     ? "Từ vựng lấy từ sổ tay cá nhân của bạn"
-                    : `Chưa có từ vựng trong sổ tay ${activeLanguage.name}`}
+                    : "Chưa có từ vựng nào trong sổ tay của bạn"}
                 </h2>
                 <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
                   {!isAuthenticated
