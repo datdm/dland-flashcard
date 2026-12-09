@@ -21,6 +21,7 @@ interface BattleArena3DProps {
   player2: BattlePlayerState | null;
   maxHp: number;
   currentWord: BattleWordPrompt | null;
+  overlayBottom?: React.ReactNode;
 }
 
 export default function BattleArena3D({
@@ -33,7 +34,9 @@ export default function BattleArena3D({
   player2,
   maxHp,
   currentWord,
+  overlayBottom,
 }: BattleArena3DProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<BattleDojoScene | null>(null);
   const lastCombatIdRef = useRef<string | null>(null);
@@ -42,6 +45,7 @@ export default function BattleArena3D({
 
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>("cinematic");
   const [muted, setMuted] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [bannerEvent, setBannerEvent] = useState<BattleCombatEvent | null>(null);
 
   // Mount Three.js scene once in isolated DOM container
@@ -57,6 +61,52 @@ export default function BattleArena3D({
       sceneRef.current = null;
     };
   }, []);
+
+  // Track native Fullscreen state
+  useEffect(() => {
+    const handleFsChange = () => {
+      const fsEl =
+        document.fullscreenElement ||
+        (document as Document & { webkitFullscreenElement?: Element }).webkitFullscreenElement;
+      setIsFullscreen(Boolean(fsEl && containerRef.current && fsEl === containerRef.current));
+    };
+    document.addEventListener("fullscreenchange", handleFsChange);
+    document.addEventListener("webkitfullscreenchange", handleFsChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFsChange);
+      document.removeEventListener("webkitfullscreenchange", handleFsChange);
+    };
+  }, []);
+
+  const toggleFullscreen = async () => {
+    const target = containerRef.current as
+      | (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+      | null;
+    if (!target) return;
+
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+
+    try {
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        if (doc.exitFullscreen) {
+          await doc.exitFullscreen();
+        } else if (doc.webkitExitFullscreen) {
+          await doc.webkitExitFullscreen();
+        }
+      } else {
+        if (target.requestFullscreen) {
+          await target.requestFullscreen();
+        } else if (target.webkitRequestFullscreen) {
+          await target.webkitRequestFullscreen();
+        }
+      }
+    } catch {
+      // ignore browser fullscreen denial
+    }
+  };
 
   // Sync camera preset
   useEffect(() => {
@@ -132,12 +182,19 @@ export default function BattleArena3D({
     : 0;
 
   return (
-    <div className="relative w-full h-full min-h-[370px] sm:min-h-[430px] lg:min-h-[490px] rounded-2xl overflow-hidden border border-[#23293A] bg-[#1b2030] select-none">
+    <div
+      ref={containerRef}
+      className={`relative w-full overflow-hidden bg-[#1b2030] select-none ${
+        isFullscreen
+          ? "h-screen rounded-none border-0"
+          : "h-[560px] sm:h-[620px] lg:h-[680px] rounded-2xl border border-[#23293A]"
+      }`}
+    >
       {/* Isolated WebGL canvas mount — React never renders children inside this div */}
       <div ref={canvasMountRef} className="w-full h-full" />
 
       {/* Integrated Top Dual HP Bar HUD inside Arena Viewport */}
-      <div className="pointer-events-none absolute top-0 inset-x-0 z-10 px-3 sm:px-4 pt-3 pb-6 bg-gradient-to-b from-[#0D111C]/95 via-[#0D111C]/72 to-transparent text-white">
+      <div className="pointer-events-none absolute top-0 inset-x-0 z-10 px-3 sm:px-4 pt-3 pb-7 bg-gradient-to-b from-[#0D111C]/95 via-[#0D111C]/72 to-transparent text-white">
         <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2.5 sm:gap-4">
           {/* Player 1 HP Bar */}
           <div className="space-y-1 min-w-0">
@@ -245,14 +302,74 @@ export default function BattleArena3D({
         </div>
       </div>
 
-      {/* Transient Combat Skill Impact Callout (below integrated HP HUD) */}
+      {/* Sub-top Compact Controls Bar: Camera Presets + Sound + Fullscreen */}
+      <div className="pointer-events-none absolute top-[82px] sm:top-[88px] inset-x-3 flex items-center justify-center sm:justify-end gap-1.5 z-10">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5">
+          <div className="flex items-center rounded-lg bg-[#141926]/90 backdrop-blur-xs border border-[#2D3548] p-0.5 text-[10px] sm:text-[11px] font-semibold">
+            {(
+              [
+                { id: "cinematic", label: "Điện ảnh" },
+                { id: "arcade", label: "Đối kháng" },
+                { id: "closeup", label: "Cận cảnh" },
+              ] as Array<{ id: CameraPreset; label: string }>
+            ).map((cam) => (
+              <button
+                key={cam.id}
+                type="button"
+                onClick={() => setCameraPreset(cam.id)}
+                className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
+                  cameraPreset === cam.id
+                    ? "bg-[#C81E45] text-white"
+                    : "text-slate-300 hover:text-white"
+                }`}
+              >
+                {cam.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMuted((m) => !m)}
+            className="px-2.5 py-1 rounded-lg bg-[#141926]/90 backdrop-blur-xs border border-[#2D3548] text-slate-200 hover:text-white text-[10px] sm:text-[11px] font-semibold cursor-pointer"
+            title={muted ? "Bật âm thanh chiến đấu" : "Tắt âm thanh chiến đấu"}
+          >
+            {muted ? "Tắt tiếng" : "Âm thanh"}
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#141926]/90 backdrop-blur-xs border border-[#2D3548] hover:border-[#FF5A79] text-slate-100 hover:text-white text-[10px] sm:text-[11px] font-semibold cursor-pointer transition-colors"
+            title={isFullscreen ? "Thoát toàn màn hình (Esc)" : "Mở toàn màn hình"}
+          >
+            {isFullscreen ? (
+              <>
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
+                </svg>
+                <span>Thu nhỏ</span>
+              </>
+            ) : (
+              <>
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                </svg>
+                <span>Toàn màn hình</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Transient Combat Skill Impact Callout */}
       {bannerEvent && (
-        <div className="pointer-events-none absolute top-[88px] sm:top-[96px] left-1/2 -translate-x-1/2 z-10 flex flex-col items-center">
+        <div className="pointer-events-none absolute top-[122px] sm:top-[128px] left-1/2 -translate-x-1/2 z-10 flex flex-col items-center">
           <div
             className={`px-4 py-1.5 rounded-xl border text-center shadow-lg ${
               bannerEvent.attackerSlot === 1
-                ? "bg-[#2A1019] border-[#FF4D6D] text-white"
-                : "bg-[#0F1E36] border-[#38BDF8] text-white"
+                ? "bg-[#2A1019]/95 border-[#FF4D6D] text-white"
+                : "bg-[#0F1E36]/95 border-[#38BDF8] text-white"
             }`}
           >
             <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold tracking-tight whitespace-nowrap">
@@ -283,52 +400,12 @@ export default function BattleArena3D({
         </div>
       )}
 
-      {/* Bottom Controls Bar: P1 Tag | Camera & Sound Controls | P2 Tag */}
-      <div className="pointer-events-none absolute bottom-3 inset-x-3 flex items-center justify-between gap-2 z-10">
-        <div className="hidden sm:flex items-center px-2.5 py-1 rounded-lg bg-[#141926]/95 border border-[#C81E45]/70 text-white text-xs font-bold shadow-sm">
-          <span className="text-[#FF5A79] mr-1.5">P1</span>
-          <span className="truncate max-w-[120px]">{player1?.name || "Đang chờ..."}</span>
+      {/* Embedded Bottom In-Game Interactive Overlay (Slot Input / Quiz / Spectator Prompt) */}
+      {overlayBottom && (
+        <div className="pointer-events-auto absolute bottom-3 inset-x-3 z-20 max-w-3xl mx-auto">
+          {overlayBottom}
         </div>
-
-        <div className="pointer-events-auto mx-auto sm:mx-0 flex items-center gap-1.5">
-          <div className="flex items-center rounded-lg bg-[#141926]/95 border border-[#2D3548] p-0.5 text-[11px] font-semibold">
-            {(
-              [
-                { id: "cinematic", label: "Điện ảnh" },
-                { id: "arcade", label: "Đối kháng" },
-                { id: "closeup", label: "Cận cảnh" },
-              ] as Array<{ id: CameraPreset; label: string }>
-            ).map((cam) => (
-              <button
-                key={cam.id}
-                type="button"
-                onClick={() => setCameraPreset(cam.id)}
-                className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
-                  cameraPreset === cam.id
-                    ? "bg-[#C81E45] text-white"
-                    : "text-slate-300 hover:text-white"
-                }`}
-              >
-                {cam.label}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setMuted((m) => !m)}
-            className="px-2.5 py-1.5 rounded-lg bg-[#141926]/95 border border-[#2D3548] text-slate-200 hover:text-white text-[11px] font-semibold cursor-pointer"
-            title={muted ? "Bật âm thanh chiến đấu" : "Tắt âm thanh chiến đấu"}
-          >
-            {muted ? "Tắt tiếng" : "Âm thanh"}
-          </button>
-        </div>
-
-        <div className="hidden sm:flex items-center px-2.5 py-1 rounded-lg bg-[#141926]/95 border border-[#2563EB]/70 text-white text-xs font-bold shadow-sm">
-          <span className="text-[#60A5FA] mr-1.5">P2</span>
-          <span className="truncate max-w-[120px]">{player2?.name || "Đang chờ..."}</span>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -1,11 +1,13 @@
 import crypto from "crypto";
 import {
+  BattleAnswerMode,
   BattleChatMessage,
   BattleCombatEvent,
   BattleLevel,
   BattleMatchRecord,
   BattleMissEvent,
   BattlePlayerState,
+  BattleQuizChoice,
   BattleRole,
   BattleRoomConfig,
   BattleRoomPublicState,
@@ -79,6 +81,7 @@ declare global {
 
 const VALID_LEVELS = new Set<BattleLevel>(["N5", "N4", "N3", "N2", "ALL"]);
 const VALID_SCRIPT_MODES = new Set<BattleScriptMode>(["auto", "kanji", "kana"]);
+const VALID_ANSWER_MODES = new Set<BattleAnswerMode>(["input", "quiz"]);
 const ROOM_IDLE_TTL_MS = 30 * 60 * 1000; // 30 mins inactivity cleanup
 const USER_DISCONNECT_GRACE_MS = 12000; // 12s grace for reload / SSE reconnect before auto-leave
 const EMPTY_ROOM_GRACE_MS = 15000; // 15s grace when 0 active connections before auto-deleting room
@@ -137,6 +140,65 @@ function sanitizeChatText(raw: unknown): string {
   return raw.replace(/[\r\n]+/g, " ").trim().slice(0, 240);
 }
 
+function deterministicHash(seed: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function buildQuizChoices(room: ServerBattleRoom, targetWord: BattleWord): BattleQuizChoice[] {
+  const seedBase = `${room.id}:${room.wordIndex}:${targetWord.hiragana}:${targetWord.meaning}`;
+  const usedKeys = new Set<string>([`${targetWord.kanji}|${targetWord.hiragana}`]);
+  const pool: Array<{ kanji: string; hiragana: string }> = [];
+
+  for (const w of room.words) {
+    const key = `${w.kanji}|${w.hiragana}`;
+    if (usedKeys.has(key)) continue;
+    usedKeys.add(key);
+    pool.push({ kanji: w.kanji, hiragana: w.hiragana });
+  }
+
+  const distractors = pool
+    .map((item) => ({
+      item,
+      score: deterministicHash(`${seedBase}:d:${item.kanji}|${item.hiragana}`),
+    }))
+    .sort((a, b) => a.score - b.score)
+    .slice(0, 3)
+    .map((x) => x.item);
+
+  const combined = [{ kanji: targetWord.kanji, hiragana: targetWord.hiragana }, ...distractors];
+
+  return combined
+    .map((w) => {
+      const kanji = w.kanji || "";
+      const hiragana = w.hiragana || kanji;
+      const scriptMode = room.config.scriptMode;
+      const choice: BattleQuizChoice =
+        scriptMode === "kana"
+          ? { id: "", kanji, hiragana, displayMain: hiragana, answer: hiragana }
+          : scriptMode === "kanji"
+          ? { id: "", kanji, hiragana, displayMain: kanji || hiragana, answer: kanji || hiragana }
+          : {
+              id: "",
+              kanji,
+              hiragana,
+              displayMain: kanji || hiragana,
+              displaySub: kanji && kanji !== hiragana ? hiragana : undefined,
+              answer: kanji || hiragana,
+            };
+      return {
+        choice,
+        order: deterministicHash(`${seedBase}:o:${kanji}|${hiragana}`),
+      };
+    })
+    .sort((a, b) => a.order - b.order)
+    .map((x, i) => ({ ...x.choice, id: `opt-${room.wordIndex}-${i}` }));
+}
+
 function buildCurrentWordPrompt(room: ServerBattleRoom): BattleWordPrompt | null {
   if (room.status !== "playing") return null;
   const word = room.words[room.wordIndex];
@@ -152,6 +214,7 @@ function buildCurrentWordPrompt(room: ServerBattleRoom): BattleWordPrompt | null
     kanaLength: splitChars(word.hiragana).length,
     isKatakana: isMostlyKatakana(word.hiragana),
     startedAt: room.currentWordStartedAt,
+    choices: room.config.answerMode === "quiz" ? buildQuizChoices(room, word) : undefined,
   };
 }
 
@@ -194,6 +257,7 @@ export function toRoomSummary(room: ServerBattleRoom): BattleRoomSummary {
     wordCount: room.config.wordCount,
     maxHp: room.config.maxHp,
     scriptMode: room.config.scriptMode,
+    answerMode: room.config.answerMode,
     playerCount,
     spectatorCount: room.spectators.size,
     createdAt: room.createdAt,
@@ -356,6 +420,7 @@ export function createBattleRoom(params: {
   wordCount?: number;
   maxHp?: number;
   scriptMode?: string;
+  answerMode?: string;
   playerId: string;
   playerName: string;
 }): { room: BattleRoomPublicState } | { error: string } {
@@ -368,6 +433,9 @@ export function createBattleRoom(params: {
   const scriptMode: BattleScriptMode = VALID_SCRIPT_MODES.has(params.scriptMode as BattleScriptMode)
     ? (params.scriptMode as BattleScriptMode)
     : "auto";
+  const answerMode: BattleAnswerMode = VALID_ANSWER_MODES.has(params.answerMode as BattleAnswerMode)
+    ? (params.answerMode as BattleAnswerMode)
+    : "input";
   const topicId = typeof params.topicId === "string" && params.topicId.trim() ? params.topicId.trim().slice(0, 120) : "daily-life";
   const topicName =
     typeof params.topicName === "string" && params.topicName.trim()
@@ -422,6 +490,7 @@ export function createBattleRoom(params: {
       wordCount: words.length,
       maxHp,
       scriptMode,
+      answerMode,
     },
     hostId: playerId,
     player1,

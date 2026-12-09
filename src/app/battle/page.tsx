@@ -360,6 +360,10 @@ function BattleLobbyContent() {
                           <span>·</span>
                           <span className="truncate max-w-[240px]">{room.topicName}</span>
                           <span>·</span>
+                          <span className="font-semibold text-[#C81E45]">
+                            {room.answerMode === "quiz" ? "Trắc nghiệm" : "Nhập ô chữ"}
+                          </span>
+                          <span>·</span>
                           <span>{room.wordCount} từ</span>
                           <span>·</span>
                           <span>Máu: {room.maxHp} HP</span>

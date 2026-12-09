@@ -1,7 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { BattleScriptMode, BattleWordPrompt } from "@/types/battle";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  BattleAnswerMode,
+  BattleQuizChoice,
+  BattleScriptMode,
+  BattleWordPrompt,
+} from "@/types/battle";
 import {
   convertRomajiLive,
   finalizeRomaji,
@@ -10,18 +15,24 @@ import {
 
 interface JapaneseSlotInputProps {
   word: BattleWordPrompt;
+  answerMode?: BattleAnswerMode;
   defaultScriptMode: BattleScriptMode;
   skipVoted: boolean;
   disabled?: boolean;
+  embedded?: boolean;
   onSubmitAnswer: (answer: string) => Promise<boolean>;
   onSkipWord: () => void;
 }
 
+const CHOICE_LABELS = ["A", "B", "C", "D"];
+
 export default function JapaneseSlotInput({
   word,
+  answerMode = "input",
   defaultScriptMode,
   skipVoted,
   disabled = false,
+  embedded = true,
   onSubmitAnswer,
   onSkipWord,
 }: JapaneseSlotInputProps) {
@@ -37,12 +48,16 @@ export default function JapaneseSlotInput({
   );
   const [value, setValue] = useState("");
   const [isComposing, setIsComposing] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [wrongFlash, setWrongFlash] = useState(false);
+  const [wrongChoiceId, setWrongChoiceId] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  // Reset input & script slots whenever a new word arrives
+  const isQuizMode = answerMode === "quiz" && Array.isArray(word.choices) && word.choices.length > 0;
+
+  // Reset state whenever a new word arrives
   useEffect(() => {
     const nextScript: "kanji" | "kana" =
       defaultScriptMode === "kana"
@@ -57,11 +72,53 @@ export default function JapaneseSlotInput({
     setRomajiAuto(nextScript === "kana");
     setValue("");
     setWrongFlash(false);
+    setWrongChoiceId(null);
     setSubmitting(false);
-    window.setTimeout(() => {
-      inputRef.current?.focus({ preventScroll: true });
-    }, 30);
-  }, [word.index, word.startedAt, word.hasKanji, defaultScriptMode]);
+
+    if (answerMode !== "quiz") {
+      window.setTimeout(() => {
+        inputRef.current?.focus({ preventScroll: true });
+      }, 30);
+    }
+  }, [word.index, word.startedAt, word.hasKanji, defaultScriptMode, answerMode]);
+
+  const handleQuizSelect = useCallback(
+    async (choice: BattleQuizChoice) => {
+      if (disabled || submitting) return;
+      setSubmitting(true);
+      setWrongChoiceId(null);
+      setWrongFlash(false);
+      const isCorrect = await onSubmitAnswer(choice.answer);
+      setSubmitting(false);
+      if (!isCorrect) {
+        setWrongChoiceId(choice.id);
+        setWrongFlash(true);
+        window.setTimeout(() => {
+          setWrongChoiceId((cur) => (cur === choice.id ? null : cur));
+          setWrongFlash(false);
+        }, 600);
+      }
+    },
+    [disabled, submitting, onSubmitAnswer]
+  );
+
+  // Keyboard shortcuts 1-4 for Quiz mode (ignored while typing in chat or other inputs)
+  useEffect(() => {
+    if (!isQuizMode || disabled) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
+      if (tag === "input" || tag === "textarea" || (e.target as HTMLElement | null)?.isContentEditable) {
+        return;
+      }
+      const idx = ["1", "2", "3", "4"].indexOf(e.key);
+      if (idx >= 0 && word.choices && word.choices[idx]) {
+        e.preventDefault();
+        handleQuizSelect(word.choices[idx]);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isQuizMode, disabled, word.choices, handleQuizSelect]);
 
   const targetSlotCount = Math.max(
     1,
@@ -125,42 +182,62 @@ export default function JapaneseSlotInput({
 
   const scriptHintLabel =
     slotScript === "kanji" && word.hasKanji
-      ? `Kanji (${word.kanjiLength} ô)`
+      ? `Kanji · ${word.kanjiLength} ô`
       : word.isKatakana
-      ? `Katakana (${word.kanaLength} ô)`
-      : `Hiragana (${word.kanaLength} ô)`;
+      ? `Katakana · ${word.kanaLength} ô`
+      : `Hiragana · ${word.kanaLength} ô`;
+
+  const containerCls = embedded
+    ? "rounded-2xl bg-[#0D111C]/88 backdrop-blur-md border border-[#343E57]/90 px-3.5 py-3 sm:px-4 sm:py-3.5 text-white shadow-2xl space-y-2.5"
+    : "rounded-2xl bg-white border border-[#EAECEF] p-4 sm:p-5 text-[#111827] space-y-3.5";
 
   return (
-    <div className="rounded-2xl bg-white border border-[#EAECEF] p-4 sm:p-5 space-y-4">
-      {/* Top prompt metadata + meaning */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-        <div className="space-y-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">
-            <span className="text-[#C81E45]">
-              Từ {word.index + 1} / {word.total}
+    <div className={containerCls}>
+      {/* Compact Header Row: Word Meaning + Mode Controls + Skip */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
+            <span className={embedded ? "text-[#FF6B81]" : "text-[#C81E45]"}>
+              Từ {word.index + 1}/{word.total}
             </span>
-            <span>·</span>
-            <span>{word.level}</span>
-            <span>·</span>
-            <span className="normal-case font-semibold truncate max-w-[200px]">
-              {word.topicName}
+            <span className={embedded ? "text-slate-500" : "text-[#9CA3AF]"}>·</span>
+            <span className={embedded ? "text-slate-300" : "text-[#6B7280]"}>
+              {isQuizMode ? "Trắc nghiệm (1–4)" : scriptHintLabel}
             </span>
+            {wrongFlash && (
+              <span className="ml-1 px-1.5 py-0.5 rounded bg-red-500/20 border border-red-400/50 text-red-300 normal-case font-bold">
+                Chưa chính xác! Thử lại
+              </span>
+            )}
           </div>
-          <h2 className="text-lg sm:text-2xl font-extrabold text-[#111827] tracking-tight leading-snug">
+          <h2
+            className={`text-base sm:text-xl font-extrabold tracking-tight leading-snug truncate ${
+              embedded ? "text-white" : "text-[#111827]"
+            }`}
+            title={word.meaning}
+          >
             {word.meaning}
           </h2>
         </div>
 
-        {/* Script switcher (Kanji vs Hiragana/Katakana) + Romaji helper toggle */}
+        {/* Right Compact Controls */}
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-          {word.hasKanji && (
-            <div className="flex items-center rounded-lg border border-[#EAECEF] bg-[#F8F9FA] p-0.5 text-[11px] font-bold">
+          {!isQuizMode && word.hasKanji && (
+            <div
+              className={`flex items-center rounded-lg border p-0.5 text-[10px] font-bold ${
+                embedded
+                  ? "border-[#343E57] bg-[#141926]"
+                  : "border-[#EAECEF] bg-[#F8F9FA]"
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => handleToggleScript("kanji")}
-                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
                   slotScript === "kanji"
                     ? "bg-[#C81E45] text-white"
+                    : embedded
+                    ? "text-slate-300 hover:text-white"
                     : "text-[#4B5563] hover:text-[#111827]"
                 }`}
               >
@@ -169,85 +246,136 @@ export default function JapaneseSlotInput({
               <button
                 type="button"
                 onClick={() => handleToggleScript("kana")}
-                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
                   slotScript === "kana"
                     ? "bg-[#C81E45] text-white"
+                    : embedded
+                    ? "text-slate-300 hover:text-white"
                     : "text-[#4B5563] hover:text-[#111827]"
                 }`}
               >
-                {word.isKatakana ? "Katakana" : "Hiragana"} ({word.kanaLength})
+                {word.isKatakana ? "Kata" : "Hira"} ({word.kanaLength})
               </button>
             </div>
           )}
 
+          {!isQuizMode && (
+            <button
+              type="button"
+              onClick={() => {
+                setRomajiAuto((v) => !v);
+                inputRef.current?.focus({ preventScroll: true });
+              }}
+              className={`px-2 py-1 rounded-lg border text-[10px] font-bold transition-colors cursor-pointer ${
+                romajiAuto
+                  ? embedded
+                    ? "bg-[#C81E45]/25 border-[#FF5A79]/60 text-[#FF8FA3]"
+                    : "bg-[#FFF1F3] border-[#FBD5DC] text-[#C81E45]"
+                  : embedded
+                  ? "bg-[#141926] border-[#343E57] text-slate-300 hover:text-white"
+                  : "bg-white border-[#EAECEF] text-[#6B7280]"
+              }`}
+              title="Tự động chuyển Romaji sang Hiragana/Katakana khi gõ"
+            >
+              Romaji: {romajiAuto ? "Bật" : "Tắt"}
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={() => {
-              setRomajiAuto((v) => !v);
-              inputRef.current?.focus({ preventScroll: true });
-            }}
-            className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
-              romajiAuto
-                ? "bg-[#FFF1F3] border-[#FBD5DC] text-[#C81E45]"
+            onClick={onSkipWord}
+            disabled={disabled || skipVoted}
+            className={`px-2 py-1 rounded-lg border text-[10px] font-bold transition-colors cursor-pointer disabled:opacity-45 ${
+              embedded
+                ? "bg-[#141926] border-[#343E57] text-slate-300 hover:text-white hover:border-slate-400"
                 : "bg-white border-[#EAECEF] text-[#6B7280] hover:text-[#111827]"
             }`}
-            title="Tự động chuyển Romaji sang Hiragana/Katakana khi gõ"
           >
-            Romaji → Kana: {romajiAuto ? "Bật" : "Tắt"}
+            {skipVoted ? "Đã đề nghị bỏ qua" : "Bỏ qua"}
           </button>
         </div>
       </div>
 
-      {/* 1-Box-Per-Character Interactive Slot Input */}
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <div
-          onClick={() => inputRef.current?.focus({ preventScroll: true })}
-          className={`relative rounded-xl border-2 p-3.5 sm:p-4 cursor-text transition-colors ${
-            wrongFlash
-              ? "border-red-500 bg-red-50/60"
-              : "border-[#EAECEF] bg-[#F8F9FA] focus-within:border-[#C81E45] focus-within:bg-white"
-          }`}
-        >
-          {/* Visual 1-box-per-character tiles */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-            {Array.from({ length: slotTotal }).map((_, idx) => {
-              const ch = chars[idx] || "";
-              const isActive = idx === chars.length;
-              const isOverflow = idx >= targetSlotCount;
-              return (
-                <div
-                  key={idx}
-                  className={`w-11 h-12 sm:w-13 sm:h-14 rounded-xl border-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold transition-all select-none ${
-                    wrongFlash
-                      ? "border-red-400 bg-white text-red-600"
-                      : ch
-                      ? isOverflow
-                        ? "border-amber-400 bg-amber-50 text-amber-900"
-                        : "border-[#C81E45] bg-[#FFF1F3] text-[#111827]"
-                      : isActive
-                      ? "border-[#111827] bg-white text-[#111827] shadow-xs"
-                      : "border-[#D1D5DB] bg-white text-[#9CA3AF]"
+      {/* BODY: Quiz 4-Choice Grid OR Tile-Only Character Slots */}
+      {isQuizMode ? (
+        <div className="grid grid-cols-2 gap-2">
+          {(word.choices || []).map((choice, idx) => {
+            const isWrong = wrongChoiceId === choice.id;
+            return (
+              <button
+                key={choice.id}
+                type="button"
+                disabled={disabled || submitting}
+                onClick={() => handleQuizSelect(choice)}
+                className={`group relative flex items-center gap-2.5 px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-xl border text-left transition-all cursor-pointer disabled:opacity-60 ${
+                  isWrong
+                    ? "bg-red-500/25 border-red-400 text-white"
+                    : embedded
+                    ? "bg-[#161C2C]/90 hover:bg-[#1E273D] border-[#343E57] hover:border-[#FF5A79] text-white"
+                    : "bg-[#F8F9FA] hover:bg-[#FFF1F3] border-[#EAECEF] hover:border-[#C81E45] text-[#111827]"
+                }`}
+              >
+                <span
+                  className={`w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black shrink-0 ${
+                    isWrong
+                      ? "bg-red-500 text-white"
+                      : embedded
+                      ? "bg-[#232C43] group-hover:bg-[#C81E45] text-slate-200 group-hover:text-white"
+                      : "bg-white border border-[#EAECEF] group-hover:bg-[#C81E45] group-hover:text-white text-[#374151]"
                   }`}
                 >
-                  {ch ? (
-                    <span>{ch}</span>
-                  ) : isActive ? (
-                    <span className="w-0.5 h-6 bg-[#C81E45]" />
-                  ) : (
-                    <span className="text-xs font-mono text-[#D1D5DB]">{idx + 1}</span>
+                  {CHOICE_LABELS[idx] || idx + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm sm:text-base font-extrabold leading-tight truncate">
+                    {choice.displayMain}
+                  </div>
+                  {choice.displaySub && (
+                    <div
+                      className={`text-[11px] truncate mt-0.5 ${
+                        embedded ? "text-slate-300" : "text-[#6B7280]"
+                      }`}
+                    >
+                      {choice.displaySub}
+                    </div>
                   )}
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Unified IME-safe input field right beneath/linked to the boxes */}
-          <div className="mt-3 flex items-center gap-2">
+                <span
+                  className={`hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
+                    embedded ? "bg-white/10 text-slate-300" : "bg-white text-[#9CA3AF]"
+                  }`}
+                >
+                  {idx + 1}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        /* Tile-Only Interactive Input — NO visible text box below */
+        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-center gap-2.5">
+          <div
+            onClick={() => inputRef.current?.focus({ preventScroll: true })}
+            className={`relative flex-1 w-full rounded-xl border px-3 py-2.5 cursor-text transition-colors ${
+              wrongFlash
+                ? "border-red-400 bg-red-500/15"
+                : isFocused
+                ? embedded
+                  ? "border-[#FF5A79]/85 bg-[#141926]/95"
+                  : "border-[#C81E45] bg-white"
+                : embedded
+                ? "border-[#343E57] bg-[#141926]/80 hover:border-[#4A5778]"
+                : "border-[#EAECEF] bg-[#F8F9FA]"
+            }`}
+          >
+            {/* Visually hidden native input covering the tile row for seamless IME + Romaji + mobile keyboard */}
             <input
               ref={inputRef}
               type="text"
               value={value}
               onChange={handleChange}
+              onFocus={() => setIsFocused(true)}
+              onBlur={() => setIsFocused(false)}
               onCompositionStart={() => setIsComposing(true)}
               onCompositionEnd={handleCompositionEnd}
               disabled={disabled || submitting}
@@ -255,48 +383,59 @@ export default function JapaneseSlotInput({
               autoCorrect="off"
               autoCapitalize="off"
               spellCheck={false}
-              placeholder={
-                romajiAuto
-                  ? `Gõ Romaji (vd: gakusei) hoặc ${scriptHintLabel} rồi nhấn Enter...`
-                  : `Nhập trực tiếp bằng bộ gõ tiếng Nhật (${scriptHintLabel}) rồi nhấn Enter...`
-              }
-              className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[#EAECEF] bg-white text-sm font-medium text-[#111827] focus:outline-none focus:border-[#C81E45]"
+              aria-label={`Nhập đáp án tiếng Nhật (${scriptHintLabel})`}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-text"
             />
 
-            <button
-              type="submit"
-              disabled={disabled || submitting || !value.trim()}
-              className="px-4 sm:px-5 py-2 rounded-lg bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-50 text-white text-xs sm:text-sm font-bold shrink-0 cursor-pointer transition-colors"
-            >
-              {submitting ? "Đang ra đòn..." : "Tung đòn ↵"}
-            </button>
-          </div>
-        </div>
-
-        {/* Helper row + Skip vote */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B7280]">
-          <div className="flex items-center gap-2">
-            {wrongFlash ? (
-              <span className="font-bold text-red-600">
-                Chưa chính xác! Hãy thử lại nhanh bằng Kanji hoặc Hiragana/Katakana.
-              </span>
-            ) : (
-              <span>
-                Đang chọn: <strong className="text-[#374151]">{scriptHintLabel}</strong> · Hệ thống chấp nhận cả Kanji và Kana đúng của từ.
-              </span>
-            )}
+            {/* Pure 1-box-per-character tiles */}
+            <div className="pointer-events-none flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+              {Array.from({ length: slotTotal }).map((_, idx) => {
+                const ch = chars[idx] || "";
+                const isActive = idx === chars.length;
+                const isOverflow = idx >= targetSlotCount;
+                return (
+                  <div
+                    key={idx}
+                    className={`w-10 h-11 sm:w-12 sm:h-13 rounded-xl border-2 flex items-center justify-center text-lg sm:text-2xl font-extrabold transition-all select-none ${
+                      wrongFlash
+                        ? "border-red-400 bg-red-500/20 text-red-200"
+                        : ch
+                        ? isOverflow
+                          ? "border-amber-400 bg-amber-500/20 text-amber-200"
+                          : embedded
+                          ? "border-[#FF5A79] bg-[#C81E45]/25 text-white"
+                          : "border-[#C81E45] bg-[#FFF1F3] text-[#111827]"
+                        : isActive && isFocused
+                        ? embedded
+                          ? "border-white bg-[#1F2940] text-white shadow-sm"
+                          : "border-[#111827] bg-white text-[#111827]"
+                        : embedded
+                        ? "border-[#3A4562] bg-[#1A2133] text-slate-400"
+                        : "border-[#D1D5DB] bg-white text-[#9CA3AF]"
+                    }`}
+                  >
+                    {ch ? (
+                      <span>{ch}</span>
+                    ) : isActive && isFocused ? (
+                      <span className="w-0.5 h-5 bg-[#FF5A79] animate-pulse" />
+                    ) : (
+                      <span className="text-[11px] font-mono opacity-45">{idx + 1}</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           <button
-            type="button"
-            onClick={onSkipWord}
-            disabled={disabled || skipVoted}
-            className="text-xs font-semibold text-[#6B7280] hover:text-[#111827] disabled:opacity-50 cursor-pointer underline underline-offset-2"
+            type="submit"
+            disabled={disabled || submitting || !value.trim()}
+            className="w-full sm:w-auto px-4 sm:px-5 py-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-45 text-white text-xs sm:text-sm font-extrabold shrink-0 cursor-pointer transition-colors shadow-md"
           >
-            {skipVoted ? "Đã đề nghị bỏ qua (chờ đối thủ)" : "Bỏ qua từ này"}
+            {submitting ? "Đang đánh..." : "Tung đòn ↵"}
           </button>
-        </div>
-      </form>
+        </form>
+      )}
     </div>
   );
 }

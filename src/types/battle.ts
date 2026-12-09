@@ -2,6 +2,17 @@ export type BattleLevel = "N5" | "N4" | "N3" | "N2" | "ALL";
 
 export type BattleScriptMode = "auto" | "kanji" | "kana";
 
+export type BattleAnswerMode = "input" | "quiz";
+
+export interface BattleQuizChoice {
+  id: string;
+  kanji: string;
+  hiragana: string;
+  displayMain: string;
+  displaySub?: string;
+  answer: string;
+}
+
 export type BattleRole = "player1" | "player2" | "spectator";
 
 export type BattleRoomStatus = "waiting" | "playing" | "finished";
@@ -43,6 +54,7 @@ export interface BattleWordPrompt {
   kanaLength: number;
   isKatakana: boolean;
   startedAt: number;
+  choices?: BattleQuizChoice[];
 }
 
 export interface BattleSolvedWord {
@@ -122,6 +134,7 @@ export interface BattleRoomConfig {
   wordCount: number;
   maxHp: number;
   scriptMode: BattleScriptMode;
+  answerMode: BattleAnswerMode;
 }
 
 export interface BattleRoomPublicState {
@@ -159,6 +172,7 @@ export interface BattleRoomSummary {
   wordCount: number;
   maxHp: number;
   scriptMode: BattleScriptMode;
+  answerMode: BattleAnswerMode;
   playerCount: number;
   spectatorCount: number;
   createdAt: number;

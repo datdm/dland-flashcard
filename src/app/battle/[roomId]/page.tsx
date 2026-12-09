@@ -520,6 +520,10 @@ function BattleRoomContent() {
                 <span>·</span>
                 <span>{room.config.maxHp} HP</span>
                 <span>·</span>
+                <span className="font-semibold text-[#374151]">
+                  {room.config.answerMode === "quiz" ? "Trắc nghiệm" : "Nhập ô chữ"}
+                </span>
+                <span>·</span>
                 <span className="font-semibold text-[#C81E45]">
                   Vai trò: {role === "player1" ? "Võ sĩ 1" : role === "player2" ? "Võ sĩ 2" : "Khán giả"}
                 </span>
@@ -541,7 +545,7 @@ function BattleRoomContent() {
         {/* Main Split Layout: Integrated 3D Arena + HP HUD + Input Dock (left) | Ephemeral Chat Panel (right) */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_330px] gap-4 items-start">
           <div className="space-y-4 min-w-0">
-            {/* Three.js 3D Interactive Fighting Arena with Integrated Dual HP HUD */}
+            {/* Three.js 3D Interactive Fighting Arena with Integrated Dual HP HUD & Embedded Answer Dock */}
             <BattleArena3D
               status={room.status}
               lastCombatEvent={room.lastCombatEvent}
@@ -552,6 +556,70 @@ function BattleRoomContent() {
               player2={p2}
               maxHp={room.config.maxHp}
               currentWord={room.currentWord}
+              overlayBottom={
+                room.status === "playing" && room.currentWord ? (
+                  isPlayer ? (
+                    <JapaneseSlotInput
+                      word={room.currentWord}
+                      answerMode={room.config.answerMode || "input"}
+                      defaultScriptMode={room.config.scriptMode}
+                      skipVoted={Boolean(myPlayer?.skipVoted)}
+                      embedded
+                      onSubmitAnswer={async (ans) => {
+                        const res = await sendAction("submit_answer", ans);
+                        return Boolean(res.correct);
+                      }}
+                      onSkipWord={() => {
+                        sendAction("skip_word");
+                      }}
+                    />
+                  ) : (
+                    /* Spectator live prompt overlay inside game */
+                    <div className="rounded-2xl bg-[#0D111C]/86 backdrop-blur-md border border-[#343E57]/90 px-4 py-3 text-white shadow-2xl space-y-2">
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-bold">
+                        <span className="text-emerald-300 uppercase tracking-wider">
+                          Chế độ khán giả trực tiếp · {room.config.answerMode === "quiz" ? "Trắc nghiệm" : "Nhập ô chữ"}
+                        </span>
+                        <span className="font-mono text-slate-300 tabular-nums">
+                          Từ {room.currentWord.index + 1}/{room.currentWord.total}
+                        </span>
+                      </div>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="text-base sm:text-lg font-extrabold text-white truncate">
+                          {room.currentWord.meaning}
+                        </div>
+                        {room.config.answerMode === "quiz" && room.currentWord.choices ? (
+                          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                            {room.currentWord.choices.map((c, idx) => (
+                              <span
+                                key={c.id}
+                                className="px-2 py-1 rounded-lg bg-[#161C2C] border border-[#343E57] text-slate-200 font-bold"
+                              >
+                                {["A", "B", "C", "D"][idx]}. {c.displayMain}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {Array.from({
+                              length: room.currentWord.hasKanji
+                                ? room.currentWord.kanjiLength
+                                : room.currentWord.kanaLength,
+                            }).map((_, i) => (
+                              <div
+                                key={i}
+                                className="w-8 h-9 rounded-lg border border-dashed border-[#4A5778] bg-[#161C2C] flex items-center justify-center text-[11px] font-mono text-slate-400"
+                              >
+                                ?
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )
+                ) : undefined
+              }
             />
 
             {/* Bottom Battle Dock depending on Room Status */}
@@ -654,55 +722,6 @@ function BattleRoomContent() {
                   </div>
                 )}
               </div>
-            )}
-
-            {room.status === "playing" && room.currentWord && (
-              isPlayer ? (
-                <JapaneseSlotInput
-                  word={room.currentWord}
-                  defaultScriptMode={room.config.scriptMode}
-                  skipVoted={Boolean(myPlayer?.skipVoted)}
-                  onSubmitAnswer={async (ans) => {
-                    const res = await sendAction("submit_answer", ans);
-                    return Boolean(res.correct);
-                  }}
-                  onSkipWord={() => {
-                    sendAction("skip_word");
-                  }}
-                />
-              ) : (
-                /* Spectator live prompt view (read-only) */
-                <div className="rounded-2xl bg-white border border-[#EAECEF] p-5 space-y-3">
-                  <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#6B7280]">
-                    <span className="text-emerald-700">CHẾ ĐỘ KHÁN GIẢ TRỰC TIẾP</span>
-                    <span className="font-mono tabular-nums">
-                      Từ {room.currentWord.index + 1} / {room.currentWord.total}
-                    </span>
-                  </div>
-                  <div className="text-center space-y-2 py-2">
-                    <div className="text-xl sm:text-2xl font-extrabold text-[#111827]">
-                      {room.currentWord.meaning}
-                    </div>
-                    <div className="flex flex-wrap items-center justify-center gap-2">
-                      {Array.from({
-                        length: room.currentWord.hasKanji
-                          ? room.currentWord.kanjiLength
-                          : room.currentWord.kanaLength,
-                      }).map((_, i) => (
-                        <div
-                          key={i}
-                          className="w-10 h-11 rounded-xl border-2 border-dashed border-[#D1D5DB] bg-[#F8F9FA] flex items-center justify-center text-xs font-mono text-[#9CA3AF]"
-                        >
-                          ?
-                        </div>
-                      ))}
-                    </div>
-                    <p className="text-xs text-[#6B7280]">
-                      Hai võ sĩ đang đua nhập đáp án tiếng Nhật tương ứng! Bạn có thể cổ vũ trong khung chat bên phải.
-                    </p>
-                  </div>
-                </div>
-              )
             )}
 
             {room.status === "finished" && (

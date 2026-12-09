@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import {
+  BattleAnswerMode,
   BattleLevel,
   BattleScriptMode,
   BattleTopicOption,
@@ -59,6 +60,7 @@ export default function CreateRoomModal({
   const [customTopic, setCustomTopic] = useState<string>("");
   const [wordCount, setWordCount] = useState<number>(20);
   const [maxHp, setMaxHp] = useState<number>(100);
+  const [answerMode, setAnswerMode] = useState<BattleAnswerMode>("input");
   const [scriptMode, setScriptMode] = useState<BattleScriptMode>("auto");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -102,6 +104,7 @@ export default function CreateRoomModal({
           wordCount: clampedWords,
           maxHp: clampedHp,
           scriptMode,
+          answerMode,
           playerId,
           playerName,
         }),
@@ -319,10 +322,49 @@ export default function CreateRoomModal({
             </div>
           </div>
 
+          {/* Answer Mode Selector: Slot Input vs 4-Choice Quiz */}
+          <div>
+            <label className="block text-xs font-bold text-[#374151] mb-1.5">
+              Chế độ thi đấu
+            </label>
+            <div className="grid grid-cols-2 gap-2.5">
+              {(
+                [
+                  {
+                    id: "input",
+                    label: "Nhập ô ký tự",
+                    desc: "Gõ trực tiếp vào từng ô Kanji / Kana",
+                  },
+                  {
+                    id: "quiz",
+                    label: "Trắc nghiệm (4 đáp án)",
+                    desc: "Chọn nhanh 1 trong 4 đáp án (phím 1–4)",
+                  },
+                ] as Array<{ id: BattleAnswerMode; label: string; desc: string }>
+              ).map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => setAnswerMode(mode.id)}
+                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                    answerMode === mode.id
+                      ? "bg-[#FFF1F3] border-[#C81E45] text-[#C81E45] shadow-2xs"
+                      : "bg-white border-[#EAECEF] text-[#374151] hover:bg-[#F8F9FA]"
+                  }`}
+                >
+                  <div className="text-xs font-extrabold">{mode.label}</div>
+                  <div className="text-[11px] text-[#6B7280] mt-0.5 leading-snug">
+                    {mode.desc}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Script Preference */}
           <div>
             <label className="block text-xs font-bold text-[#374151] mb-1.5">
-              Kiểu ô nhập ký tự mặc định
+              {answerMode === "quiz" ? "Kiểu chữ hiển thị đáp án" : "Kiểu ô nhập ký tự mặc định"}
             </label>
             <div className="grid grid-cols-3 gap-2">
               {(

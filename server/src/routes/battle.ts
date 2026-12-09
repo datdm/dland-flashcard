@@ -68,6 +68,7 @@ router.post("/rooms", (req: Request, res: Response) => {
     wordCount: typeof body.wordCount === "number" ? body.wordCount : Number(body.wordCount),
     maxHp: typeof body.maxHp === "number" ? body.maxHp : Number(body.maxHp),
     scriptMode: typeof body.scriptMode === "string" ? body.scriptMode : "auto",
+    answerMode: typeof body.answerMode === "string" ? body.answerMode : "input",
     playerId,
     playerName: playerName || "Võ sĩ Đỏ",
   });

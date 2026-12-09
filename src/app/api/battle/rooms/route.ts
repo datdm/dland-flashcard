@@ -71,6 +71,7 @@ export async function POST(req: NextRequest) {
       wordCount,
       maxHp: typeof body.maxHp === "number" ? body.maxHp : Number(body.maxHp),
       scriptMode,
+      answerMode: typeof body.answerMode === "string" ? body.answerMode : "input",
       playerId,
       playerName: playerName || "Võ sĩ Đỏ",
     });

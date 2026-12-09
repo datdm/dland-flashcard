@@ -50,7 +50,7 @@ export default function RoomChatPanel({
   };
 
   return (
-    <aside className="rounded-2xl bg-white border border-[#EAECEF] flex flex-col h-[460px] lg:h-[640px] overflow-hidden">
+    <aside className="rounded-2xl bg-white border border-[#EAECEF] flex flex-col h-[460px] lg:h-[680px] overflow-hidden">
       {/* Header tabs */}
       <div className="px-4 pt-3 border-b border-[#EAECEF] flex items-center justify-between">
         <div className="flex items-center gap-4">
