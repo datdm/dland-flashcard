@@ -6,6 +6,7 @@ import {
   BattleScriptMode,
   BattleTopicOption,
 } from "@/types/battle";
+import { BATTLE_API_BASE, generateBattleWordsForRoom } from "@/lib/battleApi";
 
 interface CreateRoomModalProps {
   isOpen: boolean;
@@ -75,7 +76,18 @@ export default function CreateRoomModal({
     setSubmitting(true);
 
     try {
-      const res = await fetch("/api/battle/rooms", {
+      const clampedWords = Math.max(5, Math.min(100, Number(wordCount) || 20));
+      const clampedHp = Math.max(20, Math.min(1000, Number(maxHp) || 100));
+
+      const generated = await generateBattleWordsForRoom({
+        level,
+        topicId: resolvedTopicId,
+        topicName: resolvedTopicName,
+        wordCount: clampedWords,
+        scriptMode,
+      });
+
+      const res = await fetch(`${BATTLE_API_BASE}/rooms`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -85,9 +97,10 @@ export default function CreateRoomModal({
           roomName: roomName.trim() || undefined,
           level,
           topicId: resolvedTopicId,
-          topicName: resolvedTopicName,
-          wordCount: Math.max(5, Math.min(100, Number(wordCount) || 20)),
-          maxHp: Math.max(20, Math.min(1000, Number(maxHp) || 100)),
+          topicName: generated.topicName,
+          customWords: generated.words,
+          wordCount: clampedWords,
+          maxHp: clampedHp,
           scriptMode,
           playerId,
           playerName,

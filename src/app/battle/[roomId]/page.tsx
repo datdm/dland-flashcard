@@ -16,6 +16,7 @@ import {
   getBattleNickname,
   saveLocalBattleHistoryRecord,
 } from "@/lib/battleClient";
+import { BATTLE_API_BASE, generateBattleWordsForRoom } from "@/lib/battleApi";
 import BattleArena3D from "@/components/battle/BattleArena3D";
 import JapaneseSlotInput from "@/components/battle/JapaneseSlotInput";
 import RoomChatPanel from "@/components/battle/RoomChatPanel";
@@ -43,6 +44,7 @@ function BattleRoomContent() {
   const [pendingExitHref, setPendingExitHref] = useState<string | null>(null);
 
   const clientIdRef = useRef("");
+  const nicknameRef = useRef("");
   const hasLeftRef = useRef(false);
   const isPlayingRef = useRef(false);
   const savedFinishedAtRef = useRef<number | null>(null);
@@ -52,6 +54,7 @@ function BattleRoomContent() {
     const id = getBattleClientId();
     const name = getBattleNickname(user?.username);
     clientIdRef.current = id;
+    nicknameRef.current = name;
     setClientId(id);
     setNickname(name);
   }, [user?.username]);
@@ -67,30 +70,40 @@ function BattleRoomContent() {
       setLoading(true);
       setErrorMsg(null);
       try {
-        const joinRes = await fetch(`/api/battle/rooms/${roomId}/join`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId: clientId,
-            userName: nickname || "Võ sĩ",
-            desiredRole: desiredRoleParam,
-          }),
-        });
-        const joinData = await joinRes.json();
+        let joinRes: Response | null = null;
+        let joinData: { room?: BattleRoomPublicState; assignedRole?: BattleRole; error?: string } = {};
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          joinRes = await fetch(`${BATTLE_API_BASE}/rooms/${roomId}/join`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              userId: clientId,
+              userName: nicknameRef.current || "Võ sĩ",
+              desiredRole: desiredRoleParam,
+            }),
+          });
+          joinData = await joinRes.json().catch(() => ({}));
+          if (joinRes.ok && !joinData.error) break;
+          if (attempt === 0) {
+            await new Promise((r) => setTimeout(r, 450));
+            if (!active) return;
+          }
+        }
         if (!active) return;
 
-        if (!joinRes.ok || joinData.error) {
+        if (!joinRes || !joinRes.ok || joinData.error || !joinData.room) {
           setErrorMsg(joinData.error || "Không tìm thấy phòng đấu.");
           setLoading(false);
           return;
         }
 
         setRoom(joinData.room);
-        setRole(joinData.assignedRole);
+        setRole(joinData.assignedRole || "spectator");
         setLoading(false);
 
         eventSource = new EventSource(
-          `/api/battle/rooms/${roomId}/stream?userId=${encodeURIComponent(clientId)}`
+          `${BATTLE_API_BASE}/rooms/${roomId}/stream?userId=${encodeURIComponent(clientId)}`
         );
         eventSource.addEventListener("room:state", (ev) => {
           if (!active) return;
@@ -144,7 +157,7 @@ function BattleRoomContent() {
 
     connect();
 
-    // Only send leave beacon on pagehide (AFTER user actually confirms closing/leaving tab)
+    // Only send leave signal on pagehide (AFTER user actually confirms closing/leaving tab)
     const handlePageHide = () => {
       if (hasLeftRef.current || !clientIdRef.current) return;
       hasLeftRef.current = true;
@@ -152,11 +165,18 @@ function BattleRoomContent() {
         userId: clientIdRef.current,
         action: "leave",
       });
-      if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
-        navigator.sendBeacon(
-          `/api/battle/rooms/${roomId}/action`,
-          new Blob([payload], { type: "application/json" })
-        );
+      const leaveUrl = `${BATTLE_API_BASE}/rooms/${roomId}/action`;
+      try {
+        fetch(leaveUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+          keepalive: true,
+        }).catch(() => {});
+      } catch {
+        if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+          navigator.sendBeacon(leaveUrl, new Blob([payload], { type: "text/plain" }));
+        }
       }
     };
 
@@ -177,7 +197,7 @@ function BattleRoomContent() {
       window.removeEventListener("beforeunload", handleBeforeUnload);
       eventSource?.close();
     };
-  }, [roomId, clientId, nickname, desiredRoleParam]);
+  }, [roomId, clientId, desiredRoleParam]);
 
   // Keep live playing ref synced & guard in-app link clicks + browser Back during active match
   useEffect(() => {
@@ -306,10 +326,11 @@ function BattleRoomContent() {
         | "leave"
         | "rematch"
         | "switch_to_player",
-      answer?: string
+      answer?: string,
+      rematchWords?: unknown
     ): Promise<{ ok: boolean; correct?: boolean; error?: string }> => {
       try {
-        const res = await fetch(`/api/battle/rooms/${roomId}/action`, {
+        const res = await fetch(`${BATTLE_API_BASE}/rooms/${roomId}/action`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -319,6 +340,7 @@ function BattleRoomContent() {
             userId: clientId,
             action,
             answer,
+            ...(rematchWords ? { rematchWords } : {}),
           }),
         });
         const data = await res.json();
@@ -361,7 +383,20 @@ function BattleRoomContent() {
   const handleRematch = async () => {
     setRematchLoading(true);
     setActionError(null);
-    const res = await sendAction("rematch");
+    let rematchWords: unknown = undefined;
+    if (room?.config) {
+      const generated = await generateBattleWordsForRoom({
+        level: room.config.level,
+        topicId: room.config.topicId,
+        topicName: room.config.topicName,
+        wordCount: room.config.wordCount,
+        scriptMode: room.config.scriptMode,
+      });
+      if (generated.words.length > 0) {
+        rematchWords = generated.words;
+      }
+    }
+    const res = await sendAction("rematch", undefined, rematchWords);
     setRematchLoading(false);
     if (!res.ok && res.error) {
       setActionError(res.error);
@@ -369,12 +404,12 @@ function BattleRoomContent() {
   };
 
   const handleSendChat = async (text: string) => {
-    await fetch(`/api/battle/rooms/${roomId}/chat`, {
+    await fetch(`${BATTLE_API_BASE}/rooms/${roomId}/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         userId: clientId,
-        userName: nickname,
+        userName: nicknameRef.current || nickname || "Khách",
         text,
       }),
     });

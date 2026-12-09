@@ -80,9 +80,9 @@ declare global {
 const VALID_LEVELS = new Set<BattleLevel>(["N5", "N4", "N3", "N2", "ALL"]);
 const VALID_SCRIPT_MODES = new Set<BattleScriptMode>(["auto", "kanji", "kana"]);
 const ROOM_IDLE_TTL_MS = 30 * 60 * 1000; // 30 mins inactivity cleanup
-const USER_DISCONNECT_GRACE_MS = 4000; // 4s grace for reload / SSE reconnect before auto-leave
-const EMPTY_ROOM_GRACE_MS = 5000; // 5s grace when 0 active connections before auto-deleting room
-const INITIAL_CONNECT_GRACE_MS = 15000; // 15s grace after creation if nobody ever connects
+const USER_DISCONNECT_GRACE_MS = 12000; // 12s grace for reload / SSE reconnect before auto-leave
+const EMPTY_ROOM_GRACE_MS = 15000; // 15s grace when 0 active connections before auto-deleting room
+const INITIAL_CONNECT_GRACE_MS = 45000; // 45s grace after creation/join before initial SSE connects
 const REAPER_INTERVAL_MS = 15000; // Periodic background sweep every 15s
 const MAX_CHAT_MESSAGES = 120;
 const MAX_HISTORY_RECORDS = 100;
@@ -473,6 +473,12 @@ export function joinBattleRoom(params: {
   const userName = sanitizeName(params.userName, "Khách", 28);
   room.lastActivityAt = Date.now();
   clearUserDisconnectTimer(room, userId);
+
+  if (room.subscribers.size > 0) {
+    clearEmptyRoomTimer(room);
+  } else {
+    scheduleEmptyRoomDeletion(room, INITIAL_CONNECT_GRACE_MS);
+  }
 
   // Already player 1 or player 2?
   if (room.player1?.id === userId) {

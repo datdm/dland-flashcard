@@ -11,6 +11,7 @@ import backupRoutes from './routes/backup';
 import vocabRoutes from './routes/vocab';
 import dataRoutes from './routes/data';
 import adminRoutes from './routes/admin';
+import battleRoutes from './routes/battle';
 
 dotenv.config();
 
@@ -44,6 +45,7 @@ app.use(cors({
   credentials: true,
 }));
 app.use(express.json({ limit: '10mb' }));
+app.use(express.text({ type: 'text/plain', limit: '2mb' }));
 
 // Health check
 app.get('/health', (req, res) => {
@@ -57,6 +59,7 @@ app.use('/api/backup', backupRoutes);
 app.use('/api/vocab', vocabRoutes);
 app.use('/api/data', dataRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/battle', battleRoutes);
 
 // Error handler
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {

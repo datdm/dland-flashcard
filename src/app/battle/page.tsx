@@ -18,6 +18,7 @@ import {
   mergeBattleHistory,
   setBattleNickname,
 } from "@/lib/battleClient";
+import { BATTLE_API_BASE } from "@/lib/battleApi";
 import CreateRoomModal from "@/components/battle/CreateRoomModal";
 
 type LobbyTab = "rooms" | "history";
@@ -57,7 +58,7 @@ function BattleLobbyContent() {
       })
       .catch(() => {});
 
-    fetch("/api/battle/history")
+    fetch(`${BATTLE_API_BASE}/history`)
       .then((r) => r.json())
       .then((d) => {
         if (!active) return;
@@ -80,7 +81,7 @@ function BattleLobbyContent() {
     let pollTimer: ReturnType<typeof setInterval> | null = null;
 
     const fetchFallback = () => {
-      fetch("/api/battle/rooms")
+      fetch(`${BATTLE_API_BASE}/rooms`)
         .then((r) => r.json())
         .then((d) => {
           if (Array.isArray(d.rooms)) setRooms(d.rooms);
@@ -90,7 +91,7 @@ function BattleLobbyContent() {
     };
 
     try {
-      eventSource = new EventSource("/api/battle/rooms/stream");
+      eventSource = new EventSource(`${BATTLE_API_BASE}/rooms/stream`);
       eventSource.addEventListener("lobby:rooms", (ev) => {
         try {
           const parsed = JSON.parse((ev as MessageEvent).data);
