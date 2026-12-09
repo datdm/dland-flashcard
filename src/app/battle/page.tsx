@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import AuthGuard from "@/components/AuthGuard";
 import {
   BattleLevel,
   BattleMatchRecord,
@@ -21,7 +22,7 @@ import CreateRoomModal from "@/components/battle/CreateRoomModal";
 
 type LobbyTab = "rooms" | "history";
 
-export default function BattleLobbyPage() {
+function BattleLobbyContent() {
   const router = useRouter();
   const { user } = useAuth();
 
@@ -153,15 +154,15 @@ export default function BattleLobbyPage() {
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#111827] pb-20">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
         {/* Clean Editorial Header */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#C81E45]">
-              Đối kháng thời gian thực 1v1 · Three.js 3D
+              Đối kháng thời gian thực 1v1
             </p>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827] mt-1">
-              Đấu trường Từ vựng 3D
+              Đấu trường online
             </h1>
             <p className="text-sm text-[#4B5563] mt-1 max-w-2xl">
               Tạo phòng chọn chủ đề, trình độ JLPT và thanh máu tùy chỉnh. Nhập chính xác từng ô Kanji hoặc Hiragana/Katakana để tung đòn đấm đá hạ gục đối thủ.
@@ -517,5 +518,16 @@ export default function BattleLobbyPage() {
         }}
       />
     </div>
+  );
+}
+
+export default function BattleLobbyPage() {
+  return (
+    <AuthGuard
+      featureName="Đấu trường online"
+      description="Đăng nhập để tạo phòng, thách đấu từ vựng 1v1 trực tuyến cùng bạn bè và lưu lịch sử thi đấu."
+    >
+      <BattleLobbyContent />
+    </AuthGuard>
   );
 }

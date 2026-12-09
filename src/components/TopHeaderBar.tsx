@@ -27,6 +27,7 @@ function resolvePageMeta(pathname: string, langName: string): PageMeta {
   if (pathname.startsWith("/kanji")) return { section: "Học tập", title: "Thư viện Kanji" };
   if (pathname.startsWith("/vocabulary")) return { section: "Học tập", title: `Kho từ vựng ${langName}` };
   if (pathname.startsWith("/practice")) return { section: "Luyện tập", title: "Luyện chuyên sâu" };
+  if (pathname.startsWith("/battle")) return { section: "Luyện tập", title: "Đấu trường online" };
   if (pathname.startsWith("/conjugation")) return { section: "Luyện tập", title: "Luyện chia 13 thể" };
   if (pathname.startsWith("/translate")) return { section: "Luyện tập", title: "Dịch văn bản" };
   if (pathname.startsWith("/flashcard")) return { section: "Luyện tập", title: "Ôn tập Flashcard" };

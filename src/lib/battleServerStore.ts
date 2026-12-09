@@ -320,7 +320,7 @@ export function createBattleRoom(params: {
     id: playerId,
     name: playerName,
     slot: 1,
-    ready: true,
+    ready: false,
     hp: maxHp,
     maxHp,
     combo: 0,
@@ -433,7 +433,7 @@ export function joinBattleRoom(params: {
         id: userId,
         name: userName,
         slot: 1,
-        ready: true,
+        ready: false,
         hp: room.config.maxHp,
         maxHp: room.config.maxHp,
         combo: 0,
@@ -655,8 +655,8 @@ export function performBattleAction(params: {
       pushSystemMessage(room, `${leavingName} đã rời phòng.`);
       if (room.status === "waiting") {
         // Reset remaining player's ready state
-        if (room.player1) room.player1.ready = room.hostId === room.player1.id;
-        if (room.player2) room.player2.ready = room.hostId === room.player2.id;
+        if (room.player1) room.player1.ready = false;
+        if (room.player2) room.player2.ready = false;
       }
       broadcastRoom(room);
       broadcastLobby();
@@ -678,7 +678,7 @@ export function performBattleAction(params: {
       id: spec.id,
       name: spec.name,
       slot,
-      ready: slot === 1,
+      ready: false,
       hp: room.config.maxHp,
       maxHp: room.config.maxHp,
       combo: 0,
@@ -708,6 +708,10 @@ export function performBattleAction(params: {
   if (params.action === "toggle_ready") {
     if (room.status !== "waiting") return { error: "Trận đấu đang diễn ra." };
     actor.ready = !actor.ready;
+    pushSystemMessage(
+      room,
+      actor.ready ? `${actor.name} đã sẵn sàng thi đấu!` : `${actor.name} đã hủy trạng thái sẵn sàng.`
+    );
     broadcastRoom(room);
     return { room: toPublicRoomState(room) };
   }
@@ -716,6 +720,9 @@ export function performBattleAction(params: {
     if (room.status !== "waiting") return { error: "Trận đấu đã bắt đầu." };
     if (room.hostId !== userId) return { error: "Chỉ chủ phòng mới có thể bắt đầu trận đấu." };
     if (!room.player1 || !room.player2) return { error: "Cần đủ 2 võ sĩ trong phòng để bắt đầu." };
+    if (!room.player1.ready || !room.player2.ready) {
+      return { error: "Tất cả võ sĩ trong phòng phải bấm Sẵn sàng trước khi bắt đầu trận đấu." };
+    }
 
     room.status = "playing";
     room.startedAt = Date.now();
@@ -756,15 +763,15 @@ export function performBattleAction(params: {
       return { room: toPublicRoomState(room) };
     }
 
-    // Resample fresh words for the rematch
+    // Resample fresh words and return to waiting room so both players confirm Ready before starting
     room.words = sampleBattleWords(
       room.config.level,
       room.config.topicId,
       room.config.wordCount,
       room.config.scriptMode
     );
-    room.status = "playing";
-    room.startedAt = Date.now();
+    room.status = "waiting";
+    room.startedAt = null;
     room.finishedAt = null;
     room.wordIndex = 0;
     room.currentWordStartedAt = Date.now();
@@ -785,9 +792,10 @@ export function performBattleAction(params: {
       p.wrongCount = 0;
       p.totalDamage = 0;
       p.skipVoted = false;
+      p.ready = false;
     }
 
-    pushSystemMessage(room, `${actor.name} đã phát động tái đấu! Vòng mới bắt đầu!`);
+    pushSystemMessage(room, `${actor.name} đã tạo ván đấu lại! Cả hai võ sĩ hãy bấm Sẵn sàng để bắt đầu.`);
     broadcastRoom(room);
     broadcastLobby();
     return { room: toPublicRoomState(room) };

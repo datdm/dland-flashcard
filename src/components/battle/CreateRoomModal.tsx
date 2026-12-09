@@ -102,7 +102,7 @@ export default function CreateRoomModal({
         <div className="px-6 py-4 border-b border-[#EAECEF] flex items-center justify-between">
           <div>
             <h2 className="text-base font-extrabold text-[#111827] tracking-tight">
-              Tạo phòng đấu từ vựng 3D
+              Tạo phòng Đấu trường online
             </h2>
             <p className="text-xs text-[#6B7280] mt-0.5">
               Chọn trình độ, chủ đề, số lượng từ và lượng máu cho trận đấu

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import AuthGuard from "@/components/AuthGuard";
 import {
   BattleChatMessage,
   BattleMatchRecord,
@@ -19,7 +20,7 @@ import BattleArena3D from "@/components/battle/BattleArena3D";
 import JapaneseSlotInput from "@/components/battle/JapaneseSlotInput";
 import RoomChatPanel from "@/components/battle/RoomChatPanel";
 
-export default function BattleRoomPage() {
+function BattleRoomContent() {
   const params = useParams<{ roomId: string }>();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -34,6 +35,7 @@ export default function BattleRoomPage() {
   const [role, setRole] = useState<BattleRole>("spectator");
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [closedReason, setClosedReason] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
@@ -323,13 +325,31 @@ export default function BattleRoomPage() {
   const isHost = room.hostId === clientId;
   const isPlayer = role === "player1" || role === "player2";
   const myPlayer = role === "player1" ? p1 : role === "player2" ? p2 : null;
-  const canStart = isHost && room.status === "waiting" && Boolean(p1 && p2);
+  const bothSeated = Boolean(p1 && p2);
+  const allPlayersReady = Boolean(p1 && p2 && p1.ready && p2.ready);
+  const canStart = isHost && room.status === "waiting" && allPlayersReady;
   const canSpectatorTakeSeat =
     role === "spectator" && room.status === "waiting" && (!p1 || !p2);
 
+  const handleStartMatch = async () => {
+    setActionError(null);
+    const res = await sendAction("start");
+    if (!res.ok && res.error) {
+      setActionError(res.error);
+    }
+  };
+
+  const handleToggleReady = async () => {
+    setActionError(null);
+    const res = await sendAction("toggle_ready");
+    if (!res.ok && res.error) {
+      setActionError(res.error);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#111827] pb-20">
-      <div className="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+      <div className="w-full px-3 sm:px-5 lg:px-8 py-4 space-y-4">
         {/* Top Room Utility Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2.5 min-w-0">
@@ -476,44 +496,103 @@ export default function BattleRoomPage() {
 
             {/* Bottom Battle Dock depending on Room Status */}
             {room.status === "waiting" && (
-              <div className="rounded-2xl bg-white border border-[#EAECEF] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <h2 className="text-base font-extrabold text-[#111827]">
-                    {p1 && p2
-                      ? "Hai võ sĩ đã sẵn sàng trên võ đài!"
-                      : "Đang chờ đối thủ tham gia phòng..."}
-                  </h2>
-                  <p className="text-xs text-[#6B7280]">
-                    Chia sẻ mã phòng <span className="font-mono font-bold text-[#111827]">#{room.id}</span> để bạn bè vào đấu hoặc xem với tư cách khán giả.
-                  </p>
+              <div className="rounded-2xl bg-white border border-[#EAECEF] p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <h2 className="text-base font-extrabold text-[#111827]">
+                      {allPlayersReady
+                        ? "Tất cả võ sĩ đã sẵn sàng — có thể bắt đầu trận đấu!"
+                        : bothSeated
+                        ? "Đang chờ tất cả võ sĩ bấm Sẵn sàng..."
+                        : "Đang chờ đối thủ tham gia phòng..."}
+                    </h2>
+                    <p className="text-xs text-[#6B7280]">
+                      Chia sẻ mã phòng <span className="font-mono font-bold text-[#111827]">#{room.id}</span> để bạn bè vào đấu hoặc xem với tư cách khán giả.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {isPlayer && (
+                      <button
+                        type="button"
+                        onClick={handleToggleReady}
+                        className={`px-4 py-2.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                          myPlayer?.ready
+                            ? "bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100"
+                            : "bg-[#FFF5F6] border-[#FBD5DC] text-[#C81E45] hover:bg-[#FFE4E8]"
+                        }`}
+                      >
+                        {myPlayer?.ready ? "✓ Đã sẵn sàng (Hủy)" : "Báo sẵn sàng"}
+                      </button>
+                    )}
+
+                    {isHost && (
+                      <button
+                        type="button"
+                        disabled={!canStart}
+                        onClick={handleStartMatch}
+                        className="px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors"
+                      >
+                        {!bothSeated
+                          ? "Chờ đủ 2 võ sĩ"
+                          : !allPlayersReady
+                          ? "Chờ tất cả sẵn sàng"
+                          : "Bắt đầu trận đấu"}
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  {isPlayer && !isHost && (
-                    <button
-                      type="button"
-                      onClick={() => sendAction("toggle_ready")}
-                      className={`px-4 py-2.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
-                        myPlayer?.ready
-                          ? "bg-emerald-50 border-emerald-200 text-emerald-700"
-                          : "bg-white border-[#EAECEF] text-[#374151] hover:bg-[#F8F9FA]"
+                {/* Live Ready Status Row for Both Players */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-[#F3F4F6] text-xs">
+                  <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FAFAFB] border border-[#EAECEF]">
+                    <span className="font-bold text-[#111827] truncate">
+                      <span className="text-[#C81E45] mr-1.5">P1</span>
+                      {p1 ? p1.name : "Đang trống"}
+                      {p1 && p1.id === room.hostId && (
+                        <span className="ml-1.5 text-[10px] font-semibold text-[#6B7280]">(Chủ phòng)</span>
+                      )}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${
+                        !p1
+                          ? "bg-gray-100 text-gray-500"
+                          : p1.ready
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : "bg-amber-50 text-amber-700 border border-amber-200"
                       }`}
                     >
-                      {myPlayer?.ready ? "Đã sẵn sàng" : "Báo sẵn sàng"}
-                    </button>
-                  )}
+                      {!p1 ? "Chờ vào" : p1.ready ? "✓ Sẵn sàng" : "Chưa sẵn sàng"}
+                    </span>
+                  </div>
 
-                  {isHost && (
-                    <button
-                      type="button"
-                      disabled={!canStart}
-                      onClick={() => sendAction("start")}
-                      className="px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-45 text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors"
+                  <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FAFAFB] border border-[#EAECEF]">
+                    <span className="font-bold text-[#111827] truncate">
+                      <span className="text-[#2563EB] mr-1.5">P2</span>
+                      {p2 ? p2.name : "Đang chờ đối thủ"}
+                      {p2 && p2.id === room.hostId && (
+                        <span className="ml-1.5 text-[10px] font-semibold text-[#6B7280]">(Chủ phòng)</span>
+                      )}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${
+                        !p2
+                          ? "bg-gray-100 text-gray-500"
+                          : p2.ready
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : "bg-amber-50 text-amber-700 border border-amber-200"
+                      }`}
                     >
-                      {p1 && p2 ? "Bắt đầu trận đấu" : "Chờ đủ 2 võ sĩ"}
-                    </button>
-                  )}
+                      {!p2 ? "Chờ vào" : p2.ready ? "✓ Sẵn sàng" : "Chưa sẵn sàng"}
+                    </span>
+                  </div>
                 </div>
+
+                {actionError && (
+                  <div className="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+                    {actionError}
+                  </div>
+                )}
               </div>
             )}
 
@@ -677,5 +756,16 @@ export default function BattleRoomPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function BattleRoomPage() {
+  return (
+    <AuthGuard
+      featureName="Đấu trường online"
+      description="Đăng nhập để vào phòng Đấu trường online, tham gia đối kháng từ vựng 1v1 hoặc theo dõi trận đấu trực tiếp."
+    >
+      <BattleRoomContent />
+    </AuthGuard>
   );
 }
