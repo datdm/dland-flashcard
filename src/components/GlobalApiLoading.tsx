@@ -28,7 +28,11 @@ export default function GlobalApiLoading() {
               ? input.href
               : input.url;
         const url = new URL(rawUrl, window.location.origin);
-        if (url.pathname.startsWith("/api/chat") || url.pathname.startsWith("/api/translate")) {
+        if (
+          url.pathname.startsWith("/api/chat") ||
+          url.pathname.startsWith("/api/translate") ||
+          url.pathname.startsWith("/api/practice/generate")
+        ) {
           return false;
         }
         return url.pathname.startsWith("/api/") || url.pathname.includes("/api/");

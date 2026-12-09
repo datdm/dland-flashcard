@@ -960,6 +960,7 @@ ${item.audioScript}。
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "X-Silent-Loading": "1",
         },
         body: JSON.stringify({
           type: selectedType === "presentation" ? "presentation_slides" : selectedType,
