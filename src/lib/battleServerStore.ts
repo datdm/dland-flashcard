@@ -30,6 +30,7 @@ import { getTopicNameById, sampleBattleWords } from "./battleVocabLoader";
 
 type StreamSubscriber = {
   id: string;
+  userId?: string;
   send: (event: string, data: unknown) => void;
 };
 
@@ -60,18 +61,31 @@ interface ServerBattleRoom {
   finishedAt: number | null;
   lastActivityAt: number;
   subscribers: Map<string, StreamSubscriber>;
+  disconnectTimers: Map<string, ReturnType<typeof setTimeout>>;
+  emptyRoomTimer: ReturnType<typeof setTimeout> | null;
 }
 
 interface BattleStoreGlobal {
   rooms: Map<string, ServerBattleRoom>;
   history: BattleMatchRecord[];
   lobbySubscribers: Map<string, StreamSubscriber>;
+  reaperInterval?: ReturnType<typeof setInterval>;
 }
 
 declare global {
   // eslint-disable-next-line no-var
   var __learndBattleStore: BattleStoreGlobal | undefined;
 }
+
+const VALID_LEVELS = new Set<BattleLevel>(["N5", "N4", "N3", "N2", "ALL"]);
+const VALID_SCRIPT_MODES = new Set<BattleScriptMode>(["auto", "kanji", "kana"]);
+const ROOM_IDLE_TTL_MS = 30 * 60 * 1000; // 30 mins inactivity cleanup
+const USER_DISCONNECT_GRACE_MS = 4000; // 4s grace for reload / SSE reconnect before auto-leave
+const EMPTY_ROOM_GRACE_MS = 5000; // 5s grace when 0 active connections before auto-deleting room
+const INITIAL_CONNECT_GRACE_MS = 15000; // 15s grace after creation if nobody ever connects
+const REAPER_INTERVAL_MS = 15000; // Periodic background sweep every 15s
+const MAX_CHAT_MESSAGES = 120;
+const MAX_HISTORY_RECORDS = 100;
 
 function getStore(): BattleStoreGlobal {
   if (!globalThis.__learndBattleStore) {
@@ -81,14 +95,18 @@ function getStore(): BattleStoreGlobal {
       lobbySubscribers: new Map(),
     };
   }
-  return globalThis.__learndBattleStore;
+  const store = globalThis.__learndBattleStore;
+  if (!store.reaperInterval) {
+    const timer = setInterval(() => {
+      cleanupStaleRooms();
+    }, REAPER_INTERVAL_MS);
+    if (typeof timer.unref === "function") {
+      timer.unref();
+    }
+    store.reaperInterval = timer;
+  }
+  return store;
 }
-
-const VALID_LEVELS = new Set<BattleLevel>(["N5", "N4", "N3", "N2", "ALL"]);
-const VALID_SCRIPT_MODES = new Set<BattleScriptMode>(["auto", "kanji", "kana"]);
-const ROOM_IDLE_TTL_MS = 30 * 60 * 1000; // 30 mins inactivity cleanup
-const MAX_CHAT_MESSAGES = 120;
-const MAX_HISTORY_RECORDS = 100;
 
 function generateRoomCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -193,9 +211,21 @@ function broadcastRoom(room: ServerBattleRoom, eventName = "room:state", payload
   }
 }
 
+function getSortedRoomSummaries(): BattleRoomSummary[] {
+  const store = getStore();
+  return Array.from(store.rooms.values())
+    .sort((a, b) => {
+      const rank = (s: BattleRoomStatus) => (s === "waiting" ? 0 : s === "playing" ? 1 : 2);
+      const diff = rank(a.status) - rank(b.status);
+      if (diff !== 0) return diff;
+      return b.createdAt - a.createdAt;
+    })
+    .map(toRoomSummary);
+}
+
 function broadcastLobby(): void {
   const store = getStore();
-  const summaries = listBattleRooms();
+  const summaries = getSortedRoomSummaries();
   for (const [subId, sub] of store.lobbySubscribers.entries()) {
     try {
       sub.send("lobby:rooms", { rooms: summaries });
@@ -220,6 +250,47 @@ function pushSystemMessage(room: ServerBattleRoom, text: string): void {
   }
 }
 
+function clearEmptyRoomTimer(room: ServerBattleRoom): void {
+  if (room.emptyRoomTimer) {
+    clearTimeout(room.emptyRoomTimer);
+    room.emptyRoomTimer = null;
+  }
+}
+
+function clearUserDisconnectTimer(room: ServerBattleRoom, userId: string): void {
+  const existing = room.disconnectTimers.get(userId);
+  if (existing) {
+    clearTimeout(existing);
+    room.disconnectTimers.delete(userId);
+  }
+}
+
+function hasActiveSubscriberForUser(room: ServerBattleRoom, userId: string): boolean {
+  for (const sub of room.subscribers.values()) {
+    if (sub.userId === userId) return true;
+  }
+  return false;
+}
+
+function scheduleEmptyRoomDeletion(room: ServerBattleRoom, delayMs: number): void {
+  clearEmptyRoomTimer(room);
+  const roomId = room.id;
+  room.emptyRoomTimer = setTimeout(() => {
+    const current = getStore().rooms.get(roomId);
+    if (!current) return;
+    current.emptyRoomTimer = null;
+    const noPlayers = !current.player1 && !current.player2;
+    const noActiveConnections = current.subscribers.size === 0;
+    if (noPlayers || noActiveConnections) {
+      closeAndPurgeRoom(roomId, "Phòng đấu đã tự động xóa vì không còn người dùng nào trong phòng.");
+      broadcastLobby();
+    }
+  }, delayMs);
+  if (typeof room.emptyRoomTimer.unref === "function") {
+    room.emptyRoomTimer.unref();
+  }
+}
+
 function cleanupStaleRooms(): void {
   const store = getStore();
   const now = Date.now();
@@ -227,9 +298,12 @@ function cleanupStaleRooms(): void {
 
   for (const [roomId, room] of store.rooms.entries()) {
     const noPlayers = !room.player1 && !room.player2;
+    const noUsersAtAll = noPlayers && room.spectators.size === 0;
+    const abandonedNoStream =
+      room.subscribers.size === 0 && now - room.lastActivityAt > INITIAL_CONNECT_GRACE_MS;
     const isExpired = now - room.lastActivityAt > ROOM_IDLE_TTL_MS;
-    if (noPlayers || isExpired) {
-      closeAndPurgeRoom(roomId, "Phòng đã đóng do không còn người chơi.");
+    if (noPlayers || noUsersAtAll || abandonedNoStream || isExpired) {
+      closeAndPurgeRoom(roomId, "Phòng đã tự động xóa do không còn người dùng.");
       changed = true;
     }
   }
@@ -244,6 +318,12 @@ function closeAndPurgeRoom(roomId: string, reason: string): void {
   const room = store.rooms.get(roomId);
   if (!room) return;
 
+  clearEmptyRoomTimer(room);
+  for (const timer of room.disconnectTimers.values()) {
+    clearTimeout(timer);
+  }
+  room.disconnectTimers.clear();
+
   // Notify all listeners that the room is gone and its ephemeral chat is destroyed
   broadcastRoom(room, "room:closed", { roomId, reason });
   room.messages = [];
@@ -254,16 +334,7 @@ function closeAndPurgeRoom(roomId: string, reason: string): void {
 
 export function listBattleRooms(): BattleRoomSummary[] {
   cleanupStaleRooms();
-  const store = getStore();
-  return Array.from(store.rooms.values())
-    .sort((a, b) => {
-      // Waiting rooms first, then playing, then finished, newest first
-      const rank = (s: BattleRoomStatus) => (s === "waiting" ? 0 : s === "playing" ? 1 : 2);
-      const diff = rank(a.status) - rank(b.status);
-      if (diff !== 0) return diff;
-      return b.createdAt - a.createdAt;
-    })
-    .map(toRoomSummary);
+  return getSortedRoomSummaries();
 }
 
 export function getBattleRoomPublic(roomId: string): BattleRoomPublicState | null {
@@ -365,10 +436,14 @@ export function createBattleRoom(params: {
     finishedAt: null,
     lastActivityAt: now,
     subscribers: new Map(),
+    disconnectTimers: new Map(),
+    emptyRoomTimer: null,
   };
 
   pushSystemMessage(room, `${playerName} đã tạo phòng đấu (${level} · ${words.length} từ · ${maxHp} HP).`);
   store.rooms.set(roomId, room);
+  // Auto-delete if creator closes tab before connecting to the room stream
+  scheduleEmptyRoomDeletion(room, INITIAL_CONNECT_GRACE_MS);
   broadcastLobby();
 
   return { room: toPublicRoomState(room) };
@@ -389,6 +464,7 @@ export function joinBattleRoom(params: {
   const userId = sanitizeName(params.userId, `u-${crypto.randomBytes(4).toString("hex")}`, 64);
   const userName = sanitizeName(params.userName, "Khách", 28);
   room.lastActivityAt = Date.now();
+  clearUserDisconnectTimer(room, userId);
 
   // Already player 1 or player 2?
   if (room.player1?.id === userId) {
@@ -620,10 +696,17 @@ export function performBattleAction(params: {
   const opponent = isP1 ? room.player2 : isP2 ? room.player1 : null;
 
   if (params.action === "leave") {
+    clearUserDisconnectTimer(room, userId);
+
     if (room.spectators.has(userId)) {
       const spec = room.spectators.get(userId);
       room.spectators.delete(userId);
       if (spec) pushSystemMessage(room, `${spec.name} đã rời khỏi hàng ghế khán giả.`);
+      if (!room.player1 && !room.player2 && room.spectators.size === 0) {
+        closeAndPurgeRoom(room.id, "Phòng đấu đã tự động xóa vì không còn người dùng nào.");
+        broadcastLobby();
+        return { closed: true };
+      }
       broadcastRoom(room);
       broadcastLobby();
       return { room: toPublicRoomState(room) };
@@ -1025,15 +1108,51 @@ export function subscribeToLobby(send: (event: string, data: unknown) => void): 
 
 export function subscribeToRoom(
   roomId: string,
-  send: (event: string, data: unknown) => void
+  send: (event: string, data: unknown) => void,
+  userId?: string
 ): (() => void) | null {
   const code = roomId.toUpperCase();
   const room = getStore().rooms.get(code);
   if (!room) return null;
 
+  const cleanUserId = userId ? userId.trim().slice(0, 64) : undefined;
+  clearEmptyRoomTimer(room);
+  if (cleanUserId) {
+    clearUserDisconnectTimer(room, cleanUserId);
+  }
+  room.lastActivityAt = Date.now();
+
   const id = `sub-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  room.subscribers.set(id, { id, send });
+  room.subscribers.set(id, { id, userId: cleanUserId, send });
+
   return () => {
-    room.subscribers.delete(id);
+    const currentRoom = getStore().rooms.get(code);
+    if (!currentRoom) return;
+    currentRoom.subscribers.delete(id);
+
+    // Trigger auto-leave when a user's last live connection drops (tab close, SPA navigation, network drop)
+    if (cleanUserId && !hasActiveSubscriberForUser(currentRoom, cleanUserId)) {
+      clearUserDisconnectTimer(currentRoom, cleanUserId);
+      const timer = setTimeout(() => {
+        const latestRoom = getStore().rooms.get(code);
+        if (!latestRoom) return;
+        latestRoom.disconnectTimers.delete(cleanUserId);
+        if (hasActiveSubscriberForUser(latestRoom, cleanUserId)) return;
+        performBattleAction({
+          roomId: code,
+          userId: cleanUserId,
+          action: "leave",
+        });
+      }, USER_DISCONNECT_GRACE_MS);
+      if (typeof timer.unref === "function") {
+        timer.unref();
+      }
+      currentRoom.disconnectTimers.set(cleanUserId, timer);
+    }
+
+    // If zero live connections remain in the room, trigger automatic room deletion after brief grace period
+    if (currentRoom.subscribers.size === 0) {
+      scheduleEmptyRoomDeletion(currentRoom, EMPTY_ROOM_GRACE_MS);
+    }
   };
 }

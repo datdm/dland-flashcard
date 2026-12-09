@@ -18,6 +18,8 @@ export async function GET(
     return NextResponse.json({ error: "Mã phòng không hợp lệ." }, { status: 400 });
   }
 
+  const userId = (req.nextUrl.searchParams.get("userId") || "").trim().slice(0, 64) || undefined;
+
   const initial = getBattleRoomPublic(code);
   if (!initial) {
     return NextResponse.json(
@@ -44,7 +46,7 @@ export async function GET(
         }
       };
 
-      const unsubscribe = subscribeToRoom(code, sendEvent);
+      const unsubscribe = subscribeToRoom(code, sendEvent, userId);
       if (!unsubscribe) {
         sendEvent("room:closed", { roomId: code, reason: "Phòng đấu đã đóng." });
         try {
@@ -63,7 +65,7 @@ export async function GET(
           closed = true;
           cleanup();
         }
-      }, 20000);
+      }, 10000);
 
       const cleanup = () => {
         clearInterval(heartbeat);

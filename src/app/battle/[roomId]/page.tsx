@@ -85,7 +85,9 @@ function BattleRoomContent() {
         setRole(joinData.assignedRole);
         setLoading(false);
 
-        eventSource = new EventSource(`/api/battle/rooms/${roomId}/stream`);
+        eventSource = new EventSource(
+          `/api/battle/rooms/${roomId}/stream?userId=${encodeURIComponent(clientId)}`
+        );
         eventSource.addEventListener("room:state", (ev) => {
           if (!active) return;
           try {
