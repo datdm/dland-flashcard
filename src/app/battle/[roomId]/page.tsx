@@ -38,9 +38,13 @@ function BattleRoomContent() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [closedReason, setClosedReason] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [rematchLoading, setRematchLoading] = useState(false);
+  const [showLeaveConfirmModal, setShowLeaveConfirmModal] = useState(false);
+  const [pendingExitHref, setPendingExitHref] = useState<string | null>(null);
 
   const clientIdRef = useRef("");
   const hasLeftRef = useRef(false);
+  const isPlayingRef = useRef(false);
   const savedFinishedAtRef = useRef<number | null>(null);
 
   // Initialize identity
@@ -140,8 +144,8 @@ function BattleRoomContent() {
 
     connect();
 
-    // Clean leave beacon on browser tab close/unload so empty rooms purge ephemeral chat
-    const handleUnload = () => {
+    // Only send leave beacon on pagehide (AFTER user actually confirms closing/leaving tab)
+    const handlePageHide = () => {
       if (hasLeftRef.current || !clientIdRef.current) return;
       hasLeftRef.current = true;
       const payload = JSON.stringify({
@@ -156,16 +160,85 @@ function BattleRoomContent() {
       }
     };
 
-    window.addEventListener("pagehide", handleUnload);
-    window.addEventListener("beforeunload", handleUnload);
+    // Show browser confirmation dialog when closing/reloading tab during active match
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isPlayingRef.current && !hasLeftRef.current) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+
+    window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener("beforeunload", handleBeforeUnload);
 
     return () => {
       active = false;
-      window.removeEventListener("pagehide", handleUnload);
-      window.removeEventListener("beforeunload", handleUnload);
+      window.removeEventListener("pagehide", handlePageHide);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
       eventSource?.close();
     };
   }, [roomId, clientId, nickname, desiredRoleParam]);
+
+  // Keep live playing ref synced & guard in-app link clicks + browser Back during active match
+  useEffect(() => {
+    const playingNow = room?.status === "playing" && !closedReason;
+    isPlayingRef.current = playingNow;
+
+    if (!playingNow) return;
+
+    // Push a history guard entry so browser Back button triggers our confirm modal instead of immediately leaving
+    try {
+      window.history.pushState({ battleMatchGuard: true }, "", window.location.href);
+    } catch {
+      // ignore history errors
+    }
+
+    const handlePopState = () => {
+      if (!isPlayingRef.current || hasLeftRef.current) return;
+      try {
+        window.history.pushState({ battleMatchGuard: true }, "", window.location.href);
+      } catch {
+        // ignore
+      }
+      setPendingExitHref("/battle");
+      setShowLeaveConfirmModal(true);
+    };
+
+    const handleDocumentClick = (e: MouseEvent) => {
+      if (!isPlayingRef.current || hasLeftRef.current) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      if (anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+
+      const rawHref = anchor.getAttribute("href") || "";
+      if (!rawHref || rawHref.startsWith("#")) return;
+      try {
+        const destUrl = new URL(anchor.href, window.location.href);
+        if (destUrl.origin === window.location.origin && destUrl.pathname === window.location.pathname) {
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        setPendingExitHref(
+          destUrl.origin === window.location.origin
+            ? `${destUrl.pathname}${destUrl.search}${destUrl.hash}`
+            : anchor.href
+        );
+        setShowLeaveConfirmModal(true);
+      } catch {
+        // ignore malformed href
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    document.addEventListener("click", handleDocumentClick, true);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+      document.removeEventListener("click", handleDocumentClick, true);
+    };
+  }, [room?.status, closedReason]);
 
   // Persist completed match locally into LearnD battle history
   useEffect(() => {
@@ -238,7 +311,10 @@ function BattleRoomContent() {
       try {
         const res = await fetch(`/api/battle/rooms/${roomId}/action`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...(action === "rematch" ? { "X-Silent-Loading": "1" } : {}),
+          },
           body: JSON.stringify({
             userId: clientId,
             action,
@@ -260,10 +336,36 @@ function BattleRoomContent() {
     [roomId, clientId]
   );
 
-  const handleLeaveRoom = async () => {
+  const executeLeaveAndNavigate = async (destination = "/battle") => {
+    setShowLeaveConfirmModal(false);
+    setPendingExitHref(null);
     hasLeftRef.current = true;
+    isPlayingRef.current = false;
     await sendAction("leave");
-    router.push("/battle");
+    if (destination.startsWith("http://") || destination.startsWith("https://")) {
+      window.location.href = destination;
+    } else {
+      router.push(destination);
+    }
+  };
+
+  const handleLeaveRoom = async () => {
+    if (room?.status === "playing" && !closedReason) {
+      setPendingExitHref("/battle");
+      setShowLeaveConfirmModal(true);
+      return;
+    }
+    await executeLeaveAndNavigate("/battle");
+  };
+
+  const handleRematch = async () => {
+    setRematchLoading(true);
+    setActionError(null);
+    const res = await sendAction("rematch");
+    setRematchLoading(false);
+    if (!res.ok && res.error) {
+      setActionError(res.error);
+    }
   };
 
   const handleSendChat = async (text: string) => {
@@ -321,8 +423,6 @@ function BattleRoomContent() {
 
   const p1 = room.player1;
   const p2 = room.player2;
-  const p1HpPct = p1 ? Math.max(0, Math.min(100, (p1.hp / Math.max(1, p1.maxHp)) * 100)) : 0;
-  const p2HpPct = p2 ? Math.max(0, Math.min(100, (p2.hp / Math.max(1, p2.maxHp)) * 100)) : 0;
 
   const isHost = room.hostId === clientId;
   const isPlayer = role === "player1" || role === "player2";
@@ -403,97 +503,20 @@ function BattleRoomContent() {
           )}
         </div>
 
-        {/* Arcade Dual Health Bar HUD */}
-        <div className="rounded-2xl bg-[#141926] border border-[#23293A] p-3.5 sm:p-4 text-white">
-          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
-            {/* Player 1 HP Bar */}
-            <div className="space-y-1.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-[11px] font-extrabold text-[#FF5A79] uppercase">P1</span>
-                  <span className="text-sm font-extrabold truncate">
-                    {p1 ? p1.name : "Đang chờ võ sĩ 1"}
-                  </span>
-                  {p1 && p1.combo >= 2 && (
-                    <span className="text-[11px] font-mono font-bold text-amber-300">
-                      {p1.combo}x COMBO
-                    </span>
-                  )}
-                </div>
-                <span className="font-mono text-xs sm:text-sm font-extrabold tabular-nums text-white shrink-0">
-                  {p1 ? `${p1.hp} / ${p1.maxHp} HP` : `0 / ${room.config.maxHp} HP`}
-                </span>
-              </div>
-              <div className="h-3.5 w-full rounded-full bg-[#242B3D] overflow-hidden border border-[#343E57]">
-                <div
-                  className="h-full bg-gradient-to-r from-[#E11D48] to-[#FF6B81] transition-all duration-300"
-                  style={{ width: `${p1HpPct}%` }}
-                />
-              </div>
-              <div className="flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
-                <span>Đúng: {p1?.correctCount ?? 0}</span>
-                <span>Tổng sát thương: {p1?.totalDamage ?? 0}</span>
-              </div>
-            </div>
-
-            {/* Center VS / Progress */}
-            <div className="flex md:flex-col items-center justify-center gap-1 px-2 text-center">
-              <span className="text-sm sm:text-base font-black tracking-widest text-amber-300">
-                VS
-              </span>
-              <span className="text-[11px] font-mono text-slate-300 tabular-nums">
-                {room.status === "playing" && room.currentWord
-                  ? `Từ ${room.currentWord.index + 1}/${room.currentWord.total}`
-                  : room.status === "finished"
-                  ? "KẾT THÚC"
-                  : "CHỜ ĐẤU"}
-              </span>
-            </div>
-
-            {/* Player 2 HP Bar */}
-            <div className="space-y-1.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-mono text-xs sm:text-sm font-extrabold tabular-nums text-white shrink-0">
-                  {p2 ? `${p2.hp} / ${p2.maxHp} HP` : `0 / ${room.config.maxHp} HP`}
-                </span>
-                <div className="flex items-center gap-2 min-w-0 justify-end">
-                  {p2 && p2.combo >= 2 && (
-                    <span className="text-[11px] font-mono font-bold text-amber-300">
-                      {p2.combo}x COMBO
-                    </span>
-                  )}
-                  <span className="text-sm font-extrabold truncate">
-                    {p2 ? p2.name : "Đang chờ đối thủ"}
-                  </span>
-                  <span className="text-[11px] font-extrabold text-[#60A5FA] uppercase">P2</span>
-                </div>
-              </div>
-              <div className="h-3.5 w-full rounded-full bg-[#242B3D] overflow-hidden border border-[#343E57] flex justify-end">
-                <div
-                  className="h-full bg-gradient-to-l from-[#2563EB] to-[#38BDF8] transition-all duration-300"
-                  style={{ width: `${p2HpPct}%` }}
-                />
-              </div>
-              <div className="flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
-                <span>Tổng sát thương: {p2?.totalDamage ?? 0}</span>
-                <span>Đúng: {p2?.correctCount ?? 0}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Split Layout: 3D Arena + Input Dock (left) | Ephemeral Chat Panel (right) */}
+        {/* Main Split Layout: Integrated 3D Arena + HP HUD + Input Dock (left) | Ephemeral Chat Panel (right) */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_330px] gap-4 items-start">
           <div className="space-y-4 min-w-0">
-            {/* Three.js 3D Interactive Fighting Arena */}
+            {/* Three.js 3D Interactive Fighting Arena with Integrated Dual HP HUD */}
             <BattleArena3D
               status={room.status}
               lastCombatEvent={room.lastCombatEvent}
               lastMissEvent={room.lastMissEvent}
               winnerSlot={room.winnerSlot}
               finishReason={room.finishReason}
-              player1Name={p1?.name ?? null}
-              player2Name={p2?.name ?? null}
+              player1={p1}
+              player2={p2}
+              maxHp={room.config.maxHp}
+              currentWord={room.currentWord}
             />
 
             {/* Bottom Battle Dock depending on Room Status */}
@@ -671,10 +694,11 @@ function BattleRoomContent() {
                     {isPlayer && p1 && p2 && (
                       <button
                         type="button"
-                        onClick={() => sendAction("rematch")}
-                        className="px-4 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold cursor-pointer transition-colors"
+                        disabled={rematchLoading}
+                        onClick={handleRematch}
+                        className="px-4 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-60 text-white text-xs font-bold cursor-pointer transition-colors"
                       >
-                        Đấu lại ngay
+                        {rematchLoading ? "AI đang sinh từ mới..." : "Đấu lại ngay"}
                       </button>
                     )}
                     <button
@@ -757,6 +781,43 @@ function BattleRoomContent() {
           />
         </div>
       </div>
+
+      {/* Confirm Leave Match Dialog (during active match) */}
+      {showLeaveConfirmModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-[#EAECEF] shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 bg-[#FFF5F6] border-b border-[#FBD5DC]">
+              <h3 className="text-base font-extrabold text-[#111827]">
+                Xác nhận thoát trận đấu?
+              </h3>
+              <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                {isPlayer
+                  ? "Trận đấu đang diễn ra! Nếu bạn rời phòng bây giờ, bạn sẽ bị xử thua (Forfeit) và trận đấu sẽ kết thúc."
+                  : "Trận đấu đang diễn ra trực tiếp. Bạn có chắc chắn muốn rời khỏi phòng đấu không?"}
+              </p>
+            </div>
+            <div className="px-5 py-4 flex items-center justify-end gap-2.5 bg-[#FAFAFB]">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowLeaveConfirmModal(false);
+                  setPendingExitHref(null);
+                }}
+                className="px-4 py-2 rounded-xl border border-[#EAECEF] bg-white hover:bg-gray-50 text-xs font-bold text-[#374151] cursor-pointer transition-colors"
+              >
+                Ở lại trận đấu
+              </button>
+              <button
+                type="button"
+                onClick={() => executeLeaveAndNavigate(pendingExitHref || "/battle")}
+                className="px-4 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold cursor-pointer transition-colors"
+              >
+                Xác nhận thoát
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -351,6 +351,8 @@ export function createBattleRoom(params: {
   roomName?: string;
   level?: string;
   topicId?: string;
+  topicName?: string;
+  customWords?: BattleWord[];
   wordCount?: number;
   maxHp?: number;
   scriptMode?: string;
@@ -366,8 +368,11 @@ export function createBattleRoom(params: {
   const scriptMode: BattleScriptMode = VALID_SCRIPT_MODES.has(params.scriptMode as BattleScriptMode)
     ? (params.scriptMode as BattleScriptMode)
     : "auto";
-  const topicId = typeof params.topicId === "string" && params.topicId.trim() ? params.topicId.trim().slice(0, 120) : "ALL";
-  const topicName = getTopicNameById(level, topicId);
+  const topicId = typeof params.topicId === "string" && params.topicId.trim() ? params.topicId.trim().slice(0, 120) : "daily-life";
+  const topicName =
+    typeof params.topicName === "string" && params.topicName.trim()
+      ? sanitizeName(params.topicName, getTopicNameById(level, topicId), 80)
+      : getTopicNameById(level, topicId);
 
   const rawWordCount = Number(params.wordCount);
   const wordCount = Number.isFinite(rawWordCount) ? Math.max(5, Math.min(100, Math.round(rawWordCount))) : 20;
@@ -377,9 +382,12 @@ export function createBattleRoom(params: {
 
   const playerId = sanitizeName(params.playerId, `u-${crypto.randomBytes(4).toString("hex")}`, 64);
   const playerName = sanitizeName(params.playerName, "Võ sĩ Đỏ", 28);
-  const roomName = sanitizeName(params.roomName, `Võ đài ${level} · ${playerName}`, 60);
+  const roomName = sanitizeName(params.roomName, `Võ đài ${level} · ${topicName}`, 60);
 
-  const words = sampleBattleWords(level, topicId, wordCount, scriptMode);
+  const words =
+    Array.isArray(params.customWords) && params.customWords.length > 0
+      ? params.customWords.slice(0, wordCount)
+      : sampleBattleWords(level, topicId, wordCount, scriptMode);
   if (words.length === 0) {
     return { error: "Không tìm thấy từ vựng phù hợp cho chủ đề đã chọn." };
   }
@@ -680,6 +688,7 @@ export function performBattleAction(params: {
   userId: string;
   action: "toggle_ready" | "start" | "submit_answer" | "skip_word" | "leave" | "rematch" | "switch_to_player";
   answer?: string;
+  rematchWords?: BattleWord[];
 }): { room?: BattleRoomPublicState; closed?: boolean; correct?: boolean; error?: string } {
   const code = params.roomId.toUpperCase();
   const room = getStore().rooms.get(code);
@@ -846,13 +855,16 @@ export function performBattleAction(params: {
       return { room: toPublicRoomState(room) };
     }
 
-    // Resample fresh words and return to waiting room so both players confirm Ready before starting
-    room.words = sampleBattleWords(
-      room.config.level,
-      room.config.topicId,
-      room.config.wordCount,
-      room.config.scriptMode
-    );
+    // Resample fresh words (AI words when provided) and return to waiting room so both players confirm Ready
+    room.words =
+      Array.isArray(params.rematchWords) && params.rematchWords.length > 0
+        ? params.rematchWords
+        : sampleBattleWords(
+            room.config.level,
+            room.config.topicId,
+            room.config.wordCount,
+            room.config.scriptMode
+          );
     room.status = "waiting";
     room.startedAt = null;
     room.finishedAt = null;

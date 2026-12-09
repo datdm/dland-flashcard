@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isValidRoomId, performBattleAction } from "@/lib/battleServerStore";
+import { getBattleRoomPublic, isValidRoomId, performBattleAction } from "@/lib/battleServerStore";
+import { generateBattleWordsWithAI } from "@/lib/battleAiVocab";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -39,6 +40,21 @@ export async function POST(
     return NextResponse.json({ error: "Hành động không hợp lệ." }, { status: 400 });
   }
 
+  let rematchWords = undefined;
+  if (action === "rematch") {
+    const existingRoom = getBattleRoomPublic(code);
+    if (existingRoom && existingRoom.status === "finished" && existingRoom.player1 && existingRoom.player2) {
+      const generated = await generateBattleWordsWithAI({
+        level: existingRoom.config.level,
+        topicId: existingRoom.config.topicId,
+        topicName: existingRoom.config.topicName,
+        wordCount: existingRoom.config.wordCount,
+        scriptMode: existingRoom.config.scriptMode,
+      });
+      rematchWords = generated.words;
+    }
+  }
+
   const result = performBattleAction({
     roomId: code,
     userId,
@@ -51,6 +67,7 @@ export async function POST(
       | "rematch"
       | "switch_to_player",
     answer,
+    rematchWords,
   });
 
   if (result.error) {
