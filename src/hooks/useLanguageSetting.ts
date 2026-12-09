@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { uploadToServer, getAuthToken } from "@/lib/syncService";
+import { uploadToServer, autoSync, getAuthToken } from "@/lib/syncService";
 
 export type LanguageStatus = "active" | "coming_soon";
 export type LanguageStatusOverrides = Record<string, LanguageStatus>;
@@ -65,6 +65,7 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
 ];
 
 const LANGUAGE_STORAGE_KEY = "dland_target_language";
+const PRIMARY_LANGUAGE_STORAGE_KEY = "dland_primary_language";
 const LANGUAGE_STATUS_CACHE_KEY = "dland_language_status_overrides";
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
@@ -220,6 +221,27 @@ export function getSavedLanguage(): string {
   return "ja";
 }
 
+export function getPrimaryLanguage(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(PRIMARY_LANGUAGE_STORAGE_KEY);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed === "string" && SUPPORTED_LANGUAGES.some((l) => l.code === parsed)) {
+        return parsed;
+      }
+    } catch {
+      if (SUPPORTED_LANGUAGES.some((l) => l.code === raw)) {
+        return raw;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function clearLanguageSelection() {
   if (typeof window !== "undefined") {
     localStorage.removeItem(LANGUAGE_STORAGE_KEY);
@@ -231,6 +253,7 @@ export function clearLanguageSelection() {
 export function useLanguageSetting() {
   const [activeLangCode, setActiveLangCode] = useState<string>(() => getSavedLanguage());
   const [draftLangCode, setDraftLangCode] = useState<string>(() => getSavedLanguage());
+  const [primaryLangCode, setPrimaryLangCode] = useState<string | null>(() => getPrimaryLanguage());
   const [isLanguageChosen, setIsLanguageChosen] = useState<boolean>(() =>
     typeof window !== "undefined" ? hasLanguageBeenChosen() : false
   );
@@ -242,9 +265,11 @@ export function useLanguageSetting() {
     const handleLangUpdate = () => {
       const saved = getSavedLanguage();
       const chosen = hasLanguageBeenChosen();
+      const primary = getPrimaryLanguage();
       setActiveLangCode(saved);
       setDraftLangCode(saved);
       setIsLanguageChosen(chosen);
+      setPrimaryLangCode(primary);
     };
 
     const handleStatusOverridesUpdate = () => {
@@ -259,10 +284,12 @@ export function useLanguageSetting() {
     });
 
     window.addEventListener("language-changed", handleLangUpdate);
+    window.addEventListener("auth-state-changed", handleLangUpdate);
     window.addEventListener("storage", handleLangUpdate);
     window.addEventListener("language-status-overrides-changed", handleStatusOverridesUpdate);
     return () => {
       window.removeEventListener("language-changed", handleLangUpdate);
+      window.removeEventListener("auth-state-changed", handleLangUpdate);
       window.removeEventListener("storage", handleLangUpdate);
       window.removeEventListener("language-status-overrides-changed", handleStatusOverridesUpdate);
     };
@@ -364,6 +391,45 @@ export function useLanguageSetting() {
     }
   }, [draftLangCode]);
 
+  const setPrimaryLanguage = useCallback(
+    async (code: string | null, options?: { switchNow?: boolean }): Promise<void> => {
+      if (typeof window === "undefined") return;
+
+      if (code === null) {
+        localStorage.removeItem(PRIMARY_LANGUAGE_STORAGE_KEY);
+        setPrimaryLangCode(null);
+        window.dispatchEvent(new Event("language-changed"));
+        autoSync();
+        return;
+      }
+
+      const target = supportedLanguages.find((l) => l.code === code);
+      if (!target || target.status === "coming_soon") return;
+
+      localStorage.setItem(PRIMARY_LANGUAGE_STORAGE_KEY, JSON.stringify(code));
+      setPrimaryLangCode(code);
+
+      if (options?.switchNow && code !== activeLangCode) {
+        setActiveLangCode(code);
+        setDraftLangCode(code);
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, JSON.stringify(code));
+        document.cookie = `${LANGUAGE_STORAGE_KEY}=${encodeURIComponent(code)}; path=/; max-age=31536000; SameSite=Lax`;
+        window.dispatchEvent(new Event("language-changed"));
+        try {
+          await uploadToServer(true);
+        } catch (err) {
+          console.error("Failed to sync primary language to server:", err);
+        }
+        window.location.reload();
+        return;
+      }
+
+      window.dispatchEvent(new Event("language-changed"));
+      autoSync();
+    },
+    [supportedLanguages, activeLangCode]
+  );
+
   const resetLanguage = useCallback(() => {
     clearLanguageSelection();
     if (typeof window !== "undefined") {
@@ -373,6 +439,9 @@ export function useLanguageSetting() {
 
   const activeLanguage = supportedLanguages.find((l) => l.code === activeLangCode) || supportedLanguages[0];
   const draftLanguage = supportedLanguages.find((l) => l.code === draftLangCode) || supportedLanguages[0];
+  const primaryLanguage = primaryLangCode
+    ? supportedLanguages.find((l) => l.code === primaryLangCode) || null
+    : null;
 
   const hasUnsavedChanges = draftLangCode !== activeLangCode;
   const hasCustomLanguageStatuses = Object.keys(languageStatusOverrides).length > 0;
@@ -380,8 +449,10 @@ export function useLanguageSetting() {
   return {
     activeLangCode,
     draftLangCode,
+    primaryLangCode,
     activeLanguage,
     draftLanguage,
+    primaryLanguage,
     hasUnsavedChanges,
     isLanguageChosen,
     supportedLanguages,
@@ -392,6 +463,7 @@ export function useLanguageSetting() {
     resetLanguageStatuses,
     selectDraftLanguage,
     saveLanguage,
+    setPrimaryLanguage,
     resetLanguage,
   };
 }

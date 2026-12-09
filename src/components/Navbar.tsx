@@ -195,7 +195,7 @@ export default function Navbar() {
   const [showLangModal, setShowLangModal] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
-  const { activeLanguage, isLanguageChosen } = useLanguageSetting();
+  const { activeLanguage, primaryLangCode, isLanguageChosen } = useLanguageSetting();
 
   useEffect(() => {
     setIsMobileDrawerOpen(false);
@@ -381,8 +381,11 @@ export default function Navbar() {
               </div>
               {!isCollapsed && (
                 <div className="text-left min-w-0">
-                  <div className="text-xs font-bold text-[#111827] truncate leading-tight">
-                    {isLanguageChosen ? activeLanguage.name : "Chọn ngôn ngữ"}
+                  <div className="text-xs font-bold text-[#111827] truncate leading-tight flex items-center gap-1">
+                    <span className="truncate">{isLanguageChosen ? activeLanguage.name : "Chọn ngôn ngữ"}</span>
+                    {isLanguageChosen && primaryLangCode === activeLanguage.code && (
+                      <span title="Ngôn ngữ học chính" className="text-amber-500 text-[11px] shrink-0">★</span>
+                    )}
                   </div>
                   <div className="text-[11px] text-[#6B7280] truncate leading-tight mt-0.5">
                     {isLanguageChosen ? langRoadmap : "Nhấn để chọn"}
@@ -636,7 +639,12 @@ export default function Navbar() {
                     {langBadgeCode}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#111827] truncate">{activeLanguage.name}</p>
+                    <p className="text-xs font-bold text-[#111827] truncate flex items-center gap-1">
+                      <span className="truncate">{activeLanguage.name}</span>
+                      {primaryLangCode === activeLanguage.code && (
+                        <span title="Ngôn ngữ học chính" className="text-amber-500 text-[11px] shrink-0">★</span>
+                      )}
+                    </p>
                     <p className="text-[11px] text-[#6B7280] truncate">{langRoadmap}</p>
                   </div>
                 </div>

@@ -11,6 +11,7 @@ const KANJI_PROGRESS_KEY = "flashcash-kanji-progress";
 const CURRICULUM_HISTORY_KEY = "flashcash-curriculum-history";
 const PRACTICE_HISTORY_KEY = "flashcash-practice-history";
 const TARGET_LANGUAGE_KEY = "dland_target_language";
+const PRIMARY_LANGUAGE_KEY = "dland_primary_language";
 const KAIWA_PROGRESS_KEY = "dland_kaiwa_completed";
 export const STREAK_KEY = "flashcash-streak";
 const DAILY_50_KEY = "flashcash-is-daily-50";
@@ -30,6 +31,7 @@ export const StorageKeys = {
   CURRICULUM_HISTORY: CURRICULUM_HISTORY_KEY,
   PRACTICE_HISTORY: PRACTICE_HISTORY_KEY,
   TARGET_LANGUAGE: TARGET_LANGUAGE_KEY,
+  PRIMARY_LANGUAGE: PRIMARY_LANGUAGE_KEY,
   KAIWA_PROGRESS: KAIWA_PROGRESS_KEY,
   STREAK: STREAK_KEY,
   DAILY_50: DAILY_50_KEY,
@@ -51,6 +53,7 @@ export const ALL_STORAGE_KEYS = [
   CURRICULUM_HISTORY_KEY,
   PRACTICE_HISTORY_KEY,
   TARGET_LANGUAGE_KEY,
+  PRIMARY_LANGUAGE_KEY,
   KAIWA_PROGRESS_KEY,
   STREAK_KEY,
   DAILY_50_KEY,

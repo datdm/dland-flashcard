@@ -658,6 +658,18 @@ export async function downloadFromServer(): Promise<{ success: boolean; error?: 
       }
     }
 
+    // If the user has configured a primary learning language, automatically open it after sync/login
+    const rawPrimaryLang = serverData[StorageKeys.PRIMARY_LANGUAGE];
+    if (rawPrimaryLang && typeof window !== 'undefined') {
+      const primaryLangVal = typeof rawPrimaryLang === 'string'
+        ? rawPrimaryLang.replace(/^"|"$/g, '').trim()
+        : String(rawPrimaryLang).trim();
+      if (primaryLangVal) {
+        localStorage.setItem(StorageKeys.TARGET_LANGUAGE, JSON.stringify(primaryLangVal));
+        document.cookie = `${StorageKeys.TARGET_LANGUAGE}=${encodeURIComponent(primaryLangVal)}; path=/; max-age=31536000; SameSite=Lax`;
+      }
+    }
+
     localStorage.setItem(LAST_SYNC_KEY, result.timestamp || new Date().toISOString());
     const currentUser = getUser();
     if (currentUser?.id) {

@@ -16,7 +16,14 @@ export default function LanguageSelectModal({
   const router = useRouter();
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const { activeLangCode, isLanguageChosen, supportedLanguages, saveLanguage, resetLanguage } = useLanguageSetting();
+  const {
+    activeLangCode,
+    primaryLangCode,
+    supportedLanguages,
+    saveLanguage,
+    setPrimaryLanguage,
+    resetLanguage,
+  } = useLanguageSetting();
 
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
 
@@ -67,6 +74,13 @@ export default function LanguageSelectModal({
     await saveLanguage(lang.code);
   };
 
+  const handleTogglePrimary = async (e: React.MouseEvent, lang: LanguageOption) => {
+    e.stopPropagation();
+    if (lang.status === "coming_soon" || isSaving) return;
+    const nextCode = primaryLangCode === lang.code ? null : lang.code;
+    await setPrimaryLanguage(nextCode);
+  };
+
   return (
     <div className="fixed inset-0 z-[99999] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200">
       <div 
@@ -107,14 +121,25 @@ export default function LanguageSelectModal({
         <div className="space-y-2 no-scrollbar">
           {supportedLanguages.map((lang) => {
             const isActive = lang.code === activeLangCode;
+            const isPrimary = lang.code === primaryLangCode;
             const isComingSoon = lang.status === "coming_soon";
 
             return (
-              <button
+              <div
                 key={lang.code}
-                disabled={isComingSoon || isSaving}
-                onClick={() => handleSelectLanguage(lang)}
-                className={`w-full text-left p-2.5 sm:p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+                role="button"
+                tabIndex={isComingSoon || isSaving ? -1 : 0}
+                aria-disabled={isComingSoon || isSaving}
+                onClick={() => {
+                  if (!isComingSoon && !isSaving) handleSelectLanguage(lang);
+                }}
+                onKeyDown={(e) => {
+                  if ((e.key === "Enter" || e.key === " ") && !isComingSoon && !isSaving) {
+                    e.preventDefault();
+                    handleSelectLanguage(lang);
+                  }
+                }}
+                className={`w-full text-left p-2.5 sm:p-3 rounded-2xl border transition-all flex items-center justify-between gap-2.5 ${
                   isComingSoon
                     ? "bg-gray-50/60 border-[#EAECEF] opacity-60 cursor-not-allowed"
                     : isActive
@@ -136,6 +161,11 @@ export default function LanguageSelectModal({
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-extrabold text-xs sm:text-sm text-gray-900">{lang.name}</span>
                       <span className="text-[11px] text-gray-400 font-medium">({lang.nativeName})</span>
+                      {isPrimary && (
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                          ⭐ Chính
+                        </span>
+                      )}
                       {lang.levels.length > 0 && (
                         <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-md bg-gray-100 text-gray-600 border border-gray-200/60 hidden sm:inline-block">
                           {lang.levels[0]} ➔ {lang.levels[lang.levels.length - 1]}
@@ -146,7 +176,23 @@ export default function LanguageSelectModal({
                   </div>
                 </div>
 
-                <div className="shrink-0">
+                <div className="shrink-0 flex items-center gap-1.5">
+                  {!isComingSoon && (
+                    <button
+                      type="button"
+                      disabled={isSaving}
+                      onClick={(e) => handleTogglePrimary(e, lang)}
+                      title={isPrimary ? "Bỏ đặt làm ngôn ngữ chính" : "Đặt làm ngôn ngữ học chính"}
+                      aria-label={isPrimary ? "Bỏ đặt làm ngôn ngữ chính" : "Đặt làm ngôn ngữ học chính"}
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm transition-all cursor-pointer border ${
+                        isPrimary
+                          ? "bg-amber-50 border-amber-300 text-amber-500 hover:bg-amber-100"
+                          : "bg-white border-[#EAECEF] text-gray-400 hover:text-amber-500 hover:border-amber-200"
+                      }`}
+                    >
+                      {isPrimary ? "★" : "☆"}
+                    </button>
+                  )}
                   {isComingSoon ? (
                     <span className="px-2.5 py-1 bg-gray-200 text-gray-600 text-[10px] font-bold rounded-lg uppercase">
                       Sắp có
@@ -161,7 +207,7 @@ export default function LanguageSelectModal({
                     </span>
                   )}
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>

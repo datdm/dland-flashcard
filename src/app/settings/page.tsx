@@ -15,6 +15,7 @@ import { useProgress } from "@/hooks/useProgress";
 import CurriculumDisplaySettings from "@/components/CurriculumDisplaySettings";
 import NavMenuSettingsPanel from "@/components/NavMenuSettingsPanel";
 import LanguageStatusSettingsPanel from "@/components/LanguageStatusSettingsPanel";
+import PrimaryLanguageSettingsPanel from "@/components/PrimaryLanguageSettingsPanel";
 
 function NotebookProgressSettingsPanel() {
   const { notebooks } = useNotebooks();
@@ -201,6 +202,9 @@ export default function SettingsPage() {
       </div>
 
       <div className="space-y-4 sm:space-y-5">
+
+        {/* Primary Learning Language Selection */}
+        <PrimaryLanguageSettingsPanel />
 
         {/* Notebooks Progress & Learned Vocabulary */}
         <NotebookProgressSettingsPanel />
