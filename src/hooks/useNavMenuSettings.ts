@@ -29,22 +29,40 @@ function saveSettingsToStorage(settings: NavMenuSettings) {
 }
 
 // ── Admin dev overrides — SERVER ONLY, shared across all users ────────────────
+// Shared module-level cache: every Navbar / settings panel mount reuses one request
+const DEV_OVERRIDES_TTL_MS = 5 * 60 * 1000;
+let cachedDevOverrides: { at: number; value: NavMenuDevOverrides } | null = null;
+let inFlightDevOverrides: Promise<NavMenuDevOverrides> | null = null;
+
 /** Fetch overrides from server — single source of truth for all users */
-export async function fetchDevItemOverridesFromServer(): Promise<NavMenuDevOverrides> {
-  try {
-    const res = await fetch(`${API_URL}/api/admin/nav-dev-overrides`);
-    if (!res.ok) return {};
-    const data = await res.json();
-    return data.overrides || {};
-  } catch {
-    return {};
+export async function fetchDevItemOverridesFromServer(forceRefresh = false): Promise<NavMenuDevOverrides> {
+  if (!forceRefresh && cachedDevOverrides && Date.now() - cachedDevOverrides.at < DEV_OVERRIDES_TTL_MS) {
+    return cachedDevOverrides.value;
   }
+  if (!forceRefresh && inFlightDevOverrides) return inFlightDevOverrides;
+
+  inFlightDevOverrides = (async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/admin/nav-dev-overrides`);
+      if (!res.ok) return cachedDevOverrides?.value ?? {};
+      const data = await res.json();
+      const value: NavMenuDevOverrides = data.overrides || {};
+      cachedDevOverrides = { at: Date.now(), value };
+      return value;
+    } catch {
+      return cachedDevOverrides?.value ?? {};
+    } finally {
+      inFlightDevOverrides = null;
+    }
+  })();
+  return inFlightDevOverrides;
 }
 
 /** Save overrides to server (admin only) */
 export async function saveDevItemOverridesToServer(overrides: NavMenuDevOverrides): Promise<void> {
   const token = getAuthToken();
   if (!token) return;
+  cachedDevOverrides = { at: Date.now(), value: overrides };
   await fetch(`${API_URL}/api/admin/nav-dev-overrides`, {
     method: "PUT",
     headers: {
@@ -58,8 +76,10 @@ export async function saveDevItemOverridesToServer(overrides: NavMenuDevOverride
 // ── Hook ─────────────────────────────────────────────────────────────────────
 export function useNavMenuSettings() {
   const [settings, setSettings] = useState<NavMenuSettings>(() => loadSettings());
-  // Start empty — populated from server only
-  const [devItemOverrides, setDevItemOverrides] = useState<NavMenuDevOverrides>({});
+  // Start from shared cache (if any) — populated from server only
+  const [devItemOverrides, setDevItemOverrides] = useState<NavMenuDevOverrides>(
+    () => cachedDevOverrides?.value ?? {}
+  );
 
   // Hydrate user-specific settings from localStorage (reacts to auth/account changes)
   useEffect(() => {

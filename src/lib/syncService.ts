@@ -42,12 +42,93 @@ export function clearDataOwner(): void {
 
 // Debounce timer for auto-sync to avoid spamming the database
 let autoSyncTimeout: any = null;
+let autoSyncInFlight = false;
 
 export function cancelPendingAutoSync(): void {
   if (autoSyncTimeout) {
     clearTimeout(autoSyncTimeout);
     autoSyncTimeout = null;
   }
+}
+
+// ===== Server read cache & request de-duplication =====
+// Many hooks (useProgress, useGrammarProgress, useKanjiProgress, useNotebooks, ...) are mounted
+// by several components at once and each one used to hit the API on mount and on every
+// `auth-state-changed` / `storage` event. Reads are now:
+//   1. de-duplicated while in flight (N concurrent callers -> 1 request)
+//   2. cached for SERVER_READ_TTL_MS
+//   3. skipped entirely when localStorage is known to mirror the server (right after a full
+//      download / successful upload) or when local has unsynced changes (pending auto-sync),
+//      in which case callers fall back to local data (loaders return null).
+const SERVER_READ_TTL_MS = 60 * 1000;
+const serverReadCache = new Map<string, { at: number; value: unknown }>();
+const serverReadInFlight = new Map<string, Promise<unknown>>();
+let serverReadGeneration = 0;
+let localInSyncUntil = 0;
+
+/** Drop cached server reads (keeps the "local mirrors server" window). Use after delta writes. */
+export function clearServerReadCache(): void {
+  serverReadGeneration++;
+  serverReadCache.clear();
+  serverReadInFlight.clear();
+}
+
+/** Fully reset read cache state. Use on login / logout / account switch / restore. */
+export function invalidateServerReadCache(): void {
+  clearServerReadCache();
+  localInSyncUntil = 0;
+}
+
+function markLocalInSyncWithServer(): void {
+  clearServerReadCache();
+  localInSyncUntil = Date.now() + SERVER_READ_TTL_MS;
+}
+
+function hasUnsyncedLocalChanges(): boolean {
+  return autoSyncTimeout !== null || autoSyncInFlight;
+}
+
+async function cachedServerRead<T>(path: string, parse: (json: any) => T): Promise<T | null> {
+  const token = getAuthToken();
+  if (!token) return null;
+
+  // Local data is newer (pending upload) or identical (just synced) -> no need to ask the server
+  if (hasUnsyncedLocalChanges() || Date.now() < localInSyncUntil) return null;
+
+  const cached = serverReadCache.get(path);
+  if (cached && Date.now() - cached.at < SERVER_READ_TTL_MS) {
+    return cached.value as T;
+  }
+
+  const inFlight = serverReadInFlight.get(path);
+  if (inFlight) return inFlight as Promise<T | null>;
+
+  const generation = serverReadGeneration;
+  let request: Promise<T | null> | null = null;
+  request = (async () => {
+    try {
+      const response = await trackedFetch(`${API_URL}${path}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error(`Failed to load ${path}`);
+      const json = await response.json();
+      const value = parse(json);
+      if (generation === serverReadGeneration && getAuthToken() === token) {
+        serverReadCache.set(path, { at: Date.now(), value });
+      }
+      return value;
+    } catch (error) {
+      console.error(`Load ${path} error:`, error);
+      return null;
+    } finally {
+      if (serverReadInFlight.get(path) === request) {
+        serverReadInFlight.delete(path);
+      }
+    }
+  })();
+
+  serverReadInFlight.set(path, request);
+  return request;
 }
 
 export function dispatchAllDataUpdatedEvents(): void {
@@ -144,6 +225,7 @@ function triggerErrorNotification(message: string) {
 export function handleSessionExpired(customMessage?: string) {
   if (typeof window === 'undefined') return;
   cancelPendingAutoSync();
+  invalidateServerReadCache();
   const hadToken = !!localStorage.getItem(AUTH_TOKEN_KEY);
   localStorage.removeItem(AUTH_TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
@@ -430,6 +512,7 @@ export async function uploadToServer(skipBackup: boolean = false): Promise<{ suc
     // Deduplicate auto-sync requests: if data hasn't changed, skip sending HTTP request
     const currentDataHash = JSON.stringify(data);
     if (skipBackup && lastUploadedDataHash === currentDataHash) {
+      markLocalInSyncWithServer();
       return { success: true };
     }
 
@@ -450,6 +533,7 @@ export async function uploadToServer(skipBackup: boolean = false): Promise<{ suc
 
     const result = await response.json();
     lastUploadedDataHash = currentDataHash;
+    markLocalInSyncWithServer();
     localStorage.setItem(LAST_SYNC_KEY, result.timestamp || new Date().toISOString());
 
     return { success: true };
@@ -515,6 +599,7 @@ export async function migrateAllLocalStorageToDatabase(): Promise<{
     }
 
     const result = await response.json();
+    markLocalInSyncWithServer();
     localStorage.setItem(LAST_SYNC_KEY, result.timestamp || new Date().toISOString());
 
     return {
@@ -578,6 +663,9 @@ export async function downloadFromServer(): Promise<{ success: boolean; error?: 
       localStorage.setItem(DATA_OWNER_KEY, currentUser.id);
     }
 
+    // localStorage now mirrors the server: section hooks can skip their own reloads
+    markLocalInSyncWithServer();
+
     // Notify all listeners
     dispatchAllDataUpdatedEvents();
 
@@ -593,6 +681,7 @@ export function clearLocalData(options?: { keepLanguage?: boolean; silent?: bool
   if (typeof window === 'undefined') return;
   cancelPendingAutoSync();
   invalidateSyncHash();
+  invalidateServerReadCache();
 
   const keepLanguage = options?.keepLanguage ?? false;
   const keysToRemove = new Set<string>(Object.values(StorageKeys));
@@ -704,6 +793,7 @@ export async function autoSyncToServer(): Promise<{ success: boolean; error?: st
 
     const currentDataHash = JSON.stringify(data);
     if (lastUploadedDataHash === currentDataHash) {
+      markLocalInSyncWithServer();
       return { success: true };
     }
 
@@ -723,6 +813,7 @@ export async function autoSyncToServer(): Promise<{ success: boolean; error?: st
 
     const result = await response.json();
     lastUploadedDataHash = currentDataHash;
+    markLocalInSyncWithServer();
     localStorage.setItem(LAST_SYNC_KEY, result.timestamp || new Date().toISOString());
 
     return { success: true };
@@ -741,11 +832,15 @@ export async function autoSync(): Promise<void> {
   }
 
   autoSyncTimeout = setTimeout(async () => {
+    autoSyncTimeout = null;
+    autoSyncInFlight = true;
     try {
       await autoSyncToServer();
     } catch (error) {
       console.error('Auto-sync error:', error);
       // Silently fail - don't disrupt user experience
+    } finally {
+      autoSyncInFlight = false;
     }
   }, 5000);
 }
@@ -911,6 +1006,7 @@ export async function restoreFromBackup(backupId: string): Promise<void> {
   if (!response.ok) {
     throw new Error('Failed to restore backup');
   }
+  invalidateServerReadCache();
 }
 
 // Vocabulary duplicate check
@@ -993,6 +1089,7 @@ export async function uploadSingleVocab(
         error: data.error || `Lỗi máy chủ (${response.status}: ${response.statusText})` 
       };
     }
+    clearServerReadCache();
 
     return { success: true, vocab: data.vocab };
   } catch (error) {
@@ -1023,6 +1120,7 @@ export async function deleteVocabOnServer(
     if (!response.ok) {
       return { success: false, error: data.error || `Lỗi máy chủ (${response.status})` };
     }
+    clearServerReadCache();
     return { success: true };
   } catch (error) {
     console.error('Delete vocab on server error:', error);
@@ -1053,6 +1151,7 @@ export async function patchVocabOnServer(
     if (!response.ok) {
       return { success: false, error: data.error || `Lỗi máy chủ (${response.status})` };
     }
+    clearServerReadCache();
     return { success: true, vocab: data.vocab };
   } catch (error) {
     console.error('Patch vocab on server error:', error);
@@ -1082,6 +1181,7 @@ export async function moveVocabOnServer(
     if (!response.ok) {
       return { success: false, error: data.error || `Lỗi máy chủ (${response.status})` };
     }
+    clearServerReadCache();
     return { success: true };
   } catch (error) {
     console.error('Move vocab on server error:', error);
@@ -1090,148 +1190,52 @@ export async function moveVocabOnServer(
 }
 
 // === Load individual sections from server ===
+// All section loaders go through cachedServerRead (dedup + TTL cache + skip when local is in sync).
+// They return null when the server was not queried or failed -> callers keep local data.
 
-// Load notebooks from server (returns null on error/unauthenticated, array on success)
+function extractArray(json: any, nestedKey: string): any[] {
+  const raw = json?.data;
+  if (Array.isArray(raw)) return raw;
+  if (raw && Array.isArray(raw[nestedKey])) return raw[nestedKey];
+  return [];
+}
+
+// Load notebooks from server (returns null on error/unauthenticated/skipped, array on success)
 export async function loadNotebooksFromServer(): Promise<any[] | null> {
-  const token = getAuthToken();
-  if (!token) return null;
-
-  try {
-    const response = await trackedFetch(`${API_URL}/api/data/notebooks`, {
-      headers: { 'Authorization': `Bearer ${token}` },
-    });
-
-    if (!response.ok) throw new Error('Failed to load notebooks');
-    const data = await response.json();
-    const raw = data.data;
-    if (Array.isArray(raw)) return raw;
-    if (raw && Array.isArray(raw.notebooks)) return raw.notebooks;
-    return [];
-  } catch (error) {
-    console.error('Load notebooks error:', error);
-    return null;
-  }
+  return cachedServerRead('/api/data/notebooks', (json) => extractArray(json, 'notebooks'));
 }
 
-// Load curriculums from server (returns null on error/unauthenticated, array on success)
+// Load curriculums from server (returns null on error/unauthenticated/skipped, array on success)
 export async function loadCurriculumsFromServer(): Promise<any[] | null> {
-  const token = getAuthToken();
-  if (!token) return null;
-
-  try {
-    const response = await trackedFetch(`${API_URL}/api/data/curriculums`, {
-      headers: { 'Authorization': `Bearer ${token}` },
-    });
-
-    if (!response.ok) throw new Error('Failed to load curriculums');
-    const data = await response.json();
-    const raw = data.data;
-    if (Array.isArray(raw)) return raw;
-    if (raw && Array.isArray(raw.curriculums)) return raw.curriculums;
-    return [];
-  } catch (error) {
-    console.error('Load curriculums error:', error);
-    return null;
-  }
+  return cachedServerRead('/api/data/curriculums', (json) => extractArray(json, 'curriculums'));
 }
 
-// Load grammar collections from server (returns null on error/unauthenticated, array on success)
+// Load grammar collections from server (returns null on error/unauthenticated/skipped, array on success)
 export async function loadGrammarCollectionsFromServer(): Promise<any[] | null> {
-  const token = getAuthToken();
-  if (!token) return null;
-
-  try {
-    const response = await trackedFetch(`${API_URL}/api/data/grammar-collections`, {
-      headers: { 'Authorization': `Bearer ${token}` },
-    });
-
-    if (!response.ok) throw new Error('Failed to load grammar collections');
-    const data = await response.json();
-    const raw = data.data;
-    if (Array.isArray(raw)) return raw;
-    if (raw && Array.isArray(raw.collections)) return raw.collections;
-    return [];
-  } catch (error) {
-    console.error('Load grammar collections error:', error);
-    return null;
-  }
+  return cachedServerRead('/api/data/grammar-collections', (json) => extractArray(json, 'collections'));
 }
 
-// Load progress data from server
+// Load progress data from server (vocabulary + grammar + kanji share ONE request)
 export async function loadProgressFromServer(): Promise<{ vocabulary?: Record<string, any>; grammar?: Record<string, any>; kanji?: Record<string, any> } | null> {
-  const token = getAuthToken();
-  if (!token) return null;
-
-  try {
-    const response = await trackedFetch(`${API_URL}/api/data/progress`, {
-      headers: { 'Authorization': `Bearer ${token}` },
-    });
-
-    if (!response.ok) throw new Error('Failed to load progress');
-    const data = await response.json();
-    return data.data || null;
-  } catch (error) {
-    console.error('Load progress error:', error);
-    return null;
-  }
+  return cachedServerRead('/api/data/progress', (json) => json?.data || null);
 }
 
 // Load settings from server
 export async function loadSettingsFromServer(): Promise<Record<string, any>> {
-  const token = getAuthToken();
-  if (!token) return {};
-
-  try {
-    const response = await trackedFetch(`${API_URL}/api/data/settings`, {
-      headers: { 'Authorization': `Bearer ${token}` },
-    });
-
-    if (!response.ok) throw new Error('Failed to load settings');
-    const data = await response.json();
-    return data.data || {};
-  } catch (error) {
-    console.error('Load settings error:', error);
-    return {};
-  }
+  const result = await cachedServerRead('/api/data/settings', (json) => json?.data || {});
+  return result || {};
 }
 
-// Load practice test history from server
-export async function loadPracticeHistoryFromServer(): Promise<any[]> {
-  const token = getAuthToken();
-  if (!token) return [];
-
-  try {
-    const response = await trackedFetch(`${API_URL}/api/data/practice-history`, {
-      headers: { 'Authorization': `Bearer ${token}` },
-    });
-
-    if (!response.ok) throw new Error('Failed to load practice history');
-    const data = await response.json();
-    return data.data || [];
-  } catch (error) {
-    console.error('Load practice history error:', error);
-    return [];
-  }
+// Load practice test history from server (null = not queried / failed -> keep local)
+export async function loadPracticeHistoryFromServer(): Promise<any[] | null> {
+  return cachedServerRead('/api/data/practice-history', (json) => (Array.isArray(json?.data) ? json.data : []));
 }
 
-// Load curriculum completed lessons history from server
-export async function loadCurriculumHistoryFromServer(): Promise<any[]> {
-  const token = getAuthToken();
-  if (!token) return [];
-
-  try {
-    const response = await trackedFetch(`${API_URL}/api/data/curriculum-history`, {
-      headers: { 'Authorization': `Bearer ${token}` },
-    });
-
-    if (!response.ok) throw new Error('Failed to load curriculum history');
-    const data = await response.json();
-    return data.data || [];
-  } catch (error) {
-    console.error('Load curriculum history error:', error);
-    return [];
-  }
+// Load curriculum completed lessons history from server (null = not queried / failed -> keep local)
+export async function loadCurriculumHistoryFromServer(): Promise<any[] | null> {
+  return cachedServerRead('/api/data/curriculum-history', (json) => (Array.isArray(json?.data) ? json.data : []));
 }
+
 
 // Delta-patch a single vocab's progress on server (learned / favorite)
 export async function patchProgressOnServer(
@@ -1255,6 +1259,7 @@ export async function patchProgressOnServer(
     if (!response.ok) {
       return { success: false, error: data.error || `Lỗi máy chủ (${response.status})` };
     }
+    clearServerReadCache();
     return { success: true };
   } catch (error) {
     console.error('Patch progress on server error:', error);
@@ -1289,6 +1294,7 @@ export async function resetAllLearningProgress(): Promise<{ success: boolean; er
             method: 'POST',
             headers: { 'Authorization': `Bearer ${token}` },
           });
+          clearServerReadCache();
         }
         await uploadToServer(true);
       } catch (serverErr) {

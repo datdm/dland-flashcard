@@ -70,6 +70,9 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
 let cachedLanguageStatusOverrides: LanguageStatusOverrides | null = null;
 let inFlightStatusFetch: Promise<LanguageStatusOverrides> | null = null;
+// Fetched once per TTL and shared by every useLanguageSetting() instance (~30 components)
+const LANGUAGE_STATUS_TTL_MS = 5 * 60 * 1000;
+let lastStatusFetchAt = 0;
 
 function sanitizeOverrides(raw: unknown): LanguageStatusOverrides {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
@@ -113,6 +116,9 @@ export async function fetchLanguageStatusOverridesFromServer(
   if (!forceRefresh && inFlightStatusFetch) {
     return inFlightStatusFetch;
   }
+  if (!forceRefresh && lastStatusFetchAt && Date.now() - lastStatusFetchAt < LANGUAGE_STATUS_TTL_MS) {
+    return loadCachedLanguageStatusOverrides();
+  }
 
   inFlightStatusFetch = (async () => {
     try {
@@ -122,6 +128,7 @@ export async function fetchLanguageStatusOverridesFromServer(
       if (!res.ok) return loadCachedLanguageStatusOverrides();
       const data = await res.json();
       const sanitized = sanitizeOverrides(data.overrides);
+      lastStatusFetchAt = Date.now();
       persistLanguageStatusCache(sanitized);
       return sanitized;
     } catch {
