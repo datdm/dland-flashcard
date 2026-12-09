@@ -58,6 +58,7 @@ function inferNavGroup(item: NavItem): NavGroupKey {
   }
   if (
     href.startsWith("/practice") ||
+    href.startsWith("/battle") ||
     href === "/conjugation" ||
     href === "/translate" ||
     href.startsWith("/flashcard") ||
@@ -170,6 +171,7 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/search", label: "Tra cứu từ điển", icon: "🔍", group: "study" },
         { href: "/curriculum", label: "Giáo trình (N5–N2)", icon: "📚", group: "study" },
         { href: "/exam", label: "Luyện thi JLPT", icon: "📝", group: "study" },
+        { href: "/battle", label: "Đấu trường 3D", icon: "⚔️", group: "practice" },
         { href: "/practice", label: "Luyện chuyên sâu", icon: "🏆", group: "practice" },
         { href: "/conjugation", label: "Luyện chia 13 thể", icon: "🔀", group: "practice" },
         { href: "/translate", label: "Dịch văn bản", icon: "🌐", group: "practice" },

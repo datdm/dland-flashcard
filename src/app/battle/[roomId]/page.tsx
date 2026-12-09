@@ -1,0 +1,681 @@
+"use client";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
+import {
+  BattleChatMessage,
+  BattleMatchRecord,
+  BattleRole,
+  BattleRoomPublicState,
+} from "@/types/battle";
+import {
+  getBattleClientId,
+  getBattleNickname,
+  saveLocalBattleHistoryRecord,
+} from "@/lib/battleClient";
+import BattleArena3D from "@/components/battle/BattleArena3D";
+import JapaneseSlotInput from "@/components/battle/JapaneseSlotInput";
+import RoomChatPanel from "@/components/battle/RoomChatPanel";
+
+export default function BattleRoomPage() {
+  const params = useParams<{ roomId: string }>();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const { user } = useAuth();
+
+  const roomId = (params?.roomId || "").toUpperCase();
+  const desiredRoleParam = searchParams.get("role") === "spectator" ? "spectator" : "player";
+
+  const [clientId, setClientId] = useState("");
+  const [nickname, setNickname] = useState("");
+  const [room, setRoom] = useState<BattleRoomPublicState | null>(null);
+  const [role, setRole] = useState<BattleRole>("spectator");
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [closedReason, setClosedReason] = useState<string | null>(null);
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  const clientIdRef = useRef("");
+  const hasLeftRef = useRef(false);
+  const savedFinishedAtRef = useRef<number | null>(null);
+
+  // Initialize identity
+  useEffect(() => {
+    const id = getBattleClientId();
+    const name = getBattleNickname(user?.username);
+    clientIdRef.current = id;
+    setClientId(id);
+    setNickname(name);
+  }, [user?.username]);
+
+  // Join room + open live SSE stream
+  useEffect(() => {
+    if (!roomId || !clientId) return;
+    let active = true;
+    let eventSource: EventSource | null = null;
+    hasLeftRef.current = false;
+
+    const connect = async () => {
+      setLoading(true);
+      setErrorMsg(null);
+      try {
+        const joinRes = await fetch(`/api/battle/rooms/${roomId}/join`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: clientId,
+            userName: nickname || "Võ sĩ",
+            desiredRole: desiredRoleParam,
+          }),
+        });
+        const joinData = await joinRes.json();
+        if (!active) return;
+
+        if (!joinRes.ok || joinData.error) {
+          setErrorMsg(joinData.error || "Không tìm thấy phòng đấu.");
+          setLoading(false);
+          return;
+        }
+
+        setRoom(joinData.room);
+        setRole(joinData.assignedRole);
+        setLoading(false);
+
+        eventSource = new EventSource(`/api/battle/rooms/${roomId}/stream`);
+        eventSource.addEventListener("room:state", (ev) => {
+          if (!active) return;
+          try {
+            const nextState = JSON.parse((ev as MessageEvent).data) as BattleRoomPublicState;
+            setRoom(nextState);
+            if (nextState.player1?.id === clientId) setRole("player1");
+            else if (nextState.player2?.id === clientId) setRole("player2");
+            else setRole("spectator");
+          } catch {
+            // ignore malformed frame
+          }
+        });
+
+        eventSource.addEventListener("room:chat", (ev) => {
+          if (!active) return;
+          try {
+            const parsed = JSON.parse((ev as MessageEvent).data) as { message?: BattleChatMessage };
+            if (!parsed.message) return;
+            const incoming = parsed.message;
+            setRoom((prev) => {
+              if (!prev) return prev;
+              if (prev.messages.some((m) => m.id === incoming.id)) return prev;
+              return {
+                ...prev,
+                messages: [...prev.messages, incoming].slice(-120),
+              };
+            });
+          } catch {
+            // ignore
+          }
+        });
+
+        eventSource.addEventListener("room:closed", (ev) => {
+          if (!active) return;
+          try {
+            const parsed = JSON.parse((ev as MessageEvent).data) as { reason?: string };
+            setClosedReason(parsed.reason || "Phòng đấu đã đóng và toàn bộ tin nhắn chat đã được xóa.");
+          } catch {
+            setClosedReason("Phòng đấu đã đóng và toàn bộ tin nhắn chat đã được xóa.");
+          }
+          eventSource?.close();
+        });
+      } catch {
+        if (active) {
+          setErrorMsg("Lỗi kết nối tới phòng đấu.");
+          setLoading(false);
+        }
+      }
+    };
+
+    connect();
+
+    // Clean leave beacon on browser tab close/unload so empty rooms purge ephemeral chat
+    const handleUnload = () => {
+      if (hasLeftRef.current || !clientIdRef.current) return;
+      hasLeftRef.current = true;
+      const payload = JSON.stringify({
+        userId: clientIdRef.current,
+        action: "leave",
+      });
+      if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+        navigator.sendBeacon(
+          `/api/battle/rooms/${roomId}/action`,
+          new Blob([payload], { type: "application/json" })
+        );
+      }
+    };
+
+    window.addEventListener("pagehide", handleUnload);
+    window.addEventListener("beforeunload", handleUnload);
+
+    return () => {
+      active = false;
+      window.removeEventListener("pagehide", handleUnload);
+      window.removeEventListener("beforeunload", handleUnload);
+      eventSource?.close();
+    };
+  }, [roomId, clientId, nickname, desiredRoleParam]);
+
+  // Persist completed match locally into LearnD battle history
+  useEffect(() => {
+    if (
+      !room ||
+      room.status !== "finished" ||
+      !room.finishedAt ||
+      !room.player1 ||
+      !room.player2 ||
+      room.winnerSlot === null ||
+      !room.finishReason
+    ) {
+      return;
+    }
+    if (savedFinishedAtRef.current === room.finishedAt) return;
+    savedFinishedAtRef.current = room.finishedAt;
+
+    const durationSec = room.startedAt
+      ? Math.max(1, Math.round((room.finishedAt - room.startedAt) / 1000))
+      : 0;
+
+    const record: BattleMatchRecord = {
+      id: `local-${room.id}-${room.finishedAt}`,
+      roomId: room.id,
+      roomName: room.name,
+      level: room.config.level,
+      topicName: room.config.topicName,
+      maxHp: room.config.maxHp,
+      wordCount: room.config.wordCount,
+      wordsPlayed: room.combatLog.length,
+      player1: {
+        id: room.player1.id,
+        name: room.player1.name,
+        hpLeft: room.player1.hp,
+        correctCount: room.player1.correctCount,
+        wrongCount: room.player1.wrongCount,
+        maxCombo: room.player1.maxCombo,
+        totalDamage: room.player1.totalDamage,
+      },
+      player2: {
+        id: room.player2.id,
+        name: room.player2.name,
+        hpLeft: room.player2.hp,
+        correctCount: room.player2.correctCount,
+        wrongCount: room.player2.wrongCount,
+        maxCombo: room.player2.maxCombo,
+        totalDamage: room.player2.totalDamage,
+      },
+      winnerSlot: room.winnerSlot,
+      winnerName: room.winnerName || "Hòa",
+      reason: room.finishReason,
+      durationSec,
+      finishedAt: new Date(room.finishedAt).toISOString(),
+    };
+    saveLocalBattleHistoryRecord(record);
+  }, [room]);
+
+  const sendAction = useCallback(
+    async (
+      action:
+        | "toggle_ready"
+        | "start"
+        | "submit_answer"
+        | "skip_word"
+        | "leave"
+        | "rematch"
+        | "switch_to_player",
+      answer?: string
+    ): Promise<{ ok: boolean; correct?: boolean; error?: string }> => {
+      try {
+        const res = await fetch(`/api/battle/rooms/${roomId}/action`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: clientId,
+            action,
+            answer,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          return { ok: false, error: data.error };
+        }
+        if (data.room) {
+          setRoom(data.room);
+        }
+        return { ok: true, correct: data.correct };
+      } catch {
+        return { ok: false, error: "Lỗi kết nối máy chủ." };
+      }
+    },
+    [roomId, clientId]
+  );
+
+  const handleLeaveRoom = async () => {
+    hasLeftRef.current = true;
+    await sendAction("leave");
+    router.push("/battle");
+  };
+
+  const handleSendChat = async (text: string) => {
+    await fetch(`/api/battle/rooms/${roomId}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId: clientId,
+        userName: nickname,
+        text,
+      }),
+    });
+  };
+
+  const handleCopyInvite = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(roomId).catch(() => {});
+      setCopiedCode(true);
+      window.setTimeout(() => setCopiedCode(false), 1800);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-6">
+        <div className="text-sm font-semibold text-[#6B7280]">
+          Đang bước vào võ đài #{roomId}...
+        </div>
+      </div>
+    );
+  }
+
+  if (closedReason || errorMsg || !room) {
+    return (
+      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-2xl bg-white border border-[#EAECEF] p-8 text-center space-y-4">
+          <h2 className="text-lg font-extrabold text-[#111827]">
+            {closedReason ? "Phòng đấu đã đóng" : "Không thể vào phòng"}
+          </h2>
+          <p className="text-sm text-[#6B7280]">
+            {closedReason || errorMsg || "Phòng đấu không tồn tại hoặc đã bị xóa."}
+          </p>
+          <div className="pt-2">
+            <Link
+              href="/battle"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold transition-colors"
+            >
+              Quay về danh sách phòng
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const p1 = room.player1;
+  const p2 = room.player2;
+  const p1HpPct = p1 ? Math.max(0, Math.min(100, (p1.hp / Math.max(1, p1.maxHp)) * 100)) : 0;
+  const p2HpPct = p2 ? Math.max(0, Math.min(100, (p2.hp / Math.max(1, p2.maxHp)) * 100)) : 0;
+
+  const isHost = room.hostId === clientId;
+  const isPlayer = role === "player1" || role === "player2";
+  const myPlayer = role === "player1" ? p1 : role === "player2" ? p2 : null;
+  const canStart = isHost && room.status === "waiting" && Boolean(p1 && p2);
+  const canSpectatorTakeSeat =
+    role === "spectator" && room.status === "waiting" && (!p1 || !p2);
+
+  return (
+    <div className="min-h-screen bg-[#F8F9FA] text-[#111827] pb-20">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+        {/* Top Room Utility Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={handleLeaveRoom}
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#EAECEF] hover:bg-[#F3F4F6] text-xs font-bold text-[#374151] cursor-pointer"
+            >
+              ← Rời phòng
+            </button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="text-sm sm:text-base font-extrabold text-[#111827] truncate">
+                  {room.name}
+                </h1>
+                <button
+                  type="button"
+                  onClick={handleCopyInvite}
+                  className="px-2 py-0.5 rounded-md bg-white border border-[#EAECEF] hover:border-[#C81E45] font-mono text-[11px] font-bold text-[#374151] cursor-pointer"
+                  title="Nhấn để sao chép mã phòng"
+                >
+                  {copiedCode ? "Đã chép!" : `#${room.id}`}
+                </button>
+              </div>
+              <div className="text-[11px] text-[#6B7280] flex flex-wrap items-center gap-1.5 tabular-nums">
+                <span className="font-bold text-[#374151]">{room.config.level}</span>
+                <span>·</span>
+                <span className="truncate max-w-[200px]">{room.config.topicName}</span>
+                <span>·</span>
+                <span>{room.config.wordCount} từ</span>
+                <span>·</span>
+                <span>{room.config.maxHp} HP</span>
+                <span>·</span>
+                <span className="font-semibold text-[#C81E45]">
+                  Vai trò: {role === "player1" ? "Võ sĩ 1" : role === "player2" ? "Võ sĩ 2" : "Khán giả"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {canSpectatorTakeSeat && (
+            <button
+              type="button"
+              onClick={() => sendAction("switch_to_player")}
+              className="px-4 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold cursor-pointer transition-colors"
+            >
+              Lên võ đài thi đấu
+            </button>
+          )}
+        </div>
+
+        {/* Arcade Dual Health Bar HUD */}
+        <div className="rounded-2xl bg-[#141926] border border-[#23293A] p-3.5 sm:p-4 text-white">
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
+            {/* Player 1 HP Bar */}
+            <div className="space-y-1.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-[11px] font-extrabold text-[#FF5A79] uppercase">P1</span>
+                  <span className="text-sm font-extrabold truncate">
+                    {p1 ? p1.name : "Đang chờ võ sĩ 1"}
+                  </span>
+                  {p1 && p1.combo >= 2 && (
+                    <span className="text-[11px] font-mono font-bold text-amber-300">
+                      {p1.combo}x COMBO
+                    </span>
+                  )}
+                </div>
+                <span className="font-mono text-xs sm:text-sm font-extrabold tabular-nums text-white shrink-0">
+                  {p1 ? `${p1.hp} / ${p1.maxHp} HP` : `0 / ${room.config.maxHp} HP`}
+                </span>
+              </div>
+              <div className="h-3.5 w-full rounded-full bg-[#242B3D] overflow-hidden border border-[#343E57]">
+                <div
+                  className="h-full bg-gradient-to-r from-[#E11D48] to-[#FF6B81] transition-all duration-300"
+                  style={{ width: `${p1HpPct}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
+                <span>Đúng: {p1?.correctCount ?? 0}</span>
+                <span>Tổng sát thương: {p1?.totalDamage ?? 0}</span>
+              </div>
+            </div>
+
+            {/* Center VS / Progress */}
+            <div className="flex md:flex-col items-center justify-center gap-1 px-2 text-center">
+              <span className="text-sm sm:text-base font-black tracking-widest text-amber-300">
+                VS
+              </span>
+              <span className="text-[11px] font-mono text-slate-300 tabular-nums">
+                {room.status === "playing" && room.currentWord
+                  ? `Từ ${room.currentWord.index + 1}/${room.currentWord.total}`
+                  : room.status === "finished"
+                  ? "KẾT THÚC"
+                  : "CHỜ ĐẤU"}
+              </span>
+            </div>
+
+            {/* Player 2 HP Bar */}
+            <div className="space-y-1.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-mono text-xs sm:text-sm font-extrabold tabular-nums text-white shrink-0">
+                  {p2 ? `${p2.hp} / ${p2.maxHp} HP` : `0 / ${room.config.maxHp} HP`}
+                </span>
+                <div className="flex items-center gap-2 min-w-0 justify-end">
+                  {p2 && p2.combo >= 2 && (
+                    <span className="text-[11px] font-mono font-bold text-amber-300">
+                      {p2.combo}x COMBO
+                    </span>
+                  )}
+                  <span className="text-sm font-extrabold truncate">
+                    {p2 ? p2.name : "Đang chờ đối thủ"}
+                  </span>
+                  <span className="text-[11px] font-extrabold text-[#60A5FA] uppercase">P2</span>
+                </div>
+              </div>
+              <div className="h-3.5 w-full rounded-full bg-[#242B3D] overflow-hidden border border-[#343E57] flex justify-end">
+                <div
+                  className="h-full bg-gradient-to-l from-[#2563EB] to-[#38BDF8] transition-all duration-300"
+                  style={{ width: `${p2HpPct}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
+                <span>Tổng sát thương: {p2?.totalDamage ?? 0}</span>
+                <span>Đúng: {p2?.correctCount ?? 0}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Split Layout: 3D Arena + Input Dock (left) | Ephemeral Chat Panel (right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_330px] gap-4 items-start">
+          <div className="space-y-4 min-w-0">
+            {/* Three.js 3D Interactive Fighting Arena */}
+            <BattleArena3D
+              status={room.status}
+              lastCombatEvent={room.lastCombatEvent}
+              lastMissEvent={room.lastMissEvent}
+              winnerSlot={room.winnerSlot}
+              finishReason={room.finishReason}
+              player1Name={p1?.name ?? null}
+              player2Name={p2?.name ?? null}
+            />
+
+            {/* Bottom Battle Dock depending on Room Status */}
+            {room.status === "waiting" && (
+              <div className="rounded-2xl bg-white border border-[#EAECEF] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <h2 className="text-base font-extrabold text-[#111827]">
+                    {p1 && p2
+                      ? "Hai võ sĩ đã sẵn sàng trên võ đài!"
+                      : "Đang chờ đối thủ tham gia phòng..."}
+                  </h2>
+                  <p className="text-xs text-[#6B7280]">
+                    Chia sẻ mã phòng <span className="font-mono font-bold text-[#111827]">#{room.id}</span> để bạn bè vào đấu hoặc xem với tư cách khán giả.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {isPlayer && !isHost && (
+                    <button
+                      type="button"
+                      onClick={() => sendAction("toggle_ready")}
+                      className={`px-4 py-2.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                        myPlayer?.ready
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                          : "bg-white border-[#EAECEF] text-[#374151] hover:bg-[#F8F9FA]"
+                      }`}
+                    >
+                      {myPlayer?.ready ? "Đã sẵn sàng" : "Báo sẵn sàng"}
+                    </button>
+                  )}
+
+                  {isHost && (
+                    <button
+                      type="button"
+                      disabled={!canStart}
+                      onClick={() => sendAction("start")}
+                      className="px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-45 text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors"
+                    >
+                      {p1 && p2 ? "Bắt đầu trận đấu" : "Chờ đủ 2 võ sĩ"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {room.status === "playing" && room.currentWord && (
+              isPlayer ? (
+                <JapaneseSlotInput
+                  word={room.currentWord}
+                  defaultScriptMode={room.config.scriptMode}
+                  skipVoted={Boolean(myPlayer?.skipVoted)}
+                  onSubmitAnswer={async (ans) => {
+                    const res = await sendAction("submit_answer", ans);
+                    return Boolean(res.correct);
+                  }}
+                  onSkipWord={() => {
+                    sendAction("skip_word");
+                  }}
+                />
+              ) : (
+                /* Spectator live prompt view (read-only) */
+                <div className="rounded-2xl bg-white border border-[#EAECEF] p-5 space-y-3">
+                  <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#6B7280]">
+                    <span className="text-emerald-700">CHẾ ĐỘ KHÁN GIẢ TRỰC TIẾP</span>
+                    <span className="font-mono tabular-nums">
+                      Từ {room.currentWord.index + 1} / {room.currentWord.total}
+                    </span>
+                  </div>
+                  <div className="text-center space-y-2 py-2">
+                    <div className="text-xl sm:text-2xl font-extrabold text-[#111827]">
+                      {room.currentWord.meaning}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      {Array.from({
+                        length: room.currentWord.hasKanji
+                          ? room.currentWord.kanjiLength
+                          : room.currentWord.kanaLength,
+                      }).map((_, i) => (
+                        <div
+                          key={i}
+                          className="w-10 h-11 rounded-xl border-2 border-dashed border-[#D1D5DB] bg-[#F8F9FA] flex items-center justify-center text-xs font-mono text-[#9CA3AF]"
+                        >
+                          ?
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-xs text-[#6B7280]">
+                      Hai võ sĩ đang đua nhập đáp án tiếng Nhật tương ứng! Bạn có thể cổ vũ trong khung chat bên phải.
+                    </p>
+                  </div>
+                </div>
+              )
+            )}
+
+            {room.status === "finished" && (
+              <div className="rounded-2xl bg-white border border-[#EAECEF] p-6 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAECEF] pb-4">
+                  <div>
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-[#C81E45]">
+                      {room.finishReason === "ko"
+                        ? "K.O. — HẠ GỤC ĐỐI THỦ"
+                        : room.finishReason === "forfeit"
+                        ? "CHIẾN THẮNG DO ĐỐI THỦ RỜI ĐÀI"
+                        : room.winnerSlot === 0
+                        ? "TRẬN ĐẤU HÒA"
+                        : "HẾT TỪ VỰNG — THẮNG ĐIỂM HP"}
+                    </div>
+                    <h2 className="text-xl font-extrabold text-[#111827] mt-1">
+                      {room.winnerSlot === 0
+                        ? "Hai võ sĩ ngang tài ngang sức!"
+                        : `${room.winnerName} giành chiến thắng!`}
+                    </h2>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {isPlayer && p1 && p2 && (
+                      <button
+                        type="button"
+                        onClick={() => sendAction("rematch")}
+                        className="px-4 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold cursor-pointer transition-colors"
+                      >
+                        Đấu lại ngay
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleLeaveRoom}
+                      className="px-4 py-2.5 rounded-xl border border-[#EAECEF] bg-white hover:bg-[#F8F9FA] text-[#374151] text-xs font-bold cursor-pointer"
+                    >
+                      Về danh sách phòng
+                    </button>
+                  </div>
+                </div>
+
+                {/* Match summary stats */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  {[
+                    { label: "Võ sĩ 1", player: p1, accent: "text-[#C81E45]" },
+                    { label: "Võ sĩ 2", player: p2, accent: "text-[#2563EB]" },
+                  ].map(({ label, player, accent }) => (
+                    <div
+                      key={label}
+                      className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#EAECEF] space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className={`font-extrabold ${accent}`}>
+                          {label}: {player?.name || "Đã rời phòng"}
+                        </span>
+                        <span className="font-mono font-bold text-[#111827] tabular-nums">
+                          {player ? `${player.hp}/${player.maxHp} HP` : "—"}
+                        </span>
+                      </div>
+                      {player && (
+                        <div className="flex items-center gap-3 text-[#6B7280] tabular-nums">
+                          <span>Đúng: {player.correctCount}</span>
+                          <span>·</span>
+                          <span>Sai: {player.wrongCount}</span>
+                          <span>·</span>
+                          <span>Max Combo: {player.maxCombo}x</span>
+                          <span>·</span>
+                          <span>Sát thương: {player.totalDamage}</span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Last solved word bar */}
+            {room.lastSolvedWord && room.status === "playing" && (
+              <div className="px-4 py-2.5 rounded-xl bg-white border border-[#EAECEF] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="text-[#4B5563]">
+                  <span className="font-semibold text-[#6B7280] mr-1.5">Từ vừa qua:</span>
+                  <span className="font-bold text-[#111827]">{room.lastSolvedWord.meaning}</span>
+                  <span className="mx-1.5 text-[#9CA3AF]">→</span>
+                  <span className="font-extrabold text-[#C81E45]">
+                    {room.lastSolvedWord.kanji || room.lastSolvedWord.hiragana}
+                  </span>
+                  {room.lastSolvedWord.kanji &&
+                    room.lastSolvedWord.hiragana &&
+                    room.lastSolvedWord.kanji !== room.lastSolvedWord.hiragana && (
+                      <span className="text-[#6B7280]"> ({room.lastSolvedWord.hiragana})</span>
+                    )}
+                </div>
+                <div className="text-[11px] font-semibold text-[#6B7280]">
+                  {room.lastSolvedWord.solvedBySlot === 0
+                    ? "Đã bỏ qua"
+                    : `${room.lastSolvedWord.solvedByName} · ${room.lastSolvedWord.skillNameVi} (-${room.lastSolvedWord.damage} HP)`}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right Column: Ephemeral Chat + Combat Log */}
+          <RoomChatPanel
+            messages={room.messages}
+            combatLog={room.combatLog}
+            spectators={room.spectators}
+            onSendMessage={handleSendChat}
+            disabled={Boolean(closedReason)}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

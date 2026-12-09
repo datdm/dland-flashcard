@@ -18,6 +18,7 @@ const DAILY_50_KEY = "flashcash-is-daily-50";
 const NAV_MENU_SETTINGS_KEY = "dland_nav_menu_settings";
 const CUSTOM_EXAMS_KEY = "dland_custom_exams";
 const EXAM_RESULTS_KEY = "dland_exam_results";
+const BATTLE_HISTORY_KEY = "dland_battle_history";
 
 export const StorageKeys = {
   LESSONS: LESSONS_KEY,
@@ -38,6 +39,7 @@ export const StorageKeys = {
   NAV_MENU_SETTINGS: NAV_MENU_SETTINGS_KEY,
   CUSTOM_EXAMS: CUSTOM_EXAMS_KEY,
   EXAM_RESULTS: EXAM_RESULTS_KEY,
+  BATTLE_HISTORY: BATTLE_HISTORY_KEY,
   EXAM_PROGRESS_PREFIX: "dland_exam_progress_",
 } as const;
 
@@ -60,6 +62,7 @@ export const ALL_STORAGE_KEYS = [
   NAV_MENU_SETTINGS_KEY,
   CUSTOM_EXAMS_KEY,
   EXAM_RESULTS_KEY,
+  BATTLE_HISTORY_KEY,
 ];
 
 export function getItem<T>(key: string): T | null {

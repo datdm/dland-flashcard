@@ -250,11 +250,27 @@ export function SparklesIcon({ className = "w-4 h-4" }: IconProps) {
   );
 }
 
+export function SwordsIcon({ className = "w-[17px] h-[17px]" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...baseProps}>
+      <path d="M14.5 17.5 3 6V3h3l11.5 11.5" />
+      <path d="m13 19 6-6" />
+      <path d="m16 16 4 4" />
+      <path d="m19 21 2-2" />
+      <path d="M14.5 6.5 18 3h3v3l-3.5 3.5" />
+      <path d="M5 14 9 18" />
+      <path d="M7 17 4 20" />
+      <path d="m3 19 2 2" />
+    </svg>
+  );
+}
+
 export function NavHrefIcon({ href, className = "w-[17px] h-[17px]" }: { href: string; className?: string }) {
   if (href === "/") return <HomeIcon className={className} />;
   if (href === "/search") return <SearchIcon className={className} />;
   if (href.startsWith("/curriculum") || href === "/grammar" || href === "/vocabulary") return <BookOpenIcon className={className} />;
   if (href.startsWith("/exam")) return <FileTextIcon className={className} />;
+  if (href.startsWith("/battle")) return <SwordsIcon className={className} />;
   if (href === "/practice") return <StarIcon className={className} />;
   if (href === "/conjugation") return <ShuffleIcon className={className} />;
   if (href === "/translate") return <GlobeIcon className={className} />;
