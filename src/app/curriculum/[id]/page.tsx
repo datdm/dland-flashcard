@@ -39,7 +39,13 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
   const { progress: vocabProgress, getVocabProgress, toggleLearned, toggleFavorite, updateProgress } = useProgress();
   const { progress: grammarProgress, getGrammarProgress, toggleLearned: toggleGrammarLearned, toggleFavorite: toggleGrammarFavorite, updateProgress: updateGrammarProgress } = useGrammarProgress();
   const { progress: kanjiProgress, getKanjiProgress, toggleLearned: toggleKanjiLearned, toggleFavorite: toggleKanjiFavorite, updateProgress: updateKanjiProgress } = useKanjiProgress();
-  const { progress: exerciseProgress, markExercisePassed, markTestPassed } = useExerciseProgress();
+  const {
+    progress: exerciseProgress,
+    markExercisePassed,
+    recordExerciseResult,
+    markTestPassed,
+    recordTestResult,
+  } = useExerciseProgress();
 
   // AI-generated activities states
   const [activities, setActivities] = useState<{
@@ -93,6 +99,29 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
     status: lessonStatus,
     isAllComplete,
   } = lessonProgress;
+
+  const currentExProg = lesson?.id ? exerciseProgress[lesson.id] : undefined;
+  const exerciseTotalQuestions =
+    lesson?.exercises && lesson.exercises.length > 0
+      ? lesson.exercises.length
+      : currentExProg?.totalCount || Math.min(5, vocabCount) + Math.min(4, grammarCount);
+  const exerciseDisplayCorrect =
+    currentExProg?.correctCount !== undefined
+      ? Math.min(currentExProg.correctCount, exerciseTotalQuestions)
+      : isExercisePassed
+      ? exerciseTotalQuestions
+      : 0;
+
+  const isMinnaN5N4 = Boolean(lesson?.id && (lesson.id.startsWith("minna-n5-") || lesson.id.startsWith("minna-n4-")));
+  const testTotalQuestions =
+    currentExProg?.testTotalCount ||
+    (isMinnaN5N4 ? 20 : Math.min(8, vocabCount) + Math.min(6, grammarCount));
+  const testDisplayCorrect =
+    currentExProg?.testCorrectCount !== undefined
+      ? Math.min(currentExProg.testCorrectCount, testTotalQuestions)
+      : isTestPassed
+      ? testTotalQuestions
+      : 0;
 
   // Auto-update Lesson Completion in Curriculum History
   useEffect(() => {
@@ -434,7 +463,9 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
               }`}
             >
               <span>Bài tập nhanh</span>
-              <span className="text-[11px] tabular-nums opacity-75">({isExercisePassed ? "1/1" : "0/1"})</span>
+              <span className="text-[11px] tabular-nums opacity-75">
+                ({exerciseDisplayCorrect}/{exerciseTotalQuestions})
+              </span>
               {isExercisePassed && (
                 <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
                   Đạt
@@ -454,6 +485,9 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
               }`}
             >
               <span>Kiểm tra</span>
+              <span className="text-[11px] tabular-nums opacity-75">
+                ({testDisplayCorrect}/{testTotalQuestions})
+              </span>
               {isTestPassed && (
                 <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
                   Đạt
@@ -516,6 +550,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             lesson={lesson}
             isPassed={isExercisePassed}
             onPass={handlePassExercise}
+            onResult={(correct, total, passed) => recordExerciseResult(lesson.id, correct, total, passed)}
             langCode={langCode}
           />
         )}
@@ -526,6 +561,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             lesson={lesson}
             langCode={langCode}
             onPassTest={(scorePct) => markTestPassed(lesson.id, scorePct)}
+            onResult={(correct, total) => recordTestResult(lesson.id, correct, total)}
           />
         )}
 

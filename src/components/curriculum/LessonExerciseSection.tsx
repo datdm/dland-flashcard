@@ -8,6 +8,7 @@ interface Props {
   lesson: DetailedLesson;
   isPassed: boolean;
   onPass: () => void;
+  onResult?: (correct: number, total: number, passed: boolean) => void;
   langCode?: string;
 }
 
@@ -498,6 +499,7 @@ export default function LessonExerciseSection({
   lesson,
   isPassed,
   onPass,
+  onResult,
   langCode = "ja",
 }: Props) {
   const langMeta = useMemo(() => getLanguageMetadata(langCode), [langCode]);
@@ -662,8 +664,12 @@ export default function LessonExerciseSection({
     setSubmitted(true);
 
     const percentage = Math.round((correct / questions.length) * 100);
+    const passed = percentage >= 70 || correct === questions.length;
+    if (onResult) {
+      onResult(correct, questions.length, passed);
+    }
     // Pass if score >= 70% or all correct if small test
-    if (percentage >= 70 || correct === questions.length) {
+    if (passed) {
       onPass();
     }
   };

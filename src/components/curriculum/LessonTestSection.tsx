@@ -29,6 +29,7 @@ interface Props {
   lesson: DetailedLesson;
   langCode?: string;
   onPassTest?: (scorePct: number) => void;
+  onResult?: (correct: number, total: number) => void;
 }
 
 const SECTION_META: Record<
@@ -114,7 +115,7 @@ function buildFallbackTest(lesson: DetailedLesson): LessonTestData | null {
   };
 }
 
-export default function LessonTestSection({ lesson, langCode = "ja", onPassTest }: Props) {
+export default function LessonTestSection({ lesson, langCode = "ja", onPassTest, onResult }: Props) {
   const [testData, setTestData] = useState<LessonTestData | null>(null);
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<"practice" | "exam">("practice");
@@ -191,6 +192,9 @@ export default function LessonTestSection({ lesson, langCode = "ja", onPassTest 
     });
     const pct = Math.round((correct / testData.questions.length) * 100);
     const passed = correct === testData.questions.length;
+    if (onResult) {
+      onResult(correct, testData.questions.length);
+    }
     if (typeof window !== "undefined") {
       const prev = Number(localStorage.getItem(`flashcash-lesson-test-best-${lesson.id}`) || -1);
       if (pct > prev) {
@@ -201,7 +205,7 @@ export default function LessonTestSection({ lesson, langCode = "ja", onPassTest 
     if (passed && onPassTest) {
       onPassTest(100);
     }
-  }, [testData, answers, lesson.id, onPassTest]);
+  }, [testData, answers, lesson.id, onPassTest, onResult]);
 
   // Countdown timer in exam mode
   useEffect(() => {
