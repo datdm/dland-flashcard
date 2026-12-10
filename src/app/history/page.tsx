@@ -43,6 +43,7 @@ interface CompletedLesson {
 }
 
 import { getCurriculumRepository } from "@/lib/repositories";
+import { computeLessonProgress, computeLessonsCollectionStats } from "@/lib/curriculumProgress";
 import { 
   loadPracticeHistoryFromServer, 
   loadCurriculumHistoryFromServer, 
@@ -461,40 +462,33 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
   return "N5";
 }
 
-  // 3. Compute Curriculum progress
+  // 3. Compute Curriculum progress (synced with /curriculum using computeLessonsCollectionStats)
   const curriculumProgresses = useMemo(() => {
     const filteredCurriculums = activeRepoBooks.filter((c) => {
+      if (c.status === "updating" || !c.lessons || c.lessons.length === 0) return false;
       if (effectiveLang === "all") return true;
       return isCurriculumMatchLang(c, effectiveLang);
     });
 
     return filteredCurriculums.map((c) => {
-      let totalVocab = 0;
-      let learnedVocab = 0;
-
-      c.lessons?.forEach((l: any) => {
-        l.vocabulary?.forEach((v: any) => {
-          totalVocab++;
-          if (progress[v.id]?.learned) {
-            learnedVocab++;
-          }
-        });
-      });
-
-      if (totalVocab === 0 && (c as any).totalVocab) {
-        totalVocab = (c as any).totalVocab;
-      }
+      const stats = computeLessonsCollectionStats(
+        c.lessons || [],
+        progress,
+        grammarProgress,
+        kanjiProgress,
+        exerciseProgress
+      );
 
       return {
         id: c.id,
         name: c.name,
         level: getItemLevel(c),
-        total: totalVocab,
-        learned: learnedVocab,
-        percentage: totalVocab > 0 ? Math.round((learnedVocab / totalVocab) * 100) : 0,
+        total: stats.totalItems,
+        learned: stats.learnedItems,
+        percentage: stats.percentage,
       };
     });
-  }, [activeRepoBooks, progress, effectiveLang]);
+  }, [activeRepoBooks, progress, grammarProgress, kanjiProgress, exerciseProgress, effectiveLang]);
 
   const groupedCurriculumProgresses = useMemo(() => {
     const groupsMap = new Map<string, typeof curriculumProgresses>();
@@ -596,7 +590,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
     return items.sort((a, b) => new Date(b.learnedAt).getTime() - new Date(a.learnedAt).getTime());
   }, [progress, vocabLookup, effectiveLang]);
 
-  // Compute real-time curriculum lesson progress breakdown
+  // Compute real-time curriculum lesson progress breakdown (single source of truth with /curriculum)
   const curriculumProgressDetails = useMemo(() => {
     const manualCompletedMap = new Map<string, string>();
     completedLessons.forEach((item) => {
@@ -605,45 +599,51 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
 
     const filteredLessons = effectiveLang === "all"
       ? systemLessonsList
-      : systemLessonsList.filter((l) => isCurriculumMatchLang({ id: l.id || "", name: l.curriculumName || l.curriculumTitle || "", lang: l.lang }, effectiveLang));
+      : systemLessonsList.filter((l) =>
+          isCurriculumMatchLang(
+            { id: l.id || "", name: l.curriculumName || l.curriculumTitle || "", lang: l.lang },
+            effectiveLang
+          )
+        );
 
-    const lessonItems = filteredLessons.map((lesson) => {
-      const vocabList = lesson.vocabulary || [];
-      const grammarList = lesson.grammarPoints || [];
-      const kanjiList = lesson.kanjiItems || [];
+    const lessonItems = filteredLessons
+      .map((lesson) => {
+        const summary = computeLessonProgress(
+          lesson,
+          progress,
+          grammarProgress,
+          kanjiProgress,
+          exerciseProgress
+        );
 
-      const learnedVocab = vocabList.filter((v: any) => progress[v.id]?.learned).length;
-      const learnedGrammar = grammarList.filter((g: any) => grammarProgress[g.id]?.learned).length;
-      const learnedKanji = kanjiList.filter((k: any) => kanjiProgress[k.id]?.learned).length;
-
-      const totalItems = vocabList.length + grammarList.length + kanjiList.length;
-      const totalLearned = learnedVocab + learnedGrammar + learnedKanji;
-      let percentage = totalItems > 0 ? Math.round((totalLearned / totalItems) * 100) : 0;
-      
-      const isManuallyCompleted = manualCompletedMap.has(lesson.id);
-      if (isManuallyCompleted) percentage = 100;
-      const isFinished = percentage === 100;
-
-      return {
-        id: lesson.id,
-        name: lesson.name,
-        curriculumName: lesson.curriculumName || lesson.curriculum || lesson.level || "Giáo trình",
-        level: lesson.level,
-        lang: lesson.lang,
-        learnedVocab,
-        totalVocab: vocabList.length,
-        learnedGrammar,
-        totalGrammar: grammarList.length,
-        learnedKanji,
-        totalKanji: kanjiList.length,
-        totalItems,
-        totalLearned,
-        percentage,
-        isFinished,
-        isManuallyCompleted,
-        completedAt: manualCompletedMap.get(lesson.id)
-      };
-    }).filter((item) => item.totalLearned > 0 || item.isFinished);
+        return {
+          id: lesson.id,
+          name: lesson.name,
+          curriculumName: lesson.curriculumName || lesson.curriculum || lesson.level || "Giáo trình",
+          level: lesson.level,
+          lang: lesson.lang,
+          learnedVocab: summary.learnedVocabCount,
+          totalVocab: summary.vocabCount,
+          learnedGrammar: summary.learnedGrammarCount,
+          totalGrammar: summary.grammarCount,
+          learnedKanji: summary.learnedKanjiCount,
+          totalKanji: summary.kanjiCount,
+          hasExerciseSection: summary.hasExerciseSection,
+          isExercisePassed: summary.isExercisePassed,
+          exerciseCorrect: summary.exerciseCorrectCount,
+          exerciseTotal: summary.exerciseQuestionCount,
+          hasTestSection: summary.hasTestSection,
+          isTestPassed: summary.isTestPassed,
+          testCorrect: summary.testCorrectCount,
+          testTotal: summary.testQuestionCount,
+          totalItems: summary.totalItems,
+          totalLearned: summary.totalLearned,
+          percentage: summary.percentage,
+          isFinished: summary.isAllComplete,
+          completedAt: summary.isAllComplete ? manualCompletedMap.get(lesson.id) : undefined,
+        };
+      })
+      .filter((item) => item.totalLearned > 0 || item.isFinished);
 
     const inProgressList = lessonItems.filter((item) => !item.isFinished);
     const completedList = lessonItems.filter((item) => item.isFinished);
@@ -656,7 +656,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
       inProgressCount: inProgressList.length,
       completedCount: completedList.length
     };
-  }, [systemLessonsList, progress, grammarProgress, kanjiProgress, completedLessons, effectiveLang]);
+  }, [systemLessonsList, progress, grammarProgress, kanjiProgress, exerciseProgress, completedLessons, effectiveLang]);
 
   // 2. Count Total Stats from matched timeline items to ensure counts are fully synchronized
   const vocabTimelineStats = useMemo(() => {
@@ -1244,6 +1244,36 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                       {item.totalKanji > 0 && (
                         <span className="bg-white/80 px-2 py-0.5 rounded-md border border-gray-100">
                           🉐 {item.learnedKanji}/{item.totalKanji} kanji
+                        </span>
+                      )}
+                      {item.hasExerciseSection && (
+                        <span
+                          className={`px-2 py-0.5 rounded-md border ${
+                            item.isExercisePassed
+                              ? "bg-emerald-50 border-emerald-200/80 text-emerald-700"
+                              : "bg-white/80 border-gray-100 text-gray-600"
+                          }`}
+                        >
+                          Bài tập:{" "}
+                          <strong className={item.isExercisePassed ? "text-emerald-700" : "text-gray-900"}>
+                            {item.isExercisePassed ? "Đạt" : "Chưa đạt"}
+                          </strong>{" "}
+                          ({item.exerciseCorrect}/{item.exerciseTotal})
+                        </span>
+                      )}
+                      {item.hasTestSection && (
+                        <span
+                          className={`px-2 py-0.5 rounded-md border ${
+                            item.isTestPassed
+                              ? "bg-emerald-50 border-emerald-200/80 text-emerald-700"
+                              : "bg-white/80 border-gray-100 text-gray-600"
+                          }`}
+                        >
+                          Kiểm tra:{" "}
+                          <strong className={item.isTestPassed ? "text-emerald-700" : "text-gray-900"}>
+                            {item.isTestPassed ? "Đạt" : "Chưa đạt"}
+                          </strong>{" "}
+                          ({item.testCorrect}/{item.testTotal})
                         </span>
                       )}
                     </div>
