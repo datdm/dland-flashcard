@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updatedAt": "2026-12-09T14:18:02.541Z",
+  "updatedAt": "2026-12-10T13:47:54.249Z",
   "languages": {
     "ja": {
       "code": "ja",
@@ -60,9 +60,9 @@
           "publisher": "The Japan Times",
           "tag": "Giao tiếp & Đời sống",
           "icon": "📗",
-          "totalLessons": 12,
-          "totalVocab": 409,
-          "totalGrammar": 49,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "Giáo trình tiếng Nhật đại học quốc tế tập trung vào phản xạ hội thoại và giao tiếp."
         },
         {
@@ -74,9 +74,9 @@
           "publisher": "ASK Publishing",
           "tag": "Trọng tâm JLPT N5",
           "icon": "📙",
-          "totalLessons": 6,
-          "totalVocab": 341,
-          "totalGrammar": 38,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "Lộ trình 6 tuần ôn thi cấp tốc tổng hợp từ vựng và ngữ pháp N5."
         },
         {
@@ -88,9 +88,9 @@
           "publisher": "The Japan Foundation",
           "tag": "Tình huống thực tế",
           "icon": "📕",
-          "totalLessons": 18,
-          "totalVocab": 477,
-          "totalGrammar": 53,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "Chuẩn giáo dục tiếng Nhật JF Standard rèn luyện năng lực tương tác thực tế."
         },
         {
@@ -131,9 +131,9 @@
           "publisher": "The Japan Times",
           "tag": "Giao tiếp mở rộng",
           "icon": "📗",
-          "totalLessons": 11,
-          "totalVocab": 366,
-          "totalGrammar": 52,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "11 bài học tiếp nối Genki I với cấu trúc phức hợp và kính ngữ."
         },
         {
@@ -145,24 +145,10 @@
           "publisher": "ASK Publishing",
           "tag": "Trọng tâm JLPT N4",
           "icon": "📙",
-          "totalLessons": 6,
-          "totalVocab": 333,
-          "totalGrammar": 44,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "Chuyên đề tổng hợp từ vựng và ngữ pháp then chốt JLPT N4."
-        },
-        {
-          "id": "n3-soumatome",
-          "name": "Nihongo Soumatome N3",
-          "level": "N3",
-          "file": "/data/n3-curriculum.json",
-          "format": "level",
-          "publisher": "ASK Publishing",
-          "tag": "Toàn diện 4 kỹ năng",
-          "icon": "🌸",
-          "totalLessons": 15,
-          "totalVocab": 300,
-          "totalGrammar": 42,
-          "description": "Chương trình tổng hợp từ vựng và cấu trúc ngữ pháp quan trọng nhất trình độ N3."
         },
         {
           "id": "n3-shinkanzen",
@@ -173,9 +159,9 @@
           "publisher": "3A Corporation",
           "tag": "Chinh phục JLPT",
           "icon": "📕",
-          "totalLessons": 12,
-          "totalVocab": 210,
-          "totalGrammar": 34,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "Phân tích ngữ pháp chuyên sâu và các bài tập chuẩn đề thi thật JLPT N3."
         },
         {
@@ -187,9 +173,9 @@
           "publisher": "ASK Publishing",
           "tag": "Ngữ pháp theo chủ đề",
           "icon": "📗",
-          "totalLessons": 11,
-          "totalVocab": 195,
-          "totalGrammar": 27,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "Học ngữ pháp N3 qua bài văn, email và hội thoại sinh động."
         },
         {
@@ -201,24 +187,10 @@
           "publisher": "ALC Press",
           "tag": "Luyện nghe phản xạ",
           "icon": "🎧",
-          "totalLessons": 8,
-          "totalVocab": 150,
-          "totalGrammar": 21,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "Ghi nhớ từ vựng và mẫu câu qua thính giác và âm thanh bản xứ."
-        },
-        {
-          "id": "n2-shinkanzen",
-          "name": "Shinkanzen Master N2",
-          "level": "N2",
-          "file": "/data/n2-curriculum.json",
-          "format": "level",
-          "publisher": "3A Corporation",
-          "tag": "Chinh phục JLPT",
-          "icon": "🗻",
-          "totalLessons": 15,
-          "totalVocab": 450,
-          "totalGrammar": 60,
-          "description": "Lộ trình ôn thi JLPT N2 cao cấp với chuyên đề đọc hiểu, từ vựng và ngữ pháp."
         },
         {
           "id": "n2-soumatome",
@@ -229,9 +201,9 @@
           "publisher": "ASK Publishing",
           "tag": "Trọng tâm JLPT N2",
           "icon": "📙",
-          "totalLessons": 8,
-          "totalVocab": 270,
-          "totalGrammar": 36,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "Chương trình cô đọng từ vựng học thuật và mẫu câu phức hợp N2."
         },
         {
@@ -243,9 +215,9 @@
           "publisher": "ASK Publishing",
           "tag": "Ngữ pháp văn cảnh",
           "icon": "📗",
-          "totalLessons": 10,
-          "totalVocab": 248,
-          "totalGrammar": 39,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "Tổng hợp ngữ pháp N2 qua các bài viết tin tức, báo chí và hội thoại."
         }
       ]
@@ -265,9 +237,9 @@
           "publisher": "Klett Sprachen",
           "tag": "Chuẩn Goethe / Telc A1",
           "icon": "🏰",
-          "totalLessons": 12,
-          "totalVocab": 300,
-          "totalGrammar": 36,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "12 Kapitel giáo trình Netzwerk Neu A1 đầy đủ Wortschatz, Grammatik và Kỹ năng giao tiếp."
         },
         {
@@ -279,9 +251,9 @@
           "publisher": "Hueber Verlag",
           "tag": "Giao tiếp đời sống",
           "icon": "📙",
-          "totalLessons": 14,
-          "totalVocab": 255,
-          "totalGrammar": 32,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "Phương pháp học tiếng Đức thực hành qua các tình huống sinh hoạt hàng ngày."
         },
         {
@@ -293,9 +265,9 @@
           "publisher": "Klett Sprachen",
           "tag": "Trung cấp B1-B2",
           "icon": "📗",
-          "totalLessons": 10,
-          "totalVocab": 450,
-          "totalGrammar": 30,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "Tiếng Đức trung cấp chuyên sâu phục vụ du học và làm việc."
         }
       ]
@@ -315,9 +287,9 @@
           "publisher": "Cambridge University Press",
           "tag": "Lộ trình 52 Tuần",
           "icon": "🏆",
-          "totalLessons": 52,
-          "totalVocab": 260,
-          "totalGrammar": 52,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "Chương trình luyện thi IELTS 7.0 toàn diện 4 giai đoạn 52 tuần từ cơ bản đến nâng cao."
         },
         {
@@ -329,9 +301,9 @@
           "publisher": "Cambridge University Press",
           "tag": "Cambridge Official",
           "icon": "📘",
-          "totalLessons": 32,
-          "totalVocab": 208,
-          "totalGrammar": 47,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "Bộ giáo trình chuẩn Cambridge rèn luyện 4 kỹ năng Nghe - Nói - Đọc - Viết."
         },
         {
@@ -343,9 +315,9 @@
           "publisher": "Cambridge University Press",
           "tag": "Từ vựng & Ngữ pháp",
           "icon": "📖",
-          "totalLessons": 25,
-          "totalVocab": 182,
-          "totalGrammar": 25,
+          "totalLessons": 0,
+          "totalVocab": 0,
+          "totalGrammar": 0,
           "description": "25 chuyên đề ngữ pháp và từ vựng trọng tâm thi IELTS Academic."
         }
       ]

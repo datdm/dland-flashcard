@@ -83,12 +83,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             tag: "Lộ trình 52 Tuần",
             icon: "🏆",
             description: "Chương trình luyện thi IELTS 7.0 toàn diện 4 giai đoạn trong 12 tháng (52 tuần).",
-            totalLessons: data.lessons.length,
-            totalVocab,
-            totalGrammar,
+            totalLessons: 0,
+            totalVocab: 0,
+            totalGrammar: 0,
             totalKanji: 0,
-            lessons: data.lessons,
-            status: "completed"
+            lessons: [],
+            status: "updating"
           },
           {
             id: "en-mindset-ielts",
@@ -126,12 +126,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
           level: "N5", // Level slot
           title: data.title,
           description: data.description,
-          totalLessons: data.lessons.length,
-          totalVocab,
-          totalGrammar,
+          totalLessons: 0,
+          totalVocab: 0,
+          totalGrammar: 0,
           totalKanji: 0,
           books,
-          lessons: data.lessons
+          lessons: []
         });
       }
       return groups;
@@ -162,12 +162,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             tag: "Chuẩn Goethe/Telc",
             icon: "🇩🇪",
             description: "Giáo trình Tiếng Đức sơ cấp A1 chuẩn khung tham chiếu Châu Âu CEFR và kỳ thi Goethe-Zertifikat A1.",
-            totalLessons: data.lessons.length,
-            totalVocab,
-            totalGrammar,
+            totalLessons: 0,
+            totalVocab: 0,
+            totalGrammar: 0,
             totalKanji: 0,
-            lessons: data.lessons,
-            status: "completed"
+            lessons: [],
+            status: "updating"
           },
           {
             id: "de-schritte-a1",
@@ -205,12 +205,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
           level: "N5",
           title: data.title,
           description: data.description,
-          totalLessons: data.lessons.length,
-          totalVocab,
-          totalGrammar,
+          totalLessons: 0,
+          totalVocab: 0,
+          totalGrammar: 0,
           totalKanji: 0,
           books,
-          lessons: data.lessons
+          lessons: []
         });
       }
       return groups;
@@ -451,21 +451,6 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
         } else if (level === "N3") {
           books.push(
             {
-              id: "n3-soumatome",
-              name: "Giáo trình N3 Chuẩn JLPT",
-              level: "N3",
-              publisher: "ASK Publishing",
-              tag: "Toàn diện 4 kỹ năng",
-              icon: "📙",
-              description: "Lộ trình 15 chủ đề ôn luyện toàn diện Từ vựng, Ngữ pháp, Hán tự và Đọc hiểu trung cấp N3.",
-              totalLessons: data.lessons.length,
-              totalVocab,
-              totalGrammar,
-              totalKanji,
-              lessons: data.lessons,
-              status: "completed"
-            },
-            {
               id: "n3-shinkanzen",
               name: "Shinkanzen Master N3 (Ngữ pháp & Từ vựng)",
               level: "N3",
@@ -514,21 +499,6 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
         } else if (level === "N2") {
           books.push(
             {
-              id: "n2-shinkanzen",
-              name: "Giáo trình N2 Chuẩn JLPT",
-              level: "N2",
-              publisher: "3A Corporation",
-              tag: "Chinh phục JLPT",
-              icon: "📕",
-              description: "Giáo trình cao cấp phân tích ngữ pháp, sắc thái từ vựng và kỹ năng đọc hiểu chuyên sâu kỳ thi JLPT N2.",
-              totalLessons: data.lessons.length,
-              totalVocab,
-              totalGrammar,
-              totalKanji,
-              lessons: data.lessons,
-              status: "completed"
-            },
-            {
               id: "n2-soumatome",
               name: "Nihongo Soumatome N2 (8 tuần)",
               level: "N2",
@@ -561,16 +531,17 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
           );
         }
 
+        const isComingSoonLevel = level === "N3" || level === "N2";
         groups.push({
           level,
           title: data.title,
           description: data.description,
-          totalLessons: data.lessons.length,
-          totalVocab,
-          totalGrammar,
-          totalKanji,
+          totalLessons: isComingSoonLevel ? 0 : data.lessons.length,
+          totalVocab: isComingSoonLevel ? 0 : totalVocab,
+          totalGrammar: isComingSoonLevel ? 0 : totalGrammar,
+          totalKanji: isComingSoonLevel ? 0 : totalKanji,
           books,
-          lessons: data.lessons
+          lessons: isComingSoonLevel ? [] : data.lessons
         });
       }
     }
