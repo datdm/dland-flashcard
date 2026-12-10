@@ -2,7 +2,12 @@
 
 import React, { useState, useEffect } from "react";
 import { StoredExam, ExamMajorSection } from "@/types/exam";
-import { getStructuredMajorSections, isExamSectionDisabled } from "@/lib/examUtils";
+import {
+  getStructuredMajorSections,
+  isExamSectionDisabled,
+  getExamSectionTimeMinutes,
+  calculateExamTimeLimitSeconds,
+} from "@/lib/examUtils";
 
 interface Props {
   isOpen: boolean;
@@ -59,22 +64,17 @@ export default function ExamSectionSelectionModal({
   const sectionCounts = allMajorSections.map((sec) => ({
     sec,
     qCount: getSectionQCount(sec),
+    timeMins: getExamSectionTimeMinutes(exam.data, sec.id),
     disabled: isExamSectionDisabled(sec.id),
   }));
 
-  const totalQuestionsAll = sectionCounts
-    .filter((s) => !s.disabled)
-    .reduce((acc, s) => acc + s.qCount, 0);
   const selectedQCount = sectionCounts
     .filter((s) => !s.disabled && selectedIds.includes(s.sec.id))
     .reduce((acc, s) => acc + s.qCount, 0);
 
-  const estimatedTimeMins =
-    totalQuestionsAll > 0
-      ? Math.round(
-          (selectedQCount / totalQuestionsAll) * Math.round(exam.data.meta.timeLimit / 60)
-        )
-      : 0;
+  const estimatedTimeMins = Math.round(
+    calculateExamTimeLimitSeconds(exam.data, selectedIds) / 60
+  );
 
   const toggleSection = (id: string) => {
     if (isExamSectionDisabled(id)) return;
@@ -159,7 +159,7 @@ export default function ExamSectionSelectionModal({
           </div>
 
           <div className="space-y-2">
-            {sectionCounts.map(({ sec, qCount, disabled }) => {
+            {sectionCounts.map(({ sec, qCount, timeMins, disabled }) => {
               const isChecked = !disabled && selectedIds.includes(sec.id);
               return (
                 <div
@@ -204,8 +204,8 @@ export default function ExamSectionSelectionModal({
                     <div className={`text-xs font-extrabold tabular-nums ${disabled ? "text-[#9CA3AF]" : "text-[#C81E45]"}`}>
                       {qCount} câu
                     </div>
-                    <div className="text-[11px] text-[#6B7280]">
-                      {sec.mondais.length} Mondai
+                    <div className="text-[11px] text-[#6B7280] tabular-nums">
+                      {sec.mondais.length} Mondai · {timeMins} phút
                     </div>
                   </div>
                 </div>
@@ -226,10 +226,10 @@ export default function ExamSectionSelectionModal({
             </div>
             <div className="text-right">
               <div className="text-[11px] font-semibold text-[#6B7280]">
-                Thời gian dự kiến
+                Thời gian làm bài
               </div>
               <div className="font-extrabold text-sm text-[#111827] mt-0.5 tabular-nums">
-                ~{estimatedTimeMins} phút
+                {estimatedTimeMins} phút
               </div>
             </div>
           </div>

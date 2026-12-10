@@ -20,8 +20,7 @@ export default function ExamTimer({ initialSeconds, onTimeUp, onTick }: Props) {
   }, [initialSeconds]);
 
   useEffect(() => {
-    if (seconds <= 0) {
-      onTimeUpRef.current();
+    if (initialSeconds <= 0) {
       return;
     }
 
@@ -39,7 +38,7 @@ export default function ExamTimer({ initialSeconds, onTimeUp, onTick }: Props) {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [initialSeconds]);
 
   const formatTime = (totalSeconds: number) => {
     const hrs = Math.floor(totalSeconds / 3600);

@@ -10,7 +10,7 @@ import {
   getExamProgress,
   clearExamProgress,
 } from "@/lib/examStorage";
-import { getExamCategory } from "@/lib/examUtils";
+import { getExamCategory, calculateExamTimeLimitSeconds } from "@/lib/examUtils";
 import { StoredExam, ExamResult, ExamProgress } from "@/types/exam";
 import ExamUploadModal from "@/components/exam/ExamUploadModal";
 import ExamStructureModal from "@/components/exam/ExamStructureModal";
@@ -87,9 +87,10 @@ function ExamHubContent() {
   const isExamDraft = (exam: StoredExam) => {
     const p = progressMap[exam.id];
     if (!p) return false;
+    const allocatedLimit = calculateExamTimeLimitSeconds(exam.data, p.selectedSectionIds);
     return (
       Object.keys(p.answers || {}).length > 0 ||
-      (p.timeRemaining > 0 && p.timeRemaining < exam.data.meta.timeLimit)
+      (p.timeRemaining > 0 && p.timeRemaining < allocatedLimit)
     );
   };
 
@@ -202,7 +203,7 @@ function ExamHubContent() {
   const renderExamCard = (exam: StoredExam) => {
     const meta = exam.data.meta;
     const isReal = getExamCategory(exam) === "real";
-    const timeMins = Math.round(meta.timeLimit / 60);
+    const timeMins = Math.round(calculateExamTimeLimitSeconds(exam.data) / 60);
 
     const pastResults = resultsByExamId.get(exam.id) || [];
     const bestResult =

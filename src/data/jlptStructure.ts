@@ -140,7 +140,7 @@ export const JLPT_STRUCTURES: Record<string, JLPTLevelStructure> = {
             name: "読解 (Đọc hiểu Đoạn văn)",
             japaneseName: "読解",
             icon: "📄",
-            totalTimeMinutes: 73,
+            totalTimeMinutes: 75,
             mondais: [
               {
                 mondaiNumber: 10,

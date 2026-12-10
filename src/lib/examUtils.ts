@@ -13,6 +13,79 @@ export function isExamSectionDisabled(sectionId: string): boolean {
   return DISABLE_JLPT_EXAM_LISTENING && sectionId === "listening";
 }
 
+// Official JLPT time allocation (in minutes) per level and major section
+export const JLPT_SECTION_TIME_MINUTES: Record<string, Record<string, number>> = {
+  N1: { vocab: 18, grammar: 17, reading: 75, listening: 60 }, // 110m written + 60m listening = 170m
+  N2: { vocab: 15, grammar: 15, reading: 75, listening: 50 }, // 105m written + 50m listening = 155m
+  N3: { vocab: 30, grammar: 25, reading: 45, listening: 40 }, // 100m written + 40m listening = 140m
+  N4: { vocab: 25, grammar: 25, reading: 30, listening: 35 }, // 80m written + 35m listening = 115m
+  N5: { vocab: 20, grammar: 20, reading: 20, listening: 30 }, // 60m written + 30m listening = 90m
+};
+
+/**
+ * Returns the standard allocated time (in minutes) for a single JLPT major section.
+ */
+export function getExamSectionTimeMinutes(
+  examData: ExamData,
+  sectionId: string
+): number {
+  const normLevel = (examData.meta.level || "").toUpperCase();
+  const levelMap = JLPT_SECTION_TIME_MINUTES[normLevel];
+  if (levelMap && typeof levelMap[sectionId] === "number") {
+    return levelMap[sectionId];
+  }
+
+  // Fallback for non-JLPT or custom exams: distribute exam meta.timeLimit proportionally
+  const allSections = getStructuredMajorSections(examData, { includeDisabled: true });
+  const totalSections = allSections.length || 1;
+  const totalMins = Math.max(1, Math.round((examData.meta.timeLimit || 3600) / 60));
+  return Math.max(1, Math.round(totalMins / totalSections));
+}
+
+/**
+ * Calculates the exact exam time limit (in seconds) for the selected major sections.
+ * Uses official JLPT per-section times when applicable so Vocab/Grammar/Reading
+ * each receive their real JLPT duration rather than a raw question-count ratio.
+ */
+export function calculateExamTimeLimitSeconds(
+  examData: ExamData,
+  selectedSectionIds?: string[]
+): number {
+  const enabledSections = getStructuredMajorSections(examData);
+  const activeSections =
+    selectedSectionIds && selectedSectionIds.length > 0
+      ? enabledSections.filter((s) => selectedSectionIds.includes(s.id))
+      : enabledSections;
+
+  if (activeSections.length === 0) {
+    return 0;
+  }
+
+  const normLevel = (examData.meta.level || "").toUpperCase();
+  const levelMap = JLPT_SECTION_TIME_MINUTES[normLevel];
+  const allHaveStandardTime =
+    Boolean(levelMap) &&
+    activeSections.every((s) => typeof levelMap[s.id] === "number");
+
+  if (allHaveStandardTime) {
+    const totalMinutes = activeSections.reduce(
+      (sum, s) => sum + levelMap[s.id],
+      0
+    );
+    return totalMinutes * 60;
+  }
+
+  // Fallback for non-JLPT exams
+  const fallbackLimit = examData.meta.timeLimit || 3600;
+  if (activeSections.length >= enabledSections.length) {
+    return fallbackLimit;
+  }
+  return Math.max(
+    60,
+    Math.round((activeSections.length / Math.max(1, enabledSections.length)) * fallbackLimit)
+  );
+}
+
 // Standard JLPT Major Sections
 export const STANDARD_MAJOR_SECTIONS = [
   {

@@ -22,7 +22,7 @@ import SelectionLookupTooltip from "@/components/SelectionLookupTooltip";
 import ExamStructureModal from "@/components/exam/ExamStructureModal";
 import ExamSectionSelectionModal from "@/components/exam/ExamSectionSelectionModal";
 import AddToNotebookModal from "@/components/AddToNotebookModal";
-import { getStructuredMajorSections } from "@/lib/examUtils";
+import { getStructuredMajorSections, calculateExamTimeLimitSeconds } from "@/lib/examUtils";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -45,6 +45,8 @@ function ExamTakingPageContent({ params }: Props) {
   const [exam, setExam] = useState<StoredExam | null>(null);
   const [answers, setAnswers] = useState<Record<number, number[]>>({});
   const [timeRemaining, setTimeRemaining] = useState<number>(0);
+  const [timerSeedSeconds, setTimerSeedSeconds] = useState<number>(0);
+  const [timerResetKey, setTimerResetKey] = useState<number>(0);
   const [currentQId, setCurrentQId] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
@@ -91,30 +93,50 @@ function ExamTakingPageContent({ params }: Props) {
 
     const savedProgress = getExamProgress(id);
     const urlSectionList = urlSections ? filterValidSections(urlSections.split(",").filter(Boolean)) : [];
+    const savedValid = filterValidSections(savedProgress?.selectedSectionIds);
 
-    if (
-      savedProgress &&
-      (Object.keys(savedProgress.answers || {}).length > 0 ||
-        (savedProgress.timeRemaining > 0 && savedProgress.timeRemaining < loaded.data.meta.timeLimit))
-    ) {
+    const resolvedSectionIds =
+      urlSectionList.length > 0
+        ? urlSectionList
+        : savedValid.length > 0
+        ? savedValid
+        : sections.map((s) => s.id);
+
+    const allocatedSeconds = calculateExamTimeLimitSeconds(loaded.data, resolvedSectionIds);
+    const sameSectionsAsDraft =
+      savedValid.length > 0 &&
+      savedValid.length === resolvedSectionIds.length &&
+      savedValid.every((secId) => resolvedSectionIds.includes(secId));
+
+    const hasRestorableDraft =
+      Boolean(savedProgress) &&
+      (Object.keys(savedProgress?.answers || {}).length > 0 ||
+        (sameSectionsAsDraft &&
+          (savedProgress?.timeRemaining || 0) > 0 &&
+          (savedProgress?.timeRemaining || 0) < allocatedSeconds));
+
+    setSelectedSectionIds(resolvedSectionIds);
+    selectedSectionIdsRef.current = resolvedSectionIds;
+
+    if (hasRestorableDraft && savedProgress) {
       setAnswers(savedProgress.answers || {});
-      setTimeRemaining(savedProgress.timeRemaining);
+      answersRef.current = savedProgress.answers || {};
+      const nextTime =
+        sameSectionsAsDraft &&
+        savedProgress.timeRemaining > 0 &&
+        savedProgress.timeRemaining <= allocatedSeconds
+          ? savedProgress.timeRemaining
+          : allocatedSeconds;
+      setTimeRemaining(nextTime);
+      timeRef.current = nextTime;
+      setTimerSeedSeconds(nextTime);
+      setTimerResetKey((k) => k + 1);
       setIsRestoredDraft(true);
-      const savedValid = filterValidSections(savedProgress.selectedSectionIds);
-      if (urlSectionList.length > 0) {
-        setSelectedSectionIds(urlSectionList);
-      } else if (savedValid.length > 0) {
-        setSelectedSectionIds(savedValid);
-      } else {
-        setSelectedSectionIds(sections.map((s) => s.id));
-      }
     } else {
-      setTimeRemaining(loaded.data.meta.timeLimit);
-      if (urlSectionList.length > 0) {
-        setSelectedSectionIds(urlSectionList);
-      } else {
-        setSelectedSectionIds(sections.map((s) => s.id));
-      }
+      setTimeRemaining(allocatedSeconds);
+      timeRef.current = allocatedSeconds;
+      setTimerSeedSeconds(allocatedSeconds);
+      setTimerResetKey((k) => k + 1);
     }
   }, [id, router, urlSections]);
 
@@ -177,8 +199,11 @@ function ExamTakingPageContent({ params }: Props) {
       clearExamProgress(id);
       setAnswers({});
       answersRef.current = {};
-      setTimeRemaining(exam.data.meta.timeLimit);
-      timeRef.current = exam.data.meta.timeLimit;
+      const resetSeconds = calculateExamTimeLimitSeconds(exam.data, selectedSectionIdsRef.current);
+      setTimeRemaining(resetSeconds);
+      timeRef.current = resetSeconds;
+      setTimerSeedSeconds(resetSeconds);
+      setTimerResetKey((k) => k + 1);
       setIsRestoredDraft(false);
       setShowExitModal(false);
     }
@@ -272,8 +297,34 @@ function ExamTakingPageContent({ params }: Props) {
     });
   };
 
+  const applySectionSelection = useCallback(
+    (newSelectedIds: string[]) => {
+      if (!exam) return;
+      const prevAllocated = calculateExamTimeLimitSeconds(exam.data, selectedSectionIdsRef.current);
+      const nextAllocated = calculateExamTimeLimitSeconds(exam.data, newSelectedIds);
+      const elapsed = Math.max(0, prevAllocated - timeRef.current);
+      const nextRemaining = Math.max(60, nextAllocated - elapsed);
+
+      setSelectedSectionIds(newSelectedIds);
+      selectedSectionIdsRef.current = newSelectedIds;
+      setTimeRemaining(nextRemaining);
+      timeRef.current = nextRemaining;
+      setTimerSeedSeconds(nextRemaining);
+      setTimerResetKey((k) => k + 1);
+
+      saveExamProgress({
+        examId: id,
+        answers: answersRef.current,
+        startedAt: Date.now(),
+        timeRemaining: nextRemaining,
+        selectedSectionIds: newSelectedIds,
+      });
+    },
+    [exam, id]
+  );
+
   const selectAllSections = () => {
-    setSelectedSectionIds(majorSections.map((m) => m.id));
+    applySectionSelection(majorSections.map((m) => m.id));
   };
 
   const majorSections = useMemo<ExamMajorSection[]>(() => {
@@ -367,6 +418,8 @@ function ExamTakingPageContent({ params }: Props) {
       setSubmitted(true);
       clearExamProgress(id);
 
+      const allocatedSeconds = calculateExamTimeLimitSeconds(exam.data, currentSelectedIds);
+
       const result: ExamResult = {
         id: generateExamId(),
         examId: id,
@@ -378,7 +431,7 @@ function ExamTakingPageContent({ params }: Props) {
         correctCount: totalCorrect,
         sectionResults,
         answers: currentAnswers,
-        timeTaken: exam.data.meta.timeLimit - timeRef.current,
+        timeTaken: Math.max(0, allocatedSeconds - timeRef.current),
         passed,
         scorePercentage: scorePct,
         selectedSectionIds: currentSelectedIds,
@@ -553,7 +606,8 @@ function ExamTakingPageContent({ params }: Props) {
               </button>
 
               <ExamTimer
-                initialSeconds={timeRemaining}
+                key={timerResetKey}
+                initialSeconds={timerSeedSeconds}
                 onTimeUp={() => handleSubmit(true)}
                 onTick={(sec) => {
                   timeRef.current = sec;
@@ -996,15 +1050,8 @@ function ExamTakingPageContent({ params }: Props) {
           initialSelectedIds={selectedSectionIds}
           hasDraft={isRestoredDraft}
           onConfirm={(newSelectedIds) => {
-            setSelectedSectionIds(newSelectedIds);
+            applySectionSelection(newSelectedIds);
             setShowSelectionModal(false);
-            saveExamProgress({
-              examId: id,
-              answers: answersRef.current,
-              startedAt: Date.now(),
-              timeRemaining: timeRef.current,
-              selectedSectionIds: newSelectedIds,
-            });
           }}
         />
 
