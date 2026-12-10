@@ -263,9 +263,9 @@ export class BattleDojoScene {
     // Build Dojo Courtyard Environment
     this.buildDojoEnvironment();
 
-    // Build Articulated Fighters grounded at y = 0
-    this.fighter1 = new ArticulatedFighter(1, -2.25, PLAYER1_PALETTE, !this.isSoftwareGl);
-    this.fighter2 = new ArticulatedFighter(2, 2.25, PLAYER2_PALETTE, !this.isSoftwareGl);
+    // Build Articulated Fighters grounded at y = 0 with clear separation for dramatic dash-in attacks
+    this.fighter1 = new ArticulatedFighter(1, -2.4, PLAYER1_PALETTE, !this.isSoftwareGl);
+    this.fighter2 = new ArticulatedFighter(2, 2.4, PLAYER2_PALETTE, !this.isSoftwareGl);
     this.fighter1.setOpponent(this.fighter2);
     this.fighter2.setOpponent(this.fighter1);
     this.scene.add(this.fighter1.root);

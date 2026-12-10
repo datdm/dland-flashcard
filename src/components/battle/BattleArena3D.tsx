@@ -239,7 +239,7 @@ export default function BattleArena3D({
               <span>Đúng: {player1?.correctCount ?? 0}</span>
               {status === "playing" && (
                 <span className="font-mono font-bold text-amber-200">
-                  {playerWords[1] ? `Từ ${playerWords[1].index + 1}/${playerWords[1].total}` : "Đã xong"}
+                  {playerWords?.[1] ? `Từ ${playerWords[1].index + 1}/${playerWords[1].total}` : "Đã xong"}
                 </span>
               )}
               <span>Sát thương: {player1?.totalDamage ?? 0}</span>
@@ -303,7 +303,7 @@ export default function BattleArena3D({
               <span>Sát thương: {player2?.totalDamage ?? 0}</span>
               {status === "playing" && (
                 <span className="font-mono font-bold text-amber-200">
-                  {playerWords[2] ? `Từ ${playerWords[2].index + 1}/${playerWords[2].total}` : "Đã xong"}
+                  {playerWords?.[2] ? `Từ ${playerWords[2].index + 1}/${playerWords[2].total}` : "Đã xong"}
                 </span>
               )}
               <span>Đúng: {player2?.correctCount ?? 0}</span>
