@@ -35,7 +35,9 @@ export async function POST(req: NextRequest) {
     const topicName = resolveBasicTopicName(topicId, rawTopicName);
 
     const excludeWords = Array.isArray(body.excludeWords)
-      ? body.excludeWords.filter((w): w is string => typeof w === "string" && w.trim().length > 0).slice(0, 80)
+      ? body.excludeWords
+          .filter((w): w is string => typeof w === "string" && w.trim().length > 0)
+          .slice(-120)
       : [];
 
     const { words, generatedByAI } = await generateBattleWordsWithAI({
@@ -47,7 +49,10 @@ export async function POST(req: NextRequest) {
       excludeWords,
     });
 
-    return NextResponse.json({ words, generatedByAI, topicName });
+    return NextResponse.json(
+      { words, generatedByAI, topicName },
+      { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
+    );
   } catch (err) {
     console.error("Failed to generate battle words:", err);
     return NextResponse.json(

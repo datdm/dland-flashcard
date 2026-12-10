@@ -35,30 +35,80 @@ export function resolveBasicTopicName(topicId: string, customTopicName?: string)
   return BATTLE_BASIC_TOPICS[0].name;
 }
 
+// Fast, reliable Gemini models prioritized first
 const CANDIDATE_MODELS = [
-  "gemini-3.8-flash",
-  "gemini-3-flash-preview",
-  "gemini-3.7-flash",
-  "gemini-flash-lite-latest",
   "gemini-2.5-flash",
   "gemini-2.0-flash",
+  "gemini-flash-lite-latest",
+  "gemini-3-flash-preview",
 ];
 
-const RANDOM_SUB_ANGLES = [
-  "động từ hành động thực tế trong đời sống",
-  "tính từ và trạng từ miêu tả sắc thái",
-  "đồ vật, dụng cụ và vật dụng cụ thể",
-  "tình huống giao tiếp bất ngờ hoặc ít gặp hơn",
-  "cảm xúc, tâm trạng và phản ứng tự nhiên",
-  "địa điểm, không gian và di chuyển",
-  "từ ghép Kanji giàu ý nghĩa",
-  "từ vay mượn Katakana hiện đại thông dụng",
-  "thói quen sinh hoạt, cuối tuần và sở thích",
-  "xử lý sự cố, hỏi thăm và nhờ vả",
-  "thời gian, thời tiết và mùa trong năm",
-  "mua bán, giá cả và dịch vụ",
-  "sức khỏe, nghỉ ngơi và thói quen tốt",
-  "học tập, công nghệ và kết nối bạn bè",
+// Concrete micro-scenarios per preset topic to force genuine lexical variety every generation
+const TOPIC_MICRO_SCENARIOS: Record<string, string[]> = {
+  "daily-life": [
+    "dọn dẹp nhà cửa, giặt giũ và đồ gia dụng",
+    "khám bệnh, hiệu thuốc, triệu chứng và chăm sóc sức khỏe",
+    "thuê nhà, nội thất căn hộ và hàng xóm",
+    "mua sắm quần áo, phụ kiện và đổi trả hàng",
+    "thời tiết 4 mùa, thiên nhiên và cây cối xung quanh",
+    "cảm xúc, tâm trạng, tính cách và mối quan hệ bạn bè",
+    "thể thao, tập gym, sở thích cuối tuần và giải trí",
+    "ngân hàng, bưu điện, thủ tục hành chính và giấy tờ",
+    "thú cưng, công viên và hoạt động ngoài trời",
+    "trường học, thi cử, thư viện và kỹ năng tự học",
+    "sửa chữa đồ đạc, điện nước và sinh hoạt chung cư",
+    "giao tiếp hàng ngày, mời mọc, từ chối và xin lỗi",
+  ],
+  "work-office": [
+    "phỏng vấn xin việc, hồ sơ CV và tuyển dụng",
+    "họp giao ban, thuyết trình và báo cáo số liệu",
+    "email thương mại, gọi điện và tiếp đón khách hàng",
+    "lập trình phần mềm, mạng, bảo mật và sự cố IT",
+    "quản lý dự án, tiến độ, deadline và phân công",
+    "hợp đồng, đàm phán giá cả và đối tác kinh doanh",
+    "lương thưởng, nghỉ phép, tăng ca và phúc lợi nhân sự",
+    "văn phòng phẩm, thiết bị công sở và in ấn tài liệu",
+    "kinh doanh, tiếp thị, quảng cáo và bán hàng",
+    "kế toán, hóa đơn, ngân sách và chi phí doanh nghiệp",
+    "đào tạo nhân viên mới, quy trình và văn hóa công ty",
+    "khởi nghiệp, đổi mới sáng tạo và xu hướng thị trường",
+  ],
+  "travel-food": [
+    "sân bay, xuất nhập cảnh, hành lý và chuyến bay",
+    "tàu điện, shinkansen, đổi tuyến và mua vé đi lại",
+    "khách sạn, ryokan, đặt phòng và suối nước nóng onsen",
+    "quán ăn bình dân, gọi món, gia vị và hương vị món ăn",
+    "nguyên liệu nấu ăn, rau củ, hải sản và dụng cụ bếp",
+    "quán cà phê, đồ uống, tráng miệng và bánh ngọt Nhật",
+    "tham quan đền chùa, bảo tàng, lễ hội và di tích",
+    "mua quà lưu niệm, chợ đêm và đặc sản vùng miền",
+    "hỏi đường, bản đồ, lạc đường và nhờ giúp đỡ khẩn cấp",
+    "cắm trại, biển đảo, leo núi và chụp ảnh phong cảnh",
+    "thuê xe, luật giao thông và di chuyển trong thành phố",
+    "đặt bàn nhà hàng, dị ứng thực phẩm và thanh toán hóa đơn",
+  ],
+};
+
+const GENERIC_SUB_ANGLES = [
+  "động từ hành động cụ thể trong thực tế",
+  "tính từ và trạng từ miêu tả sắc thái chi tiết",
+  "đồ vật, công cụ và vật dụng ít gặp hơn",
+  "tình huống phát sinh sự cố hoặc hỏi đáp thực tế",
+  "cảm xúc, đánh giá và phản ứng tự nhiên",
+  "địa điểm, không gian và hoạt động liên quan",
+  "từ ghép Kanji giàu ý nghĩa theo đúng chủ đề",
+  "từ Katakana hiện đại thông dụng trong chủ đề",
+  "thói quen, quy trình và các bước thực hiện",
+  "con người, vai trò và giao tiếp trong chủ đề",
+];
+
+const KANA_ROW_GROUPS = [
+  "あ・か・さ (a, ka, sa)",
+  "た・な・は (ta, na, ha)",
+  "ま・や・ら・わ (ma, ya, ra, wa)",
+  "か・た・ま (ka, ta, ma)",
+  "さ・は・ら (sa, ha, ra)",
+  "あ・な・や (a, na, ya)",
 ];
 
 declare global {
@@ -184,7 +234,8 @@ export async function generateBattleWordsWithAI(params: {
   excludeWords?: string[];
 }): Promise<{ words: BattleWord[]; generatedByAI: boolean }> {
   const targetCount = Math.max(5, Math.min(100, Math.round(params.wordCount) || 20));
-  const requestCount = Math.min(100, targetCount + 14);
+  // Request extra candidate words so after strict filtering + shuffling we still have a fresh full set
+  const requestCount = Math.min(80, Math.max(targetCount + 16, Math.round(targetCount * 1.7)));
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 
   const cacheKey = `${params.level}::${params.topicName.trim().toLowerCase()}`;
@@ -197,11 +248,15 @@ export async function generateBattleWordsWithAI(params: {
         .filter(Boolean)
     : [];
 
-  const excludeList = Array.from(new Set([...clientExcluded, ...serverRecent])).slice(-60);
+  const excludeList = Array.from(new Set([...clientExcluded, ...serverRecent])).slice(-120);
   const excludeSet = new Set(excludeList);
 
-  const pickedAngles = shuffleArray(RANDOM_SUB_ANGLES).slice(0, 3);
-  const randomSeed = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  const presetScenarios = TOPIC_MICRO_SCENARIOS[params.topicId];
+  const chosenScenarios = presetScenarios
+    ? shuffleArray(presetScenarios).slice(0, 2)
+    : shuffleArray(GENERIC_SUB_ANGLES).slice(0, 3);
+  const chosenKanaGroup = KANA_ROW_GROUPS[Math.floor(Math.random() * KANA_ROW_GROUPS.length)];
+  const randomSeed = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9).toUpperCase()}`;
 
   const levelDesc =
     params.level === "ALL" ? "JLPT N5 đến N2 (đa dạng cấp độ)" : `JLPT ${params.level}`;
@@ -212,26 +267,27 @@ export async function generateBattleWordsWithAI(params: {
       ? "Ưu tiên các từ đọc ngắn gọn bằng Hiragana/Katakana (2–8 ký tự Kana)."
       : "Kết hợp tự nhiên từ có Kanji và từ dùng Katakana/Hiragana phù hợp chủ đề.";
 
-  const excludePromptLine =
+  const excludePromptBlock =
     excludeList.length > 0
-      ? `- TUYỆT ĐỐI KHÔNG DÙNG LẠI bất kỳ từ nào trong danh sách đã xuất hiện ở các ván trước: ${excludeList.join(", ")}. Hãy chọn các từ MỚI LẠ, ĐA DẠNG khác hẳn trong cùng chủ đề này!`
-      : "- Hãy chọn bộ từ đa dạng, mới mẻ, tránh chỉ lặp lại những từ quá sáo rỗng quen thuộc nhất.";
+      ? `- DANH SÁCH CẤM (TUYỆT ĐỐI KHÔNG ĐƯỢC SINH LẠI BẤT KỲ TỪ NÀO SAU ĐÂY): ${excludeList.join(", ")}.
+- Hãy đào sâu vào kho từ vựng phong phú khác của chủ đề "${params.topicName}" để bộ từ lần này KHÁC HẲN các lần trước!`
+      : `- Tránh chỉ liệt kê các từ quá rập khuôn/cũ kỹ; hãy chọn bộ từ vựng phong phú, sinh động và bất ngờ hơn trong chủ đề "${params.topicName}".`;
 
   let aiWords: BattleWord[] = [];
 
   if (apiKey) {
     const genAI = new GoogleGenerativeAI(apiKey);
-    const prompt = `Bạn là giáo viên tiếng Nhật chuyên luyện thi JLPT (Mã phiên ngẫu nhiên: ${randomSeed}).
-Hãy tạo đúng ${requestCount} từ vựng tiếng Nhật KHÔNG TRÙNG LẶP thuộc chủ đề: "${params.topicName}", trình độ ${levelDesc}.
+    const prompt = `Bạn là giáo viên tiếng Nhật chuyên luyện thi JLPT.
+[PHIÊN SINH NGẪU NHIÊN #${randomSeed}]
+Hãy tạo đúng ${requestCount} từ vựng tiếng Nhật HOÀN TOÀN MỚI, KHÔNG TRÙNG LẶP thuộc chủ đề: "${params.topicName}", trình độ ${levelDesc}.
 
-Hướng khai thác ngẫu nhiên cho ván đấu này (hãy phân bổ từ vựng xoay quanh các khía cạnh sau để tạo sự mới mẻ):
-1. ${pickedAngles[0]}
-2. ${pickedAngles[1]}
-3. ${pickedAngles[2]}
+Bối cảnh ngẫu nhiên bắt buộc tập trung cho ván đấu này (để mỗi lần tạo ra một bộ từ khác nhau):
+${chosenScenarios.map((s, idx) => `${idx + 1}. ${s}`).join("\n")}
+- Phân bổ đa dạng chữ cái đầu, ưu tiên khai thác thêm các từ thuộc hàng âm ${chosenKanaGroup} bên cạnh các hàng âm khác.
 
 Yêu cầu nghiêm ngặt:
 - ${scriptHint}
-${excludePromptLine}
+${excludePromptBlock}
 - Mỗi từ phải có:
   + "kanji": chữ Hán chuẩn của từ (nếu từ thuần Hiragana hoặc Katakana thì để chuỗi rỗng ""). Không thêm furigana, dấu ngoặc, hay dấu câu.
   + "hiragana": cách đọc thuần Hiragana hoặc Katakana (tối đa 10 ký tự, tuyệt đối không chứa chữ Latin/romaji hay dấu ngoặc).
@@ -239,7 +295,7 @@ ${excludePromptLine}
 - Trả về DUY NHẤT một đối tượng JSON hợp lệ (không giải thích thêm, không markdown):
 {
   "words": [
-    { "kanji": "会議", "hiragana": "かいぎ", "meaning": "Cuộc họp" }
+    { "kanji": "領収書", "hiragana": "りょうしゅうしょ", "meaning": "Hóa đơn biên nhận" }
   ]
 }`;
 
@@ -249,8 +305,9 @@ ${excludePromptLine}
           model: modelName,
           generationConfig: {
             responseMimeType: "application/json",
-            temperature: 1.15,
+            temperature: 1.35,
             topP: 0.95,
+            topK: 64,
           },
         });
         const result = await model.generateContent(prompt);
@@ -285,7 +342,6 @@ ${excludePromptLine}
           }
         }
 
-        // Prioritize brand-new shuffled words first, only use repeated ones if needed to meet targetCount
         const combined = [...shuffleArray(freshList), ...shuffleArray(repeatedList)];
         if (combined.length >= Math.min(5, targetCount)) {
           aiWords = combined.slice(0, targetCount);
@@ -298,11 +354,11 @@ ${excludePromptLine}
     }
   }
 
-  // Top up with curriculum vocab fallback ONLY if AI returned fewer words or failed
+  // Fallback top-up if AI returned fewer words or failed
   if (aiWords.length < targetCount) {
     const seen = new Set(aiWords.map((w) => `${w.kanji}|${w.hiragana}`));
     const fallbackPool = shuffleArray(
-      sampleBattleWords(params.level, "ALL", targetCount + 25, params.scriptMode)
+      sampleBattleWords(params.level, "ALL", targetCount + 40, params.scriptMode)
     );
     for (const w of fallbackPool) {
       const key = `${w.kanji}|${w.hiragana}`;
@@ -316,7 +372,6 @@ ${excludePromptLine}
       });
       if (aiWords.length >= targetCount) break;
     }
-    // Second pass without exclude filter if still short
     if (aiWords.length < targetCount) {
       for (const w of fallbackPool) {
         const key = `${w.kanji}|${w.hiragana}`;
@@ -334,10 +389,13 @@ ${excludePromptLine}
 
   const finalWords = shuffleArray(aiWords).slice(0, targetCount);
 
-  // Record generated words in rolling server cache so subsequent rooms get different vocabulary
   if (finalWords.length > 0) {
-    const tokens = finalWords.map((w) => w.kanji || w.hiragana).filter(Boolean);
-    const updated = Array.from(new Set([...serverRecent, ...tokens])).slice(-80);
+    const tokens: string[] = [];
+    for (const w of finalWords) {
+      if (w.kanji) tokens.push(w.kanji);
+      if (w.hiragana) tokens.push(w.hiragana);
+    }
+    const updated = Array.from(new Set([...serverRecent, ...tokens])).slice(-140);
     recentCache.set(cacheKey, updated);
   }
 
