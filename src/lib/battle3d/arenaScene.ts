@@ -264,8 +264,10 @@ export class BattleDojoScene {
     this.buildDojoEnvironment();
 
     // Build Articulated Fighters grounded at y = 0
-    this.fighter1 = new ArticulatedFighter(1, -1.78, PLAYER1_PALETTE, !this.isSoftwareGl);
-    this.fighter2 = new ArticulatedFighter(2, 1.78, PLAYER2_PALETTE, !this.isSoftwareGl);
+    this.fighter1 = new ArticulatedFighter(1, -2.25, PLAYER1_PALETTE, !this.isSoftwareGl);
+    this.fighter2 = new ArticulatedFighter(2, 2.25, PLAYER2_PALETTE, !this.isSoftwareGl);
+    this.fighter1.setOpponent(this.fighter2);
+    this.fighter2.setOpponent(this.fighter1);
     this.scene.add(this.fighter1.root);
     this.scene.add(this.fighter2.root);
 
@@ -572,7 +574,8 @@ export class BattleDojoScene {
 
     attacker.triggerSkill(skill);
 
-    // Trigger defender reaction & particle burst right at strike contact (~140ms)
+    // Defender reacts exactly when the dashing attacker connects (contact frame of the attack animation)
+    const contactDelay = attacker.getContactDelayMs();
     window.setTimeout(() => {
       if (this.disposed) return;
       if (isKO) {
@@ -584,7 +587,7 @@ export class BattleDojoScene {
         defender.triggerHit();
       }
 
-      const impactX = defender.homeX - attacker.facingSign * 0.35;
+      const impactX = (attacker.root.position.x + defender.root.position.x) / 2;
       const impactY =
         skill === "dragon_kick" || skill === "roundhouse_kick" ? 1.55 : 1.28;
       const accentColor = attackerSlot === 1 ? 0xff4769 : 0x38bdf8;
@@ -593,7 +596,7 @@ export class BattleDojoScene {
       this.cameraShake = isKO ? 0.42 : isCrit ? 0.28 : 0.16;
       this.impactFocusX = impactX * 0.45;
       this.impactFocusTimer = 0.55;
-    }, 150);
+    }, contactDelay);
   }
 
   public playMiss(slot: 1 | 2): void {

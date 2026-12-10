@@ -20,7 +20,7 @@ interface BattleArena3DProps {
   player1: BattlePlayerState | null;
   player2: BattlePlayerState | null;
   maxHp: number;
-  currentWord: BattleWordPrompt | null;
+  playerWords: { 1: BattleWordPrompt | null; 2: BattleWordPrompt | null };
   overlayBottom?: React.ReactNode;
 }
 
@@ -33,7 +33,7 @@ export default function BattleArena3D({
   player1,
   player2,
   maxHp,
-  currentWord,
+  playerWords,
   overlayBottom,
 }: BattleArena3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -237,6 +237,11 @@ export default function BattleArena3D({
 
             <div className="flex items-center justify-between text-[10px] sm:text-[11px] text-slate-300/90 tabular-nums">
               <span>Đúng: {player1?.correctCount ?? 0}</span>
+              {status === "playing" && (
+                <span className="font-mono font-bold text-amber-200">
+                  {playerWords[1] ? `Từ ${playerWords[1].index + 1}/${playerWords[1].total}` : "Đã xong"}
+                </span>
+              )}
               <span>Sát thương: {player1?.totalDamage ?? 0}</span>
             </div>
           </div>
@@ -247,8 +252,8 @@ export default function BattleArena3D({
               VS
             </span>
             <span className="mt-0.5 px-2 py-0.5 rounded-full bg-[#141926]/90 border border-[#343E57] text-[10px] font-mono font-bold text-slate-200 tabular-nums whitespace-nowrap">
-              {status === "playing" && currentWord
-                ? `Từ ${currentWord.index + 1}/${currentWord.total}`
+              {status === "playing"
+                ? "ĐANG ĐẤU"
                 : status === "finished"
                 ? "KẾT THÚC"
                 : "CHỜ ĐẤU"}
@@ -296,6 +301,11 @@ export default function BattleArena3D({
 
             <div className="flex items-center justify-between text-[10px] sm:text-[11px] text-slate-300/90 tabular-nums">
               <span>Sát thương: {player2?.totalDamage ?? 0}</span>
+              {status === "playing" && (
+                <span className="font-mono font-bold text-amber-200">
+                  {playerWords[2] ? `Từ ${playerWords[2].index + 1}/${playerWords[2].total}` : "Đã xong"}
+                </span>
+              )}
               <span>Đúng: {player2?.correctCount ?? 0}</span>
             </div>
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useEffect, useMemo, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import AuthGuard from "@/components/AuthGuard";
 import {
   getAllExams,
@@ -29,14 +29,24 @@ const JLPT_LEVEL_META: Array<{ code: string; label: string; desc: string }> = [
 type CategoryFilter = "all" | "real" | "mock";
 type StatusFilter = "all" | "draft" | "completed" | "untaken";
 
-export default function ExamHubPage() {
+const VALID_EXAM_LEVELS = new Set(["N5", "N4", "N3", "N2", "N1"]);
+
+function ExamHubContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlLevelRaw = (searchParams.get("level") || "").toUpperCase();
+  const urlLevel = VALID_EXAM_LEVELS.has(urlLevelRaw) ? urlLevelRaw : "all";
+
   const { user } = useAuth();
   const [exams, setExams] = useState<StoredExam[]>([]);
   const [results, setResults] = useState<ExamResult[]>([]);
   const [progressMap, setProgressMap] = useState<Record<string, ExamProgress | null>>({});
 
-  const [selectedLevel, setSelectedLevel] = useState<string>("all");
+  const [selectedLevel, setSelectedLevel] = useState<string>(urlLevel);
+
+  useEffect(() => {
+    setSelectedLevel(urlLevel);
+  }, [urlLevel]);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -466,64 +476,6 @@ export default function ExamHubPage() {
           </div>
         </div>
 
-        {/* 5 JLPT Level Selector Cards (Curriculum Editorial Pattern) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {levelStats.map((lvl) => {
-            const isSelected = selectedLevel === lvl.code;
-            return (
-              <button
-                key={lvl.code}
-                type="button"
-                onClick={() =>
-                  setSelectedLevel((prev) => (prev === lvl.code ? "all" : lvl.code))
-                }
-                className={`text-left rounded-2xl p-3.5 border transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
-                  isSelected
-                    ? "bg-[#FFF5F6] border-[#C81E45] ring-1 ring-[#C81E45]"
-                    : "bg-white border-[#EAECEF] hover:border-[#FBD5DC]"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`px-2 py-0.5 rounded-md text-xs font-extrabold ${
-                      isSelected
-                        ? "bg-[#C81E45] text-white"
-                        : "bg-[#FAFAFB] text-[#111827] border border-[#EAECEF]"
-                    }`}
-                  >
-                    {lvl.code}
-                  </span>
-                  <span className="text-xs font-bold text-[#6B7280] tabular-nums">
-                    {lvl.total} đề
-                  </span>
-                </div>
-
-                <div>
-                  <div className="text-sm font-bold text-[#111827] leading-tight">
-                    {lvl.label}
-                  </div>
-                  <div className="text-[11px] text-[#6B7280] mt-0.5 truncate">
-                    {lvl.desc}
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="w-full h-1.5 bg-[#F3F4F6] rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[#C81E45] rounded-full transition-all"
-                      style={{ width: `${lvl.pct}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-[#6B7280]">
-                    <span>Đã thi {lvl.completed}/{lvl.total}</span>
-                    <span className="font-bold text-[#C81E45]">{lvl.pct}%</span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
         {/* Blush Editorial Hero Banner + 2x2 Stat Cards */}
         <div className="rounded-2xl bg-[#FFF5F6] border border-[#FBD5DC] p-5 sm:p-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
@@ -536,7 +488,10 @@ export default function ExamHubPage() {
                 {selectedLevel !== "all" && (
                   <button
                     type="button"
-                    onClick={() => setSelectedLevel("all")}
+                    onClick={() => {
+                      setSelectedLevel("all");
+                      router.push("/exam");
+                    }}
                     className="text-xs font-semibold text-[#6B7280] hover:text-[#C81E45] underline cursor-pointer"
                   >
                     Xem tất cả cấp độ
@@ -848,5 +803,19 @@ export default function ExamHubPage() {
         />
       </div>
     </AuthGuard>
+  );
+}
+
+export default function ExamHubPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-12 text-center text-sm text-[#6B7280]">
+          Đang tải thư viện đề thi JLPT...
+        </div>
+      }
+    >
+      <ExamHubContent />
+    </Suspense>
   );
 }

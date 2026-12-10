@@ -462,6 +462,12 @@ function BattleRoomContent() {
   const isHost = room.hostId === clientId;
   const isPlayer = role === "player1" || role === "player2";
   const myPlayer = role === "player1" ? p1 : role === "player2" ? p2 : null;
+  const myWord =
+    role === "player1"
+      ? room.playerWords?.[1] ?? null
+      : role === "player2"
+      ? room.playerWords?.[2] ?? null
+      : null;
   const bothSeated = Boolean(p1 && p2);
   const allPlayersReady = Boolean(p1 && p2 && p1.ready && p2.ready);
   const canStart = isHost && room.status === "waiting" && allPlayersReady;
@@ -555,15 +561,15 @@ function BattleRoomContent() {
               player1={p1}
               player2={p2}
               maxHp={room.config.maxHp}
-              currentWord={room.currentWord}
+              playerWords={room.playerWords}
               overlayBottom={
-                room.status === "playing" && room.currentWord ? (
-                  isPlayer ? (
+                room.status === "playing" ? (
+                  isPlayer && myWord ? (
                     <JapaneseSlotInput
-                      word={room.currentWord}
+                      word={myWord}
                       answerMode={room.config.answerMode || "input"}
                       defaultScriptMode={room.config.scriptMode}
-                      skipVoted={Boolean(myPlayer?.skipVoted)}
+                      skipVoted={false}
                       embedded
                       onSubmitAnswer={async (ans) => {
                         const res = await sendAction("submit_answer", ans);
@@ -573,48 +579,54 @@ function BattleRoomContent() {
                         sendAction("skip_word");
                       }}
                     />
+                  ) : isPlayer ? (
+                    <div className="rounded-2xl bg-[#0D111C]/88 backdrop-blur-md border border-[#343E57]/90 px-4 py-3 text-center text-white shadow-2xl">
+                      <div className="text-sm sm:text-base font-extrabold text-emerald-300">
+                        Bạn đã hoàn thành toàn bộ câu hỏi của mình!
+                      </div>
+                      <div className="text-[11px] text-slate-300 mt-0.5">
+                        Đang chờ đối thủ trả lời nốt — trận đấu sẽ tính điểm theo thanh máu.
+                      </div>
+                    </div>
                   ) : (
-                    /* Spectator live prompt overlay inside game */
+                    /* Spectator live view: both fighters answer their own independent questions */
                     <div className="rounded-2xl bg-[#0D111C]/86 backdrop-blur-md border border-[#343E57]/90 px-4 py-3 text-white shadow-2xl space-y-2">
                       <div className="flex items-center justify-between gap-2 text-[10px] font-bold">
                         <span className="text-emerald-300 uppercase tracking-wider">
-                          Chế độ khán giả trực tiếp · {room.config.answerMode === "quiz" ? "Trắc nghiệm" : "Nhập ô chữ"}
+                          Chế độ khán giả · {room.config.answerMode === "quiz" ? "Trắc nghiệm" : "Nhập ô chữ"}
                         </span>
-                        <span className="font-mono text-slate-300 tabular-nums">
-                          Từ {room.currentWord.index + 1}/{room.currentWord.total}
-                        </span>
+                        <span className="text-slate-400">Mỗi võ sĩ có câu hỏi riêng</span>
                       </div>
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div className="text-base sm:text-lg font-extrabold text-white truncate">
-                          {room.currentWord.meaning}
-                        </div>
-                        {room.config.answerMode === "quiz" && room.currentWord.choices ? (
-                          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                            {room.currentWord.choices.map((c, idx) => (
-                              <span
-                                key={c.id}
-                                className="px-2 py-1 rounded-lg bg-[#161C2C] border border-[#343E57] text-slate-200 font-bold"
-                              >
-                                {["A", "B", "C", "D"][idx]}. {c.displayMain}
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {Array.from({
-                              length: room.currentWord.hasKanji
-                                ? room.currentWord.kanjiLength
-                                : room.currentWord.kanaLength,
-                            }).map((_, i) => (
-                              <div
-                                key={i}
-                                className="w-8 h-9 rounded-lg border border-dashed border-[#4A5778] bg-[#161C2C] flex items-center justify-center text-[11px] font-mono text-slate-400"
-                              >
-                                ?
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {([1, 2] as const).map((slot) => {
+                          const w = room.playerWords?.[slot] ?? null;
+                          const pl = slot === 1 ? p1 : p2;
+                          return (
+                            <div
+                              key={slot}
+                              className={`rounded-xl border px-3 py-2 ${
+                                slot === 1
+                                  ? "border-[#C81E45]/60 bg-[#2A1019]/70"
+                                  : "border-[#2563EB]/60 bg-[#0F1E36]/70"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between text-[10px] font-bold text-slate-300">
+                                <span>
+                                  <span className={slot === 1 ? "text-[#FF8FA3]" : "text-[#93C5FD]"}>
+                                    P{slot}
+                                  </span>{" "}
+                                  {pl?.name || "—"}
+                                </span>
+                                <span className="font-mono tabular-nums">
+                                  {w ? `Từ ${w.index + 1}/${w.total}` : "Đã xong"}
+                                </span>
                               </div>
-                            ))}
-                          </div>
-                        )}
+                              <div className="text-sm sm:text-base font-extrabold text-white truncate mt-0.5">
+                                {w ? w.meaning : "Chờ đối thủ..."}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )

@@ -34,12 +34,17 @@ export async function POST(req: NextRequest) {
     const rawTopicName = typeof body.topicName === "string" ? body.topicName.trim() : "";
     const topicName = resolveBasicTopicName(topicId, rawTopicName);
 
+    const excludeWords = Array.isArray(body.excludeWords)
+      ? body.excludeWords.filter((w): w is string => typeof w === "string" && w.trim().length > 0).slice(0, 80)
+      : [];
+
     const { words, generatedByAI } = await generateBattleWordsWithAI({
       level,
       topicId,
       topicName,
       wordCount,
       scriptMode,
+      excludeWords,
     });
 
     return NextResponse.json({ words, generatedByAI, topicName });

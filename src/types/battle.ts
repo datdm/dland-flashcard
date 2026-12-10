@@ -146,7 +146,8 @@ export interface BattleRoomPublicState {
   player1: BattlePlayerState | null;
   player2: BattlePlayerState | null;
   spectators: BattleSpectatorState[];
-  currentWord: BattleWordPrompt | null;
+  /** Each fighter has an independent question stream */
+  playerWords: { 1: BattleWordPrompt | null; 2: BattleWordPrompt | null };
   lastSolvedWord: BattleSolvedWord | null;
   lastCombatEvent: BattleCombatEvent | null;
   lastMissEvent: BattleMissEvent | null;

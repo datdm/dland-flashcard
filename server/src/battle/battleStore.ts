@@ -46,8 +46,9 @@ interface ServerBattleRoom {
   player2: BattlePlayerState | null;
   spectators: Map<string, BattleSpectatorState>;
   words: BattleWord[];
-  wordIndex: number;
-  currentWordStartedAt: number;
+  wordIndex: { 1: number; 2: number };
+  currentWordStartedAt: { 1: number; 2: number };
+  wordOrder: { 1: number[]; 2: number[] };
   lastSolvedWord: BattleSolvedWord | null;
   lastCombatEvent: BattleCombatEvent | null;
   lastMissEvent: BattleMissEvent | null;
@@ -268,8 +269,63 @@ function formatQuizChoice(
   };
 }
 
-function buildQuizChoices(room: ServerBattleRoom, targetWord: BattleWord): BattleQuizChoice[] {
-  const seedBase = `${room.id}:${room.wordIndex}:${targetWord.hiragana}:${targetWord.meaning}`;
+function shuffledIndexOrder(n: number): number[] {
+  const arr = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/** Each fighter gets an independent shuffled question stream over the room's word list */
+function resetPlayerProgress(room: ServerBattleRoom): void {
+  const n = room.words.length;
+  const now = Date.now();
+  room.wordOrder = { 1: shuffledIndexOrder(n), 2: shuffledIndexOrder(n) };
+  room.wordIndex = { 1: 0, 2: 0 };
+  room.currentWordStartedAt = { 1: now, 2: now };
+}
+
+function getPlayerWord(room: ServerBattleRoom, slot: 1 | 2): BattleWord | null {
+  const orderIdx = room.wordOrder[slot][room.wordIndex[slot]];
+  if (orderIdx === undefined) return null;
+  return room.words[orderIdx] ?? null;
+}
+
+function advancePlayerWord(room: ServerBattleRoom, slot: 1 | 2): void {
+  room.wordIndex[slot] += 1;
+  room.currentWordStartedAt[slot] = Date.now();
+}
+
+/** Match ends by word completion only after BOTH fighters finish their own streams */
+function resolveWordsCompleted(room: ServerBattleRoom): boolean {
+  if (room.wordIndex[1] < room.words.length || room.wordIndex[2] < room.words.length) {
+    return false;
+  }
+  const p1 = room.player1;
+  const p2 = room.player2;
+  if (!p1 || !p2) return false;
+  const winSlot: 1 | 2 | 0 =
+    p1.hp > p2.hp
+      ? 1
+      : p2.hp > p1.hp
+      ? 2
+      : p1.totalDamage > p2.totalDamage
+      ? 1
+      : p2.totalDamage > p1.totalDamage
+      ? 2
+      : 0;
+  finalizeMatch(room, winSlot, "words_completed");
+  return true;
+}
+
+function buildQuizChoices(
+  room: ServerBattleRoom,
+  targetWord: BattleWord,
+  slot: 1 | 2
+): BattleQuizChoice[] {
+  const seedBase = `${room.id}:${slot}:${room.wordIndex[slot]}:${targetWord.hiragana}:${targetWord.meaning}`;
   const usedKeys = new Set<string>([`${targetWord.kanji}|${targetWord.hiragana}`]);
 
   const pool: Array<{ kanji: string; hiragana: string }> = [];
@@ -308,15 +364,15 @@ function buildQuizChoices(room: ServerBattleRoom, targetWord: BattleWord): Battl
       order: deterministicHash(`${seedBase}:o:${item.kanji}|${item.hiragana}`),
     }))
     .sort((a, b) => a.order - b.order)
-    .map((x, i) => ({ ...x.choice, id: `opt-${room.wordIndex}-${i}` }));
+    .map((x, i) => ({ ...x.choice, id: `opt-${slot}-${room.wordIndex[slot]}-${i}` }));
 }
 
-function buildCurrentWordPrompt(room: ServerBattleRoom): BattleWordPrompt | null {
+function buildCurrentWordPrompt(room: ServerBattleRoom, slot: 1 | 2): BattleWordPrompt | null {
   if (room.status !== "playing") return null;
-  const word = room.words[room.wordIndex];
+  const word = getPlayerWord(room, slot);
   if (!word) return null;
   return {
-    index: room.wordIndex,
+    index: room.wordIndex[slot],
     total: room.words.length,
     meaning: word.meaning,
     level: word.level,
@@ -325,8 +381,8 @@ function buildCurrentWordPrompt(room: ServerBattleRoom): BattleWordPrompt | null
     kanjiLength: splitChars(word.kanji).length,
     kanaLength: splitChars(word.hiragana).length,
     isKatakana: isMostlyKatakana(word.hiragana),
-    startedAt: room.currentWordStartedAt,
-    choices: room.config.answerMode === "quiz" ? buildQuizChoices(room, word) : undefined,
+    startedAt: room.currentWordStartedAt[slot],
+    choices: room.config.answerMode === "quiz" ? buildQuizChoices(room, word, slot) : undefined,
   };
 }
 
@@ -340,7 +396,10 @@ export function toPublicRoomState(room: ServerBattleRoom): BattleRoomPublicState
     player1: room.player1 ? { ...room.player1 } : null,
     player2: room.player2 ? { ...room.player2 } : null,
     spectators: Array.from(room.spectators.values()),
-    currentWord: buildCurrentWordPrompt(room),
+    playerWords: {
+      1: buildCurrentWordPrompt(room, 1),
+      2: buildCurrentWordPrompt(room, 2),
+    },
     lastSolvedWord: room.lastSolvedWord ? { ...room.lastSolvedWord } : null,
     lastCombatEvent: room.lastCombatEvent ? { ...room.lastCombatEvent } : null,
     lastMissEvent: room.lastMissEvent ? { ...room.lastMissEvent } : null,
@@ -607,8 +666,9 @@ export function createBattleRoom(params: {
     player2: null,
     spectators: new Map(),
     words,
-    wordIndex: 0,
-    currentWordStartedAt: now,
+    wordIndex: { 1: 0, 2: 0 },
+    currentWordStartedAt: { 1: now, 2: now },
+    wordOrder: { 1: [], 2: [] },
     lastSolvedWord: null,
     lastCombatEvent: null,
     lastMissEvent: null,
@@ -627,6 +687,7 @@ export function createBattleRoom(params: {
     emptyRoomTimer: null,
   };
 
+  resetPlayerProgress(room);
   pushSystemMessage(room, `${playerName} đã tạo phòng đấu (${level} · ${words.length} từ · ${maxHp} HP).`);
   store.rooms.set(roomId, room);
   scheduleEmptyRoomDeletion(room, INITIAL_CONNECT_GRACE_MS);
@@ -793,7 +854,10 @@ function finalizeMatch(
       topicName: room.config.topicName,
       maxHp: room.config.maxHp,
       wordCount: room.config.wordCount,
-      wordsPlayed: Math.min(room.words.length, room.wordIndex + (reason === "ko" ? 1 : 0)),
+      wordsPlayed: Math.min(
+        room.words.length,
+        Math.max(room.wordIndex[1], room.wordIndex[2]) + (reason === "ko" ? 1 : 0)
+      ),
       player1: {
         id: p1.id,
         name: p1.name,
@@ -1000,8 +1064,7 @@ export function performBattleAction(params: {
     room.status = "playing";
     room.startedAt = Date.now();
     room.finishedAt = null;
-    room.wordIndex = 0;
-    room.currentWordStartedAt = Date.now();
+    resetPlayerProgress(room);
     room.winnerSlot = null;
     room.winnerName = null;
     room.finishReason = null;
@@ -1051,8 +1114,7 @@ export function performBattleAction(params: {
     room.status = "waiting";
     room.startedAt = null;
     room.finishedAt = null;
-    room.wordIndex = 0;
-    room.currentWordStartedAt = Date.now();
+    resetPlayerProgress(room);
     room.winnerSlot = null;
     room.winnerName = null;
     room.finishReason = null;
@@ -1083,54 +1145,29 @@ export function performBattleAction(params: {
     if (room.status !== "playing" || !opponent) {
       return { error: "Trận đấu không hoạt động." };
     }
-    const word = room.words[room.wordIndex];
-    if (!word) return { room: toPublicRoomState(room) };
-
-    actor.skipVoted = true;
-    const elapsed = Date.now() - room.currentWordStartedAt;
-
-    if (opponent.skipVoted || elapsed >= 20000) {
-      room.lastSolvedWord = {
-        meaning: word.meaning,
-        kanji: word.kanji,
-        hiragana: word.hiragana,
-        solvedBySlot: 0,
-        solvedByName: "Bỏ qua",
-        timestamp: Date.now(),
-      };
-      actor.skipVoted = false;
-      opponent.skipVoted = false;
-      actor.combo = 0;
-      opponent.combo = 0;
-      room.wordIndex += 1;
-      room.currentWordStartedAt = Date.now();
-
-      pushSystemMessage(
-        room,
-        `Bỏ qua từ "${word.meaning}" (Đáp án: ${word.kanji ? `${word.kanji} / ` : ""}${word.hiragana}).`
-      );
-
-      if (room.wordIndex >= room.words.length) {
-        const p1 = room.player1!;
-        const p2 = room.player2!;
-        const winSlot: 1 | 2 | 0 =
-          p1.hp > p2.hp
-            ? 1
-            : p2.hp > p1.hp
-            ? 2
-            : p1.totalDamage > p2.totalDamage
-            ? 1
-            : p2.totalDamage > p1.totalDamage
-            ? 2
-            : 0;
-        finalizeMatch(room, winSlot, "words_completed");
-        broadcastLobby();
-      }
-      broadcastRoom(room);
+    const skipSlot = actor.slot;
+    const skippedWord = getPlayerWord(room, skipSlot);
+    if (!skippedWord) {
       return { room: toPublicRoomState(room) };
     }
 
-    pushSystemMessage(room, `${actor.name} đề nghị bỏ qua từ này (chờ đối thủ xác nhận).`);
+    // Independent question streams: each fighter skips only their own question
+    actor.combo = 0;
+    actor.skipVoted = false;
+    room.lastSolvedWord = {
+      meaning: skippedWord.meaning,
+      kanji: skippedWord.kanji,
+      hiragana: skippedWord.hiragana,
+      solvedBySlot: 0,
+      solvedByName: `${actor.name} (bỏ qua)`,
+      timestamp: Date.now(),
+    };
+    pushSystemMessage(room, `${actor.name} đã bỏ qua một từ.`);
+    advancePlayerWord(room, skipSlot);
+
+    if (resolveWordsCompleted(room)) {
+      broadcastLobby();
+    }
     broadcastRoom(room);
     return { room: toPublicRoomState(room) };
   }
@@ -1139,8 +1176,9 @@ export function performBattleAction(params: {
     if (room.status !== "playing" || !opponent) {
       return { error: "Trận đấu chưa bắt đầu hoặc đã kết thúc." };
     }
-    const word = room.words[room.wordIndex];
-    if (!word) return { error: "Không còn từ vựng." };
+    const answerSlot = actor.slot;
+    const word = getPlayerWord(room, answerSlot);
+    if (!word) return { error: "Bạn đã hoàn thành toàn bộ từ vựng, hãy chờ đối thủ." };
 
     const rawAnswer = typeof params.answer === "string" ? params.answer.slice(0, 60) : "";
     const isCorrect = matchesBattleWord(rawAnswer, word);
@@ -1162,13 +1200,11 @@ export function performBattleAction(params: {
     }
 
     const now = Date.now();
-    const elapsedMs = now - room.currentWordStartedAt;
+    const elapsedMs = now - room.currentWordStartedAt[answerSlot];
     actor.correctCount += 1;
     actor.combo += 1;
     if (actor.combo > actor.maxCombo) actor.maxCombo = actor.combo;
-    opponent.combo = 0;
     actor.skipVoted = false;
-    opponent.skipVoted = false;
 
     const damage = computeDamage(room.config.maxHp, room.config.wordCount, actor.combo, elapsedMs);
     opponent.hp = Math.max(0, opponent.hp - damage);
@@ -1221,23 +1257,8 @@ export function performBattleAction(params: {
       return { room: toPublicRoomState(room), correct: true };
     }
 
-    room.wordIndex += 1;
-    room.currentWordStartedAt = now;
-
-    if (room.wordIndex >= room.words.length) {
-      const p1 = room.player1!;
-      const p2 = room.player2!;
-      const winSlot: 1 | 2 | 0 =
-        p1.hp > p2.hp
-          ? 1
-          : p2.hp > p1.hp
-          ? 2
-          : p1.totalDamage > p2.totalDamage
-          ? 1
-          : p2.totalDamage > p1.totalDamage
-          ? 2
-          : 0;
-      finalizeMatch(room, winSlot, "words_completed");
+    advancePlayerWord(room, answerSlot);
+    if (resolveWordsCompleted(room)) {
       broadcastLobby();
     }
 

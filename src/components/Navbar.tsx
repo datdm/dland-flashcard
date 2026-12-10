@@ -74,6 +74,44 @@ const JA_CURRICULUM_CHILDREN: NavItem[] = [
   },
 ];
 
+const JA_EXAM_CHILDREN: NavItem[] = [
+  {
+    id: "exam-n5",
+    href: "/exam?level=N5",
+    label: "Sơ cấp",
+    icon: "📝",
+    shortTag: "N5",
+  },
+  {
+    id: "exam-n4",
+    href: "/exam?level=N4",
+    label: "Sơ trung cấp",
+    icon: "📝",
+    shortTag: "N4",
+  },
+  {
+    id: "exam-n3",
+    href: "/exam?level=N3",
+    label: "Trung cấp",
+    icon: "📝",
+    shortTag: "N3",
+  },
+  {
+    id: "exam-n2",
+    href: "/exam?level=N2",
+    label: "Trung cao cấp",
+    icon: "📝",
+    shortTag: "N2",
+  },
+  {
+    id: "exam-n1",
+    href: "/exam?level=N1",
+    label: "Cao cấp",
+    icon: "📝",
+    shortTag: "N1",
+  },
+];
+
 function SearchParamsSync({ onChange }: { onChange: (search: string) => void }) {
   const searchParams = useSearchParams();
   const str = searchParams.toString();
@@ -96,15 +134,18 @@ function isHrefActive(href: string, pathname: string, currentSearch: string): bo
     return true;
   }
   if (href === "/") return pathname === "/";
-  if (href === "/curriculum") {
-    return pathname === "/curriculum" && !currentSearch;
+  if (href === "/curriculum" || href === "/exam") {
+    return pathname === href && !currentSearch;
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function isBranchActive(item: NavItem, pathname: string, currentSearch: string): boolean {
   if (isHrefActive(item.href, pathname, currentSearch)) return true;
-  if (item.href === "/curriculum" && (pathname === "/curriculum" || pathname.startsWith("/curriculum/"))) {
+  if (
+    (item.href === "/curriculum" || item.href === "/exam") &&
+    (pathname === item.href || pathname.startsWith(`${item.href}/`))
+  ) {
     return true;
   }
   if (item.href.includes("?")) {
@@ -271,7 +312,14 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
           overviewLabel: "Trang Giáo trình",
           children: JA_CURRICULUM_CHILDREN,
         },
-        { href: "/exam", label: "Luyện thi JLPT", icon: "📝", group: "study" },
+        {
+          href: "/exam",
+          label: "Luyện thi JLPT",
+          icon: "📝",
+          group: "study",
+          overviewLabel: "Trang Luyện thi JLPT",
+          children: JA_EXAM_CHILDREN,
+        },
         { href: "/battle", label: "Đấu trường online", icon: "⚔️", group: "practice" },
         { href: "/practice", label: "Luyện chuyên sâu", icon: "🏆", group: "practice" },
         { href: "/conjugation", label: "Luyện chia 13 thể", icon: "🔀", group: "practice" },
