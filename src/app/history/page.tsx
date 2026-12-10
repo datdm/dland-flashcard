@@ -62,8 +62,7 @@ export default function HistoryPage() {
 
   const [completedLessons, setCompletedLessons] = useState<CompletedLesson[]>([]);
   const [timeFilter, setTimeFilter] = useState<"all" | "1day" | "3days" | "1month" | "3months" | "1year" | "thisYear" | number>("all");
-  const [sourceTypeFilter, setSourceTypeFilter] = useState<"all" | "notebook" | "curriculum" | "grammar">("all");
-  const [activityTypeFilter, setActivityTypeFilter] = useState<"all" | TimelineItemType>("all");
+  const [sourceTypeFilter, setSourceTypeFilter] = useState<"all" | "notebook" | "curriculum">("all");
   const [timelineSearch, setTimelineSearch] = useState<string>("");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [specificSourceFilter, setSpecificSourceFilter] = useState<string>("all");
@@ -91,7 +90,7 @@ export default function HistoryPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [timeFilter, sourceTypeFilter, activityTypeFilter, timelineSearch, specificSourceFilter, selectedCustomDate, effectiveLang]);
+  }, [timeFilter, sourceTypeFilter, timelineSearch, specificSourceFilter, selectedCustomDate, effectiveLang]);
 
   useEffect(() => {
     async function loadRepoBooks() {
@@ -552,11 +551,10 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
     });
   }, [notebooks, progress, effectiveLang]);
 
-  // 5. Build Activity Timeline (Vocab + Grammar + Kanji + Exercise + Test)
+  // 5. Build Vocabulary Activity Timeline (Vocabulary only)
   const timelineItems = useMemo(() => {
     const items: TimelineItem[] = [];
 
-    // Add learned vocabulary
     Object.entries(progress).forEach(([id, p]) => {
       if (p.learned) {
         const details = vocabLookup.get(id);
@@ -588,120 +586,9 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
       }
     });
 
-    // Add learned grammar
-    Object.entries(grammarProgress).forEach(([id, p]) => {
-      if (p.learned) {
-        const details = grammarLookup.get(id);
-        const itemLang = details?.lang || (
-          id.startsWith("en-") ? "en" :
-          id.startsWith("de-") ? "de" :
-          id.startsWith("ko-") ? "ko" :
-          id.startsWith("zh-") ? "zh" : "ja"
-        );
-        if (effectiveLang === "all" || itemLang === effectiveLang) {
-          items.push({
-            id,
-            type: "grammar",
-            title: details?.structure || "Ngữ pháp",
-            meaning: details?.meaning || "",
-            extraMeta: details?.explanation ? details.explanation.slice(0, 120) + (details.explanation.length > 120 ? "…" : "") : undefined,
-            ttsText: details?.structure || undefined,
-            href: details?.href,
-            learnedAt: p.learnedAt || new Date(0).toISOString(),
-            source: details?.source || "Ngữ pháp cá nhân",
-            sourceType: details?.sourceType || "grammar",
-            sourceId: details?.sourceId || "",
-            sourceTitle: details?.sourceTitle || details?.source || "Khác",
-            lang: itemLang
-          });
-        }
-      }
-    });
-
-    // Add learned kanji
-    if (effectiveLang === "all" || effectiveLang === "ja") {
-      Object.entries(kanjiProgress).forEach(([id, p]) => {
-        if (p.learned) {
-          const details = kanjiLookup.get(id);
-          if (!details) return;
-          const reads: string[] = [];
-          if (details.onyomi?.length) reads.push(`On: ${details.onyomi.join("・")}`);
-          if (details.kunyomi?.length) reads.push(`Kun: ${details.kunyomi.join("・")}`);
-          items.push({
-            id,
-            type: "kanji",
-            title: details.kanji,
-            subTitle: details.hanViet || undefined,
-            meaning: details.meaning,
-            extraMeta: reads.join(" • ") || undefined,
-            ttsText: details.kanji,
-            href: details.href,
-            learnedAt: p.learnedAt || new Date(0).toISOString(),
-            source: details.source,
-            sourceType: "curriculum",
-            sourceId: details.sourceTitle,
-            sourceTitle: details.sourceTitle,
-            lang: "ja",
-          });
-        }
-      });
-    }
-
-    // Add completed exercises & tests
-    Object.entries(exerciseProgress).forEach(([lessonId, ex]) => {
-      const lessonInfo = lessonLookup.get(lessonId);
-      const itemLang = lessonInfo?.lang || (lessonId.startsWith("en-") ? "en" : lessonId.startsWith("de-") ? "de" : "ja");
-      if (effectiveLang !== "all" && itemLang !== effectiveLang) return;
-
-      const lessonLabel = lessonInfo?.name || lessonId;
-      const currLabel = lessonInfo?.curriculumName || "Giáo trình";
-
-      if (ex?.passed && ex.passedAt) {
-        const scoreText =
-          ex.correctCount !== undefined && ex.totalCount
-            ? `${ex.correctCount}/${ex.totalCount} câu đúng`
-            : "Đạt";
-        items.push({
-          id: `ex-${lessonId}`,
-          type: "exercise",
-          title: `Hoàn thành Bài tập nhanh — ${lessonLabel}`,
-          meaning: `Đã vượt qua phần bài tập tổng hợp của bài học (${scoreText}).`,
-          scoreBadge: scoreText,
-          href: `/curriculum/${lessonId}`,
-          learnedAt: ex.passedAt,
-          source: `${currLabel} • ${lessonLabel}`,
-          sourceType: "curriculum",
-          sourceId: currLabel,
-          sourceTitle: currLabel,
-          lang: itemLang,
-        });
-      }
-
-      if (ex?.testPassed && ex.testPassedAt) {
-        const scoreText =
-          ex.testCorrectCount !== undefined && ex.testTotalCount
-            ? `${ex.testCorrectCount}/${ex.testTotalCount} (100%)`
-            : "100%";
-        items.push({
-          id: `test-${lessonId}`,
-          type: "test",
-          title: `Đạt 100% Kiểm tra — ${lessonLabel}`,
-          meaning: `Trả lời chính xác toàn bộ câu hỏi kiểm tra của bài học.`,
-          scoreBadge: scoreText,
-          href: `/curriculum/${lessonId}`,
-          learnedAt: ex.testPassedAt,
-          source: `${currLabel} • ${lessonLabel}`,
-          sourceType: "curriculum",
-          sourceId: currLabel,
-          sourceTitle: currLabel,
-          lang: itemLang,
-        });
-      }
-    });
-
     // Sort by learnedAt descending
     return items.sort((a, b) => new Date(b.learnedAt).getTime() - new Date(a.learnedAt).getTime());
-  }, [progress, grammarProgress, kanjiProgress, exerciseProgress, vocabLookup, grammarLookup, kanjiLookup, lessonLookup, effectiveLang]);
+  }, [progress, vocabLookup, effectiveLang]);
 
   // Compute real-time curriculum lesson progress breakdown
   const curriculumProgressDetails = useMemo(() => {
@@ -791,27 +678,29 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
   const totalVocabLearned = vocabTimelineStats.total;
 
   const totalGrammarLearned = useMemo(() => {
-    return timelineItems.filter((item) => item.type === "grammar").length;
-  }, [timelineItems]);
+    let count = 0;
+    Object.entries(grammarProgress).forEach(([id, p]) => {
+      if (!p.learned) return;
+      const details = grammarLookup.get(id);
+      const itemLang = details?.lang || (
+        id.startsWith("en-") ? "en" :
+        id.startsWith("de-") ? "de" :
+        id.startsWith("ko-") ? "ko" :
+        id.startsWith("zh-") ? "zh" : "ja"
+      );
+      if (effectiveLang === "all" || itemLang === effectiveLang) count++;
+    });
+    return count;
+  }, [grammarProgress, grammarLookup, effectiveLang]);
 
   const totalKanjiLearned = useMemo(() => {
-    return timelineItems.filter((item) => item.type === "kanji").length;
-  }, [timelineItems]);
-
-  const activityTypeCounts = useMemo(() => {
-    const counts: Record<"all" | TimelineItemType, number> = {
-      all: timelineItems.length,
-      vocab: 0,
-      grammar: 0,
-      kanji: 0,
-      exercise: 0,
-      test: 0,
-    };
-    timelineItems.forEach((it) => {
-      counts[it.type]++;
+    if (effectiveLang !== "all" && effectiveLang !== "ja") return 0;
+    let count = 0;
+    Object.entries(kanjiProgress).forEach(([id, p]) => {
+      if (p.learned && kanjiLookup.has(id)) count++;
     });
-    return counts;
-  }, [timelineItems]);
+    return count;
+  }, [kanjiProgress, kanjiLookup, effectiveLang]);
 
   // Extract all unique years present in the study history
   const availableYears = useMemo(() => {
@@ -884,10 +773,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
       const learnedTime = new Date(item.learnedAt).getTime();
       const learnedDateObj = new Date(item.learnedAt);
       
-      // 0. Activity Type Filter & Search Query
-      if (activityTypeFilter !== "all" && item.type !== activityTypeFilter) {
-        return false;
-      }
+      // 0. Search Query
       if (timelineSearch.trim()) {
         const q = timelineSearch.trim().toLowerCase();
         const hay = `${item.title} ${item.subTitle || ""} ${item.meaning} ${item.extraMeta || ""} ${item.source}`.toLowerCase();
@@ -942,7 +828,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
 
       return true;
     });
-  }, [timelineItems, activityTypeFilter, timelineSearch, sourceTypeFilter, specificSourceFilter, selectedCustomDate, timeFilter]);
+  }, [timelineItems, timelineSearch, sourceTypeFilter, specificSourceFilter, selectedCustomDate, timeFilter]);
 
   // Group timeline by date (e.g. "Hôm nay", "Hôm qua", "DD/MM/YYYY")
   const groupedTimeline = useMemo(() => {
@@ -1463,168 +1349,127 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
               <span>⏱️</span> Nhật ký hoạt động gần đây
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              Chi tiết lịch sử học từ vựng, ngữ pháp, chữ Hán, bài tập nhanh và bài kiểm tra theo thời gian thực
+              Lịch sử từ vựng đã thuộc gần đây theo ngày, giáo trình và sổ tay
             </p>
           </div>
           <span className="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold tabular-nums">
-            {filteredTimelineItems.length} hoạt động khớp lọc
+            {filteredTimelineItems.length} từ vựng
           </span>
         </div>
 
-        {/* Compact 2-Row Editorial Filter Toolbar */}
-        <div className="bg-[#F9FAFB] rounded-2xl p-3 border border-[#EAECEF] space-y-2.5">
-          {/* Row 1: Activity Type Tabs + Search */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {[
-                { id: "all", label: "Tất cả" },
-                { id: "vocab", label: "Từ vựng" },
-                { id: "grammar", label: "Ngữ pháp" },
-                { id: "kanji", label: "Kanji" },
-                { id: "exercise", label: "Bài tập" },
-                { id: "test", label: "Kiểm tra" },
-              ].map((t) => {
-                const cnt = activityTypeCounts[t.id as "all" | TimelineItemType] || 0;
-                const active = activityTypeFilter === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => {
-                      setActivityTypeFilter(t.id as "all" | TimelineItemType);
-                      setCurrentPage(1);
-                    }}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all border cursor-pointer inline-flex items-center gap-1 ${
-                      active
-                        ? "bg-[#C81E45] text-white border-[#C81E45]"
-                        : "bg-white text-gray-600 border-[#E5E7EB] hover:border-[#FBD5DC] hover:text-[#C81E45]"
-                    }`}
-                  >
-                    <span>{t.label}</span>
-                    <span className={`text-[10px] tabular-nums ${active ? "text-white/85" : "text-gray-400"}`}>
-                      {cnt}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="relative w-full lg:w-72 shrink-0">
-              <input
-                type="text"
-                value={timelineSearch}
-                onChange={(e) => {
-                  setTimelineSearch(e.target.value);
-                  setCurrentPage(1);
-                }}
-                placeholder="Tìm từ, nghĩa, cấu trúc, bài học..."
-                className="w-full h-9 rounded-xl border border-[#E5E7EB] bg-white px-3 pr-7 text-xs text-gray-800 placeholder-gray-400 outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10"
-              />
-              {timelineSearch && (
-                <button
-                  type="button"
-                  onClick={() => setTimelineSearch("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs cursor-pointer"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
+        {/* Clean Single-Row Filter Toolbar */}
+        <div className="bg-[#F9FAFB] rounded-2xl p-3 border border-[#EAECEF] flex flex-wrap items-center gap-2">
+          <div className="relative flex-1 min-w-[200px]">
+            <input
+              type="text"
+              value={timelineSearch}
+              onChange={(e) => {
+                setTimelineSearch(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Tìm từ vựng, cách đọc, nghĩa, bài học..."
+              className="w-full h-8 rounded-xl border border-[#E5E7EB] bg-white px-3 pr-7 text-xs text-gray-800 placeholder-gray-400 outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10"
+            />
+            {timelineSearch && (
+              <button
+                type="button"
+                onClick={() => setTimelineSearch("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            )}
           </div>
 
-          {/* Row 2: Compact Dropdown Filters (Source, Specific Book, Time, Exact Date) */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#EAECEF]">
-            <select
-              value={sourceTypeFilter}
-              onChange={(e) => {
-                setSourceTypeFilter(e.target.value as any);
-                setSpecificSourceFilter("all");
-                setCurrentPage(1);
-              }}
-              aria-label="Lọc theo loại nguồn"
-              className="h-8 px-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E5E7EB] text-gray-700 outline-none cursor-pointer focus:border-[#C81E45]"
-            >
-              <option value="all">Tất cả nguồn</option>
-              <option value="curriculum">📚 Giáo trình</option>
-              <option value="notebook">📓 Sổ tay</option>
-              <option value="grammar">📖 Bộ ngữ pháp</option>
-            </select>
+          <select
+            value={sourceTypeFilter}
+            onChange={(e) => {
+              setSourceTypeFilter(e.target.value as any);
+              setSpecificSourceFilter("all");
+              setCurrentPage(1);
+            }}
+            aria-label="Lọc theo loại nguồn"
+            className="h-8 px-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E5E7EB] text-gray-700 outline-none cursor-pointer focus:border-[#C81E45]"
+          >
+            <option value="all">Tất cả nguồn</option>
+            <option value="curriculum">📚 Giáo trình</option>
+            <option value="notebook">📓 Sổ tay</option>
+          </select>
 
-            <select
-              value={specificSourceFilter}
-              onChange={(e) => {
-                setSpecificSourceFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              aria-label="Chọn giáo trình hoặc sổ tay"
-              className="h-8 px-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E5E7EB] text-gray-700 outline-none cursor-pointer focus:border-[#C81E45] max-w-[240px] truncate"
-            >
-              <option value="all">Tất cả giáo trình & sổ tay</option>
-              {filteredSourceOptions.map((opt) => (
+          <select
+            value={specificSourceFilter}
+            onChange={(e) => {
+              setSpecificSourceFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            aria-label="Chọn giáo trình hoặc sổ tay"
+            className="h-8 px-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E5E7EB] text-gray-700 outline-none cursor-pointer focus:border-[#C81E45] max-w-[220px] truncate"
+          >
+            <option value="all">Tất cả giáo trình & sổ tay</option>
+            {filteredSourceOptions
+              .filter((opt) => opt.type !== "grammar")
+              .map((opt) => (
                 <option key={opt.key} value={opt.key}>
                   {opt.label}
                 </option>
               ))}
-            </select>
+          </select>
 
-            <select
-              value={selectedCustomDate ? "" : String(timeFilter)}
-              onChange={(e) => {
-                const v = e.target.value;
+          <select
+            value={selectedCustomDate ? "" : String(timeFilter)}
+            onChange={(e) => {
+              const v = e.target.value;
+              setSelectedCustomDate("");
+              setTimeFilter(/^\d{4}$/.test(v) ? parseInt(v, 10) : (v as any));
+              setCurrentPage(1);
+            }}
+            aria-label="Lọc theo thời gian"
+            className="h-8 px-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E5E7EB] text-gray-700 outline-none cursor-pointer focus:border-[#C81E45]"
+          >
+            <option value="all">Mọi thời gian</option>
+            <option value="1day">Hôm nay (24h)</option>
+            <option value="3days">3 ngày qua</option>
+            <option value="1month">30 ngày qua</option>
+            <option value="3months">3 tháng qua</option>
+            <option value="thisYear">Năm nay</option>
+            {availableYears.map((yr) => (
+              <option key={yr} value={String(yr)}>
+                Năm {yr}
+              </option>
+            ))}
+          </select>
+
+          <input
+            type="date"
+            value={selectedCustomDate}
+            onChange={(e) => {
+              setSelectedCustomDate(e.target.value);
+              setCurrentPage(1);
+            }}
+            aria-label="Chọn ngày cụ thể"
+            className="h-8 px-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E5E7EB] text-gray-700 outline-none cursor-pointer focus:border-[#C81E45]"
+          />
+
+          {(sourceTypeFilter !== "all" ||
+            specificSourceFilter !== "all" ||
+            timeFilter !== "all" ||
+            selectedCustomDate ||
+            timelineSearch) && (
+            <button
+              type="button"
+              onClick={() => {
+                setSourceTypeFilter("all");
+                setSpecificSourceFilter("all");
+                setTimeFilter("all");
                 setSelectedCustomDate("");
-                setTimeFilter(/^\d{4}$/.test(v) ? parseInt(v, 10) : (v as any));
+                setTimelineSearch("");
                 setCurrentPage(1);
               }}
-              aria-label="Lọc theo thời gian"
-              className="h-8 px-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E5E7EB] text-gray-700 outline-none cursor-pointer focus:border-[#C81E45]"
+              className="h-8 px-2.5 rounded-xl text-xs font-bold text-[#C81E45] hover:bg-[#FFF1F3] transition-colors cursor-pointer"
             >
-              <option value="all">Mọi thời gian</option>
-              <option value="1day">Hôm nay (24h)</option>
-              <option value="3days">3 ngày qua</option>
-              <option value="1month">30 ngày qua</option>
-              <option value="3months">3 tháng qua</option>
-              <option value="thisYear">Năm nay</option>
-              {availableYears.map((yr) => (
-                <option key={yr} value={String(yr)}>
-                  Năm {yr}
-                </option>
-              ))}
-            </select>
-
-            <input
-              type="date"
-              value={selectedCustomDate}
-              onChange={(e) => {
-                setSelectedCustomDate(e.target.value);
-                setCurrentPage(1);
-              }}
-              aria-label="Chọn ngày cụ thể"
-              className="h-8 px-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E5E7EB] text-gray-700 outline-none cursor-pointer focus:border-[#C81E45]"
-            />
-
-            {(activityTypeFilter !== "all" ||
-              sourceTypeFilter !== "all" ||
-              specificSourceFilter !== "all" ||
-              timeFilter !== "all" ||
-              selectedCustomDate ||
-              timelineSearch) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setActivityTypeFilter("all");
-                  setSourceTypeFilter("all");
-                  setSpecificSourceFilter("all");
-                  setTimeFilter("all");
-                  setSelectedCustomDate("");
-                  setTimelineSearch("");
-                  setCurrentPage(1);
-                }}
-                className="h-8 px-2.5 rounded-xl text-xs font-bold text-[#C81E45] hover:bg-[#FFF1F3] transition-colors cursor-pointer ml-auto"
-              >
-                Đặt lại bộ lọc
-              </button>
-            )}
-          </div>
+              Đặt lại
+            </button>
+          )}
         </div>
 
         {groupedTimeline.length === 0 ? (
@@ -1668,34 +1513,14 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                 <div key={date} className="space-y-3">
                   {/* Clean Day Divider Header */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#EAECEF]">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-[#C81E45]" />
-                      <h3 className="font-extrabold text-xs text-gray-900 uppercase tracking-wider mr-1">
+                      <h3 className="font-extrabold text-xs text-gray-900 uppercase tracking-wider">
                         {date}
                       </h3>
-                      <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 text-[11px] font-bold tabular-nums">
-                        {items.length} mục
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] text-[11px] font-bold tabular-nums">
+                        {items.length} từ vựng
                       </span>
-                      {dayVocab > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold">
-                          {dayVocab} Từ vựng
-                        </span>
-                      )}
-                      {dayGrammar > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#FFF1F3] text-[#C81E45] text-[10px] font-bold">
-                          {dayGrammar} Ngữ pháp
-                        </span>
-                      )}
-                      {dayKanji > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px] font-bold">
-                          {dayKanji} Kanji
-                        </span>
-                      )}
-                      {dayQuiz > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
-                          {dayQuiz} Bài tập/Kiểm tra
-                        </span>
-                      )}
                     </div>
                   </div>
 
@@ -1749,23 +1574,13 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                                   className="rounded-xl p-3 bg-[#F9FAFB]/80 hover:bg-[#FFF8FA] border border-[#F1F3F5] hover:border-[#FBD5DC] transition-colors flex flex-col justify-between gap-1.5"
                                 >
                                   <div className="flex items-start justify-between gap-2">
-                                    <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                                      <span
-                                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold border shrink-0 ${badge.cls}`}
-                                      >
-                                        {badge.label}
-                                      </span>
-                                      <span className="font-extrabold text-[#111827] text-[13px] leading-snug break-words">
+                                    <div className="flex items-baseline gap-1.5 flex-wrap min-w-0">
+                                      <span className="font-extrabold text-[#111827] text-sm leading-snug break-words">
                                         {item.title}
                                       </span>
                                       {item.subTitle && (
-                                        <span className="text-[11px] text-gray-500 font-medium">
+                                        <span className="text-xs text-gray-500 font-medium">
                                           ({item.subTitle})
-                                        </span>
-                                      )}
-                                      {item.scoreBadge && (
-                                        <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
-                                          ✓ {item.scoreBadge}
                                         </span>
                                       )}
                                     </div>
