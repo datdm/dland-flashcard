@@ -35,21 +35,11 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
   // Main Tabs & AI Sub-tabs
   const [activeTab, setActiveTab] = useState<"vocab" | "grammar" | "kanji" | "exercise" | "test" | "ai_practice">("vocab");
   const [aiSubTab, setAiSubTab] = useState<"shadowing" | "translation" | "reading">("shadowing");
-  const [isTestPassed, setIsTestPassed] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !lesson) {
-      setIsTestPassed(false);
-      return;
-    }
-    const bestScore = Number(localStorage.getItem(`flashcash-lesson-test-best-${lesson.id}`) || 0);
-    setIsTestPassed(bestScore >= 80);
-  }, [lesson]);
 
   const { progress: vocabProgress, getVocabProgress, toggleLearned, toggleFavorite, updateProgress } = useProgress();
   const { progress: grammarProgress, getGrammarProgress, toggleLearned: toggleGrammarLearned, toggleFavorite: toggleGrammarFavorite, updateProgress: updateGrammarProgress } = useGrammarProgress();
   const { progress: kanjiProgress, getKanjiProgress, toggleLearned: toggleKanjiLearned, toggleFavorite: toggleKanjiFavorite, updateProgress: updateKanjiProgress } = useKanjiProgress();
-  const { progress: exerciseProgress, markExercisePassed } = useExerciseProgress();
+  const { progress: exerciseProgress, markExercisePassed, markTestPassed } = useExerciseProgress();
 
   // AI-generated activities states
   const [activities, setActivities] = useState<{
@@ -95,6 +85,8 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
     learnedKanjiCount,
     hasExerciseSection,
     isExercisePassed,
+    hasTestSection,
+    isTestPassed,
     totalItems,
     totalLearned,
     percentage: overallPercentage,
@@ -451,7 +443,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             </button>
           )}
 
-          {hasExerciseSection && (
+          {hasTestSection && (
             <button
               type="button"
               onClick={() => setActiveTab("test")}
@@ -533,7 +525,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
           <LessonTestSection
             lesson={lesson}
             langCode={langCode}
-            onPassTest={() => setIsTestPassed(true)}
+            onPassTest={(scorePct) => markTestPassed(lesson.id, scorePct)}
           />
         )}
 

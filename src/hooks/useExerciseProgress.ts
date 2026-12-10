@@ -7,11 +7,15 @@ import { autoSync, checkAuthStatus, loadProgressFromServer } from "@/lib/syncSer
 export interface ExerciseProgress {
   passed: boolean;
   passedAt?: string;
+  testPassed?: boolean;
+  testPassedAt?: string;
+  testBestScore?: number;
 }
 
 export type ExerciseProgressMap = Record<string, ExerciseProgress>;
 
 const LEGACY_PREFIX = "flashcash-exercise-passed-";
+const LEGACY_TEST_PREFIX = "flashcash-lesson-test-best-";
 
 function readExerciseProgressFromStorage(): ExerciseProgressMap {
   if (typeof window === "undefined" || !checkAuthStatus()) return {};
@@ -28,7 +32,19 @@ function readExerciseProgressFromStorage(): ExerciseProgressMap {
       if (key && key.startsWith(LEGACY_PREFIX)) {
         const lessonId = key.slice(LEGACY_PREFIX.length);
         if (lessonId && localStorage.getItem(key) === "true" && !merged[lessonId]?.passed) {
-          merged[lessonId] = { passed: true };
+          merged[lessonId] = { ...merged[lessonId], passed: true };
+          migrated = true;
+        }
+      } else if (key && key.startsWith(LEGACY_TEST_PREFIX)) {
+        const lessonId = key.slice(LEGACY_TEST_PREFIX.length);
+        const score = Number(localStorage.getItem(key) || 0);
+        if (lessonId && score >= 100 && !merged[lessonId]?.testPassed) {
+          merged[lessonId] = {
+            ...merged[lessonId],
+            passed: Boolean(merged[lessonId]?.passed),
+            testPassed: true,
+            testBestScore: 100,
+          };
           migrated = true;
         }
       }
@@ -96,6 +112,7 @@ export function useExerciseProgress() {
         ...prev,
         ...base,
         [lessonId]: {
+          ...base[lessonId],
           passed: true,
           passedAt: now,
         },
@@ -111,8 +128,41 @@ export function useExerciseProgress() {
     });
   }, []);
 
+  const markTestPassed = useCallback((lessonId: string, bestScore: number = 100) => {
+    if (!lessonId || bestScore < 100) return;
+    const now = new Date().toISOString();
+    setProgress((prev) => {
+      const base = readExerciseProgressFromStorage();
+      const existing = base[lessonId] || prev[lessonId];
+      const updated: ExerciseProgressMap = {
+        ...prev,
+        ...base,
+        [lessonId]: {
+          ...existing,
+          passed: Boolean(existing?.passed),
+          testPassed: true,
+          testPassedAt: now,
+          testBestScore: Math.max(bestScore, existing?.testBestScore || 0),
+        },
+      };
+      setItem(StorageKeys.EXERCISE_PROGRESS, updated);
+      if (typeof window !== "undefined") {
+        localStorage.setItem(`${LEGACY_TEST_PREFIX}${lessonId}`, String(bestScore));
+        window.dispatchEvent(new Event("progress-updated"));
+      }
+      updateStreak();
+      autoSync();
+      return updated;
+    });
+  }, []);
+
   const isExercisePassed = useCallback(
     (lessonId: string): boolean => Boolean(progress[lessonId]?.passed),
+    [progress]
+  );
+
+  const isTestPassed = useCallback(
+    (lessonId: string): boolean => Boolean(progress[lessonId]?.testPassed),
     [progress]
   );
 
@@ -120,5 +170,7 @@ export function useExerciseProgress() {
     progress,
     markExercisePassed,
     isExercisePassed,
+    markTestPassed,
+    isTestPassed,
   };
 }

@@ -109,7 +109,7 @@ function buildFallbackTest(lesson: DetailedLesson): LessonTestData | null {
     level: lesson.level || "N5",
     title: `Kiểm tra tổng hợp: ${lesson.name}`,
     timeLimitMinutes: 10,
-    passScore: 80,
+    passScore: 100,
     questions: qs,
   };
 }
@@ -190,6 +190,7 @@ export default function LessonTestSection({ lesson, langCode = "ja", onPassTest 
       if (answers[q.id] === q.correctIndex) correct++;
     });
     const pct = Math.round((correct / testData.questions.length) * 100);
+    const passed = correct === testData.questions.length;
     if (typeof window !== "undefined") {
       const prev = Number(localStorage.getItem(`flashcash-lesson-test-best-${lesson.id}`) || -1);
       if (pct > prev) {
@@ -197,8 +198,8 @@ export default function LessonTestSection({ lesson, langCode = "ja", onPassTest 
         setBestScore(pct);
       }
     }
-    if (pct >= (testData.passScore || 80) && onPassTest) {
-      onPassTest(pct);
+    if (passed && onPassTest) {
+      onPassTest(100);
     }
   }, [testData, answers, lesson.id, onPassTest]);
 
@@ -281,7 +282,7 @@ export default function LessonTestSection({ lesson, langCode = "ja", onPassTest 
     0
   );
   const scorePct = Math.round((correctCount / totalQs) * 100);
-  const isPassed = scorePct >= (testData.passScore || 80);
+  const isPassed = correctCount === totalQs;
 
   const formatTime = (sec: number) => {
     const m = Math.floor(sec / 60);
@@ -301,12 +302,12 @@ export default function LessonTestSection({ lesson, langCode = "ja", onPassTest 
                   Đề kiểm tra {testData.level} • {totalQs} câu
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-semibold">
-                  ⏱ {testData.timeLimitMinutes} phút • Đạt ≥ {testData.passScore}%
+                  ⏱ {testData.timeLimitMinutes} phút • Đạt: 100% câu đúng
                 </span>
                 {bestScore !== null && (
                   <span
                     className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                      bestScore >= testData.passScore
+                      bestScore >= 100
                         ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                         : "bg-amber-50 text-amber-700 border-amber-200"
                     }`}
@@ -433,8 +434,8 @@ export default function LessonTestSection({ lesson, langCode = "ja", onPassTest 
           <div className="text-3xl">{isPassed ? "🏆" : "📝"}</div>
           <h3 className="text-lg font-black">
             {isPassed
-              ? `Xuất sắc! Bạn đã đạt bài kiểm tra (${scorePct}%)`
-              : `Kết quả: ${correctCount}/${totalQs} câu (${scorePct}%) — Cần đạt từ ${testData.passScore}%`}
+              ? `Xuất sắc! Bạn đã đạt 100% bài kiểm tra (${correctCount}/${totalQs} câu đúng)`
+              : `Kết quả: ${correctCount}/${totalQs} câu (${scorePct}%) — Cần đúng 100% (${totalQs}/${totalQs} câu) để đạt`}
           </h3>
           <p className="text-xs opacity-85">
             Bạn trả lời đúng <strong>{correctCount} / {totalQs}</strong> câu. Xem lại giải thích chi tiết bên dưới để nắm chắc bài nhé!
