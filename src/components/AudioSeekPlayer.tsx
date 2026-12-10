@@ -1,6 +1,68 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+
+// Client-side TTS cache keyed by `${lang}::${normalizedText}` to avoid duplicate /api/tts requests
+const MAX_TTS_CACHE_SIZE = 120;
+const ttsAudioUrlCache = new Map<string, string>();
+const ttsInFlightCache = new Map<string, Promise<string>>();
+
+function getTtsCacheKey(text: string, lang: string): string {
+  return `${lang}::${text.trim()}`;
+}
+
+async function fetchTtsAudioUrl(text: string, lang: string): Promise<string> {
+  const key = getTtsCacheKey(text, lang);
+
+  const cached = ttsAudioUrlCache.get(key);
+  if (cached) {
+    // Refresh insertion order (LRU)
+    ttsAudioUrlCache.delete(key);
+    ttsAudioUrlCache.set(key, cached);
+    return cached;
+  }
+
+  const inFlight = ttsInFlightCache.get(key);
+  if (inFlight) {
+    return inFlight;
+  }
+
+  const requestPromise = (async () => {
+    const res = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text.trim(), lang }),
+    });
+
+    if (!res.ok) {
+      throw new Error("Không thể tải âm thanh");
+    }
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+
+    if (ttsAudioUrlCache.size >= MAX_TTS_CACHE_SIZE) {
+      const oldestKey = ttsAudioUrlCache.keys().next().value;
+      if (oldestKey) {
+        const oldestUrl = ttsAudioUrlCache.get(oldestKey);
+        ttsAudioUrlCache.delete(oldestKey);
+        if (oldestUrl) {
+          URL.revokeObjectURL(oldestUrl);
+        }
+      }
+    }
+
+    ttsAudioUrlCache.set(key, url);
+    return url;
+  })();
+
+  ttsInFlightCache.set(key, requestPromise);
+  try {
+    return await requestPromise;
+  } finally {
+    ttsInFlightCache.delete(key);
+  }
+}
 
 interface AudioSeekPlayerProps {
   textToSpeak: string;
@@ -20,6 +82,9 @@ export default function AudioSeekPlayer({
   onEnded,
 }: AudioSeekPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const pendingPlayRef = useRef(false);
+  const mountedRef = useRef(true);
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -28,85 +93,138 @@ export default function AudioSeekPlayer({
   const [audioSrc, setAudioSrc] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Clean audio URL when unmounting or changing text
   useEffect(() => {
-    let active = true;
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const speakWithFallback = useCallback(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(textToSpeak);
+    utter.lang = lang === "ja" ? "ja-JP" : lang === "en" ? "en-US" : "de-DE";
+    utter.rate = playbackRate;
+    utter.onend = () => {
+      if (mountedRef.current) setIsPlaying(false);
+      if (onEnded) onEnded();
+    };
+    utter.onerror = () => {
+      if (mountedRef.current) setIsPlaying(false);
+    };
+    window.speechSynthesis.speak(utter);
+    setIsPlaying(true);
+  }, [textToSpeak, lang, playbackRate, onEnded]);
+
+  // Lazy-load: on text/lang change, only reuse existing client cache without calling /api/tts
+  useEffect(() => {
+    pendingPlayRef.current = false;
     setIsPlaying(false);
     setCurrentTime(0);
     setDuration(0);
     setError(null);
+    setIsLoading(false);
 
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
     }
 
-    if (!textToSpeak.trim()) {
+    const trimmed = textToSpeak.trim();
+    if (!trimmed) {
       setAudioSrc(null);
       return;
     }
 
-    const loadAudio = async () => {
-      setIsLoading(true);
-      try {
-        const res = await fetch("/api/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: textToSpeak, lang }),
-        });
-
-        if (!res.ok) throw new Error("Không thể tải âm thanh");
-        const blob = await res.blob();
-        if (!active) return;
-        const url = URL.createObjectURL(blob);
-        setAudioSrc(url);
-      } catch (err: any) {
-        if (!active) return;
-        console.warn("API TTS failed, fallback available:", err.message);
-        setError("Không tải được audio stream, chuyển sang SpeechSynthesis.");
-      } finally {
-        if (active) setIsLoading(false);
-      }
-    };
-
-    loadAudio();
-
-    return () => {
-      active = false;
-      if (audioSrc) {
-        URL.revokeObjectURL(audioSrc);
-      }
-    };
+    const cachedUrl = ttsAudioUrlCache.get(getTtsCacheKey(trimmed, lang)) || null;
+    setAudioSrc(cachedUrl);
   }, [textToSpeak, lang]);
+
+  // Trigger playback automatically once lazy-loaded audioSrc mounts into <audio>
+  useEffect(() => {
+    if (audioSrc && pendingPlayRef.current && audioRef.current) {
+      pendingPlayRef.current = false;
+      audioRef.current.playbackRate = playbackRate;
+      audioRef.current
+        .play()
+        .then(() => {
+          if (mountedRef.current) setIsPlaying(true);
+        })
+        .catch((e) => {
+          console.error("Play error:", e);
+          if (mountedRef.current) setIsPlaying(false);
+        });
+    }
+  }, [audioSrc, playbackRate]);
+
+  // Lazy-load audio on demand when Play is clicked
+  const loadAndPlay = useCallback(async () => {
+    const trimmed = textToSpeak.trim();
+    if (!trimmed) return;
+
+    setIsLoading(true);
+    setError(null);
+    try {
+      const url = await fetchTtsAudioUrl(trimmed, lang);
+      if (!mountedRef.current) return;
+      pendingPlayRef.current = true;
+      setAudioSrc(url);
+    } catch (err: any) {
+      if (!mountedRef.current) return;
+      console.warn("API TTS failed, fallback available:", err?.message);
+      setError("Không tải được audio stream, chuyển sang SpeechSynthesis.");
+      speakWithFallback();
+    } finally {
+      if (mountedRef.current) setIsLoading(false);
+    }
+  }, [textToSpeak, lang, speakWithFallback]);
+
+  // Optional autoPlay support if explicitly requested by caller
+  useEffect(() => {
+    if (autoPlay && textToSpeak.trim() && !audioSrc && !isLoading && !error) {
+      loadAndPlay();
+    }
+  }, [autoPlay, textToSpeak, audioSrc, isLoading, error, loadAndPlay]);
 
   // Handle Play/Pause
   const togglePlay = () => {
+    if (isLoading || !textToSpeak.trim()) return;
+
     if (audioSrc && audioRef.current) {
       if (isPlaying) {
         audioRef.current.pause();
         setIsPlaying(false);
       } else {
-        audioRef.current.play().then(() => setIsPlaying(true)).catch((e) => {
-          console.error("Play error:", e);
-          setIsPlaying(false);
-        });
+        audioRef.current.playbackRate = playbackRate;
+        audioRef.current
+          .play()
+          .then(() => setIsPlaying(true))
+          .catch((e) => {
+            console.error("Play error:", e);
+            setIsPlaying(false);
+          });
       }
-    } else if (error && typeof window !== "undefined" && "speechSynthesis" in window) {
-      // Fallback: SpeechSynthesis if stream fails
-      if (isPlaying) {
-        window.speechSynthesis.cancel();
-        setIsPlaying(false);
-      } else {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(textToSpeak);
-        utter.lang = lang === "ja" ? "ja-JP" : lang === "en" ? "en-US" : "de-DE";
-        utter.rate = playbackRate;
-        utter.onend = () => setIsPlaying(false);
-        utter.onerror = () => setIsPlaying(false);
-        window.speechSynthesis.speak(utter);
-        setIsPlaying(true);
-      }
+      return;
     }
+
+    if (error) {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        if (isPlaying) {
+          window.speechSynthesis.cancel();
+          setIsPlaying(false);
+        } else {
+          speakWithFallback();
+        }
+      }
+      return;
+    }
+
+    // First click on Play: lazy-load from /api/tts (or client cache) and play
+    void loadAndPlay();
   };
 
   // Seek by seconds
@@ -178,7 +296,13 @@ export default function AudioSeekPlayer({
           <div>
             <span className="text-xs font-black text-amber-950 block">{title}</span>
             <span className="text-[10px] text-amber-700 font-medium">
-              {isLoading ? "Đang chuẩn bị âm thanh..." : isPlaying ? "Đang phát..." : "Sẵn sàng nghe bài"}
+              {isLoading
+                ? "Đang tải âm thanh..."
+                : isPlaying
+                ? "Đang phát..."
+                : audioSrc
+                ? "Sẵn sàng nghe bài"
+                : "Nhấn Phát để tải và nghe bài"}
             </span>
           </div>
         </div>

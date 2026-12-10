@@ -6,6 +6,13 @@ import {
   ExamPassageGroup,
 } from "@/types/exam";
 
+// Temporarily disable Listening (聴解) section in JLPT exams
+export const DISABLE_JLPT_EXAM_LISTENING = true;
+
+export function isExamSectionDisabled(sectionId: string): boolean {
+  return DISABLE_JLPT_EXAM_LISTENING && sectionId === "listening";
+}
+
 // Standard JLPT Major Sections
 export const STANDARD_MAJOR_SECTIONS = [
   {
@@ -41,9 +48,16 @@ export const STANDARD_MAJOR_SECTIONS = [
 /**
  * Normalizes and structures an exam into standard Major Sections & Mondai groups
  */
-export function getStructuredMajorSections(examData: ExamData): ExamMajorSection[] {
+export function getStructuredMajorSections(
+  examData: ExamData,
+  options?: { includeDisabled?: boolean }
+): ExamMajorSection[] {
+  const includeDisabled = options?.includeDisabled ?? false;
+  const filterDisabled = (list: ExamMajorSection[]) =>
+    includeDisabled ? list : list.filter((s) => !isExamSectionDisabled(s.id));
+
   if (examData.meta.majorSections && examData.meta.majorSections.length > 0) {
-    return examData.meta.majorSections;
+    return filterDisabled(examData.meta.majorSections);
   }
 
   const { questions = [], passages = [], meta } = examData;
@@ -325,8 +339,10 @@ export function getStructuredMajorSections(examData: ExamData): ExamMajorSection
     }
   });
 
-  return majorSections.length > 0
-    ? majorSections
+  const filteredSections = filterDisabled(majorSections);
+
+  return filteredSections.length > 0
+    ? filteredSections
     : [
         {
           id: "general",

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { StoredExam, ExamMajorSection } from "@/types/exam";
-import { getStructuredMajorSections } from "@/lib/examUtils";
+import { getStructuredMajorSections, isExamSectionDisabled } from "@/lib/examUtils";
 
 interface Props {
   isOpen: boolean;
@@ -25,18 +25,21 @@ export default function ExamSectionSelectionModal({
 
   useEffect(() => {
     if (exam && isOpen) {
-      const sections = getStructuredMajorSections(exam.data);
+      const enabledSections = getStructuredMajorSections(exam.data);
+      const enabledIds = new Set(enabledSections.map((s) => s.id));
       if (initialSelectedIds && initialSelectedIds.length > 0) {
-        setSelectedIds(initialSelectedIds);
+        const filtered = initialSelectedIds.filter((id) => enabledIds.has(id));
+        setSelectedIds(filtered.length > 0 ? filtered : enabledSections.map((s) => s.id));
       } else {
-        setSelectedIds(sections.map((s) => s.id));
+        setSelectedIds(enabledSections.map((s) => s.id));
       }
     }
   }, [exam, isOpen, initialSelectedIds]);
 
   if (!isOpen || !exam) return null;
 
-  const majorSections = getStructuredMajorSections(exam.data);
+  const allMajorSections = getStructuredMajorSections(exam.data, { includeDisabled: true });
+  const selectableSections = allMajorSections.filter((s) => !isExamSectionDisabled(s.id));
 
   const getSectionQCount = (sec: ExamMajorSection) => {
     const passageMap = new Map<string, { questions?: unknown[] }>();
@@ -53,14 +56,17 @@ export default function ExamSectionSelectionModal({
     return count;
   };
 
-  const sectionCounts = majorSections.map((sec) => ({
+  const sectionCounts = allMajorSections.map((sec) => ({
     sec,
     qCount: getSectionQCount(sec),
+    disabled: isExamSectionDisabled(sec.id),
   }));
 
-  const totalQuestionsAll = sectionCounts.reduce((acc, s) => acc + s.qCount, 0);
+  const totalQuestionsAll = sectionCounts
+    .filter((s) => !s.disabled)
+    .reduce((acc, s) => acc + s.qCount, 0);
   const selectedQCount = sectionCounts
-    .filter((s) => selectedIds.includes(s.sec.id))
+    .filter((s) => !s.disabled && selectedIds.includes(s.sec.id))
     .reduce((acc, s) => acc + s.qCount, 0);
 
   const estimatedTimeMins =
@@ -71,12 +77,13 @@ export default function ExamSectionSelectionModal({
       : 0;
 
   const toggleSection = (id: string) => {
+    if (isExamSectionDisabled(id)) return;
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
 
-  const selectAll = () => setSelectedIds(majorSections.map((s) => s.id));
+  const selectAll = () => setSelectedIds(selectableSections.map((s) => s.id));
   const deselectAll = () => setSelectedIds([]);
 
   const handleConfirm = () => {
@@ -130,7 +137,7 @@ export default function ExamSectionSelectionModal({
         <div className="p-5 space-y-3.5 overflow-y-auto flex-1">
           <div className="flex items-center justify-between text-xs">
             <span className="font-bold text-[#6B7280] uppercase tracking-wider text-[11px]">
-              Danh sách phần thi ({majorSections.length} phần)
+              Danh sách phần thi ({selectableSections.length} phần khả dụng)
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -152,40 +159,49 @@ export default function ExamSectionSelectionModal({
           </div>
 
           <div className="space-y-2">
-            {sectionCounts.map(({ sec, qCount }) => {
-              const isChecked = selectedIds.includes(sec.id);
+            {sectionCounts.map(({ sec, qCount, disabled }) => {
+              const isChecked = !disabled && selectedIds.includes(sec.id);
               return (
                 <div
                   key={sec.id}
-                  onClick={() => toggleSection(sec.id)}
-                  className={`p-3.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer select-none ${
-                    isChecked
-                      ? "bg-[#FFF5F6] border-[#C81E45] ring-1 ring-[#C81E45]"
-                      : "bg-white border-[#EAECEF] hover:border-[#FBD5DC] hover:bg-[#FAFAFB]"
+                  onClick={() => !disabled && toggleSection(sec.id)}
+                  aria-disabled={disabled}
+                  className={`p-3.5 rounded-xl border transition-all flex items-center justify-between select-none ${
+                    disabled
+                      ? "bg-[#F9FAFB] border-[#EAECEF] opacity-60 cursor-not-allowed"
+                      : isChecked
+                      ? "bg-[#FFF5F6] border-[#C81E45] ring-1 ring-[#C81E45] cursor-pointer"
+                      : "bg-white border-[#EAECEF] hover:border-[#FBD5DC] hover:bg-[#FAFAFB] cursor-pointer"
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <input
                       type="checkbox"
                       checked={isChecked}
+                      disabled={disabled}
                       onChange={() => {}}
-                      className="w-4 h-4 rounded accent-[#C81E45] cursor-pointer shrink-0"
+                      className="w-4 h-4 rounded accent-[#C81E45] cursor-pointer disabled:cursor-not-allowed shrink-0"
                     />
                     <span className="w-8 h-8 rounded-lg bg-white border border-[#EAECEF] flex items-center justify-center text-base shrink-0">
                       {sec.icon}
                     </span>
                     <div className="min-w-0">
-                      <div className="font-bold text-sm text-[#111827] truncate">
-                        {sec.name}
+                      <div className="font-bold text-sm text-[#111827] truncate flex items-center gap-2">
+                        <span className="truncate">{sec.name}</span>
+                        {disabled && (
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-gray-200 text-gray-600 shrink-0">
+                            Tạm khóa
+                          </span>
+                        )}
                       </div>
                       <div className="text-[11px] text-[#6B7280] font-medium">
-                        {sec.japaneseName}
+                        {disabled ? "Phần nghe tạm thời chưa mở" : sec.japaneseName}
                       </div>
                     </div>
                   </div>
 
                   <div className="text-right shrink-0 ml-3">
-                    <div className="text-xs font-extrabold text-[#C81E45] tabular-nums">
+                    <div className={`text-xs font-extrabold tabular-nums ${disabled ? "text-[#9CA3AF]" : "text-[#C81E45]"}`}>
                       {qCount} câu
                     </div>
                     <div className="text-[11px] text-[#6B7280]">
@@ -204,7 +220,7 @@ export default function ExamSectionSelectionModal({
                 Phần thi đã chọn
               </div>
               <div className="font-extrabold text-sm text-[#111827] mt-0.5 tabular-nums">
-                {selectedIds.length}/{majorSections.length} phần ·{" "}
+                {selectedIds.length}/{selectableSections.length} phần ·{" "}
                 <span className="text-[#C81E45]">{selectedQCount} câu hỏi</span>
               </div>
             </div>

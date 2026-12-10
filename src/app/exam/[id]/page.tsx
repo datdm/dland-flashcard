@@ -85,8 +85,12 @@ function ExamTakingPageContent({ params }: Props) {
     setExam(loaded);
 
     const sections = getStructuredMajorSections(loaded.data);
+    const validSectionIdSet = new Set(sections.map((s) => s.id));
+    const filterValidSections = (list?: string[] | null) =>
+      (list || []).filter((secId) => validSectionIdSet.has(secId));
+
     const savedProgress = getExamProgress(id);
-    const urlSectionList = urlSections ? urlSections.split(",").filter(Boolean) : null;
+    const urlSectionList = urlSections ? filterValidSections(urlSections.split(",").filter(Boolean)) : [];
 
     if (
       savedProgress &&
@@ -96,16 +100,17 @@ function ExamTakingPageContent({ params }: Props) {
       setAnswers(savedProgress.answers || {});
       setTimeRemaining(savedProgress.timeRemaining);
       setIsRestoredDraft(true);
-      if (urlSectionList && urlSectionList.length > 0) {
+      const savedValid = filterValidSections(savedProgress.selectedSectionIds);
+      if (urlSectionList.length > 0) {
         setSelectedSectionIds(urlSectionList);
-      } else if (savedProgress.selectedSectionIds && savedProgress.selectedSectionIds.length > 0) {
-        setSelectedSectionIds(savedProgress.selectedSectionIds);
+      } else if (savedValid.length > 0) {
+        setSelectedSectionIds(savedValid);
       } else {
         setSelectedSectionIds(sections.map((s) => s.id));
       }
     } else {
       setTimeRemaining(loaded.data.meta.timeLimit);
-      if (urlSectionList && urlSectionList.length > 0) {
+      if (urlSectionList.length > 0) {
         setSelectedSectionIds(urlSectionList);
       } else {
         setSelectedSectionIds(sections.map((s) => s.id));
