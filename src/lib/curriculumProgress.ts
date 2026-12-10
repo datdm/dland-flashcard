@@ -14,8 +14,12 @@ export interface LessonProgressSummary {
   learnedKanjiCount: number;
   hasExerciseSection: boolean;
   isExercisePassed: boolean;
+  exerciseQuestionCount: number;
+  exerciseCorrectCount: number;
   hasTestSection: boolean;
   isTestPassed: boolean;
+  testQuestionCount: number;
+  testCorrectCount: number;
   totalItems: number;
   totalLearned: number;
   percentage: number;
@@ -51,7 +55,10 @@ export interface LessonsCollectionStats {
  * and Home Dashboard (/).
  */
 export function computeLessonProgress(
-  lesson: Pick<DetailedLesson, "id" | "vocabulary" | "grammarPoints" | "kanjiItems"> | null | undefined,
+  lesson:
+    | Pick<DetailedLesson, "id" | "vocabulary" | "grammarPoints" | "kanjiItems" | "exercises">
+    | null
+    | undefined,
   vocabProgress: ProgressMap,
   grammarProgress: GrammarProgressMap,
   kanjiProgress: KanjiProgressMap,
@@ -69,28 +76,59 @@ export function computeLessonProgress(
   const learnedGrammarCount = grammarList.filter((g) => Boolean(grammarProgress[g.id]?.learned)).length;
   const learnedKanjiCount = kanjiList.filter((k) => Boolean(kanjiProgress[k.id]?.learned)).length;
 
+  const exProg = lesson?.id ? exerciseProgress[lesson.id] : undefined;
+
   const hasExerciseSection = vocabCount > 0 || grammarCount > 0;
-  const isExercisePassed = Boolean(lesson?.id && exerciseProgress[lesson.id]?.passed);
-  const exerciseTotal = hasExerciseSection ? 1 : 0;
-  const exerciseCompleted = hasExerciseSection && isExercisePassed ? 1 : 0;
+  const isExercisePassed = Boolean(exProg?.passed);
+  const exerciseQuestionCount = hasExerciseSection
+    ? lesson?.exercises && lesson.exercises.length > 0
+      ? lesson.exercises.length
+      : exProg?.totalCount || Math.min(5, vocabCount) + Math.min(4, grammarCount)
+    : 0;
+  const exerciseCorrectCount = hasExerciseSection
+    ? exProg?.correctCount !== undefined
+      ? Math.min(exProg.correctCount, exerciseQuestionCount)
+      : isExercisePassed
+      ? exerciseQuestionCount
+      : 0
+    : 0;
 
   const hasTestSection = vocabCount > 0 || grammarCount > 0;
-  const isTestPassed = Boolean(lesson?.id && exerciseProgress[lesson.id]?.testPassed);
-  const testTotal = hasTestSection ? 1 : 0;
-  const testCompleted = hasTestSection && isTestPassed ? 1 : 0;
+  const isTestPassed = Boolean(exProg?.testPassed);
+  const isMinnaN5N4 = Boolean(
+    lesson?.id && (lesson.id.startsWith("minna-n5-") || lesson.id.startsWith("minna-n4-"))
+  );
+  const testQuestionCount = hasTestSection
+    ? exProg?.testTotalCount ||
+      (isMinnaN5N4 ? 20 : Math.min(8, vocabCount) + Math.min(6, grammarCount))
+    : 0;
+  const testCorrectCount = hasTestSection
+    ? exProg?.testCorrectCount !== undefined
+      ? Math.min(exProg.testCorrectCount, testQuestionCount)
+      : isTestPassed
+      ? testQuestionCount
+      : 0
+    : 0;
 
-  const totalItems = vocabCount + grammarCount + kanjiCount + exerciseTotal + testTotal;
+  const totalItems =
+    vocabCount + grammarCount + kanjiCount + exerciseQuestionCount + testQuestionCount;
   const totalLearned =
     learnedVocabCount +
     learnedGrammarCount +
     learnedKanjiCount +
-    exerciseCompleted +
-    testCompleted;
+    exerciseCorrectCount +
+    testCorrectCount;
 
   const isVocabComplete = vocabCount === 0 || learnedVocabCount >= vocabCount;
   const isGrammarComplete = grammarCount === 0 || learnedGrammarCount >= grammarCount;
   const isKanjiComplete = kanjiCount === 0 || learnedKanjiCount >= kanjiCount;
-  const isAllComplete = totalItems > 0 && totalLearned >= totalItems;
+  const isAllComplete =
+    totalItems > 0 &&
+    isVocabComplete &&
+    isGrammarComplete &&
+    isKanjiComplete &&
+    (!hasExerciseSection || isExercisePassed) &&
+    (!hasTestSection || isTestPassed);
 
   let percentage = 0;
   if (totalItems > 0) {
@@ -116,8 +154,12 @@ export function computeLessonProgress(
     learnedKanjiCount,
     hasExerciseSection,
     isExercisePassed,
+    exerciseQuestionCount,
+    exerciseCorrectCount,
     hasTestSection,
     isTestPassed,
+    testQuestionCount,
+    testCorrectCount,
     totalItems,
     totalLearned,
     percentage,
@@ -149,6 +191,8 @@ export function computeLessonsCollectionStats(
   let passedExercises = 0;
   let totalTests = 0;
   let passedTests = 0;
+  let totalItems = 0;
+  let learnedItems = 0;
   let completedLessons = 0;
 
   for (const lesson of lessons) {
@@ -165,6 +209,8 @@ export function computeLessonsCollectionStats(
     learnedGrammar += summary.learnedGrammarCount;
     totalKanji += summary.kanjiCount;
     learnedKanji += summary.learnedKanjiCount;
+    totalItems += summary.totalItems;
+    learnedItems += summary.totalLearned;
     if (summary.hasExerciseSection) {
       totalExercises++;
       if (summary.isExercisePassed) passedExercises++;
@@ -177,9 +223,6 @@ export function computeLessonsCollectionStats(
       completedLessons++;
     }
   }
-
-  const totalItems = totalVocab + totalGrammar + totalKanji + totalExercises + totalTests;
-  const learnedItems = learnedVocab + learnedGrammar + learnedKanji + passedExercises + passedTests;
 
   let percentage = 0;
   if (totalItems > 0) {

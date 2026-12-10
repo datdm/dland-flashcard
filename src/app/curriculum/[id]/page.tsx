@@ -91,37 +91,18 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
     learnedKanjiCount,
     hasExerciseSection,
     isExercisePassed,
+    exerciseQuestionCount: exerciseTotalQuestions,
+    exerciseCorrectCount: exerciseDisplayCorrect,
     hasTestSection,
     isTestPassed,
+    testQuestionCount: testTotalQuestions,
+    testCorrectCount: testDisplayCorrect,
     totalItems,
     totalLearned,
     percentage: overallPercentage,
     status: lessonStatus,
     isAllComplete,
   } = lessonProgress;
-
-  const currentExProg = lesson?.id ? exerciseProgress[lesson.id] : undefined;
-  const exerciseTotalQuestions =
-    lesson?.exercises && lesson.exercises.length > 0
-      ? lesson.exercises.length
-      : currentExProg?.totalCount || Math.min(5, vocabCount) + Math.min(4, grammarCount);
-  const exerciseDisplayCorrect =
-    currentExProg?.correctCount !== undefined
-      ? Math.min(currentExProg.correctCount, exerciseTotalQuestions)
-      : isExercisePassed
-      ? exerciseTotalQuestions
-      : 0;
-
-  const isMinnaN5N4 = Boolean(lesson?.id && (lesson.id.startsWith("minna-n5-") || lesson.id.startsWith("minna-n4-")));
-  const testTotalQuestions =
-    currentExProg?.testTotalCount ||
-    (isMinnaN5N4 ? 20 : Math.min(8, vocabCount) + Math.min(6, grammarCount));
-  const testDisplayCorrect =
-    currentExProg?.testCorrectCount !== undefined
-      ? Math.min(currentExProg.testCorrectCount, testTotalQuestions)
-      : isTestPassed
-      ? testTotalQuestions
-      : 0;
 
   // Auto-update Lesson Completion in Curriculum History
   useEffect(() => {

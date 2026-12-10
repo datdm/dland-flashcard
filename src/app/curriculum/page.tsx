@@ -71,6 +71,8 @@ interface ComputedLesson {
   kanjiCount: number;
   hasExerciseSection: boolean;
   isExercisePassed: boolean;
+  hasTestSection: boolean;
+  isTestPassed: boolean;
   totalItems: number;
   totalLearned: number;
   percentage: number;
@@ -230,6 +232,8 @@ function CurriculumContent() {
         kanjiCount: summary.kanjiCount,
         hasExerciseSection: summary.hasExerciseSection,
         isExercisePassed: summary.isExercisePassed,
+        hasTestSection: summary.hasTestSection,
+        isTestPassed: summary.isTestPassed,
         totalItems: summary.totalItems,
         totalLearned: summary.totalLearned,
         percentage: summary.percentage,
@@ -694,6 +698,20 @@ function CurriculumContent() {
                                 Bài tập:{" "}
                                 <strong className={item.isExercisePassed ? "text-emerald-700" : "text-[#111827]"}>
                                   {item.isExercisePassed ? "Đạt" : "Chưa đạt"}
+                                </strong>
+                              </span>
+                            )}
+                            {item.hasTestSection && (
+                              <span
+                                className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium ${
+                                  item.isTestPassed
+                                    ? "bg-emerald-50 border-emerald-200/80 text-emerald-700"
+                                    : "bg-[#F8F9FA] border-[#F1F3F5] text-[#4B5563]"
+                                }`}
+                              >
+                                Kiểm tra:{" "}
+                                <strong className={item.isTestPassed ? "text-emerald-700" : "text-[#111827]"}>
+                                  {item.isTestPassed ? "Đạt" : "Chưa đạt"}
                                 </strong>
                               </span>
                             )}
