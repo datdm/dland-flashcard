@@ -9,6 +9,7 @@ import LessonVocabSection from "@/components/curriculum/LessonVocabSection";
 import LessonGrammarSection from "@/components/curriculum/LessonGrammarSection";
 import LessonKanjiSection from "@/components/curriculum/LessonKanjiSection";
 import LessonExerciseSection from "@/components/curriculum/LessonExerciseSection";
+import LessonTestSection from "@/components/curriculum/LessonTestSection";
 
 import { useGrammarProgress } from "@/hooks/useGrammarProgress";
 import { useKanjiProgress } from "@/hooks/useKanjiProgress";
@@ -32,8 +33,18 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
   const [loading, setLoading] = useState(true);
 
   // Main Tabs & AI Sub-tabs
-  const [activeTab, setActiveTab] = useState<"vocab" | "grammar" | "kanji" | "exercise" | "ai_practice">("vocab");
+  const [activeTab, setActiveTab] = useState<"vocab" | "grammar" | "kanji" | "exercise" | "test" | "ai_practice">("vocab");
   const [aiSubTab, setAiSubTab] = useState<"shadowing" | "translation" | "reading">("shadowing");
+  const [isTestPassed, setIsTestPassed] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !lesson) {
+      setIsTestPassed(false);
+      return;
+    }
+    const bestScore = Number(localStorage.getItem(`flashcash-lesson-test-best-${lesson.id}`) || 0);
+    setIsTestPassed(bestScore >= 80);
+  }, [lesson]);
 
   const { progress: vocabProgress, getVocabProgress, toggleLearned, toggleFavorite, updateProgress } = useProgress();
   const { progress: grammarProgress, getGrammarProgress, toggleLearned: toggleGrammarLearned, toggleFavorite: toggleGrammarFavorite, updateProgress: updateGrammarProgress } = useGrammarProgress();
@@ -443,6 +454,25 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
           {hasExerciseSection && (
             <button
               type="button"
+              onClick={() => setActiveTab("test")}
+              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 ${
+                activeTab === "test"
+                  ? "border-[#C81E45] text-[#C81E45] font-bold"
+                  : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
+              }`}
+            >
+              <span>Kiểm tra</span>
+              {isTestPassed && (
+                <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                  Đạt
+                </span>
+              )}
+            </button>
+          )}
+
+          {hasExerciseSection && (
+            <button
+              type="button"
               onClick={() => setActiveTab("ai_practice")}
               className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
                 activeTab === "ai_practice"
@@ -495,6 +525,15 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             isPassed={isExercisePassed}
             onPass={handlePassExercise}
             langCode={langCode}
+          />
+        )}
+
+        {/* Lesson Test Tab */}
+        {activeTab === "test" && (
+          <LessonTestSection
+            lesson={lesson}
+            langCode={langCode}
+            onPassTest={() => setIsTestPassed(true)}
           />
         )}
 
