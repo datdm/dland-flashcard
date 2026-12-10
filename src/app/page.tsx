@@ -6,6 +6,7 @@ import { useNotebooks } from "@/hooks/useNotebooks";
 import { useProgress } from "@/hooks/useProgress";
 import { useGrammarProgress } from "@/hooks/useGrammarProgress";
 import { useKanjiProgress } from "@/hooks/useKanjiProgress";
+import { useExerciseProgress } from "@/hooks/useExerciseProgress";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import { getCurriculumRepository } from "@/lib/repositories";
@@ -48,6 +49,7 @@ export default function HomePage() {
   const { progress } = useProgress();
   const { progress: grammarProgress } = useGrammarProgress();
   const { progress: kanjiProgress } = useKanjiProgress();
+  const { progress: exerciseProgress } = useExerciseProgress();
   const { user, isAuthenticated, openAuthModal } = useAuth();
   const { activeLanguage, isLanguageChosen } = useLanguageSetting();
   const [curriculumGroups, setCurriculumGroups] = useState<CurriculumLevelGroup[]>([]);
@@ -110,7 +112,13 @@ export default function HomePage() {
         for (const group of groups || []) {
           for (const book of group.books || []) {
             for (const lesson of book.lessons || []) {
-              const summary = computeLessonProgress(lesson, progress, grammarProgress, kanjiProgress);
+              const summary = computeLessonProgress(
+                lesson,
+                progress,
+                grammarProgress,
+                kanjiProgress,
+                exerciseProgress
+              );
               if (summary.status !== "in_progress") continue;
 
               let latestLearnedAt = 0;
@@ -134,6 +142,11 @@ export default function HomePage() {
                   const ts = Date.parse(p.learnedAt);
                   if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
                 }
+              }
+              const exProg = exerciseProgress[lesson.id];
+              if (exProg?.passed && exProg.passedAt) {
+                const ts = Date.parse(exProg.passedAt);
+                if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
               }
 
               if (!bestMatch || latestLearnedAt > bestMatch.latestLearnedAt) {
@@ -172,7 +185,7 @@ export default function HomePage() {
     return () => {
       mounted = false;
     };
-  }, [activeLanguage.code, isLanguageChosen, isAuthenticated, user, progress, grammarProgress, kanjiProgress]);
+  }, [activeLanguage.code, isLanguageChosen, isAuthenticated, user, progress, grammarProgress, kanjiProgress, exerciseProgress]);
 
   const resolveTtsLang = (langCode?: string) => {
     if (langCode === "en") return "en-US";
@@ -249,7 +262,8 @@ export default function HomePage() {
           lessons,
           isAuthenticated ? progress : {},
           isAuthenticated ? grammarProgress : {},
-          isAuthenticated ? kanjiProgress : {}
+          isAuthenticated ? kanjiProgress : {},
+          isAuthenticated ? exerciseProgress : {}
         );
 
         const descParts = [`${lessons.length} bài học`];
@@ -264,7 +278,7 @@ export default function HomePage() {
           percent: stats.percentage,
         };
       });
-  }, [curriculumGroups, isAuthenticated, progress, grammarProgress, kanjiProgress]);
+  }, [curriculumGroups, isAuthenticated, progress, grammarProgress, kanjiProgress, exerciseProgress]);
 
   // Show the language-agnostic landing page for first-time / no-language-set users
   if (!isLanguageChosen) {

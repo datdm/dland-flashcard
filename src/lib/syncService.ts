@@ -1241,8 +1241,8 @@ export async function loadGrammarCollectionsFromServer(): Promise<any[] | null> 
   return cachedServerRead('/api/data/grammar-collections', (json) => extractArray(json, 'collections'));
 }
 
-// Load progress data from server (vocabulary + grammar + kanji share ONE request)
-export async function loadProgressFromServer(): Promise<{ vocabulary?: Record<string, any>; grammar?: Record<string, any>; kanji?: Record<string, any> } | null> {
+// Load progress data from server (vocabulary + grammar + kanji + exercise share ONE request)
+export async function loadProgressFromServer(): Promise<{ vocabulary?: Record<string, any>; grammar?: Record<string, any>; kanji?: Record<string, any>; exercise?: Record<string, any> } | null> {
   return cachedServerRead('/api/data/progress', (json) => json?.data || null);
 }
 
@@ -1307,6 +1307,7 @@ export async function resetAllLearningProgress(): Promise<{ success: boolean; er
     localStorage.setItem(StorageKeys.PROGRESS, JSON.stringify({}));
     localStorage.setItem(StorageKeys.GRAMMAR_PROGRESS, JSON.stringify({}));
     localStorage.setItem(StorageKeys.KANJI_PROGRESS, JSON.stringify({}));
+    localStorage.setItem(StorageKeys.EXERCISE_PROGRESS, JSON.stringify({}));
     localStorage.setItem(StorageKeys.CURRICULUM_HISTORY, JSON.stringify([]));
     localStorage.setItem(StorageKeys.PRACTICE_HISTORY, JSON.stringify([]));
     localStorage.setItem(StorageKeys.STREAK, JSON.stringify({ currentStreak: 0, bestStreak: 0, lastStudyDate: null, history: [] }));
@@ -1314,6 +1315,13 @@ export async function resetAllLearningProgress(): Promise<{ success: boolean; er
     localStorage.removeItem('flashcash-curriculum-progress');
     localStorage.removeItem('flashcash-vocab-progress');
     localStorage.removeItem('flashcash-streak-data');
+    // Remove legacy per-lesson exercise-passed keys
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('flashcash-exercise-passed-')) {
+        localStorage.removeItem(k);
+      }
+    }
 
     // 2. If logged in, call dedicated server reset-progress API & upload state
     if (checkAuthStatus()) {

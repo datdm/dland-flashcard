@@ -12,6 +12,7 @@ import LessonExerciseSection from "@/components/curriculum/LessonExerciseSection
 
 import { useGrammarProgress } from "@/hooks/useGrammarProgress";
 import { useKanjiProgress } from "@/hooks/useKanjiProgress";
+import { useExerciseProgress } from "@/hooks/useExerciseProgress";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import MaziiQuickLookupModal from "@/components/MaziiQuickLookupModal";
 import SelectionLookupTooltip from "@/components/SelectionLookupTooltip";
@@ -37,9 +38,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
   const { progress: vocabProgress, getVocabProgress, toggleLearned, toggleFavorite, updateProgress } = useProgress();
   const { progress: grammarProgress, getGrammarProgress, toggleLearned: toggleGrammarLearned, toggleFavorite: toggleGrammarFavorite, updateProgress: updateGrammarProgress } = useGrammarProgress();
   const { progress: kanjiProgress, getKanjiProgress, toggleLearned: toggleKanjiLearned, toggleFavorite: toggleKanjiFavorite, updateProgress: updateKanjiProgress } = useKanjiProgress();
-
-  // Exercise Passed State
-  const [isExercisePassed, setIsExercisePassed] = useState(false);
+  const { progress: exerciseProgress, markExercisePassed } = useExerciseProgress();
 
   // AI-generated activities states
   const [activities, setActivities] = useState<{
@@ -68,27 +67,14 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
   const [showAnswers, setShowAnswers] = useState<Record<string, boolean>>({});
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
 
-  // Check initial exercise passed state (strictly scoped to logged-in account)
-  useEffect(() => {
-    const loadPassed = () => {
-      if (typeof window === "undefined" || !lesson || !checkAuthStatus()) {
-        setIsExercisePassed(false);
-        return;
-      }
-      const passedKey = `flashcash-exercise-passed-${lesson.id}`;
-      setIsExercisePassed(localStorage.getItem(passedKey) === "true");
-    };
-    loadPassed();
-    window.addEventListener("auth-state-changed", loadPassed);
-    window.addEventListener("storage", loadPassed);
-    return () => {
-      window.removeEventListener("auth-state-changed", loadPassed);
-      window.removeEventListener("storage", loadPassed);
-    };
-  }, [lesson]);
-
   // Counts & Progress calculations (shared single source of truth with Curriculum List)
-  const lessonProgress = computeLessonProgress(lesson, vocabProgress, grammarProgress, kanjiProgress);
+  const lessonProgress = computeLessonProgress(
+    lesson,
+    vocabProgress,
+    grammarProgress,
+    kanjiProgress,
+    exerciseProgress
+  );
   const {
     vocabCount,
     grammarCount,
@@ -96,14 +82,14 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
     learnedVocabCount,
     learnedGrammarCount,
     learnedKanjiCount,
+    hasExerciseSection,
+    isExercisePassed,
     totalItems,
     totalLearned,
     percentage: overallPercentage,
     status: lessonStatus,
     isAllComplete,
   } = lessonProgress;
-
-  const hasExerciseSection = vocabCount > 0 || grammarCount > 0;
 
   // Auto-update Lesson Completion in Curriculum History
   useEffect(() => {
@@ -133,11 +119,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
 
   const handlePassExercise = () => {
     if (!lesson) return;
-    setIsExercisePassed(true);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(`flashcash-exercise-passed-${lesson.id}`, "true");
-      window.dispatchEvent(new CustomEvent("progress-updated"));
-    }
+    markExercisePassed(lesson.id);
   };
 
   useEffect(() => {
@@ -358,7 +340,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
               <div className="mt-4 max-w-sm">
                 <div className="flex items-center justify-between text-[11px] mb-1.5 gap-2">
                   <span className="font-medium text-[#6B7280]">
-                    Tiến độ bài học · Đã thuộc <strong className="text-[#111827] tabular-nums">{totalLearned}/{totalItems}</strong>
+                    Tiến độ bài học · Hoàn thành <strong className="text-[#111827] tabular-nums">{totalLearned}/{totalItems}</strong>
                   </span>
                   <span className="font-bold text-[#C81E45] tabular-nums">{overallPercentage}%</span>
                 </div>
@@ -449,6 +431,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
               }`}
             >
               <span>Bài tập nhanh</span>
+              <span className="text-[11px] tabular-nums opacity-75">({isExercisePassed ? "1/1" : "0/1"})</span>
               {isExercisePassed && (
                 <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
                   Đạt

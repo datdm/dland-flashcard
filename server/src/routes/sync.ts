@@ -56,6 +56,7 @@ router.post('/upload', authenticate, async (req: AuthRequest, res: Response) => 
       'flashcash-grammar-collections',
       'flashcash-grammar-progress',
       'flashcash-kanji-progress',
+      'flashcash-exercise-progress',
       'flashcash-curriculum-history',
       'flashcash-practice-history',
       'dland_target_language',
@@ -158,6 +159,7 @@ const handleAutoSync = async (req: AuthRequest, res: Response) => {
       'flashcash-grammar-collections',
       'flashcash-grammar-progress',
       'flashcash-kanji-progress',
+      'flashcash-exercise-progress',
       'flashcash-curriculum-history',
       'flashcash-practice-history',
       'dland_target_language',
@@ -220,6 +222,7 @@ router.post('/reset-progress', authenticate, async (req: AuthRequest, res: Respo
       'flashcash-progress',
       'flashcash-grammar-progress',
       'flashcash-kanji-progress',
+      'flashcash-exercise-progress',
       'flashcash-curriculum-history',
       'flashcash-practice-history',
       'flashcash-streak',
@@ -230,7 +233,10 @@ router.post('/reset-progress', authenticate, async (req: AuthRequest, res: Respo
 
     for (const key of resetKeys) {
       const defaultValue =
-        key === 'flashcash-progress' || key === 'flashcash-grammar-progress' || key === 'flashcash-kanji-progress'
+        key === 'flashcash-progress' ||
+        key === 'flashcash-grammar-progress' ||
+        key === 'flashcash-kanji-progress' ||
+        key === 'flashcash-exercise-progress'
           ? '{}'
           : key === 'flashcash-streak'
           ? JSON.stringify({ currentStreak: 0, bestStreak: 0, lastStudyDate: null, history: [] })
@@ -353,6 +359,7 @@ router.post('/import-full', authenticate, async (req: AuthRequest, res: Response
       'flashcash-grammar-collections',
       'flashcash-grammar-progress',
       'flashcash-kanji-progress',
+      'flashcash-exercise-progress',
       'flashcash-curriculum-history',
       'flashcash-practice-history',
       'dland_target_language',

@@ -91,12 +91,19 @@ router.get('/progress', authenticate, async (req: AuthRequest, res: Response) =>
       [req.userId, 'flashcash-kanji-progress']
     );
 
+    const exerciseResult = await pool.query(
+      `SELECT data_value FROM user_data 
+       WHERE user_id = $1 AND data_key = $2`,
+      [req.userId, 'flashcash-exercise-progress']
+    );
+
     res.json({
       success: true,
       data: {
         vocabulary: vocabResult.rows[0]?.data_value || {},
         grammar: grammarResult.rows[0]?.data_value || {},
         kanji: kanjiResult.rows[0]?.data_value || {},
+        exercise: exerciseResult.rows[0]?.data_value || {},
       },
       timestamp: new Date().toISOString(),
     });

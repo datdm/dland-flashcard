@@ -211,7 +211,7 @@ export default function JapaneseSlotInput({
             )}
           </div>
           <h2
-            className={`text-base sm:text-xl font-extrabold tracking-tight leading-snug truncate ${
+            className={`text-base sm:text-xl font-extrabold tracking-tight leading-snug line-clamp-2 sm:truncate ${
               embedded ? "text-white" : "text-[#111827]"
             }`}
             title={word.meaning}
@@ -396,7 +396,7 @@ export default function JapaneseSlotInput({
                 return (
                   <div
                     key={idx}
-                    className={`w-10 h-11 sm:w-12 sm:h-13 rounded-xl border-2 flex items-center justify-center text-lg sm:text-2xl font-extrabold transition-all select-none ${
+                    className={`w-9 h-10 sm:w-12 sm:h-13 rounded-xl border-2 flex items-center justify-center text-base sm:text-2xl font-extrabold transition-all select-none ${
                       wrongFlash
                         ? "border-red-400 bg-red-500/20 text-red-200"
                         : ch

@@ -150,8 +150,8 @@ export class BattleDojoScene {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene: THREE.Scene;
   private readonly camera: THREE.PerspectiveCamera;
-  private readonly pmremGenerator: THREE.PMREMGenerator;
-  private readonly envRT: THREE.WebGLRenderTarget;
+  private readonly pmremGenerator: THREE.PMREMGenerator | null = null;
+  private readonly envRT: THREE.WebGLRenderTarget | null = null;
 
   private readonly fighter1: ArticulatedFighter;
   private readonly fighter2: ArticulatedFighter;
@@ -194,15 +194,19 @@ export class BattleDojoScene {
     this.container = container;
     this.isSoftwareGl = detectSoftwareWebGL();
 
-    const width = Math.max(320, container.clientWidth || 800);
-    const height = Math.max(240, container.clientHeight || 440);
+    const rect = container.getBoundingClientRect();
+    const width = Math.max(1, Math.round(container.clientWidth || rect.width || 360));
+    const height = Math.max(1, Math.round(container.clientHeight || rect.height || 260));
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: !this.isSoftwareGl,
       powerPreference: "high-performance",
       alpha: false,
     });
-    this.renderer.setSize(width, height);
+    this.renderer.setSize(width, height, false);
+    this.renderer.domElement.style.display = "block";
+    this.renderer.domElement.style.width = "100%";
+    this.renderer.domElement.style.height = "100%";
     this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
@@ -218,22 +222,31 @@ export class BattleDojoScene {
     this.scene = new THREE.Scene();
     const skyColor = new THREE.Color(0x1b2030);
     this.scene.background = skyColor;
-    this.scene.fog = new THREE.FogExp2(0x1b2030, 0.036);
+    this.scene.fog = new THREE.FogExp2(0x1b2030, 0.028);
 
-    // Environment lighting via RoomEnvironment PMREM
-    this.pmremGenerator = new THREE.PMREMGenerator(this.renderer);
-    const roomEnv = new RoomEnvironment();
-    this.envRT = this.pmremGenerator.fromScene(roomEnv, 0.04);
-    this.scene.environment = this.envRT.texture;
-    roomEnv.dispose();
+    // Environment lighting via RoomEnvironment PMREM (graceful fallback on restricted mobile WebGL GPUs)
+    try {
+      this.pmremGenerator = new THREE.PMREMGenerator(this.renderer);
+      const roomEnv = new RoomEnvironment();
+      this.envRT = this.pmremGenerator.fromScene(roomEnv, 0.04);
+      this.scene.environment = this.envRT.texture;
+      roomEnv.dispose();
+    } catch {
+      this.pmremGenerator?.dispose();
+      this.pmremGenerator = null;
+      this.envRT = null;
+    }
 
-    // Camera positioned to frame both fighters + Torii gate clearly
-    this.camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 120);
-    this.camera.position.set(0, 2.75, 7.6);
+    // Camera positioned to frame both fighters + Torii gate clearly across desktop & mobile aspect ratios
+    this.camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 140);
+    const initialMinZ = this.computeMinZForFighters(3.55);
+    const initialZ = Math.max(7.55, initialMinZ);
+    const initialY = 2.68 + Math.max(0, initialZ - 7.55) * 0.14;
+    this.camera.position.set(0, initialY, initialZ);
     this.camera.lookAt(_currentLookAt);
 
     // Lighting rig: warm twilight key + sky/ground hemisphere + subtle rim lights
-    const hemi = new THREE.HemisphereLight(0xcbd8ff, 0x3b2c25, 0.85);
+    const hemi = new THREE.HemisphereLight(0xcbd8ff, 0x3b2c25, this.envRT ? 0.85 : 1.35);
     this.scene.add(hemi);
 
     const keyLight = new THREE.DirectionalLight(0xffdfb8, 2.2);
@@ -364,6 +377,7 @@ export class BattleDojoScene {
       this.handleResize();
     });
     this.resizeObserver.observe(container);
+    requestAnimationFrame(() => this.handleResize());
 
     this.lastFrameMs = performance.now();
     this.startLoop();
@@ -706,6 +720,12 @@ export class BattleDojoScene {
     this.petalMesh.instanceMatrix.needsUpdate = true;
   }
 
+  private computeMinZForFighters(requiredHalfWidth: number): number {
+    const aspect = Math.max(0.45, this.camera.aspect || 1);
+    const halfVRad = THREE.MathUtils.degToRad(this.camera.fov * 0.5);
+    return requiredHalfWidth / (Math.tan(halfVRad) * aspect);
+  }
+
   private updateCamera(dt: number): void {
     if (this.impactFocusTimer > 0) {
       this.impactFocusTimer = Math.max(0, this.impactFocusTimer - dt);
@@ -713,21 +733,29 @@ export class BattleDojoScene {
     const focusWeight = this.impactFocusTimer > 0 ? this.impactFocusTimer / 0.55 : 0;
 
     if (this.cameraPreset === "arcade") {
-      _targetCamPos.set(0, 2.05, 7.2);
+      const z = Math.max(7.2, this.computeMinZForFighters(3.5));
+      const yLift = Math.max(0, z - 7.2) * 0.14;
+      _targetCamPos.set(0, 2.05 + yLift, z);
       _targetLookAt.set(0, 1.32, 0);
     } else if (this.cameraPreset === "closeup") {
+      const baseZ = 5.85 - focusWeight * 0.45;
+      const z = Math.max(baseZ, this.computeMinZForFighters(3.15));
+      const yLift = Math.max(0, z - baseZ) * 0.12;
       _targetCamPos.set(
         this.pointerX * 0.45 + this.impactFocusX * focusWeight,
-        2.15 - this.pointerY * 0.2,
-        5.85 - focusWeight * 0.45
+        2.15 + yLift - this.pointerY * 0.2,
+        z
       );
       _targetLookAt.set(this.impactFocusX * focusWeight * 0.5, 1.38, 0);
     } else {
       // Cinematic slightly angled dojo view
+      const baseZ = 7.55 - focusWeight * 0.65;
+      const z = Math.max(baseZ, this.computeMinZForFighters(3.55));
+      const yLift = Math.max(0, z - baseZ) * 0.14;
       _targetCamPos.set(
         Math.sin(this.elapsed * 0.25) * 0.42 + this.pointerX * 0.55 + this.impactFocusX * focusWeight * 0.7,
-        2.68 - this.pointerY * 0.22,
-        7.55 - focusWeight * 0.65
+        2.68 + yLift - this.pointerY * 0.22,
+        z
       );
       _targetLookAt.set(this.impactFocusX * focusWeight * 0.4, 1.34, 0);
     }
@@ -753,11 +781,13 @@ export class BattleDojoScene {
 
   private handleResize(): void {
     if (this.disposed) return;
-    const width = Math.max(320, this.container.clientWidth);
-    const height = Math.max(240, this.container.clientHeight);
+    const rect = this.container.getBoundingClientRect();
+    const width = Math.max(1, Math.round(this.container.clientWidth || rect.width));
+    const height = Math.max(1, Math.round(this.container.clientHeight || rect.height));
+    if (width < 2 || height < 2) return;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(width, height);
+    this.renderer.setSize(width, height, false);
   }
 
   private afterDraw(next: () => void): void {
@@ -834,8 +864,8 @@ export class BattleDojoScene {
     for (const d of this.disposables) {
       d.dispose();
     }
-    this.envRT.dispose();
-    this.pmremGenerator.dispose();
+    this.envRT?.dispose();
+    this.pmremGenerator?.dispose();
     this.renderer.dispose();
 
     if (this.renderer.domElement.parentNode === this.container) {

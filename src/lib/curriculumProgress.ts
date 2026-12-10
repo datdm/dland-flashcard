@@ -1,6 +1,7 @@
 import type { DetailedLesson } from "@/lib/repositories/types";
 import type { GrammarProgressMap, ProgressMap } from "@/types";
 import type { KanjiProgressMap } from "@/hooks/useKanjiProgress";
+import type { ExerciseProgressMap } from "@/hooks/useExerciseProgress";
 
 export type LessonProgressStatus = "completed" | "in_progress" | "not_started";
 
@@ -11,6 +12,8 @@ export interface LessonProgressSummary {
   learnedVocabCount: number;
   learnedGrammarCount: number;
   learnedKanjiCount: number;
+  hasExerciseSection: boolean;
+  isExercisePassed: boolean;
   totalItems: number;
   totalLearned: number;
   percentage: number;
@@ -33,18 +36,22 @@ export interface LessonsCollectionStats {
   learnedGrammar: number;
   totalKanji: number;
   learnedKanji: number;
+  totalExercises: number;
+  passedExercises: number;
 }
 
 /**
- * Single source of truth for computing progress of a single curriculum lesson.
+ * Single source of truth for computing progress of a single curriculum lesson,
+ * including Vocabulary, Grammar, Kanji, and the Quick Exercise ("Bài tập nhanh").
  * Used consistently across Curriculum List (/curriculum), Lesson Detail (/curriculum/[id]),
  * and Home Dashboard (/).
  */
 export function computeLessonProgress(
-  lesson: Pick<DetailedLesson, "vocabulary" | "grammarPoints" | "kanjiItems"> | null | undefined,
+  lesson: Pick<DetailedLesson, "id" | "vocabulary" | "grammarPoints" | "kanjiItems"> | null | undefined,
   vocabProgress: ProgressMap,
   grammarProgress: GrammarProgressMap,
-  kanjiProgress: KanjiProgressMap
+  kanjiProgress: KanjiProgressMap,
+  exerciseProgress: ExerciseProgressMap = {}
 ): LessonProgressSummary {
   const vocabList = lesson?.vocabulary || [];
   const grammarList = lesson?.grammarPoints || [];
@@ -58,8 +65,13 @@ export function computeLessonProgress(
   const learnedGrammarCount = grammarList.filter((g) => Boolean(grammarProgress[g.id]?.learned)).length;
   const learnedKanjiCount = kanjiList.filter((k) => Boolean(kanjiProgress[k.id]?.learned)).length;
 
-  const totalItems = vocabCount + grammarCount + kanjiCount;
-  const totalLearned = learnedVocabCount + learnedGrammarCount + learnedKanjiCount;
+  const hasExerciseSection = vocabCount > 0 || grammarCount > 0;
+  const isExercisePassed = Boolean(lesson?.id && exerciseProgress[lesson.id]?.passed);
+  const exerciseTotal = hasExerciseSection ? 1 : 0;
+  const exerciseCompleted = hasExerciseSection && isExercisePassed ? 1 : 0;
+
+  const totalItems = vocabCount + grammarCount + kanjiCount + exerciseTotal;
+  const totalLearned = learnedVocabCount + learnedGrammarCount + learnedKanjiCount + exerciseCompleted;
 
   const isVocabComplete = vocabCount === 0 || learnedVocabCount >= vocabCount;
   const isGrammarComplete = grammarCount === 0 || learnedGrammarCount >= grammarCount;
@@ -88,6 +100,8 @@ export function computeLessonProgress(
     learnedVocabCount,
     learnedGrammarCount,
     learnedKanjiCount,
+    hasExerciseSection,
+    isExercisePassed,
     totalItems,
     totalLearned,
     percentage,
@@ -106,7 +120,8 @@ export function computeLessonsCollectionStats(
   lessons: DetailedLesson[],
   vocabProgress: ProgressMap,
   grammarProgress: GrammarProgressMap,
-  kanjiProgress: KanjiProgressMap
+  kanjiProgress: KanjiProgressMap,
+  exerciseProgress: ExerciseProgressMap = {}
 ): LessonsCollectionStats {
   let totalVocab = 0;
   let learnedVocab = 0;
@@ -114,23 +129,35 @@ export function computeLessonsCollectionStats(
   let learnedGrammar = 0;
   let totalKanji = 0;
   let learnedKanji = 0;
+  let totalExercises = 0;
+  let passedExercises = 0;
   let completedLessons = 0;
 
   for (const lesson of lessons) {
-    const summary = computeLessonProgress(lesson, vocabProgress, grammarProgress, kanjiProgress);
+    const summary = computeLessonProgress(
+      lesson,
+      vocabProgress,
+      grammarProgress,
+      kanjiProgress,
+      exerciseProgress
+    );
     totalVocab += summary.vocabCount;
     learnedVocab += summary.learnedVocabCount;
     totalGrammar += summary.grammarCount;
     learnedGrammar += summary.learnedGrammarCount;
     totalKanji += summary.kanjiCount;
     learnedKanji += summary.learnedKanjiCount;
+    if (summary.hasExerciseSection) {
+      totalExercises++;
+      if (summary.isExercisePassed) passedExercises++;
+    }
     if (summary.isAllComplete) {
       completedLessons++;
     }
   }
 
-  const totalItems = totalVocab + totalGrammar + totalKanji;
-  const learnedItems = learnedVocab + learnedGrammar + learnedKanji;
+  const totalItems = totalVocab + totalGrammar + totalKanji + totalExercises;
+  const learnedItems = learnedVocab + learnedGrammar + learnedKanji + passedExercises;
 
   let percentage = 0;
   if (totalItems > 0) {
@@ -153,5 +180,7 @@ export function computeLessonsCollectionStats(
     learnedGrammar,
     totalKanji,
     learnedKanji,
+    totalExercises,
+    passedExercises,
   };
 }

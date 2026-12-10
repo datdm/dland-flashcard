@@ -8,6 +8,7 @@ import { CurriculumLevelGroup, DetailedLesson, JLPTLevel } from "@/lib/repositor
 import { useProgress } from "@/hooks/useProgress";
 import { useGrammarProgress } from "@/hooks/useGrammarProgress";
 import { useKanjiProgress } from "@/hooks/useKanjiProgress";
+import { useExerciseProgress } from "@/hooks/useExerciseProgress";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import IeltsRoadmapDashboard from "@/components/IeltsRoadmapDashboard";
 import { SearchIcon } from "@/components/NavIcons";
@@ -68,6 +69,8 @@ interface ComputedLesson {
   vocabCount: number;
   grammarCount: number;
   kanjiCount: number;
+  hasExerciseSection: boolean;
+  isExercisePassed: boolean;
   totalItems: number;
   totalLearned: number;
   percentage: number;
@@ -93,6 +96,7 @@ function CurriculumContent() {
   const { progress } = useProgress();
   const { progress: grammarProgress } = useGrammarProgress();
   const { progress: kanjiProgress } = useKanjiProgress();
+  const { progress: exerciseProgress } = useExerciseProgress();
 
   useEffect(() => {
     if (urlLevel && JLPT_LEVEL_ORDER.includes(urlLevel)) {
@@ -163,7 +167,7 @@ function CurriculumContent() {
       : "Lộ trình học bài bản theo chuẩn JLPT gồm Từ vựng, Ngữ pháp, Kanji và Bài tập thực hành.";
 
   const computeLessonsStats = (lessons: DetailedLesson[]) =>
-    computeLessonsCollectionStats(lessons, progress, grammarProgress, kanjiProgress);
+    computeLessonsCollectionStats(lessons, progress, grammarProgress, kanjiProgress, exerciseProgress);
 
   const levelStatsMap = useMemo(() => {
     const map: Record<string, ReturnType<typeof computeLessonsStats>> = {};
@@ -177,7 +181,7 @@ function CurriculumContent() {
     }
     return map;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groups, progress, grammarProgress, kanjiProgress]);
+  }, [groups, progress, grammarProgress, kanjiProgress, exerciseProgress]);
 
   const overallPercent = useMemo(() => {
     if (isMultilingual) {
@@ -197,7 +201,7 @@ function CurriculumContent() {
     if (learned >= total) return 100;
     return learned > 0 ? Math.max(1, Math.min(99, Math.round((learned / total) * 100))) : 0;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMultilingual, groups, levelStatsMap, progress, grammarProgress, kanjiProgress]);
+  }, [isMultilingual, groups, levelStatsMap, progress, grammarProgress, kanjiProgress, exerciseProgress]);
 
   const activeLessonsRaw = useMemo(() => {
     if (currentBook && currentBook.lessons) return currentBook.lessons;
@@ -207,24 +211,32 @@ function CurriculumContent() {
   const currentBookStats = useMemo(() => {
     return computeLessonsStats(activeLessonsRaw);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeLessonsRaw, progress, grammarProgress, kanjiProgress]);
+  }, [activeLessonsRaw, progress, grammarProgress, kanjiProgress, exerciseProgress]);
 
   const computedLessons = useMemo<ComputedLesson[]>(() => {
     return activeLessonsRaw.map((lesson, idx) => {
-      const summary = computeLessonProgress(lesson, progress, grammarProgress, kanjiProgress);
+      const summary = computeLessonProgress(
+        lesson,
+        progress,
+        grammarProgress,
+        kanjiProgress,
+        exerciseProgress
+      );
       return {
         lesson,
         index: idx,
         vocabCount: summary.vocabCount,
         grammarCount: summary.grammarCount,
         kanjiCount: summary.kanjiCount,
+        hasExerciseSection: summary.hasExerciseSection,
+        isExercisePassed: summary.isExercisePassed,
         totalItems: summary.totalItems,
         totalLearned: summary.totalLearned,
         percentage: summary.percentage,
         status: summary.status,
       };
     });
-  }, [activeLessonsRaw, progress, grammarProgress, kanjiProgress]);
+  }, [activeLessonsRaw, progress, grammarProgress, kanjiProgress, exerciseProgress]);
 
   // Next recommended lesson for the Hero CTA button
   const nextLessonItem = useMemo(() => {
@@ -671,8 +683,22 @@ function CurriculumContent() {
                                 Kanji: <strong className="text-[#111827]">{item.kanjiCount}</strong>
                               </span>
                             )}
+                            {item.hasExerciseSection && (
+                              <span
+                                className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium ${
+                                  item.isExercisePassed
+                                    ? "bg-emerald-50 border-emerald-200/80 text-emerald-700"
+                                    : "bg-[#F8F9FA] border-[#F1F3F5] text-[#4B5563]"
+                                }`}
+                              >
+                                Bài tập:{" "}
+                                <strong className={item.isExercisePassed ? "text-emerald-700" : "text-[#111827]"}>
+                                  {item.isExercisePassed ? "Đạt" : "Chưa đạt"}
+                                </strong>
+                              </span>
+                            )}
                             <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563]">
-                              Đã thuộc: <strong className="text-[#111827]">{item.totalLearned}/{item.totalItems}</strong>
+                              Hoàn thành: <strong className="text-[#111827]">{item.totalLearned}/{item.totalItems}</strong>
                             </span>
                           </div>
 
