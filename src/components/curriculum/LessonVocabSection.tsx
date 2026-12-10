@@ -35,6 +35,7 @@ export default function LessonVocabSection({
 }: Props) {
   const [mode, setMode] = useState<"list" | "study" | "quiz">("list");
   const [searchQuery, setSearchQuery] = useState("");
+  const [learnedFilter, setLearnedFilter] = useState<"all" | "unlearned" | "learned">("all");
 
   const labels = useMemo(() => getFieldLabels(langCode), [langCode]);
   const langMeta = useMemo(() => getLanguageMetadata(langCode), [langCode]);
@@ -233,7 +234,7 @@ export default function LessonVocabSection({
   };
 
   // Filtered vocabulary for list view
-  const filteredVocab = useMemo(() => {
+  const searchedVocab = useMemo(() => {
     if (!searchQuery.trim()) return vocabulary;
     const q = searchQuery.toLowerCase().trim();
     return vocabulary.filter(
@@ -247,6 +248,19 @@ export default function LessonVocabSection({
   const totalCount = vocabulary.length;
   const learnedCount = vocabulary.filter((v) => getVocabProgress(v.id).learned).length;
   const percentLearned = totalCount > 0 ? Math.round((learnedCount / totalCount) * 100) : 0;
+
+  const filterCounts = {
+    all: searchedVocab.length,
+    unlearned: searchedVocab.filter((v) => !getVocabProgress(v.id).learned).length,
+    learned: searchedVocab.filter((v) => getVocabProgress(v.id).learned).length,
+  };
+
+  const filteredVocab = searchedVocab.filter((v) => {
+    const isLearned = getVocabProgress(v.id).learned;
+    if (learnedFilter === "learned") return isLearned;
+    if (learnedFilter === "unlearned") return !isLearned;
+    return true;
+  });
 
   if (totalCount === 0) {
     return (
@@ -335,9 +349,66 @@ export default function LessonVocabSection({
       {/* ============================================================ */}
       {mode === "list" && (
         <div className="space-y-3">
+          {/* Status Filter Tabs (Tất cả / Chưa học / Đã học) */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { key: "all", label: "Tất cả", count: filterCounts.all },
+                { key: "unlearned", label: "Chưa học", count: filterCounts.unlearned },
+                { key: "learned", label: "Đã học", count: filterCounts.learned },
+              ] as const
+            ).map((item) => {
+              const active = learnedFilter === item.key;
+              const activeCls =
+                item.key === "learned"
+                  ? "bg-emerald-600 text-white border-emerald-600"
+                  : item.key === "unlearned"
+                  ? "bg-amber-500 text-white border-amber-500"
+                  : "bg-[#111827] text-white border-[#111827]";
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setLearnedFilter(item.key)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                    active
+                      ? activeCls
+                      : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#D1D5DB] hover:text-[#111827]"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
+                      active ? "bg-white/20 text-white" : "bg-[#F3F4F6] text-[#6B7280]"
+                    }`}
+                  >
+                    {item.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
           {filteredVocab.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#EAECEF] py-10 text-center text-xs text-[#6B7280]">
-              Không tìm thấy từ vựng phù hợp với &ldquo;{searchQuery}&rdquo;.
+            <div className="bg-white rounded-2xl border border-[#EAECEF] py-10 px-4 text-center text-xs text-[#6B7280] space-y-2">
+              <p>
+                {searchQuery.trim()
+                  ? `Không tìm thấy từ vựng phù hợp với "${searchQuery}".`
+                  : learnedFilter === "learned"
+                  ? "Chưa có từ vựng nào được đánh dấu đã học."
+                  : learnedFilter === "unlearned"
+                  ? "Tuyệt vời! Bạn đã học xong tất cả từ vựng trong bài này."
+                  : "Không có từ vựng nào."}
+              </p>
+              {learnedFilter !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setLearnedFilter("all")}
+                  className="text-[#C81E45] font-semibold hover:underline cursor-pointer"
+                >
+                  Xem tất cả từ vựng
+                </button>
+              )}
             </div>
           ) : (
             filteredVocab.map((v) => {
