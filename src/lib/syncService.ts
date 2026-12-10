@@ -43,6 +43,7 @@ export function clearDataOwner(): void {
 // Debounce timer for auto-sync to avoid spamming the database
 let autoSyncTimeout: any = null;
 let autoSyncInFlight = false;
+let pendingDeltaWrites = 0;
 
 export function cancelPendingAutoSync(): void {
   if (autoSyncTimeout) {
@@ -85,7 +86,7 @@ function markLocalInSyncWithServer(): void {
 }
 
 function hasUnsyncedLocalChanges(): boolean {
-  return autoSyncTimeout !== null || autoSyncInFlight;
+  return autoSyncTimeout !== null || autoSyncInFlight || pendingDeltaWrites > 0;
 }
 
 async function cachedServerRead<T>(path: string, parse: (json: any) => T): Promise<T | null> {
@@ -1270,6 +1271,8 @@ export async function patchProgressOnServer(
   const token = getAuthToken();
   if (!token) return { success: true }; // Not logged in → local-only
 
+  pendingDeltaWrites++;
+  clearServerReadCache();
   try {
     const response = await fetch(`${API_URL}/api/data/progress/${vocabId}`, {
       method: 'PATCH',
@@ -1284,11 +1287,13 @@ export async function patchProgressOnServer(
     if (!response.ok) {
       return { success: false, error: data.error || `Lỗi máy chủ (${response.status})` };
     }
-    clearServerReadCache();
+    markLocalInSyncWithServer();
     return { success: true };
   } catch (error) {
     console.error('Patch progress on server error:', error);
     return { success: false, error: 'Không thể kết nối máy chủ' };
+  } finally {
+    pendingDeltaWrites = Math.max(0, pendingDeltaWrites - 1);
   }
 }
 

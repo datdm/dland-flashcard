@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import KanjiDrawModal from "@/components/KanjiDrawModal";
+import AddToNotebookModal from "@/components/AddToNotebookModal";
+import type { WordType } from "@/types";
 
 export interface MaziiWordResult {
   kanji?: string;
@@ -13,13 +15,22 @@ export interface MaziiWordResult {
   examples?: { japanese: string; vietnamese: string }[];
 }
 
+export interface MaziiNotebookWordPayload {
+  kanji: string;
+  hiragana: string;
+  onyomi?: string;
+  meaning: string;
+  wordType?: WordType;
+}
+
 interface MaziiQuickLookupModalProps {
   isOpen: boolean;
   onClose: () => void;
   queryWord: string;
   initialFurigana?: string;
   initialMeaning?: string;
-  onAddToNotebook?: (word: { kanji: string; hiragana: string; meaning: string; wordType?: string }) => void;
+  hideAddToNotebook?: boolean;
+  onAddToNotebook?: (word: MaziiNotebookWordPayload) => void;
 }
 
 export default function MaziiQuickLookupModal({
@@ -28,6 +39,7 @@ export default function MaziiQuickLookupModal({
   queryWord,
   initialFurigana,
   initialMeaning,
+  hideAddToNotebook = false,
   onAddToNotebook,
 }: MaziiQuickLookupModalProps) {
   const [loading, setLoading] = useState(false);
@@ -36,6 +48,8 @@ export default function MaziiQuickLookupModal({
   const [searchTerm, setSearchTerm] = useState<string>(queryWord);
   const [searchedWord, setSearchedWord] = useState<string>(queryWord);
   const [showDrawModal, setShowDrawModal] = useState<boolean>(false);
+  const [internalNotebookWord, setInternalNotebookWord] = useState<MaziiNotebookWordPayload | null>(null);
+  const [savedToast, setSavedToast] = useState<string | null>(null);
 
   // Sync searchedWord when queryWord prop or isOpen changes
   useEffect(() => {
@@ -43,7 +57,25 @@ export default function MaziiQuickLookupModal({
       setSearchTerm(queryWord);
       setSearchedWord(queryWord);
     }
+    if (!isOpen) {
+      setInternalNotebookWord(null);
+    }
   }, [isOpen, queryWord]);
+
+  useEffect(() => {
+    if (!savedToast) return;
+    const timer = setTimeout(() => setSavedToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [savedToast]);
+
+  const handleCloseInternalNotebook = useCallback(() => {
+    setInternalNotebookWord(null);
+    onClose();
+  }, [onClose]);
+
+  const handleSuccessInternalNotebook = useCallback(() => {
+    setSavedToast("Đã thêm từ vựng vào sổ tay thành công!");
+  }, []);
 
   // Fetch dictionary whenever isOpen or searchedWord changes
   useEffect(() => {
@@ -119,7 +151,33 @@ export default function MaziiQuickLookupModal({
     };
   }, [isOpen, searchedWord, initialFurigana, initialMeaning]);
 
-  if (!isOpen) return null;
+  if (!isOpen && !internalNotebookWord && !savedToast) return null;
+
+  if (internalNotebookWord) {
+    return (
+      <AddToNotebookModal
+        selectedWord={{
+          id: `mazii-${Date.now()}`,
+          kanji: internalNotebookWord.kanji,
+          hiragana: internalNotebookWord.hiragana,
+          onyomi: internalNotebookWord.onyomi,
+          meaning: internalNotebookWord.meaning,
+          wordType: internalNotebookWord.wordType,
+        }}
+        onClose={handleCloseInternalNotebook}
+        onSuccess={handleSuccessInternalNotebook}
+      />
+    );
+  }
+
+  if (!isOpen) {
+    return savedToast ? (
+      <div className="fixed bottom-5 right-5 z-[60] px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <span>✓</span>
+        <span>{savedToast}</span>
+      </div>
+    ) : null;
+  }
 
   const handleManualSearch = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -140,6 +198,30 @@ export default function MaziiQuickLookupModal({
     kanji: searchedWord,
     hiragana: initialFurigana || searchedWord,
     meaning: initialMeaning || "Đang tra cứu...",
+  };
+
+  const handleAddToNotebookClick = () => {
+    const cleanSearched = searchedWord.trim();
+    if (!cleanSearched) return;
+    const isInitialWord = cleanSearched === (queryWord || "").trim();
+    const selectedResult = results[activeTab];
+    const fallbackFurigana = isInitialWord ? initialFurigana || "" : "";
+    const fallbackMeaning = isInitialWord ? initialMeaning || "" : "";
+
+    const wordPayload: MaziiNotebookWordPayload = {
+      kanji: selectedResult?.kanji || cleanSearched,
+      hiragana: selectedResult?.hiragana || fallbackFurigana || cleanSearched,
+      onyomi: selectedResult?.onyomi || "",
+      meaning: selectedResult?.meaning || fallbackMeaning,
+      wordType: "Danh từ",
+    };
+
+    if (onAddToNotebook) {
+      onAddToNotebook(wordPayload);
+      onClose();
+    } else {
+      setInternalNotebookWord(wordPayload);
+    }
   };
 
   return (
@@ -362,18 +444,12 @@ export default function MaziiQuickLookupModal({
           </a>
 
           <div className="flex items-center gap-2">
-            {onAddToNotebook && (
+            {!hideAddToNotebook && (
               <button
-                onClick={() => {
-                  onAddToNotebook({
-                    kanji: currentItem.kanji || searchedWord,
-                    hiragana: currentItem.hiragana || searchedWord,
-                    meaning: currentItem.meaning || initialMeaning || "",
-                    wordType: "Danh từ",
-                  });
-                  onClose();
-                }}
-                className="px-4 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                type="button"
+                disabled={loading || !searchedWord.trim()}
+                onClick={handleAddToNotebookClick}
+                className="px-4 py-2 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <span>🔖</span>
                 <span>Thêm vào Sổ tay</span>
@@ -381,6 +457,7 @@ export default function MaziiQuickLookupModal({
             )}
 
             <button
+              type="button"
               onClick={onClose}
               className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold rounded-xl transition-colors cursor-pointer"
             >

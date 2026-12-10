@@ -10,6 +10,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import { getCurriculumRepository } from "@/lib/repositories";
 import { CurriculumLevelGroup } from "@/lib/repositories/types";
+import { computeLessonProgress, computeLessonsCollectionStats } from "@/lib/curriculumProgress";
 import LanguageLandingPage from "@/components/LanguageLandingPage";
 import {
   SearchIcon,
@@ -109,62 +110,41 @@ export default function HomePage() {
         for (const group of groups || []) {
           for (const book of group.books || []) {
             for (const lesson of book.lessons || []) {
-              const vocabIds = (lesson.vocabulary || []).map((v: any) => v.id).filter(Boolean);
-              const grammarIds = (lesson.grammarPoints || []).map((g: any) => g.id).filter(Boolean);
-              const kanjiIds = (lesson.kanjiItems || []).map((k: any) => k.id).filter(Boolean);
+              const summary = computeLessonProgress(lesson, progress, grammarProgress, kanjiProgress);
+              if (summary.status !== "in_progress") continue;
 
-              const totalItems = vocabIds.length + grammarIds.length + kanjiIds.length;
-              if (totalItems === 0) continue;
-
-              let learnedItems = 0;
               let latestLearnedAt = 0;
-
-              for (const id of vocabIds) {
-                const p = progress[id];
-                if (p?.learned) {
-                  learnedItems++;
-                  if (p.learnedAt) {
-                    const ts = Date.parse(p.learnedAt);
-                    if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
-                  }
+              for (const v of lesson.vocabulary || []) {
+                const p = progress[v.id];
+                if (p?.learned && p.learnedAt) {
+                  const ts = Date.parse(p.learnedAt);
+                  if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
+                }
+              }
+              for (const g of lesson.grammarPoints || []) {
+                const p = grammarProgress[g.id];
+                if (p?.learned && p.learnedAt) {
+                  const ts = Date.parse(p.learnedAt);
+                  if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
+                }
+              }
+              for (const k of lesson.kanjiItems || []) {
+                const p = kanjiProgress[k.id];
+                if (p?.learned && p.learnedAt) {
+                  const ts = Date.parse(p.learnedAt);
+                  if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
                 }
               }
 
-              for (const id of grammarIds) {
-                const p = grammarProgress[id];
-                if (p?.learned) {
-                  learnedItems++;
-                  if (p.learnedAt) {
-                    const ts = Date.parse(p.learnedAt);
-                    if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
-                  }
-                }
-              }
-
-              for (const id of kanjiIds) {
-                const p = kanjiProgress[id];
-                if (p?.learned) {
-                  learnedItems++;
-                  if (p.learnedAt) {
-                    const ts = Date.parse(p.learnedAt);
-                    if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
-                  }
-                }
-              }
-
-              // Only show lessons that the logged-in user has actually started and not yet finished
-              if (learnedItems > 0 && learnedItems < totalItems) {
-                const pct = Math.round((learnedItems / totalItems) * 100);
-                if (!bestMatch || latestLearnedAt > bestMatch.latestLearnedAt) {
-                  bestMatch = {
-                    title: `${lesson.name} · ${book.name}`,
-                    href: `/curriculum/${lesson.id}`,
-                    percent: pct,
-                    learned: learnedItems,
-                    total: totalItems,
-                    latestLearnedAt,
-                  };
-                }
+              if (!bestMatch || latestLearnedAt > bestMatch.latestLearnedAt) {
+                bestMatch = {
+                  title: `${lesson.name} · ${book.name}`,
+                  href: `/curriculum/${lesson.id}`,
+                  percent: summary.percentage,
+                  learned: summary.totalLearned,
+                  total: summary.totalItems,
+                  latestLearnedAt,
+                };
               }
             }
           }
@@ -265,39 +245,23 @@ export default function HomePage() {
       .map((group) => {
         const primaryBook = group.books?.[0];
         const lessons = primaryBook?.lessons?.length ? primaryBook.lessons : group.lessons || [];
-        let totalVocab = 0;
-        let totalGrammar = 0;
-        let totalKanji = 0;
-        let learnedItems = 0;
-
-        for (const l of lessons) {
-          const vList = l.vocabulary || [];
-          const gList = l.grammarPoints || [];
-          const kList = l.kanjiItems || [];
-          totalVocab += vList.length;
-          totalGrammar += gList.length;
-          totalKanji += kList.length;
-
-          if (isAuthenticated) {
-            learnedItems += vList.filter((v: any) => progress[v.id]?.learned).length;
-            learnedItems += gList.filter((g: any) => grammarProgress[g.id]?.learned).length;
-            learnedItems += kList.filter((k: any) => kanjiProgress[k.id]?.learned).length;
-          }
-        }
-
-        const totalItems = totalVocab + totalGrammar + totalKanji;
-        const percent = totalItems > 0 ? Math.round((learnedItems / totalItems) * 100) : 0;
+        const stats = computeLessonsCollectionStats(
+          lessons,
+          isAuthenticated ? progress : {},
+          isAuthenticated ? grammarProgress : {},
+          isAuthenticated ? kanjiProgress : {}
+        );
 
         const descParts = [`${lessons.length} bài học`];
-        if (totalVocab > 0) descParts.push(`${totalVocab} từ vựng`);
-        if (totalGrammar > 0) descParts.push(`${totalGrammar} ngữ pháp`);
-        if (totalKanji > 0) descParts.push(`${totalKanji} Kanji`);
+        if (stats.totalVocab > 0) descParts.push(`${stats.totalVocab} từ vựng`);
+        if (stats.totalGrammar > 0) descParts.push(`${stats.totalGrammar} ngữ pháp`);
+        if (stats.totalKanji > 0) descParts.push(`${stats.totalKanji} Kanji`);
 
         return {
           level: group.level,
           title: primaryBook?.name || group.title,
           desc: descParts.join(" · "),
-          percent,
+          percent: stats.percentage,
         };
       });
   }, [curriculumGroups, isAuthenticated, progress, grammarProgress, kanjiProgress]);

@@ -17,6 +17,7 @@ import MaziiQuickLookupModal from "@/components/MaziiQuickLookupModal";
 import SelectionLookupTooltip from "@/components/SelectionLookupTooltip";
 import AuthGuard from "@/components/AuthGuard";
 import { autoSync, checkAuthStatus } from "@/lib/syncService";
+import { computeLessonProgress } from "@/lib/curriculumProgress";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -33,9 +34,9 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
   const [activeTab, setActiveTab] = useState<"vocab" | "grammar" | "kanji" | "exercise" | "ai_practice">("vocab");
   const [aiSubTab, setAiSubTab] = useState<"shadowing" | "translation" | "reading">("shadowing");
 
-  const { getVocabProgress, toggleLearned, toggleFavorite, updateProgress } = useProgress();
-  const { getGrammarProgress, toggleLearned: toggleGrammarLearned, toggleFavorite: toggleGrammarFavorite, updateProgress: updateGrammarProgress } = useGrammarProgress();
-  const { getKanjiProgress, toggleLearned: toggleKanjiLearned, toggleFavorite: toggleKanjiFavorite, updateProgress: updateKanjiProgress } = useKanjiProgress();
+  const { progress: vocabProgress, getVocabProgress, toggleLearned, toggleFavorite, updateProgress } = useProgress();
+  const { progress: grammarProgress, getGrammarProgress, toggleLearned: toggleGrammarLearned, toggleFavorite: toggleGrammarFavorite, updateProgress: updateGrammarProgress } = useGrammarProgress();
+  const { progress: kanjiProgress, getKanjiProgress, toggleLearned: toggleKanjiLearned, toggleFavorite: toggleKanjiFavorite, updateProgress: updateKanjiProgress } = useKanjiProgress();
 
   // Exercise Passed State
   const [isExercisePassed, setIsExercisePassed] = useState(false);
@@ -86,44 +87,27 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
     };
   }, [lesson]);
 
-  // Counts & Progress calculations
-  const vocabCount = lesson?.vocabulary?.length || 0;
-  const grammarCount = lesson?.grammarPoints?.length || 0;
-  const kanjiCount = lesson?.kanjiItems?.length || 0;
-
-  const learnedVocabCount = lesson?.vocabulary ? lesson.vocabulary.filter(v => getVocabProgress(v.id).learned).length : 0;
-  const learnedGrammarCount = lesson?.grammarPoints ? lesson.grammarPoints.filter(g => getGrammarProgress(g.id).learned).length : 0;
-  const learnedKanjiCount = lesson?.kanjiItems ? lesson.kanjiItems.filter(k => getKanjiProgress(k.id).learned).length : 0;
-
-  // Completion Criteria: Vocab 100% + Grammar 100% + Kanji 100% + Exercise Passed
-  const isVocabComplete = vocabCount === 0 || learnedVocabCount >= vocabCount;
-  const isGrammarComplete = grammarCount === 0 || learnedGrammarCount >= grammarCount;
-  const isKanjiComplete = kanjiCount === 0 || learnedKanjiCount >= kanjiCount;
-  const isExerciseComplete = isExercisePassed;
+  // Counts & Progress calculations (shared single source of truth with Curriculum List)
+  const lessonProgress = computeLessonProgress(lesson, vocabProgress, grammarProgress, kanjiProgress);
+  const {
+    vocabCount,
+    grammarCount,
+    kanjiCount,
+    learnedVocabCount,
+    learnedGrammarCount,
+    learnedKanjiCount,
+    totalItems,
+    totalLearned,
+    percentage: overallPercentage,
+    status: lessonStatus,
+    isAllComplete,
+  } = lessonProgress;
 
   const hasExerciseSection = vocabCount > 0 || grammarCount > 0;
-  const isAllComplete =
-    isVocabComplete &&
-    isGrammarComplete &&
-    isKanjiComplete &&
-    (!hasExerciseSection || isExerciseComplete);
-
-  // Calculate Overall Lesson Completion Percentage
-  const totalCriteria =
-    (vocabCount > 0 ? 1 : 0) +
-    (grammarCount > 0 ? 1 : 0) +
-    (kanjiCount > 0 ? 1 : 0) +
-    (hasExerciseSection ? 1 : 0);
-  let completedCriteria = 0;
-  if (vocabCount > 0 && isVocabComplete) completedCriteria++;
-  if (grammarCount > 0 && isGrammarComplete) completedCriteria++;
-  if (kanjiCount > 0 && isKanjiComplete) completedCriteria++;
-  if (hasExerciseSection && isExerciseComplete) completedCriteria++;
-  const overallPercentage = totalCriteria > 0 ? Math.round((completedCriteria / totalCriteria) * 100) : 0;
 
   // Auto-update Lesson Completion in Curriculum History
   useEffect(() => {
-    if (typeof window !== "undefined" && lesson) {
+    if (typeof window !== "undefined" && lesson && checkAuthStatus()) {
       const stored = localStorage.getItem("flashcash-curriculum-history");
       let list = stored ? JSON.parse(stored) : [];
       const exists = list.some((item: any) => item.lessonId === lesson.id);
@@ -328,20 +312,21 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
     ? `${lesson.level ? `${lesson.level} · ` : ""}Bài ${String(lessonNumMatch[1]).padStart(2, "0")}`
     : lesson.level || lesson.curriculum || "Bài học";
 
-  const statusPill = isAllComplete
-    ? {
-        label: "Đã hoàn thành",
-        cls: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
-      }
-    : overallPercentage > 0
-    ? {
-        label: `Đang học (${overallPercentage}%)`,
-        cls: "bg-amber-50 text-amber-700 border-amber-200/80",
-      }
-    : {
-        label: "Chưa học",
-        cls: "bg-white text-[#6B7280] border-[#EAECEF]",
-      };
+  const statusPill =
+    lessonStatus === "completed"
+      ? {
+          label: "Hoàn thành",
+          cls: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+        }
+      : lessonStatus === "in_progress"
+      ? {
+          label: `Đang học (${overallPercentage}%)`,
+          cls: "bg-amber-50 text-amber-700 border-amber-200/80",
+        }
+      : {
+          label: "Chưa học",
+          cls: "bg-white text-[#6B7280] border-[#EAECEF]",
+        };
 
   return (
     <AuthGuard featureName="Bài Học Giáo Trình Chi Tiết" description="Đăng nhập để theo dõi bài học, làm bài tập tổng hợp và mở rộng thực hành AI.">
@@ -371,8 +356,10 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
 
               {/* Slim Lesson Progress Bar */}
               <div className="mt-4 max-w-sm">
-                <div className="flex items-center justify-between text-[11px] mb-1.5">
-                  <span className="font-medium text-[#6B7280]">Tiến độ bài học</span>
+                <div className="flex items-center justify-between text-[11px] mb-1.5 gap-2">
+                  <span className="font-medium text-[#6B7280]">
+                    Tiến độ bài học · Đã thuộc <strong className="text-[#111827] tabular-nums">{totalLearned}/{totalItems}</strong>
+                  </span>
                   <span className="font-bold text-[#C81E45] tabular-nums">{overallPercentage}%</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-white/90 border border-[#FBD5DC]/50 overflow-hidden">
@@ -410,13 +397,14 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             <button
               type="button"
               onClick={() => setActiveTab("vocab")}
-              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
+              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 ${
                 activeTab === "vocab"
                   ? "border-[#C81E45] text-[#C81E45] font-bold"
                   : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
               }`}
             >
-              Từ vựng
+              <span>Từ vựng</span>
+              <span className="text-[11px] tabular-nums opacity-75">({learnedVocabCount}/{vocabCount})</span>
             </button>
           )}
 
@@ -424,13 +412,14 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             <button
               type="button"
               onClick={() => setActiveTab("grammar")}
-              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
+              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 ${
                 activeTab === "grammar"
                   ? "border-[#C81E45] text-[#C81E45] font-bold"
                   : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
               }`}
             >
-              Ngữ pháp
+              <span>Ngữ pháp</span>
+              <span className="text-[11px] tabular-nums opacity-75">({learnedGrammarCount}/{grammarCount})</span>
             </button>
           )}
 
@@ -438,13 +427,14 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             <button
               type="button"
               onClick={() => setActiveTab("kanji")}
-              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
+              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 ${
                 activeTab === "kanji"
                   ? "border-[#C81E45] text-[#C81E45] font-bold"
                   : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
               }`}
             >
-              Kanji
+              <span>Kanji</span>
+              <span className="text-[11px] tabular-nums opacity-75">({learnedKanjiCount}/{kanjiCount})</span>
             </button>
           )}
 

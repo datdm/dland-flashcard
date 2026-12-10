@@ -11,6 +11,7 @@ import { useKanjiProgress } from "@/hooks/useKanjiProgress";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import IeltsRoadmapDashboard from "@/components/IeltsRoadmapDashboard";
 import { SearchIcon } from "@/components/NavIcons";
+import { computeLessonProgress, computeLessonsCollectionStats } from "@/lib/curriculumProgress";
 
 type LessonStatusFilter = "all" | "in_progress" | "completed" | "not_started";
 
@@ -161,58 +162,8 @@ function CurriculumContent() {
       ? "Lộ trình học HSK chuẩn gồm Từ vựng, Hán tự, Ngữ pháp và Luyện tập."
       : "Lộ trình học bài bản theo chuẩn JLPT gồm Từ vựng, Ngữ pháp, Kanji và Bài tập thực hành.";
 
-  const computeLessonsStats = (lessons: DetailedLesson[]) => {
-    let totalVocab = 0;
-    let learnedVocab = 0;
-    let totalGrammar = 0;
-    let learnedGrammar = 0;
-    let totalKanji = 0;
-    let learnedKanji = 0;
-    let completedLessons = 0;
-
-    for (const l of lessons) {
-      const vList = l.vocabulary || [];
-      const gList = l.grammarPoints || [];
-      const kList = l.kanjiItems || [];
-
-      totalVocab += vList.length;
-      totalGrammar += gList.length;
-      totalKanji += kList.length;
-
-      const lV = vList.filter((v: any) => progress[v.id]?.learned).length;
-      const lG = gList.filter((g: any) => grammarProgress[g.id]?.learned).length;
-      const lK = kList.filter((k: any) => kanjiProgress[k.id]?.learned).length;
-
-      learnedVocab += lV;
-      learnedGrammar += lG;
-      learnedKanji += lK;
-
-      const totalLessonItems = vList.length + gList.length + kList.length;
-      const learnedLessonItems = lV + lG + lK;
-      if (totalLessonItems > 0 && learnedLessonItems >= totalLessonItems) {
-        completedLessons++;
-      }
-    }
-
-    const totalItems = totalVocab + totalGrammar + totalKanji;
-    const learnedItems = learnedVocab + learnedGrammar + learnedKanji;
-    const percentage =
-      totalItems > 0 ? Math.round((learnedItems / totalItems) * 100) : 0;
-
-    return {
-      totalItems,
-      learnedItems,
-      percentage,
-      totalLessons: lessons.length,
-      completedLessons,
-      totalVocab,
-      learnedVocab,
-      totalGrammar,
-      learnedGrammar,
-      totalKanji,
-      learnedKanji,
-    };
-  };
+  const computeLessonsStats = (lessons: DetailedLesson[]) =>
+    computeLessonsCollectionStats(lessons, progress, grammarProgress, kanjiProgress);
 
   const levelStatsMap = useMemo(() => {
     const map: Record<string, ReturnType<typeof computeLessonsStats>> = {};
@@ -242,7 +193,9 @@ function CurriculumContent() {
         learned += st.learnedItems;
       }
     }
-    return total > 0 ? Math.round((learned / total) * 100) : 0;
+    if (total === 0) return 0;
+    if (learned >= total) return 100;
+    return learned > 0 ? Math.max(1, Math.min(99, Math.round((learned / total) * 100))) : 0;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMultilingual, groups, levelStatsMap, progress, grammarProgress, kanjiProgress]);
 
@@ -258,36 +211,17 @@ function CurriculumContent() {
 
   const computedLessons = useMemo<ComputedLesson[]>(() => {
     return activeLessonsRaw.map((lesson, idx) => {
-      const vocabList = lesson.vocabulary || [];
-      const grammarList = lesson.grammarPoints || [];
-      const kanjiList = lesson.kanjiItems || [];
-
-      const lV = vocabList.filter((v: any) => progress[v.id]?.learned).length;
-      const lG = grammarList.filter((g: any) => grammarProgress[g.id]?.learned).length;
-      const lK = kanjiList.filter((k: any) => kanjiProgress[k.id]?.learned).length;
-
-      const totalItems = vocabList.length + grammarList.length + kanjiList.length;
-      const totalLearned = lV + lG + lK;
-      const percentage =
-        totalItems > 0 ? Math.round((totalLearned / totalItems) * 100) : 0;
-
-      const status: ComputedLesson["status"] =
-        totalItems > 0 && percentage >= 100
-          ? "completed"
-          : totalLearned > 0
-          ? "in_progress"
-          : "not_started";
-
+      const summary = computeLessonProgress(lesson, progress, grammarProgress, kanjiProgress);
       return {
         lesson,
         index: idx,
-        vocabCount: vocabList.length,
-        grammarCount: grammarList.length,
-        kanjiCount: kanjiList.length,
-        totalItems,
-        totalLearned,
-        percentage,
-        status,
+        vocabCount: summary.vocabCount,
+        grammarCount: summary.grammarCount,
+        kanjiCount: summary.kanjiCount,
+        totalItems: summary.totalItems,
+        totalLearned: summary.totalLearned,
+        percentage: summary.percentage,
+        status: summary.status,
       };
     });
   }, [activeLessonsRaw, progress, grammarProgress, kanjiProgress]);
