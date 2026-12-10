@@ -4,21 +4,29 @@ import { useMemo, useState, useEffect } from "react";
 import { useProgress } from "@/hooks/useProgress";
 import { useGrammarProgress } from "@/hooks/useGrammarProgress";
 import { useKanjiProgress } from "@/hooks/useKanjiProgress";
+import { useExerciseProgress } from "@/hooks/useExerciseProgress";
 import { useCurriculums, isCurriculumMatchLang } from "@/hooks/useCurriculums";
 import { useNotebooks } from "@/hooks/useNotebooks";
 import { useGrammarCollections } from "@/hooks/useGrammarCollections";
 import { useStreak } from "@/hooks/useStreak";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
+import { getSpeechLangCode } from "@/types";
 import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
 
+type TimelineItemType = "vocab" | "grammar" | "kanji" | "exercise" | "test";
+
 interface TimelineItem {
   id: string;
-  type: "vocab" | "grammar";
+  type: TimelineItemType;
   title: string;
   subTitle?: string;
   meaning: string;
+  extraMeta?: string;
+  scoreBadge?: string;
+  ttsText?: string;
+  href?: string;
   learnedAt: string;
   source: string;
   sourceType?: "curriculum" | "notebook" | "grammar" | "other";
@@ -45,6 +53,7 @@ export default function HistoryPage() {
   const { progress } = useProgress();
   const { progress: grammarProgress } = useGrammarProgress();
   const { progress: kanjiProgress } = useKanjiProgress();
+  const { progress: exerciseProgress } = useExerciseProgress();
   const { curriculums } = useCurriculums();
   const { notebooks } = useNotebooks();
   const { collections: grammarCollections } = useGrammarCollections();
@@ -54,11 +63,14 @@ export default function HistoryPage() {
   const [completedLessons, setCompletedLessons] = useState<CompletedLesson[]>([]);
   const [timeFilter, setTimeFilter] = useState<"all" | "1day" | "3days" | "1month" | "3months" | "1year" | "thisYear" | number>("all");
   const [sourceTypeFilter, setSourceTypeFilter] = useState<"all" | "notebook" | "curriculum" | "grammar">("all");
+  const [activityTypeFilter, setActivityTypeFilter] = useState<"all" | TimelineItemType>("all");
+  const [timelineSearch, setTimelineSearch] = useState<string>("");
   const [specificSourceFilter, setSpecificSourceFilter] = useState<string>("all");
   const [selectedCustomDate, setSelectedCustomDate] = useState<string>("");
   const [curriculumTabFilter, setCurriculumTabFilter] = useState<"all" | "in_progress" | "completed">("all");
   const [systemVocabList, setSystemVocabList] = useState<any[]>([]);
   const [systemGrammarList, setSystemGrammarList] = useState<any[]>([]);
+  const [systemKanjiList, setSystemKanjiList] = useState<any[]>([]);
   const [systemLessonsList, setSystemLessonsList] = useState<any[]>([]);
   const [practiceHistory, setPracticeHistory] = useState<any[]>([]);
   const [repoBooks, setRepoBooks] = useState<any[]>([]);
@@ -67,9 +79,18 @@ export default function HistoryPage() {
 
   const effectiveLang = activeLanguage.code;
 
+  const playTts = (text: string, lang?: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = getSpeechLangCode(lang || effectiveLang);
+    utterance.rate = 0.9;
+    window.speechSynthesis.speak(utterance);
+  };
+
   useEffect(() => {
     setCurrentPage(1);
-  }, [timeFilter, sourceTypeFilter, specificSourceFilter, selectedCustomDate, effectiveLang]);
+  }, [timeFilter, sourceTypeFilter, activityTypeFilter, timelineSearch, specificSourceFilter, selectedCustomDate, effectiveLang]);
 
   useEffect(() => {
     async function loadRepoBooks() {
@@ -149,14 +170,14 @@ export default function HistoryPage() {
         const urls = [
           { url: "/data/n5-curriculum.json", name: "Minna no Nihongo I (N5)", lang: "ja" },
           { url: "/data/n4-curriculum.json", name: "Minna no Nihongo II (N4)", lang: "ja" },
-          { url: "/data/n3-curriculum.json", name: "Soumatome & Shinkanzen N3", lang: "ja" },
-          { url: "/data/n2-curriculum.json", name: "Shinkanzen Master N2", lang: "ja" },
-          { url: "/data/de-curriculum.json", name: "Netzwerk Neu A1 (Tiếng Đức)", lang: "de" },
-          { url: "/data/en-curriculum.json", name: "Lộ trình IELTS 7.0 (52 Tuần)", lang: "en" }
+          { url: "/data/n5-kanji-minna.json", name: "Luyện chữ Hán Minna Sơ cấp 1 (N5)", lang: "ja" },
+          { url: "/data/n4-kanji-minna.json", name: "Luyện chữ Hán Minna Sơ cấp 2 (N4)", lang: "ja" },
+          { url: "/data/n5-super-master.json", name: "N5 Speed Master (Từ vựng & Ngữ pháp)", lang: "ja" },
         ];
 
         const allVocab: any[] = [];
         const allGrammar: any[] = [];
+        const allKanji: any[] = [];
         const allLessons: any[] = [];
 
         await Promise.all(
@@ -164,14 +185,15 @@ export default function HistoryPage() {
             const res = await fetch(url);
             if (!res.ok) return;
             const data = await res.json();
-            const lessons = data.lessons || [];
-            
+            const lessons = data.lessons || data.curriculums?.[0]?.lessons || [];
+            const titleLabel = data.title || data.curriculums?.[0]?.name || name;
+
             lessons.forEach((lesson: any) => {
               allLessons.push({
                 ...lesson,
                 lang,
-                curriculumTitle: data.title || name,
-                curriculumName: lesson.curriculum || data.title || name
+                curriculumTitle: titleLabel,
+                curriculumName: lesson.curriculum || titleLabel
               });
 
               if (lesson.vocabulary) {
@@ -179,7 +201,10 @@ export default function HistoryPage() {
                   allVocab.push({
                     ...v,
                     lang,
-                    sourceName: `${data.title || name} • ${lesson.name}`
+                    lessonId: lesson.id,
+                    curriculumTitle: titleLabel,
+                    curriculumName: lesson.curriculum || titleLabel,
+                    sourceName: `${lesson.curriculum || titleLabel} • ${lesson.name}`
                   });
                 });
               }
@@ -188,7 +213,22 @@ export default function HistoryPage() {
                   allGrammar.push({
                     ...g,
                     lang,
-                    sourceName: `${data.title || name} • ${lesson.name}`
+                    lessonId: lesson.id,
+                    curriculumTitle: titleLabel,
+                    curriculumName: lesson.curriculum || titleLabel,
+                    sourceName: `${lesson.curriculum || titleLabel} • ${lesson.name}`
+                  });
+                });
+              }
+              if (lesson.kanjiItems) {
+                lesson.kanjiItems.forEach((k: any) => {
+                  allKanji.push({
+                    ...k,
+                    lang,
+                    lessonId: lesson.id,
+                    curriculumTitle: titleLabel,
+                    curriculumName: lesson.curriculum || titleLabel,
+                    sourceName: `${lesson.curriculum || titleLabel} • ${lesson.name}`
                   });
                 });
               }
@@ -198,6 +238,7 @@ export default function HistoryPage() {
 
         setSystemVocabList(allVocab);
         setSystemGrammarList(allGrammar);
+        setSystemKanjiList(allKanji);
         setSystemLessonsList(allLessons);
       } catch (err) {
         console.error("Error loading system curriculum data for history lookup:", err);
@@ -208,17 +249,20 @@ export default function HistoryPage() {
 
   // 1. Build lookup tables for vocabulary
   const vocabLookup = useMemo(() => {
-    const map = new Map<string, { 
-      kanji?: string; 
-      hiragana?: string; 
-      meaning?: string; 
-      source: string; 
+    const map = new Map<string, {
+      kanji?: string;
+      hiragana?: string;
+      onyomi?: string;
+      phonetic?: string;
+      meaning?: string;
+      source: string;
       lang: string;
       sourceType: "curriculum" | "notebook" | "other";
       sourceId: string;
       sourceTitle: string;
+      href?: string;
     }>();
-    
+
     curriculums.forEach((c) => {
       const curriculumLang = (c as any).lang || (
         isCurriculumMatchLang(c, "en") ? "en" :
@@ -231,12 +275,15 @@ export default function HistoryPage() {
           map.set(v.id, {
             kanji: v.kanji,
             hiragana: v.hiragana,
+            onyomi: v.onyomi,
+            phonetic: v.phonetic,
             meaning: v.meaning,
             source: `${c.name} • ${l.name}`,
             lang: curriculumLang,
             sourceType: "curriculum",
             sourceId: c.id,
             sourceTitle: c.name,
+            href: `/curriculum/${l.id}`,
           });
         });
       });
@@ -247,12 +294,15 @@ export default function HistoryPage() {
         map.set(v.id, {
           kanji: v.kanji,
           hiragana: v.hiragana,
+          onyomi: v.onyomi,
+          phonetic: v.phonetic,
           meaning: v.meaning,
           source: `Sổ tay: ${nb.name}`,
           lang: nb.lang || "ja",
           sourceType: "notebook",
           sourceId: nb.id,
           sourceTitle: nb.name,
+          href: `/notebooks/${nb.id}`,
         });
       });
     });
@@ -263,12 +313,15 @@ export default function HistoryPage() {
         map.set(v.id, {
           kanji: v.kanji || v.word,
           hiragana: v.hiragana || v.type || "",
+          onyomi: v.onyomi,
+          phonetic: v.phonetic,
           meaning: v.meaning,
           source: v.sourceName || title,
           lang: v.lang || "ja",
           sourceType: "curriculum",
           sourceId: title,
           sourceTitle: title,
+          href: v.lessonId ? `/curriculum/${v.lessonId}` : undefined,
         });
       }
     });
@@ -277,26 +330,30 @@ export default function HistoryPage() {
   }, [curriculums, notebooks, systemVocabList]);
 
   const grammarLookup = useMemo(() => {
-    const map = new Map<string, { 
-      structure: string; 
-      meaning: string; 
-      source: string; 
+    const map = new Map<string, {
+      structure: string;
+      meaning: string;
+      explanation?: string;
+      source: string;
       lang: string;
       sourceType: "grammar" | "curriculum" | "other";
       sourceId: string;
       sourceTitle: string;
+      href?: string;
     }>();
-    
+
     grammarCollections.forEach((c) => {
       c.grammarPoints?.forEach((gp) => {
         map.set(gp.id, {
           structure: gp.structure,
           meaning: gp.meaning,
+          explanation: gp.explanation,
           source: `Ngữ pháp: ${c.name}`,
           lang: (c as any).lang || "ja",
           sourceType: "grammar",
           sourceId: c.id,
           sourceTitle: c.name,
+          href: `/grammar/${c.id}`,
         });
       });
     });
@@ -307,17 +364,60 @@ export default function HistoryPage() {
         map.set(g.id, {
           structure: g.structure,
           meaning: g.meaning,
+          explanation: g.explanation,
           source: g.sourceName || title,
           lang: g.lang || "ja",
           sourceType: "curriculum",
           sourceId: title,
           sourceTitle: title,
+          href: g.lessonId ? `/curriculum/${g.lessonId}` : undefined,
         });
       }
     });
 
     return map;
   }, [grammarCollections, systemGrammarList]);
+
+  const kanjiLookup = useMemo(() => {
+    const map = new Map<string, {
+      kanji: string;
+      hanViet: string;
+      meaning: string;
+      onyomi?: string[];
+      kunyomi?: string[];
+      source: string;
+      sourceTitle: string;
+      href?: string;
+    }>();
+    systemKanjiList.forEach((k) => {
+      if (!map.has(k.id)) {
+        const title = k.curriculumName || k.curriculumTitle || "Luyện chữ Hán";
+        map.set(k.id, {
+          kanji: k.kanji,
+          hanViet: k.hanViet || "",
+          meaning: k.meaning || "",
+          onyomi: k.onyomi,
+          kunyomi: k.kunyomi,
+          source: k.sourceName || title,
+          sourceTitle: title,
+          href: k.lessonId ? `/curriculum/${k.lessonId}` : "/kanji",
+        });
+      }
+    });
+    return map;
+  }, [systemKanjiList]);
+
+  const lessonLookup = useMemo(() => {
+    const map = new Map<string, { name: string; curriculumName: string; lang: string }>();
+    systemLessonsList.forEach((l) => {
+      map.set(l.id, {
+        name: l.name,
+        curriculumName: l.curriculumName || l.curriculumTitle || "Giáo trình",
+        lang: l.lang || "ja",
+      });
+    });
+    return map;
+  }, [systemLessonsList]);
 
   const activeRepoBooks = useMemo(() => {
     const map = new Map<string, any>();
@@ -451,7 +551,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
     });
   }, [notebooks, progress, effectiveLang]);
 
-  // 5. Build Activity Timeline
+  // 5. Build Activity Timeline (Vocab + Grammar + Kanji + Exercise + Test)
   const timelineItems = useMemo(() => {
     const items: TimelineItem[] = [];
 
@@ -463,12 +563,19 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
 
         const itemLang = details.lang;
         if (effectiveLang === "all" || itemLang === effectiveLang) {
+          const metaParts: string[] = [];
+          if (details.onyomi) metaParts.push(`Hán Việt: ${details.onyomi}`);
+          if (details.phonetic && details.phonetic !== details.hiragana) metaParts.push(details.phonetic);
+
           items.push({
             id,
             type: "vocab",
             title: details.kanji || details.hiragana || "Từ vựng",
-            subTitle: details.kanji ? details.hiragana : undefined,
+            subTitle: details.kanji && details.hiragana && details.kanji !== details.hiragana ? details.hiragana : undefined,
             meaning: details.meaning || "",
+            extraMeta: metaParts.join(" • ") || undefined,
+            ttsText: details.hiragana || details.kanji || undefined,
+            href: details.href,
             learnedAt: p.learnedAt || new Date(0).toISOString(),
             source: details.source || "Từ vựng cá nhân",
             sourceType: details.sourceType || "other",
@@ -496,6 +603,9 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
             type: "grammar",
             title: details?.structure || "Ngữ pháp",
             meaning: details?.meaning || "",
+            extraMeta: details?.explanation ? details.explanation.slice(0, 120) + (details.explanation.length > 120 ? "…" : "") : undefined,
+            ttsText: details?.structure || undefined,
+            href: details?.href,
             learnedAt: p.learnedAt || new Date(0).toISOString(),
             source: details?.source || "Ngữ pháp cá nhân",
             sourceType: details?.sourceType || "grammar",
@@ -507,9 +617,90 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
       }
     });
 
+    // Add learned kanji
+    if (effectiveLang === "all" || effectiveLang === "ja") {
+      Object.entries(kanjiProgress).forEach(([id, p]) => {
+        if (p.learned) {
+          const details = kanjiLookup.get(id);
+          if (!details) return;
+          const reads: string[] = [];
+          if (details.onyomi?.length) reads.push(`On: ${details.onyomi.join("・")}`);
+          if (details.kunyomi?.length) reads.push(`Kun: ${details.kunyomi.join("・")}`);
+          items.push({
+            id,
+            type: "kanji",
+            title: details.kanji,
+            subTitle: details.hanViet || undefined,
+            meaning: details.meaning,
+            extraMeta: reads.join(" • ") || undefined,
+            ttsText: details.kanji,
+            href: details.href,
+            learnedAt: p.learnedAt || new Date(0).toISOString(),
+            source: details.source,
+            sourceType: "curriculum",
+            sourceId: details.sourceTitle,
+            sourceTitle: details.sourceTitle,
+            lang: "ja",
+          });
+        }
+      });
+    }
+
+    // Add completed exercises & tests
+    Object.entries(exerciseProgress).forEach(([lessonId, ex]) => {
+      const lessonInfo = lessonLookup.get(lessonId);
+      const itemLang = lessonInfo?.lang || (lessonId.startsWith("en-") ? "en" : lessonId.startsWith("de-") ? "de" : "ja");
+      if (effectiveLang !== "all" && itemLang !== effectiveLang) return;
+
+      const lessonLabel = lessonInfo?.name || lessonId;
+      const currLabel = lessonInfo?.curriculumName || "Giáo trình";
+
+      if (ex?.passed && ex.passedAt) {
+        const scoreText =
+          ex.correctCount !== undefined && ex.totalCount
+            ? `${ex.correctCount}/${ex.totalCount} câu đúng`
+            : "Đạt";
+        items.push({
+          id: `ex-${lessonId}`,
+          type: "exercise",
+          title: `Hoàn thành Bài tập nhanh — ${lessonLabel}`,
+          meaning: `Đã vượt qua phần bài tập tổng hợp của bài học (${scoreText}).`,
+          scoreBadge: scoreText,
+          href: `/curriculum/${lessonId}`,
+          learnedAt: ex.passedAt,
+          source: `${currLabel} • ${lessonLabel}`,
+          sourceType: "curriculum",
+          sourceId: currLabel,
+          sourceTitle: currLabel,
+          lang: itemLang,
+        });
+      }
+
+      if (ex?.testPassed && ex.testPassedAt) {
+        const scoreText =
+          ex.testCorrectCount !== undefined && ex.testTotalCount
+            ? `${ex.testCorrectCount}/${ex.testTotalCount} (100%)`
+            : "100%";
+        items.push({
+          id: `test-${lessonId}`,
+          type: "test",
+          title: `Đạt 100% Kiểm tra — ${lessonLabel}`,
+          meaning: `Trả lời chính xác toàn bộ câu hỏi kiểm tra của bài học.`,
+          scoreBadge: scoreText,
+          href: `/curriculum/${lessonId}`,
+          learnedAt: ex.testPassedAt,
+          source: `${currLabel} • ${lessonLabel}`,
+          sourceType: "curriculum",
+          sourceId: currLabel,
+          sourceTitle: currLabel,
+          lang: itemLang,
+        });
+      }
+    });
+
     // Sort by learnedAt descending
     return items.sort((a, b) => new Date(b.learnedAt).getTime() - new Date(a.learnedAt).getTime());
-  }, [progress, grammarProgress, vocabLookup, grammarLookup, effectiveLang]);
+  }, [progress, grammarProgress, kanjiProgress, exerciseProgress, vocabLookup, grammarLookup, kanjiLookup, lessonLookup, effectiveLang]);
 
   // Compute real-time curriculum lesson progress breakdown
   const curriculumProgressDetails = useMemo(() => {
@@ -574,12 +765,51 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
   }, [systemLessonsList, progress, grammarProgress, kanjiProgress, completedLessons, effectiveLang]);
 
   // 2. Count Total Stats from matched timeline items to ensure counts are fully synchronized
-  const totalVocabLearned = useMemo(() => {
-    return timelineItems.filter((item) => item.type === "vocab").length;
+  const vocabTimelineStats = useMemo(() => {
+    const todayStr = new Date().toDateString();
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    let total = 0;
+    let today = 0;
+    let thisWeek = 0;
+    let fromCurriculum = 0;
+    let fromNotebook = 0;
+
+    timelineItems.forEach((item) => {
+      if (item.type !== "vocab") return;
+      total++;
+      const d = new Date(item.learnedAt);
+      if (d.toDateString() === todayStr) today++;
+      if (d.getTime() >= weekAgo) thisWeek++;
+      if (item.sourceType === "notebook") fromNotebook++;
+      else fromCurriculum++;
+    });
+
+    return { total, today, thisWeek, fromCurriculum, fromNotebook };
   }, [timelineItems]);
+
+  const totalVocabLearned = vocabTimelineStats.total;
 
   const totalGrammarLearned = useMemo(() => {
     return timelineItems.filter((item) => item.type === "grammar").length;
+  }, [timelineItems]);
+
+  const totalKanjiLearned = useMemo(() => {
+    return timelineItems.filter((item) => item.type === "kanji").length;
+  }, [timelineItems]);
+
+  const activityTypeCounts = useMemo(() => {
+    const counts: Record<"all" | TimelineItemType, number> = {
+      all: timelineItems.length,
+      vocab: 0,
+      grammar: 0,
+      kanji: 0,
+      exercise: 0,
+      test: 0,
+    };
+    timelineItems.forEach((it) => {
+      counts[it.type]++;
+    });
+    return counts;
   }, [timelineItems]);
 
   // Extract all unique years present in the study history
@@ -653,6 +883,16 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
       const learnedTime = new Date(item.learnedAt).getTime();
       const learnedDateObj = new Date(item.learnedAt);
       
+      // 0. Activity Type Filter & Search Query
+      if (activityTypeFilter !== "all" && item.type !== activityTypeFilter) {
+        return false;
+      }
+      if (timelineSearch.trim()) {
+        const q = timelineSearch.trim().toLowerCase();
+        const hay = `${item.title} ${item.subTitle || ""} ${item.meaning} ${item.extraMeta || ""} ${item.source}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+
       // 1. Source Type Filter
       if (sourceTypeFilter !== "all" && item.sourceType !== sourceTypeFilter) {
         return false;
@@ -701,7 +941,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
 
       return true;
     });
-  }, [timelineItems, sourceTypeFilter, specificSourceFilter, selectedCustomDate, timeFilter]);
+  }, [timelineItems, activityTypeFilter, timelineSearch, sourceTypeFilter, specificSourceFilter, selectedCustomDate, timeFilter]);
 
   // Group timeline by date (e.g. "Hôm nay", "Hôm qua", "DD/MM/YYYY")
   const groupedTimeline = useMemo(() => {
@@ -779,15 +1019,35 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
           </span>
         </div>
 
-        {/* Blush Summary Hero with 3 White Stat Cards */}
+        {/* Blush Summary Hero with 4 Detailed Stat Cards */}
         <div className="rounded-2xl bg-gradient-to-r from-[#FFF6F8] via-[#FFF1F4] to-[#FFE9EE] border border-[#FBD5DC] p-4 sm:p-5">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-white/95 rounded-xl p-4 border border-white shadow-2xs flex flex-col justify-between gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="bg-white/95 rounded-xl p-4 border border-white shadow-2xs flex flex-col justify-between gap-2.5">
               <div>
-                <div className="text-[11px] font-medium text-[#6B7280]">Từ vựng đã thuộc</div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium text-[#6B7280]">Từ vựng đã thuộc</span>
+                  {vocabTimelineStats.today > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold tabular-nums">
+                      +{vocabTimelineStats.today} hôm nay
+                    </span>
+                  )}
+                </div>
                 <div className="flex items-baseline gap-2 mt-1">
                   <span className="text-2xl font-bold text-[#C81E45] tabular-nums">{totalVocabLearned}</span>
                   <span className="text-xs text-[#6B7280]">từ vựng</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span className="px-2 py-0.5 rounded-md bg-gray-50 border border-gray-200/80 text-[10px] font-semibold text-gray-600 tabular-nums">
+                    Giáo trình: <strong className="text-gray-900">{vocabTimelineStats.fromCurriculum}</strong>
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-gray-50 border border-gray-200/80 text-[10px] font-semibold text-gray-600 tabular-nums">
+                    Sổ tay: <strong className="text-gray-900">{vocabTimelineStats.fromNotebook}</strong>
+                  </span>
+                  {vocabTimelineStats.thisWeek > 0 && (
+                    <span className="px-2 py-0.5 rounded-md bg-[#FFF1F3] border border-[#FBD5DC]/80 text-[10px] font-semibold text-[#C81E45] tabular-nums">
+                      7 ngày: +{vocabTimelineStats.thisWeek}
+                    </span>
+                  )}
                 </div>
               </div>
               {totalVocabLearned > 0 ? (
@@ -810,7 +1070,23 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                   <span className="text-xs text-[#6B7280]">cấu trúc</span>
                 </div>
               </div>
-              <div className="text-[11px] text-[#9CA3AF]">Tổng hợp từ các bài học đã hoàn thành</div>
+              <div className="text-[11px] text-[#9CA3AF]">Tổng hợp từ giáo trình & bộ sưu tập</div>
+            </div>
+
+            <div className="bg-white/95 rounded-xl p-4 border border-white shadow-2xs flex flex-col justify-between gap-2">
+              <div>
+                <div className="text-[11px] font-medium text-[#6B7280]">Chữ Hán (Kanji) đã thuộc</div>
+                <div className="flex items-baseline gap-2 mt-1">
+                  <span className="text-2xl font-bold text-purple-700 tabular-nums">{totalKanjiLearned}</span>
+                  <span className="text-xs text-[#6B7280]">chữ Hán</span>
+                </div>
+              </div>
+              <Link
+                href="/kanji"
+                className="text-[11px] font-semibold text-purple-700 hover:underline"
+              >
+                Mở kho Kanji →
+              </Link>
             </div>
 
             <div className="bg-white/95 rounded-xl p-4 border border-white shadow-2xs flex flex-col justify-between gap-2">
@@ -1186,13 +1462,74 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
               <span>⏱️</span> Nhật ký hoạt động gần đây
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              Theo dõi lịch sử học từ vựng và ngữ pháp theo thời gian, sổ tay hoặc giáo trình chỉ định
+              Chi tiết lịch sử học từ vựng, ngữ pháp, chữ Hán, bài tập nhanh và bài kiểm tra theo thời gian thực
             </p>
           </div>
+          <span className="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold tabular-nums">
+            {filteredTimelineItems.length} hoạt động khớp lọc
+          </span>
         </div>
 
         {/* Filter Controls Panel */}
         <div className="bg-gray-50/80 rounded-2xl p-3.5 border border-gray-100 space-y-3">
+          {/* Row 0: Search + Activity Type Pills */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-2.5 border-b border-gray-200/60">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                { id: "all", label: "Tất cả" },
+                { id: "vocab", label: "Từ vựng" },
+                { id: "grammar", label: "Ngữ pháp" },
+                { id: "kanji", label: "Kanji" },
+                { id: "exercise", label: "Bài tập" },
+                { id: "test", label: "Kiểm tra" },
+              ].map((t) => {
+                const cnt = activityTypeCounts[t.id as "all" | TimelineItemType] || 0;
+                const active = activityTypeFilter === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      setActivityTypeFilter(t.id as "all" | TimelineItemType);
+                      setCurrentPage(1);
+                    }}
+                    className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer inline-flex items-center gap-1 ${
+                      active
+                        ? "bg-[#C81E45] text-white border-[#C81E45] shadow-3xs"
+                        : "bg-white text-gray-600 border-gray-200 hover:bg-gray-100"
+                    }`}
+                  >
+                    <span>{t.label}</span>
+                    <span className={`text-[10px] tabular-nums ${active ? "text-white/85" : "text-gray-400"}`}>
+                      ({cnt})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative w-full lg:w-64 shrink-0">
+              <input
+                type="text"
+                value={timelineSearch}
+                onChange={(e) => {
+                  setTimelineSearch(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Tìm từ, nghĩa, cấu trúc, bài học..."
+                className="w-full h-8 rounded-xl border border-gray-200 bg-white px-3 pr-7 text-xs text-gray-800 placeholder-gray-400 outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10"
+              />
+              {timelineSearch && (
+                <button
+                  type="button"
+                  onClick={() => setTimelineSearch("")}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs cursor-pointer"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          </div>
           {/* Row 1: Source Type Filter & Specific Combobox Selector */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             {/* Source Type Filter Buttons */}
@@ -1347,61 +1684,133 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
           </div>
         ) : (
           <div className="space-y-8 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-100">
-            {paginatedTimeline.map(([date, items]) => (
+            {paginatedTimeline.map(([date, items]) => {
+              const dayVocab = items.filter((i) => i.type === "vocab").length;
+              const dayGrammar = items.filter((i) => i.type === "grammar").length;
+              const dayKanji = items.filter((i) => i.type === "kanji").length;
+              const dayQuiz = items.filter((i) => i.type === "exercise" || i.type === "test").length;
+
+              return (
               <div key={date} className="relative pl-8">
                 {/* Date bubble */}
-                <div className="absolute left-[3px] top-1.5 w-2 h-2 rounded-full bg-[#C81E45] ring-4 ring-indigo-50 z-10" />
+                <div className="absolute left-[3px] top-1.5 w-2 h-2 rounded-full bg-[#C81E45] ring-4 ring-rose-50 z-10" />
 
-                {/* Date Header with Daily Item Count */}
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-extrabold text-xs text-gray-700 uppercase tracking-wider">
+                {/* Date Header with Daily Breakdown */}
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <h3 className="font-extrabold text-xs text-gray-800 uppercase tracking-wider mr-1">
                       {date}
                     </h3>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] text-[#C81E45] text-[11px] font-black border border-[#FBD5DC] shadow-3xs">
-                      📊 {items.length} mục đã học
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] text-[#C81E45] text-[11px] font-black border border-[#FBD5DC]">
+                      {items.length} hoạt động
                     </span>
+                    {dayVocab > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold">
+                        {dayVocab} Từ vựng
+                      </span>
+                    )}
+                    {dayGrammar > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-rose-50 text-[#C81E45] border border-[#FBD5DC] text-[10px] font-bold">
+                        {dayGrammar} Ngữ pháp
+                      </span>
+                    )}
+                    {dayKanji > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold">
+                        {dayKanji} Kanji
+                      </span>
+                    )}
+                    {dayQuiz > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                        {dayQuiz} Bài tập/Kiểm tra
+                      </span>
+                    )}
                   </div>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {items.map((item) => {
                     const timeStr = new Date(item.learnedAt).toLocaleTimeString("vi-VN", {
                       hour: "2-digit",
                       minute: "2-digit",
                     });
 
+                    const typeBadgeMap: Record<TimelineItemType, { label: string; cls: string }> = {
+                      vocab: { label: "Từ vựng", cls: "bg-blue-50 text-blue-700 border-blue-200" },
+                      grammar: { label: "Ngữ pháp", cls: "bg-[#FFF1F3] text-[#C81E45] border-[#FBD5DC]" },
+                      kanji: { label: "Kanji", cls: "bg-purple-50 text-purple-700 border-purple-200" },
+                      exercise: { label: "Bài tập", cls: "bg-amber-50 text-amber-800 border-amber-200" },
+                      test: { label: "Kiểm tra", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+                    };
+                    const badge = typeBadgeMap[item.type];
+
                     return (
                       <div
                         key={item.id + item.type}
-                        className="bg-gray-50/50 hover:bg-gray-50 rounded-2xl p-4 border border-gray-100/50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                        className="bg-gray-50/60 hover:bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-100 hover:border-[#FBD5DC] transition-all flex flex-col sm:flex-row sm:items-start justify-between gap-3"
                       >
-                        <div className="flex items-start gap-3">
+                        <div className="flex items-start gap-3 min-w-0 flex-1">
                           <span
-                            className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold tracking-wider uppercase shrink-0 mt-0.5 ${
-                              item.type === "vocab"
-                                ? "bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]"
-                                : "bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]"
-                            }`}
+                            className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold tracking-wider uppercase shrink-0 mt-0.5 border ${badge.cls}`}
                           >
-                            {item.type === "vocab" ? "Từ vựng" : "Ngữ pháp"}
+                            {badge.label}
                           </span>
 
-                          <div>
-                            <div className="flex items-baseline gap-1.5 flex-wrap">
-                              <span className="font-extrabold text-gray-900 text-sm">{item.title}</span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-extrabold text-gray-900 text-sm sm:text-[15px]">
+                                {item.title}
+                              </span>
                               {item.subTitle && (
-                                <span className="text-xs text-gray-400 font-medium">({item.subTitle})</span>
+                                <span className="text-xs text-gray-500 font-semibold">
+                                  ({item.subTitle})
+                                </span>
+                              )}
+                              {item.scoreBadge && (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">
+                                  ✓ {item.scoreBadge}
+                                </span>
+                              )}
+                              {item.ttsText && (
+                                <button
+                                  type="button"
+                                  onClick={() => playTts(item.ttsText!, item.lang)}
+                                  className="w-6 h-6 rounded-lg bg-white hover:bg-[#FFF1F3] text-gray-500 hover:text-[#C81E45] border border-gray-200 inline-flex items-center justify-center text-[11px] cursor-pointer transition-colors"
+                                  title="Nghe phát âm"
+                                >
+                                  🔊
+                                </button>
                               )}
                             </div>
-                            <p className="text-xs text-gray-600 mt-1 leading-relaxed">{item.meaning}</p>
-                            <span className="text-[10px] text-gray-400 mt-1 block font-medium">
-                              📂 {item.source}
-                            </span>
+
+                            {item.meaning && (
+                              <p className="text-xs text-gray-700 mt-1 leading-relaxed font-medium">
+                                {item.meaning}
+                              </p>
+                            )}
+
+                            {item.extraMeta && (
+                              <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
+                                {item.extraMeta}
+                              </p>
+                            )}
+
+                            <div className="flex items-center gap-3 flex-wrap mt-1.5">
+                              <span className="text-[11px] text-gray-400 font-medium">
+                                📂 {item.source}
+                              </span>
+                              {item.href && (
+                                <Link
+                                  href={item.href}
+                                  className="text-[11px] font-bold text-[#C81E45] hover:underline"
+                                >
+                                  Mở nguồn →
+                                </Link>
+                              )}
+                            </div>
                           </div>
                         </div>
 
-                        <div className="text-[10px] font-bold text-gray-400 sm:text-right shrink-0 mt-1 sm:mt-0">
+                        <div className="text-[11px] font-bold text-gray-400 sm:text-right shrink-0 tabular-nums">
                           🕒 {timeStr}
                         </div>
                       </div>
@@ -1409,7 +1818,8 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                   })}
                 </div>
               </div>
-            ))}
+              );
+            })}
 
             {/* Pagination Controls */}
             {totalPages > 1 && (
