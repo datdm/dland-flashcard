@@ -89,6 +89,12 @@ export default function HistoryPage() {
   };
 
   useEffect(() => {
+    setSpecificSourceFilter("all");
+    setSourceTypeFilter("all");
+    setCurrentPage(1);
+  }, [effectiveLang]);
+
+  useEffect(() => {
     setCurrentPage(1);
   }, [timeFilter, sourceTypeFilter, timelineSearch, specificSourceFilter, selectedCustomDate, effectiveLang]);
 
@@ -712,13 +718,15 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
     return Array.from(years).sort((a, b) => b - a);
   }, [timelineItems]);
 
-  // Options for the combobox selector (Sổ tay / Giáo trình / Bộ ngữ pháp)
+  // Options for the combobox selector strictly scoped to the selected language
   const availableSourceOptions = useMemo(() => {
     const list: { key: string; label: string; group: string; type: "notebook" | "curriculum" | "grammar" }[] = [];
     const seenKeys = new Set<string>();
 
-    // 1. Notebooks
+    // 1. Notebooks matching active language
     notebooks.forEach((nb) => {
+      const nbLang = nb.lang || "ja";
+      if (effectiveLang !== "all" && nbLang !== effectiveLang) return;
       const key = `notebook:${nb.id}`;
       if (!seenKeys.has(key)) {
         seenKeys.add(key);
@@ -726,8 +734,10 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
       }
     });
 
-    // 2. Curriculums
+    // 2. Active Curriculums matching active language (exclude coming-soon books with 0 lessons)
     activeRepoBooks.forEach((c) => {
+      if (effectiveLang !== "all" && !isCurriculumMatchLang(c, effectiveLang)) return;
+      if (c.status === "updating" || !c.lessons || c.lessons.length === 0) return;
       const key = `curriculum:${c.name}`;
       if (!seenKeys.has(key)) {
         seenKeys.add(key);
@@ -735,8 +745,10 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
       }
     });
 
-    // System curriculums fallback
+    // System curriculums fallback matching active language
     systemVocabList.forEach((v) => {
+      const vLang = v.lang || "ja";
+      if (effectiveLang !== "all" && vLang !== effectiveLang) return;
       const title = v.curriculumTitle || v.curriculumName;
       if (title) {
         const key = `curriculum:${title}`;
@@ -747,17 +759,8 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
       }
     });
 
-    // 3. Grammar Collections
-    grammarCollections.forEach((c) => {
-      const key = `grammar:${c.id}`;
-      if (!seenKeys.has(key)) {
-        seenKeys.add(key);
-        list.push({ key, label: `📖 ${c.name}`, group: "Bộ ngữ pháp", type: "grammar" });
-      }
-    });
-
     return list;
-  }, [notebooks, activeRepoBooks, systemVocabList, grammarCollections]);
+  }, [notebooks, activeRepoBooks, systemVocabList, effectiveLang]);
 
   const filteredSourceOptions = useMemo(() => {
     if (sourceTypeFilter === "all") return availableSourceOptions;
@@ -1347,9 +1350,12 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
           <div>
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
               <span>⏱️</span> Nhật ký hoạt động gần đây
+              <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-semibold">
+                {activeLanguage.flag} {activeLanguage.name}
+              </span>
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              Lịch sử từ vựng đã thuộc gần đây theo ngày, giáo trình và sổ tay
+              Lịch sử từ vựng {activeLanguage.name} đã thuộc gần đây theo ngày, giáo trình và sổ tay
             </p>
           </div>
           <span className="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold tabular-nums">
