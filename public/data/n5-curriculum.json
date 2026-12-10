@@ -534,7 +534,135 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-01-1",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "あなたは （ ___ ） ですか。\n…はい、わたしは ミラーです。",
+          "options": [
+            "アメリカ人",
+            "ミラーさん",
+            "どなた",
+            "先生"
+          ],
+          "correctIndex": 1,
+          "explanation": "Câu trả lời xác nhận tên (はい、わたしは ミラーです) nên câu hỏi hỏi tên người nghe là 「ミラーさん」. Nghĩa: Anh có phải là anh Miller không? — Vâng, tôi là Miller."
+        },
+        {
+          "id": "ex-n5-01-2",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "ミラーさんは （ ___ ） ですか。\n…はい、アメリカ人です。",
+          "options": [
+            "アメリカ人",
+            "イギリス人",
+            "何歳",
+            "どなた"
+          ],
+          "correctIndex": 0,
+          "explanation": "Câu trả lời khẳng định quốc tịch Mỹ (はい、アメリカ人です) nên điền 「アメリカ人」. Nghĩa: Anh Miller có phải là người Mỹ không? — Vâng, là người Mỹ."
+        },
+        {
+          "id": "ex-n5-01-3",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "ワットさんも （ ___ ） ですか。\n…いいえ、アメリカ人じゃ ありません。イギリス人です。",
+          "options": [
+            "イギリス人",
+            "先生",
+            "アメリカ人",
+            "どなた"
+          ],
+          "correctIndex": 2,
+          "explanation": "Câu trả lời phủ định 「アメリカ人じゃ ありません」 nên câu hỏi phải hỏi 「アメリカ人」. Nghĩa: Anh Watt cũng là người Mỹ phải không? — Không, không phải người Mỹ. Là người Anh."
+        },
+        {
+          "id": "ex-n5-01-4",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "あの 方は （ ___ ） ですか。\n…サントスさんです。",
+          "options": [
+            "何歳",
+            "アメリカ人",
+            "先生",
+            "どなた"
+          ],
+          "correctIndex": 3,
+          "explanation": "「あの 方」 là cách gọi lịch sự, đi với nghi vấn từ 「どなた」 (vị nào). Nghĩa: Vị kia là ai vậy? — Là anh Santos."
+        },
+        {
+          "id": "ex-n5-01-5",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "テレーザちゃんは （ ___ ） ですか。\n…９歳です。",
+          "options": [
+            "どなた",
+            "何歳",
+            "先生",
+            "イギリス人"
+          ],
+          "correctIndex": 1,
+          "explanation": "Câu trả lời là số tuổi (９歳です) nên dùng 「何歳」 (mấy tuổi). Nghĩa: Bé Teresa mấy tuổi rồi? — 9 tuổi."
+        },
+        {
+          "id": "ex-n5-01-6",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "ワンさん （ ___ ） 医者です。",
+          "options": [
+            "は",
+            "の",
+            "か",
+            "に"
+          ],
+          "correctIndex": 0,
+          "explanation": "Trợ từ 「は」 đứng sau chủ ngữ để giới thiệu chủ đề câu (N1 は N2 です). Nghĩa: Anh Wang là bác sĩ."
+        },
+        {
+          "id": "ex-n5-01-7",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "カリナさん （ ___ ） 先生です （ ___ ）。\n…いいえ、先生じゃ ありません。",
+          "options": [
+            "の ／ か",
+            "は ／ の",
+            "は ／ か",
+            "か ／ は"
+          ],
+          "correctIndex": 2,
+          "explanation": "「は」 đánh dấu chủ ngữ, 「か」 đặt ở cuối câu để tạo câu hỏi. Nghĩa: Chị Karina có phải là giáo viên không? — Không, không phải là giáo viên."
+        },
+        {
+          "id": "ex-n5-01-8",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "ミラーさんは ＩＭＣ （ ___ ） 社員です。",
+          "options": [
+            "は",
+            "の",
+            "も",
+            "か"
+          ],
+          "correctIndex": 1,
+          "explanation": "Trợ từ 「の」 nối hai danh từ, chỉ nơi trực thuộc (nhân viên của IMC). Nghĩa: Anh Miller là nhân viên công ty IMC."
+        },
+        {
+          "id": "ex-n5-01-9",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "ミラーさんは 会社員です。\nサントスさん （ ___ ） 会社員です。",
+          "options": [
+            "の",
+            "か",
+            "に",
+            "も"
+          ],
+          "correctIndex": 3,
+          "explanation": "Trợ từ 「も」 (cũng) thay cho 「は」 khi chủ thể thứ hai có cùng đặc điểm với chủ thể trước. Nghĩa: Anh Miller là nhân viên công ty. Anh Santos cũng là nhân viên công ty."
+        }
+      ]
     },
     {
       "id": "minna-n5-02",
@@ -1094,7 +1222,135 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-02-1",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "ミラーさんは （ ___ ） ですか。\n…２８歳です。",
+          "options": [
+            "何歳",
+            "どなた",
+            "何",
+            "だれ"
+          ],
+          "correctIndex": 0,
+          "explanation": "Câu trả lời cho biết tuổi (２８歳です) nên dùng 「何歳」 (bao nhiêu tuổi). Nghĩa: Anh Miller bao nhiêu tuổi? — 28 tuổi."
+        },
+        {
+          "id": "ex-n5-02-2",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "ワンさんは （ ___ ） ですか。\n…いいえ、違います。",
+          "options": [
+            "だれ",
+            "何",
+            "先生",
+            "どなた"
+          ],
+          "correctIndex": 2,
+          "explanation": "Câu trả lời dạng Có/Không (いいえ、違います) nên không thể dùng từ để hỏi; cần điền danh từ 「先生」. Nghĩa: Anh Wang có phải là giáo viên không? — Không, không phải."
+        },
+        {
+          "id": "ex-n5-02-3",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "それは （ ___ ） の 雑誌ですか。\n…カメラの 雑誌です。",
+          "options": [
+            "だれ",
+            "何",
+            "イーさん",
+            "どなた"
+          ],
+          "correctIndex": 1,
+          "explanation": "「何の N」 dùng để hỏi nội dung/chủ đề của vật (tạp chí về cái gì). Nghĩa: Đó là tạp chí về cái gì vậy? — Là tạp chí về máy ảnh."
+        },
+        {
+          "id": "ex-n5-02-4",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "これは （ ___ ） のですか。\n…はい、わたしのです。",
+          "options": [
+            "わたし",
+            "あの 人",
+            "だれ",
+            "あなた"
+          ],
+          "correctIndex": 3,
+          "explanation": "Câu trả lời là 「はい、わたしのです」 (Vâng, là của tôi) nên người hỏi phải hỏi 「あなたの」 (của bạn). Nghĩa: Cái này là của bạn phải không? — Vâng, là của tôi."
+        },
+        {
+          "id": "ex-n5-02-5",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "これは （ ___ ） ですか。\n…はい、カメラです。",
+          "options": [
+            "カメラ",
+            "何",
+            "だれ",
+            "どこ"
+          ],
+          "correctIndex": 0,
+          "explanation": "Câu trả lời xác nhận 「はい、カメラです」 nên câu hỏi là câu hỏi xác nhận 「カメラですか」. Nghĩa: Cái này có phải là máy ảnh không? — Vâng, là máy ảnh."
+        },
+        {
+          "id": "ex-n5-02-6",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "それは （ ___ ） ですか。\n…韓国語の ＣＤです。",
+          "options": [
+            "だれ",
+            "どこ",
+            "何",
+            "何歳"
+          ],
+          "correctIndex": 2,
+          "explanation": "Dùng 「何」 để hỏi đồ vật là cái gì. Nghĩa: Cái đó là cái gì vậy? — Là đĩa CD tiếng Hàn."
+        },
+        {
+          "id": "ex-n5-02-7",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "これは （ ___ ） の 鉛筆ですか。\n…木村さんの 鉛筆です。",
+          "options": [
+            "何",
+            "だれ",
+            "どこ",
+            "何歳"
+          ],
+          "correctIndex": 1,
+          "explanation": "「だれの N」 dùng để hỏi đồ vật thuộc sở hữu của ai. Nghĩa: Đây là bút chì của ai vậy? — Là bút chì của chị Kimura."
+        },
+        {
+          "id": "ex-n5-02-8",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "サントス：これから （ ___ ）。\nどうぞ よろしく。\n山田：こちらこそ よろしく。",
+          "options": [
+            "すみません",
+            "どうぞ",
+            "どうも ありがとうございます",
+            "お世話に なります"
+          ],
+          "correctIndex": 3,
+          "explanation": "「これから お世話に なります」 là câu chào quen thuộc khi mới chuyển đến (Từ nay xin được anh/chị giúp đỡ). Nghĩa: Santos: Từ nay mong được anh giúp đỡ. Rất hân hạnh. — Yamada: Tôi cũng rất hân hạnh."
+        },
+        {
+          "id": "ex-n5-02-9",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "サントス：あのう、これ、お土産です。（ ___ ）。\n山田：えっ、何ですか。\nサントス：コーヒーです。\n山田：（ ___ ）。",
+          "options": [
+            "どうぞ ／ どうも ありがとうございます",
+            "すみません ／ どうぞ",
+            "お世話に なります ／ すみません",
+            "どうも ありがとうございます ／ どうぞ"
+          ],
+          "correctIndex": 0,
+          "explanation": "Khi tặng quà nói 「どうぞ」 (Xin mời nhận), người nhận đáp 「どうも ありがとうございます」 (Xin cảm ơn rất nhiều). Nghĩa: Santos: À, đây là chút quà. Xin mời anh. — Yamada: Ồ, cái gì vậy? — Santos: Là cà phê. — Yamada: Xin cảm ơn anh nhiều."
+        }
+      ]
     },
     {
       "id": "minna-n5-03",
@@ -1658,7 +1914,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-03-1",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "（ ___ ） は ドイツの 車です。",
+          "options": [
+            "ここ",
+            "これ",
+            "その",
+            "あの"
+          ],
+          "correctIndex": 1,
+          "explanation": "「これ」 chỉ đồ vật và đứng độc lập trước 「は」 (「その／あの」 phải có danh từ theo sau, 「ここ」 chỉ địa điểm). Nghĩa: Đây là xe ô tô của Đức."
+        },
+        {
+          "id": "ex-n5-03-2",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "（ ___ ） かばんは （ ___ ） です。",
+          "options": [
+            "それ ／ わたしの",
+            "そこ ／ わたし",
+            "その ／ わたしの",
+            "その ／ わたしは"
+          ],
+          "correctIndex": 2,
+          "explanation": "Trước danh từ 「かばん」 dùng 「その」; để chỉ sở hữu thay cho 「わたしのかばん」 dùng 「わたしの」. Nghĩa: Chiếc cặp đó là của tôi."
+        },
+        {
+          "id": "ex-n5-03-3",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "事務所は （ ___ ） です。",
+          "options": [
+            "あそこ",
+            "あれ",
+            "あの",
+            "だれ"
+          ],
+          "correctIndex": 0,
+          "explanation": "「事務所」 (văn phòng) là địa điểm nên dùng chỉ thị từ nơi chốn 「あそこ」. Nghĩa: Văn phòng ở đằng kia."
+        },
+        {
+          "id": "ex-n5-03-4",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "すみません。電話は （ ___ ） ですか。",
+          "options": [
+            "だれ",
+            "何",
+            "何歳",
+            "どこ"
+          ],
+          "correctIndex": 3,
+          "explanation": "Dùng 「どこ」 để hỏi vị trí của điện thoại. Nghĩa: Xin lỗi, điện thoại ở đâu vậy ạ?"
+        },
+        {
+          "id": "ex-n5-03-5",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "すみません。お手洗いは （ ___ ） ですか。\n…あちらです。",
+          "options": [
+            "何",
+            "どちら",
+            "いくら",
+            "だれ"
+          ],
+          "correctIndex": 1,
+          "explanation": "「どちら」 là dạng lịch sự của 「どこ」, tương ứng với câu trả lời lịch sự 「あちら」. Nghĩa: Xin lỗi, nhà vệ sinh ở phía nào ạ? — Ở phía kia ạ."
+        },
+        {
+          "id": "ex-n5-03-6",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "ミラーさんは （ ___ ） ですか。\n…会議室です。",
+          "options": [
+            "どこ",
+            "だれ",
+            "何階",
+            "いくら"
+          ],
+          "correctIndex": 0,
+          "explanation": "Câu trả lời chỉ địa điểm (会議室です) nên dùng 「どこ」 để hỏi vị trí của người. Nghĩa: Anh Miller đang ở đâu vậy? — Ở phòng họp."
+        },
+        {
+          "id": "ex-n5-03-7",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "カメラ売り場は （ ___ ） ですか。\n…５階です。",
+          "options": [
+            "何歳",
+            "いくら",
+            "何階",
+            "だれ"
+          ],
+          "correctIndex": 2,
+          "explanation": "Câu trả lời là số tầng (５階です) nên dùng 「何階」 (tầng mấy). Nghĩa: Quầy bán máy ảnh ở tầng mấy vậy? — Ở tầng 5."
+        },
+        {
+          "id": "ex-n5-03-8",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "お国は （ ___ ） ですか。\n…ドイツです。",
+          "options": [
+            "だれ",
+            "いくら",
+            "何歳",
+            "どちら"
+          ],
+          "correctIndex": 3,
+          "explanation": "「お国は どちら ですか」 là cách hỏi lịch sự về đất nước/quê hương. Nghĩa: Đất nước của anh là ở đâu ạ? — Là nước Đức."
+        },
+        {
+          "id": "ex-n5-03-9",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "パワー電気は （ ___ ） の 会社ですか。\n…コンピューターの 会社です。",
+          "options": [
+            "何",
+            "どこ",
+            "だれ",
+            "いくら"
+          ],
+          "correctIndex": 0,
+          "explanation": "「何の 会社」 dùng để hỏi lĩnh vực kinh doanh của công ty. Nghĩa: Power Denki là công ty về lĩnh vực gì? — Là công ty máy tính."
+        },
+        {
+          "id": "ex-n5-03-10",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "この ワインは （ ___ ） ですか。\n…２,８００円です。",
+          "options": [
+            "何階",
+            "いくら",
+            "どこ",
+            "何歳"
+          ],
+          "correctIndex": 1,
+          "explanation": "Câu trả lời là giá tiền (２,８００円です) nên dùng 「いくら」 (bao nhiêu tiền). Nghĩa: Chai rượu vang này bao nhiêu tiền? — 2.800 yên."
+        }
+      ]
     },
     {
       "id": "minna-n5-04",
@@ -2315,7 +2713,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-04-1",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "佐藤さんの 電話番号は （ ___ ） ですか。\n…０２０の ３３３の ４３６７です。",
+          "options": [
+            "何時",
+            "何曜日",
+            "何番",
+            "いくら"
+          ],
+          "correctIndex": 2,
+          "explanation": "Dùng 「何番」 để hỏi số điện thoại. Nghĩa: Số điện thoại của anh Sato là số mấy? — Là 020-333-4367."
+        },
+        {
+          "id": "ex-n5-04-2",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "きょうは （ ___ ） ですか。\n…火曜日です。",
+          "options": [
+            "何曜日",
+            "何時",
+            "何番",
+            "何歳"
+          ],
+          "correctIndex": 0,
+          "explanation": "Câu trả lời là thứ trong tuần (火曜日です) nên dùng 「何曜日」 (thứ mấy). Nghĩa: Hôm nay là thứ mấy? — Là thứ Ba."
+        },
+        {
+          "id": "ex-n5-04-3",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "毎朝 （ ___ ） ６時 （ ___ ） 起きます。",
+          "options": [
+            "に ／ に",
+            "× ／ に",
+            "から ／ に",
+            "の ／ まで"
+          ],
+          "correctIndex": 1,
+          "explanation": "Sau 「毎朝」 (mỗi sáng) không dùng trợ từ 「に」 (×); sau mốc giờ cụ thể 「６時」 dùng 「に」. Nghĩa: Mỗi sáng tôi thức dậy lúc 6 giờ."
+        },
+        {
+          "id": "ex-n5-04-4",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "美術館は 何時 （ ___ ） 何時 （ ___ ） ですか。",
+          "options": [
+            "まで ／ から",
+            "に ／ まで",
+            "の ／ と",
+            "から ／ まで"
+          ],
+          "correctIndex": 3,
+          "explanation": "Mẫu 「～から ～まで」 diễn tả khoảng thời gian từ lúc bắt đầu đến lúc kết thúc. Nghĩa: Bảo tàng mỹ thuật mở cửa từ mấy giờ đến mấy giờ?"
+        },
+        {
+          "id": "ex-n5-04-5",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "木曜日 （ ___ ） 午後 病院は 休みです。",
+          "options": [
+            "の",
+            "と",
+            "から",
+            "まで"
+          ],
+          "correctIndex": 0,
+          "explanation": "Trợ từ 「の」 nối hai danh từ chỉ thời gian 「木曜日の午後」 (buổi chiều thứ Năm). Nghĩa: Chiều thứ Năm bệnh viện nghỉ."
+        },
+        {
+          "id": "ex-n5-04-6",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "銀行の 休みは 土曜日 （ ___ ） 日曜日です。",
+          "options": [
+            "に",
+            "の",
+            "と",
+            "まで"
+          ],
+          "correctIndex": 2,
+          "explanation": "Trợ từ 「と」 dùng để nối hai danh từ liệt kê (thứ Bảy và Chủ nhật). Nghĩa: Ngày nghỉ của ngân hàng là thứ Bảy và Chủ nhật."
+        },
+        {
+          "id": "ex-n5-04-7",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "きのう １０時に （ ___ ）。",
+          "options": [
+            "寝ます",
+            "寝ました",
+            "寝ません",
+            "寝ましょう"
+          ],
+          "correctIndex": 1,
+          "explanation": "Có từ chỉ quá khứ 「きのう」 (hôm qua) nên chia động từ ở thì quá khứ 「寝ました」. Nghĩa: Hôm qua tôi đã đi ngủ lúc 10 giờ."
+        },
+        {
+          "id": "ex-n5-04-8",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "おとといの 晩 ９時から １１時まで （ ___ ）。",
+          "options": [
+            "勉強します",
+            "勉強しません",
+            "勉強しましょう",
+            "勉強しました"
+          ],
+          "correctIndex": 3,
+          "explanation": "「おとといの 晩」 (tối hôm kia) là quá khứ nên dùng 「勉強しました」. Nghĩa: Tối hôm kia tôi đã học từ 9 giờ đến 11 giờ."
+        },
+        {
+          "id": "ex-n5-04-9",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "日曜日 働きますか。\n…いいえ、（ ___ ）。",
+          "options": [
+            "働きません",
+            "働きます",
+            "働きませんでした",
+            "働きました"
+          ],
+          "correctIndex": 0,
+          "explanation": "Câu hỏi ở thì hiện tại/tương lai (働きますか) và trả lời phủ định 「いいえ」 nên dùng 「働きません」. Nghĩa: Chủ nhật bạn có làm việc không? — Không, tôi không làm việc."
+        },
+        {
+          "id": "ex-n5-04-10",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "きのう 勉強しましたか。\n…いいえ、（ ___ ）。",
+          "options": [
+            "勉強しません",
+            "勉強しました",
+            "勉強しませんでした",
+            "勉強します"
+          ],
+          "correctIndex": 2,
+          "explanation": "Câu hỏi ở thì quá khứ (勉強しましたか) và trả lời phủ định 「いいえ」 nên dùng 「勉強しませんでした」. Nghĩa: Hôm qua bạn có học bài không? — Không, tôi đã không học."
+        }
+      ]
     },
     {
       "id": "minna-n5-05",
@@ -3010,7 +3550,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-05-1",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "（ ___ ） 日本へ 来ましたか。\n…８月１７日に 来ました。",
+          "options": [
+            "どこ",
+            "いつ",
+            "だれ",
+            "何時"
+          ],
+          "correctIndex": 1,
+          "explanation": "Câu trả lời nêu ngày tháng (８月１７日に) nên dùng 「いつ」 (khi nào) để hỏi thời điểm. Nghĩa: Bạn đã đến Nhật khi nào? — Tôi đến vào ngày 17 tháng 8."
+        },
+        {
+          "id": "ex-n5-05-2",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "（ ___ ） と 日本へ 来ましたか。\n…家族と 来ました。",
+          "options": [
+            "だれ",
+            "いつ",
+            "どこ",
+            "何"
+          ],
+          "correctIndex": 0,
+          "explanation": "「だれと」 dùng để hỏi làm hành động cùng với ai. Nghĩa: Bạn đã đến Nhật cùng với ai? — Tôi đến cùng gia đình."
+        },
+        {
+          "id": "ex-n5-05-3",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "あした （ ___ ） へ 行きますか。\n…どこも 行きません。",
+          "options": [
+            "いつ",
+            "だれ",
+            "どこ",
+            "いくら"
+          ],
+          "correctIndex": 2,
+          "explanation": "「どこへ 行きますか」 hỏi đi đâu; phủ định hoàn toàn là 「どこも 行きません」. Nghĩa: Ngày mai bạn đi đâu? — Tôi không đi đâu cả."
+        },
+        {
+          "id": "ex-n5-05-4",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "（ ___ ） で 京都へ 行きますか。\n…電車で 行きます。",
+          "options": [
+            "どこ",
+            "いつ",
+            "だれ",
+            "何"
+          ],
+          "correctIndex": 3,
+          "explanation": "「何で」 (bằng phương tiện gì) dùng để hỏi phương tiện di chuyển. Nghĩa: Bạn đi Kyoto bằng gì? — Tôi đi bằng tàu điện."
+        },
+        {
+          "id": "ex-n5-05-5",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "誕生日は （ ___ ） （ ___ ） ですか。\n…９月１日です。",
+          "options": [
+            "何月 ／ 何日",
+            "何時 ／ 何日",
+            "何曜日 ／ 何日",
+            "何月 ／ 何曜日"
+          ],
+          "correctIndex": 0,
+          "explanation": "「何月 何日」 dùng để hỏi ngày mấy tháng mấy. Nghĩa: Sinh nhật của bạn là ngày mấy tháng mấy? — Là ngày 1 tháng 9."
+        },
+        {
+          "id": "ex-n5-05-6",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "毎日 電車 （ ___ ） 会社 （ ___ ） 行きます。",
+          "options": [
+            "に ／ へ",
+            "で ／ へ",
+            "と ／ で",
+            "で ／ から"
+          ],
+          "correctIndex": 1,
+          "explanation": "「で」 chỉ phương tiện di chuyển (電車で), 「へ」 chỉ phương hướng/đích đến (会社へ). Nghĩa: Mỗi ngày tôi đi đến công ty bằng tàu điện."
+        },
+        {
+          "id": "ex-n5-05-7",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "きのう ９時半 （ ___ ） うち （ ___ ） 帰りました。",
+          "options": [
+            "で ／ へ",
+            "に ／ で",
+            "に ／ へ",
+            "から ／ の"
+          ],
+          "correctIndex": 2,
+          "explanation": "「に」 đứng sau mốc giờ (９時半に), 「へ」 chỉ điểm đến (うちへ). Nghĩa: Hôm qua tôi đã về nhà lúc 9 giờ rưỡi."
+        },
+        {
+          "id": "ex-n5-05-8",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "けさ わたしは 松本さん （ ___ ） ここ （ ___ ） 来ました。",
+          "options": [
+            "に ／ へ",
+            "で ／ へ",
+            "と ／ で",
+            "と ／ へ"
+          ],
+          "correctIndex": 3,
+          "explanation": "「と」 chỉ người đi cùng (松本さんと), 「へ」 chỉ đích đến (ここへ). Nghĩa: Sáng nay tôi đã đến đây cùng anh Matsumoto."
+        },
+        {
+          "id": "ex-n5-05-9",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "おととい どこ （ ___ ） 行きませんでした。",
+          "options": [
+            "も",
+            "へ",
+            "に",
+            "で"
+          ],
+          "correctIndex": 0,
+          "explanation": "「どこも + động từ phủ định」 có nghĩa là \"không ... đâu cả\". Nghĩa: Hôm kia tôi đã không đi đâu cả."
+        },
+        {
+          "id": "ex-n5-05-10",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "あさって 一人 （ ___ ） デパート （ ___ ） 行きます。",
+          "options": [
+            "と ／ へ",
+            "で ／ へ",
+            "に ／ で",
+            "で ／ から"
+          ],
+          "correctIndex": 1,
+          "explanation": "「一人で」 nghĩa là \"một mình\", và 「へ」 chỉ địa điểm đi tới (デパートへ). Nghĩa: Ngày kia tôi sẽ đi trung tâm thương mại một mình."
+        }
+      ]
     },
     {
       "id": "minna-n5-06",
@@ -3626,7 +4308,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-06-1",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "友達 （ ___ ） コーヒーを 飲みます。",
+          "options": [
+            "で",
+            "を",
+            "と",
+            "へ"
+          ],
+          "correctIndex": 2,
+          "explanation": "Trợ từ 「と」 dùng để chỉ người cùng thực hiện hành động. Nghĩa: Tôi uống cà phê cùng bạn."
+        },
+        {
+          "id": "ex-n5-06-2",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "デパート （ ___ ） ネクタイを 買います。",
+          "options": [
+            "で",
+            "へ",
+            "に",
+            "を"
+          ],
+          "correctIndex": 0,
+          "explanation": "Trợ từ 「で」 chỉ địa điểm diễn ra hành động (mua cà vạt ở trung tâm thương mại). Nghĩa: Tôi mua cà vạt ở trung tâm thương mại."
+        },
+        {
+          "id": "ex-n5-06-3",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "ロビー （ ___ ） 新聞を 読みます。",
+          "options": [
+            "に",
+            "へ",
+            "を",
+            "で"
+          ],
+          "correctIndex": 3,
+          "explanation": "Trợ từ 「で」 đứng sau địa điểm nơi diễn ra hành động đọc báo. Nghĩa: Tôi đọc báo ở sảnh."
+        },
+        {
+          "id": "ex-n5-06-4",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "８時 （ ___ ） ９時 （ ___ ） テレビを 見ます。",
+          "options": [
+            "まで ／ から",
+            "から ／ まで",
+            "に ／ まで",
+            "から ／ で"
+          ],
+          "correctIndex": 1,
+          "explanation": "「～から ～まで」 chỉ khoảng thời gian từ 8 giờ đến 9 giờ. Nghĩa: Tôi xem ti vi từ 8 giờ đến 9 giờ."
+        },
+        {
+          "id": "ex-n5-06-5",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "日曜日 （ ___ ） しますか。\n…テニスを します。",
+          "options": [
+            "何を",
+            "どこで",
+            "何で",
+            "だれに"
+          ],
+          "correctIndex": 0,
+          "explanation": "「何を しますか」 dùng để hỏi làm hoạt động gì. Nghĩa: Chủ nhật bạn làm gì? — Tôi chơi quần vợt."
+        },
+        {
+          "id": "ex-n5-06-6",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "（ ___ ） その カメラを 買いましたか。\n…大阪デパートで 買いました。",
+          "options": [
+            "どこへ",
+            "いつ",
+            "どこで",
+            "何で"
+          ],
+          "correctIndex": 2,
+          "explanation": "Câu trả lời là địa điểm thực hiện hành động (大阪デパートで) nên dùng 「どこで」. Nghĩa: Bạn đã mua chiếc máy ảnh đó ở đâu? — Tôi đã mua ở trung tâm thương mại Osaka."
+        },
+        {
+          "id": "ex-n5-06-7",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "けさ （ ___ ） 食べましたか。\n…何も 食べませんでした。",
+          "options": [
+            "何で",
+            "どこで",
+            "いつ",
+            "何を"
+          ],
+          "correctIndex": 3,
+          "explanation": "Hỏi tân ngữ của động từ 「食べます」 dùng 「何を」. Nghĩa: Sáng nay bạn đã ăn gì? — Tôi không ăn gì cả."
+        },
+        {
+          "id": "ex-n5-06-8",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "おととい （ ___ ） 会いましたか。\n…グプタさんに 会いました。",
+          "options": [
+            "どこで",
+            "だれに",
+            "何時に",
+            "何を"
+          ],
+          "correctIndex": 1,
+          "explanation": "Động từ 「会います」 (gặp) đi với trợ từ 「に」, nên hỏi gặp ai dùng 「だれに」. Nghĩa: Hôm kia bạn đã gặp ai? — Tôi đã gặp anh Gupta."
+        },
+        {
+          "id": "ex-n5-06-9",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "毎朝 新聞を （ ___ ）。\n…いいえ、読みません。",
+          "options": [
+            "読みますか",
+            "読みましたか",
+            "読みませんでしたか",
+            "読みましょう"
+          ],
+          "correctIndex": 0,
+          "explanation": "「毎朝」 (mỗi sáng) chỉ thói quen hiện tại, khớp với câu trả lời 「読みません」, nên dùng 「読みますか」. Nghĩa: Mỗi sáng bạn có đọc báo không? — Không, tôi không đọc."
+        },
+        {
+          "id": "ex-n5-06-10",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "いっしょに 美術館へ （ ___ ）。\n…ええ、（ ___ ）。",
+          "options": [
+            "行きませんでしたか ／ 行きましょう",
+            "行きませんか ／ 行きません",
+            "行きませんか ／ 行きましょう",
+            "行きますか ／ 行きませんでした"
+          ],
+          "correctIndex": 2,
+          "explanation": "「Vませんか」 dùng để mời rủ lịch sự, và 「ええ、Vましょう」 dùng để đồng ý lời mời. Nghĩa: Cùng đi bảo tàng mỹ thuật nhé? — Vâng, cùng đi nào."
+        }
+      ]
     },
     {
       "id": "minna-n5-07",
@@ -4141,7 +4965,121 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-07-1",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "もう クリスマスカードを 書きましたか。\n…はい、（ ___ ）。",
+          "options": [
+            "まだです",
+            "もう 書きました",
+            "書きます",
+            "書きません"
+          ],
+          "correctIndex": 1,
+          "explanation": "Trả lời khẳng định cho câu hỏi 「もう Vましたか」 (đã làm chưa) dùng 「はい、もう Vました」. Nghĩa: Bạn đã viết thiệp Giáng sinh chưa? — Rồi, tôi đã viết rồi."
+        },
+        {
+          "id": "ex-n5-07-2",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "もう 荷物を 送りましたか。\n…いいえ、（ ___ ）。きょうの 午後 （ ___ ）。",
+          "options": [
+            "まだです ／ 送ります",
+            "もう 送りました ／ 送ります",
+            "まだです ／ 送りました",
+            "送りません ／ 送りました"
+          ],
+          "correctIndex": 0,
+          "explanation": "Trả lời phủ định cho 「もう Vましたか」 dùng 「いいえ、まだです」 (chưa); dự định chiều nay làm dùng thì hiện tại/tương lai 「送ります」. Nghĩa: Bạn đã gửi hành lý chưa? — Chưa. Chiều nay tôi sẽ gửi."
+        },
+        {
+          "id": "ex-n5-07-3",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "テレーザちゃんは もう 寝ましたか。\n…はい、（ ___ ）。",
+          "options": [
+            "まだです",
+            "寝ます",
+            "もう 寝ました",
+            "寝ませんでした"
+          ],
+          "correctIndex": 2,
+          "explanation": "Khẳng định hành động đã hoàn thành với 「はい、もう 寝ました」. Nghĩa: Bé Teresa đã ngủ chưa? — Rồi, bé đã ngủ rồi."
+        },
+        {
+          "id": "ex-n5-07-4",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "わたしは はし （ ___ ） ごはんを 食べます。",
+          "options": [
+            "に",
+            "を",
+            "へ",
+            "で"
+          ],
+          "correctIndex": 3,
+          "explanation": "Trợ từ 「で」 chỉ công cụ/dụng cụ thực hiện hành động (ăn cơm bằng đũa). Nghĩa: Tôi ăn cơm bằng đũa."
+        },
+        {
+          "id": "ex-n5-07-5",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "メール （ ___ ） レポートを 送りました。",
+          "options": [
+            "で",
+            "を",
+            "に",
+            "へ"
+          ],
+          "correctIndex": 0,
+          "explanation": "Trợ từ 「で」 chỉ phương tiện gửi (gửi báo cáo bằng email). Nghĩa: Tôi đã gửi báo cáo qua email."
+        },
+        {
+          "id": "ex-n5-07-6",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "「さようなら」は 英語 （ ___ ） 何ですか。",
+          "options": [
+            "の",
+            "で",
+            "に",
+            "を"
+          ],
+          "correctIndex": 1,
+          "explanation": "Mẫu 「～は [ngôn ngữ] で 何ですか」 dùng trợ từ 「で」 để hỏi cách nói bằng ngôn ngữ khác. Nghĩa: \"Sayounara\" trong tiếng Anh là gì?"
+        },
+        {
+          "id": "ex-n5-07-7",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "わたしは きのう 彼女 （ ___ ） 手紙 （ ___ ） 書きました。",
+          "options": [
+            "を ／ に",
+            "で ／ を",
+            "に ／ を",
+            "に ／ が"
+          ],
+          "correctIndex": 2,
+          "explanation": "「[người] に [vật] を 書きます」: 「に」 chỉ đối tượng nhận thư, 「を」 chỉ tân ngữ (lá thư). Nghĩa: Hôm qua tôi đã viết thư cho bạn gái."
+        },
+        {
+          "id": "ex-n5-07-8",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "わたしは 友達 （ ___ ） お土産 （ ___ ） もらいました。",
+          "options": [
+            "で ／ を",
+            "を ／ に",
+            "に ／ が",
+            "に ／ を"
+          ],
+          "correctIndex": 3,
+          "explanation": "Với 「もらいます」 (nhận), dùng 「に」 sau người cho và 「を」 sau đồ vật nhận được. Nghĩa: Tôi đã nhận được quà từ bạn."
+        }
+      ]
     },
     {
       "id": "minna-n5-08",
@@ -4861,7 +5799,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-08-1",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "あした 暇ですか。\n…いいえ、（ ___ ） です。",
+          "options": [
+            "忙しい",
+            "古い",
+            "小さい",
+            "易しい"
+          ],
+          "correctIndex": 0,
+          "explanation": "Trái nghĩa với 「暇」 (rảnh rỗi) là 「忙しい」 (bận rộn). Nghĩa: Ngày mai bạn có rảnh không? — Không, tôi bận."
+        },
+        {
+          "id": "ex-n5-08-2",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "あなたの 会社は 新しいですか。\n…いいえ、（ ___ ） です。",
+          "options": [
+            "易しい",
+            "古い",
+            "忙しい",
+            "暑い"
+          ],
+          "correctIndex": 1,
+          "explanation": "Trái nghĩa với 「新しい」 (mới) là 「古い」 (cũ). Nghĩa: Công ty của bạn có mới không? — Không, cũ rồi."
+        },
+        {
+          "id": "ex-n5-08-3",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "日本語は 難しいですか。\n…いいえ、（ ___ ） です。",
+          "options": [
+            "小さい",
+            "古い",
+            "易しい",
+            "忙しい"
+          ],
+          "correctIndex": 2,
+          "explanation": "Trái nghĩa với 「難しい」 (khó) là 「易しい」 (dễ). Nghĩa: Tiếng Nhật có khó không? — Không, dễ."
+        },
+        {
+          "id": "ex-n5-08-4",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "あなたの パソコンは 新しいですか。\n…いいえ、（ ___ ）。古いです。",
+          "options": [
+            "新しいじゃ ありません",
+            "新しくありませんでした",
+            "新しいです",
+            "新しくないです"
+          ],
+          "correctIndex": 3,
+          "explanation": "Tính từ đuôi い 「新しい」 chia phủ định hiện tại bỏ い thêm くないです → 「新しくないです」. Nghĩa: Máy tính của bạn có mới không? — Không, không mới. Nó cũ rồi."
+        },
+        {
+          "id": "ex-n5-08-5",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "イギリスは 今 暑いですか。\n…いいえ、あまり （ ___ ）。",
+          "options": [
+            "暑くないです",
+            "暑いです",
+            "暑いじゃ ありません",
+            "暑くじゃ ありません"
+          ],
+          "correctIndex": 0,
+          "explanation": "「あまり」 luôn đi với dạng phủ định; tính từ đuôi い 「暑い」 → 「暑くないです」. Nghĩa: Nước Anh bây giờ có nóng không? — Không, không nóng lắm."
+        },
+        {
+          "id": "ex-n5-08-6",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "大阪は 静かですか。\n…いいえ、（ ___ ）。とても にぎやかです。",
+          "options": [
+            "静かくないです",
+            "静かじゃ ありません",
+            "静かないです",
+            "静かです"
+          ],
+          "correctIndex": 1,
+          "explanation": "「静か」 là tính từ đuôi な nên phủ định là 「静かじゃ ありません」. Nghĩa: Osaka có yên tĩnh không? — Không, không yên tĩnh. Rất náo nhiệt."
+        },
+        {
+          "id": "ex-n5-08-7",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "この 手帳は 便利ですか。\n…いいえ、あまり （ ___ ）。",
+          "options": [
+            "便利くないです",
+            "便利ないです",
+            "便利じゃ ありません",
+            "便利です"
+          ],
+          "correctIndex": 2,
+          "explanation": "「便利」 là tính từ đuôi な, đi với 「あまり」 dùng phủ định 「便利じゃ ありません」. Nghĩa: Cuốn sổ tay này có tiện lợi không? — Không, không tiện lợi lắm."
+        },
+        {
+          "id": "ex-n5-08-8",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "インドネシアは（暑いです → （ ___ ））国です。",
+          "options": [
+            "暑いな",
+            "暑いの",
+            "暑く",
+            "暑い"
+          ],
+          "correctIndex": 3,
+          "explanation": "Tính từ đuôi い bổ nghĩa cho danh từ giữ nguyên đuôi い: 「暑い 国」. Nghĩa: Indonesia là một đất nước nóng."
+        },
+        {
+          "id": "ex-n5-08-9",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "富士山は（有名です → （ ___ ））山です。",
+          "options": [
+            "有名な",
+            "有名",
+            "有名い",
+            "有名の"
+          ],
+          "correctIndex": 0,
+          "explanation": "Tính từ đuôi な bổ nghĩa cho danh từ phải thêm 「な」: 「有名な 山」. Nghĩa: Núi Phú Sĩ là một ngọn núi nổi tiếng."
+        },
+        {
+          "id": "ex-n5-08-10",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "山で（きれいです → （ ___ ））花を 見ました。",
+          "options": [
+            "きれい",
+            "きれいな",
+            "きれいの",
+            "きれいく"
+          ],
+          "correctIndex": 1,
+          "explanation": "「きれい」 tuy kết thúc bằng い nhưng là tính từ đuôi な, nên khi bổ nghĩa cho danh từ phải thêm 「な」: 「きれいな 花」. Nghĩa: Tôi đã nhìn thấy những bông hoa đẹp trên núi."
+        }
+      ]
     },
     {
       "id": "minna-n5-09",
@@ -5459,7 +6539,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-09-1",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "マリアさんは 漢字が （ ___ ） わかりません。",
+          "options": [
+            "とても",
+            "たくさん",
+            "全然",
+            "よく"
+          ],
+          "correctIndex": 2,
+          "explanation": "「全然」 đi với thể phủ định, mang nghĩa \"hoàn toàn không\". Nghĩa: Chị Maria hoàn toàn không hiểu chữ Hán."
+        },
+        {
+          "id": "ex-n5-09-2",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "あの 人は お金が （ ___ ） あります。",
+          "options": [
+            "たくさん",
+            "全然",
+            "とても",
+            "よく"
+          ],
+          "correctIndex": 0,
+          "explanation": "「たくさん」 dùng cho số lượng nhiều (có nhiều tiền). Nghĩa: Người kia có rất nhiều tiền."
+        },
+        {
+          "id": "ex-n5-09-3",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "ワンさんは 英語が （ ___ ） わかります。",
+          "options": [
+            "全然",
+            "たくさん",
+            "あまり",
+            "よく"
+          ],
+          "correctIndex": 3,
+          "explanation": "「よく わかります」 diễn tả mức độ hiểu rõ. Nghĩa: Anh Wang hiểu rất rõ tiếng Anh."
+        },
+        {
+          "id": "ex-n5-09-4",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "松本さんの 奥さんは （ ___ ） 人ですか。\n…親切な 人です。",
+          "options": [
+            "どう",
+            "どんな",
+            "どうして",
+            "だれ"
+          ],
+          "correctIndex": 1,
+          "explanation": "「どんな + N」 dùng để hỏi tính chất, đặc điểm của người/vật. Nghĩa: Vợ anh Matsumoto là người như thế nào? — Là một người tốt bụng."
+        },
+        {
+          "id": "ex-n5-09-5",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "（ ___ ） あの 店で ワインを 買いますか。\n…安いですから。",
+          "options": [
+            "どうして",
+            "どんな",
+            "どう",
+            "どこ"
+          ],
+          "correctIndex": 0,
+          "explanation": "Câu trả lời nêu lý do kết thúc bằng 「～から」 nên câu hỏi dùng 「どうして」 (tại sao). Nghĩa: Tại sao bạn mua rượu vang ở cửa hàng kia? — Vì rẻ."
+        },
+        {
+          "id": "ex-n5-09-6",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "勉強は （ ___ ） ですか。\n…おもしろいです。",
+          "options": [
+            "どんな",
+            "どうして",
+            "どう",
+            "だれ"
+          ],
+          "correctIndex": 2,
+          "explanation": "「どう ですか」 dùng để hỏi cảm tưởng, đánh giá (không có danh từ theo sau). Nghĩa: Việc học thế nào? — Thú vị lắm."
+        },
+        {
+          "id": "ex-n5-09-7",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "寒いですから、（ ___ ）。",
+          "options": [
+            "銀行は 休みです",
+            "何も 買いません",
+            "毎週 します",
+            "熱い コーヒーを 飲みます"
+          ],
+          "correctIndex": 3,
+          "explanation": "「寒いですから」 (Vì trời lạnh nên...) hợp logic với kết quả 「熱い コーヒーを 飲みます」 (uống cà phê nóng). Nghĩa: Vì trời lạnh nên tôi uống cà phê nóng."
+        },
+        {
+          "id": "ex-n5-09-8",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "お金が ありませんから、（ ___ ）。",
+          "options": [
+            "毎週 します",
+            "何も 買いません",
+            "銀行は 休みです",
+            "熱い コーヒーを 飲みます"
+          ],
+          "correctIndex": 1,
+          "explanation": "「お金が ありませんから」 (Vì không có tiền nên...) đi với 「何も 買いません」 (không mua gì cả). Nghĩa: Vì không có tiền nên tôi không mua gì cả."
+        },
+        {
+          "id": "ex-n5-09-9",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "マリアさんは ダンス （ ___ ） 上手です。",
+          "options": [
+            "が",
+            "で",
+            "を",
+            "に"
+          ],
+          "correctIndex": 0,
+          "explanation": "Tính từ chỉ năng lực 「上手」 đi với trợ từ 「が」. Nghĩa: Chị Maria nhảy rất giỏi."
+        },
+        {
+          "id": "ex-n5-09-10",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "歌 （ ___ ） 下手です （ ___ ）、カラオケが 嫌いです。",
+          "options": [
+            "を ／ から",
+            "が ／ まで",
+            "が ／ から",
+            "で ／ から"
+          ],
+          "correctIndex": 2,
+          "explanation": "「下手」 đi với trợ từ 「が」; 「から」 nối vế nguyên nhân với vế kết quả. Nghĩa: Vì hát dở nên tôi ghét karaoke."
+        }
+      ]
     },
     {
       "id": "minna-n5-10",
@@ -5997,7 +7219,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-10-1",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "ワイン売り場は 地下に （ ___ ）。",
+          "options": [
+            "います",
+            "あります",
+            "いません",
+            "します"
+          ],
+          "correctIndex": 1,
+          "explanation": "「ワイン売り場」 (quầy bán rượu vang) là đồ vật/địa điểm bất động nên dùng 「あります」. Nghĩa: Quầy bán rượu vang ở dưới tầng hầm."
+        },
+        {
+          "id": "ex-n5-10-2",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "犬は どこに （ ___ ） か。",
+          "options": [
+            "います",
+            "あります",
+            "します",
+            "見ます"
+          ],
+          "correctIndex": 0,
+          "explanation": "「犬」 (con chó) là động vật nên dùng động từ tồn tại 「います」. Nghĩa: Con chó đang ở đâu vậy?"
+        },
+        {
+          "id": "ex-n5-10-3",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "冷蔵庫の 中に 何も （ ___ ）。",
+          "options": [
+            "あります",
+            "います",
+            "いません",
+            "ありません"
+          ],
+          "correctIndex": 3,
+          "explanation": "「何も」 dùng cho đồ vật và luôn đi với thể phủ định → 「ありません」. Nghĩa: Trong tủ lạnh không có gì cả."
+        },
+        {
+          "id": "ex-n5-10-4",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "事務所に だれも （ ___ ）。",
+          "options": [
+            "います",
+            "いません",
+            "あります",
+            "ありません"
+          ],
+          "correctIndex": 1,
+          "explanation": "「だれも」 dùng cho người và luôn đi với thể phủ định → 「いません」. Nghĩa: Trong văn phòng không có ai cả."
+        },
+        {
+          "id": "ex-n5-10-5",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "デパートと 郵便局の （ ___ ） に 銀行が あります。",
+          "options": [
+            "上",
+            "中",
+            "間",
+            "下"
+          ],
+          "correctIndex": 2,
+          "explanation": "Mẫu 「Aと Bの 間に」 nghĩa là \"ở giữa A và B\". Nghĩa: Ở giữa trung tâm thương mại và bưu điện có ngân hàng."
+        },
+        {
+          "id": "ex-n5-10-6",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "消しゴムは 机の 上 （ ___ ） あります。",
+          "options": [
+            "に",
+            "で",
+            "が",
+            "を"
+          ],
+          "correctIndex": 0,
+          "explanation": "Trợ từ 「に」 chỉ vị trí tồn tại đi với 「あります／います」. Nghĩa: Cục tẩy ở trên bàn."
+        },
+        {
+          "id": "ex-n5-10-7",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "タクシー乗り場の 近く （ ___ ） ポストが あります。",
+          "options": [
+            "で",
+            "が",
+            "を",
+            "に"
+          ],
+          "correctIndex": 3,
+          "explanation": "Mẫu 「[vị trí] に [vật] が あります」 dùng 「に」 sau vị trí 「近く」. Nghĩa: Ở gần trạm đón taxi có thùng thư."
+        },
+        {
+          "id": "ex-n5-10-8",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "花屋は スーパーと 銀行 （ ___ ） 間に あります。",
+          "options": [
+            "に",
+            "の",
+            "が",
+            "で"
+          ],
+          "correctIndex": 1,
+          "explanation": "Dùng 「の」 nối danh từ địa điểm với danh từ chỉ vị trí 「間」 (Aと Bの 間に). Nghĩa: Cửa hàng hoa ở giữa siêu thị và ngân hàng."
+        },
+        {
+          "id": "ex-n5-10-9",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "公園 （ ___ ） だれ （ ___ ） いません。",
+          "options": [
+            "で ／ も",
+            "に ／ が",
+            "に ／ も",
+            "が ／ を"
+          ],
+          "correctIndex": 2,
+          "explanation": "「に」 chỉ nơi tồn tại (公園に), 「だれも + phủ định」 nghĩa là không có ai cả. Nghĩa: Trong công viên không có ai cả."
+        },
+        {
+          "id": "ex-n5-10-10",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "事務所に ファクス （ ___ ） パソコンなど （ ___ ） あります。",
+          "options": [
+            "や ／ が",
+            "に ／ が",
+            "や ／ で",
+            "を ／ が"
+          ],
+          "correctIndex": 0,
+          "explanation": "「N1 や N2 など」 dùng để liệt kê tiêu biểu; 「が」 đứng trước 「あります」. Nghĩa: Trong văn phòng có máy fax, máy tính và những thứ khác."
+        }
+      ]
     },
     {
       "id": "minna-n5-11",
@@ -6627,7 +7991,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-11-1",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "１週間 （ ___ ） ３回 （ ___ ） 彼女に 電話を かけます。",
+          "options": [
+            "に ／ ×",
+            "で ／ ×",
+            "に ／ を",
+            "を ／ で"
+          ],
+          "correctIndex": 0,
+          "explanation": "Mẫu chỉ tần suất: [Khoảng thời gian] に [Số lần] + V (sau lượng từ ３回 không cần trợ từ). Nghĩa: Một tuần tôi gọi điện cho bạn gái 3 lần."
+        },
+        {
+          "id": "ex-n5-11-2",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "この 荷物は アメリカまで 船便 （ ___ ） いくらですか。",
+          "options": [
+            "に",
+            "で",
+            "を",
+            "へ"
+          ],
+          "correctIndex": 1,
+          "explanation": "Trợ từ で chỉ phương tiện/cách thức gửi (船便で: bằng đường biển). Nghĩa: Bưu kiện này gửi đường biển đến Mỹ hết bao nhiêu tiền?"
+        },
+        {
+          "id": "ex-n5-11-3",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "日本 （ ___ ） ２年 （ ___ ） います。",
+          "options": [
+            "で ／ を",
+            "に ／ に",
+            "に ／ ×",
+            "で ／ ×"
+          ],
+          "correctIndex": 2,
+          "explanation": "Động từ tồn tại います đi với trợ từ に chỉ địa điểm; khoảng thời gian ２年 không cần trợ từ. Nghĩa: Tôi ở Nhật 2 năm."
+        },
+        {
+          "id": "ex-n5-11-4",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "りんご （ ___ ） ５つ （ ___ ） ください。\n…はい。６００円です。",
+          "options": [
+            "を ／ を",
+            "で ／ ×",
+            "に ／ ×",
+            "を ／ ×"
+          ],
+          "correctIndex": 3,
+          "explanation": "Danh từ りんご đi với trợ từ を làm tân ngữ của ください; sau lượng từ ５つ không dùng trợ từ. Nghĩa: Cho tôi 5 quả táo. …Vâng, 600 yên ạ."
+        },
+        {
+          "id": "ex-n5-11-5",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "子どもが （ ___ ） います。（２）",
+          "options": [
+            "二人",
+            "二枚",
+            "二つ",
+            "二台"
+          ],
+          "correctIndex": 0,
+          "explanation": "Đếm người dùng đơn vị 人; 2 người là 二人（ふたり）. Nghĩa: Có 2 đứa con."
+        },
+        {
+          "id": "ex-n5-11-6",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "車が （ ___ ） あります。（４）",
+          "options": [
+            "四つ",
+            "四台",
+            "四枚",
+            "四人"
+          ],
+          "correctIndex": 1,
+          "explanation": "Đếm xe cộ, máy móc dùng đơn vị 台; 4 chiếc là 四台（よんだい）. Nghĩa: Có 4 chiếc ô tô."
+        },
+        {
+          "id": "ex-n5-11-7",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "切手を （ ___ ） 買いました。（１０）",
+          "options": [
+            "十台",
+            "十人",
+            "十枚",
+            "十個"
+          ],
+          "correctIndex": 2,
+          "explanation": "Đếm vật mỏng, phẳng như tem (切手) dùng đơn vị 枚; 10 con tem là 十枚（じゅうまい）. Nghĩa: Tôi đã mua 10 con tem."
+        },
+        {
+          "id": "ex-n5-11-8",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "りんごを （ ___ ） ください。（５）",
+          "options": [
+            "五枚",
+            "五台",
+            "五人",
+            "五つ"
+          ],
+          "correctIndex": 3,
+          "explanation": "Đếm đồ vật nói chung như quả táo dùng 〜つ; 5 quả là 五つ（いつつ）. Nghĩa: Cho tôi 5 quả táo."
+        },
+        {
+          "id": "ex-n5-11-9",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "いすが （ ___ ） ありますか。\n…３つ あります。",
+          "options": [
+            "何人",
+            "いくつ",
+            "何枚",
+            "何台"
+          ],
+          "correctIndex": 1,
+          "explanation": "Câu trả lời dùng ３つ nên từ để hỏi số lượng tương ứng là いくつ. Nghĩa: Có mấy cái ghế? …Có 3 cái."
+        },
+        {
+          "id": "ex-n5-11-10",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "毎日 （ ___ ） 働きますか。\n…８時間 働きます。",
+          "options": [
+            "何時",
+            "いくつ",
+            "何時間",
+            "何台"
+          ],
+          "correctIndex": 2,
+          "explanation": "Câu trả lời là khoảng thời gian ８時間 (8 tiếng) nên dùng từ để hỏi 何時間. Nghĩa: Mỗi ngày bạn làm việc mấy tiếng? …Tôi làm việc 8 tiếng."
+        }
+      ]
     },
     {
       "id": "minna-n5-12",
@@ -7193,7 +8699,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-12-1",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "あなたの うちは 駅から 近いですか。\n…いいえ、（ ___ ） です。",
+          "options": [
+            "遠い",
+            "古い",
+            "重い",
+            "高い"
+          ],
+          "correctIndex": 0,
+          "explanation": "Trái nghĩa với 近い (gần) là 遠い (xa). Nghĩa: Nhà bạn có gần ga không? …Không, xa lắm."
+        },
+        {
+          "id": "ex-n5-12-2",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "日曜日は 車が 多いですか。\n…いいえ、（ ___ ） です。",
+          "options": [
+            "遠い",
+            "少ない",
+            "重い",
+            "古い"
+          ],
+          "correctIndex": 1,
+          "explanation": "Trái nghĩa với 多い (nhiều) là 少ない (ít). Nghĩa: Chủ nhật có nhiều xe không? …Không, ít thôi."
+        },
+        {
+          "id": "ex-n5-12-3",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "その カメラは 軽いですか。\n…いいえ、（ ___ ） です。",
+          "options": [
+            "高い",
+            "古い",
+            "重い",
+            "少ない"
+          ],
+          "correctIndex": 2,
+          "explanation": "Trái nghĩa với 軽い (nhẹ) là 重い (nặng). Nghĩa: Cái máy ảnh đó có nhẹ không? …Không, nặng."
+        },
+        {
+          "id": "ex-n5-12-4",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "天気は よかったですか。\n…いいえ、（ ___ ）。",
+          "options": [
+            "いいじゃ ありませんでした",
+            "よかったです",
+            "いくなかったです",
+            "よくなかったです"
+          ],
+          "correctIndex": 3,
+          "explanation": "Tính từ いい chia bất quy tắc: phủ định quá khứ là よくなかったです. Nghĩa: Thời tiết có đẹp không? …Không, đã không đẹp."
+        },
+        {
+          "id": "ex-n5-12-5",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "きのうは 雨でしたか。\n…いいえ、（ ___ ）。",
+          "options": [
+            "雨じゃ ありませんでした",
+            "雨くなかったです",
+            "雨じゃ ありません",
+            "雨でした"
+          ],
+          "correctIndex": 0,
+          "explanation": "Phủ định quá khứ của danh từ là [N] じゃ ありませんでした. Nghĩa: Hôm qua trời có mưa không? …Không, trời không mưa."
+        },
+        {
+          "id": "ex-n5-12-6",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "映画は おもしろかったですか。\n…いいえ、あまり （ ___ ）。",
+          "options": [
+            "おもしろいじゃ ありませんでした",
+            "おもしろくなかったです",
+            "おもしろくないです",
+            "おもしろかったです"
+          ],
+          "correctIndex": 1,
+          "explanation": "Phủ định quá khứ của tính từ đuôi い: bỏ い thêm くなかったです. Nghĩa: Bộ phim có hay không? …Không, không hay lắm."
+        },
+        {
+          "id": "ex-n5-12-7",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "試験は 簡単でしたか。\n…いいえ、あまり （ ___ ）。",
+          "options": [
+            "簡単くなかったです",
+            "簡単じゃ ありません",
+            "簡単じゃ ありませんでした",
+            "簡単でした"
+          ],
+          "correctIndex": 2,
+          "explanation": "簡単 là tính từ đuôi な nên phủ định quá khứ là 簡単じゃ ありませんでした. Nghĩa: Kỳ thi có dễ không? …Không, không dễ lắm."
+        },
+        {
+          "id": "ex-n5-12-8",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "夏と 冬と （ ___ ） が 好きですか。\n…冬の ほうが 好きです。",
+          "options": [
+            "何",
+            "いつ",
+            "どこ",
+            "どちら"
+          ],
+          "correctIndex": 3,
+          "explanation": "So sánh lựa chọn giữa 2 đối tượng dùng mẫu: A と B と どちらが〜ですか. Nghĩa: Giữa mùa hè và mùa đông bạn thích mùa nào hơn? …Tôi thích mùa đông hơn."
+        },
+        {
+          "id": "ex-n5-12-9",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "家族で （ ___ ） が いちばん 料理が 上手ですか。\n…父が いちばん 上手です。",
+          "options": [
+            "誰",
+            "どちら",
+            "何",
+            "どこ"
+          ],
+          "correctIndex": 0,
+          "explanation": "Câu trả lời là người (父: bố) nên từ để hỏi so sánh nhất là 誰 (ai). Nghĩa: Trong gia đình ai nấu ăn giỏi nhất? …Bố tôi giỏi nhất."
+        },
+        {
+          "id": "ex-n5-12-10",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "日本で （ ___ ） が いちばん 人が 多いですか。\n…東京が いちばん 多いです。",
+          "options": [
+            "誰",
+            "どこ",
+            "いつ",
+            "何曜日"
+          ],
+          "correctIndex": 1,
+          "explanation": "Câu trả lời là địa điểm (東京) nên từ để hỏi so sánh nhất là どこ (ở đâu). Nghĩa: Ở Nhật nơi nào đông người nhất? …Tokyo đông nhất."
+        }
+      ]
     },
     {
       "id": "minna-n5-13",
@@ -7609,7 +9257,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-13-1",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "わたしは 大きい うち （ ___ ） 欲しいです。",
+          "options": [
+            "を",
+            "に",
+            "が",
+            "で"
+          ],
+          "correctIndex": 2,
+          "explanation": "Mẫu muốn có vật gì: [Danh từ] が 欲しいです. Nghĩa: Tôi muốn có một ngôi nhà lớn."
+        },
+        {
+          "id": "ex-n5-13-2",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "きょうは 雨ですから、どこ （ ___ ） 行きたくないです。",
+          "options": [
+            "で",
+            "を",
+            "へ",
+            "も"
+          ],
+          "correctIndex": 3,
+          "explanation": "どこも + thể phủ định mang nghĩa \"không đi đâu cả\". Nghĩa: Hôm nay trời mưa nên tôi không muốn đi đâu cả."
+        },
+        {
+          "id": "ex-n5-13-3",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "京都の 大学 （ ___ ） 美術 （ ___ ） 勉強します。",
+          "options": [
+            "で ／ を",
+            "に ／ を",
+            "へ ／ に",
+            "で ／ の"
+          ],
+          "correctIndex": 0,
+          "explanation": "Trợ từ で chỉ nơi diễn ra hành động (học ở đại học), trợ từ を chỉ đối tượng của động từ 勉強します. Nghĩa: Tôi học mỹ thuật ở trường đại học Kyoto."
+        },
+        {
+          "id": "ex-n5-13-4",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "日本 （ ___ ） 経済の 勉強 （ ___ ） 来ました。",
+          "options": [
+            "で ／ を",
+            "へ ／ に",
+            "を ／ で",
+            "へ ／ で"
+          ],
+          "correctIndex": 1,
+          "explanation": "Mẫu đi/đến đâu để làm gì: [Địa điểm] へ [Mục đích] に 来ます/行きます. Nghĩa: Tôi đến Nhật để học kinh tế."
+        },
+        {
+          "id": "ex-n5-13-5",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "おなかが すきましたから、レストラン （ ___ ） 食事 （ ___ ） 行きます。",
+          "options": [
+            "で ／ を",
+            "を ／ に",
+            "へ ／ に",
+            "で ／ に"
+          ],
+          "correctIndex": 2,
+          "explanation": "Đi đến nhà hàng (へ) để dùng bữa (食事に). Nghĩa: Vì đói bụng nên tôi đi đến nhà hàng để ăn."
+        },
+        {
+          "id": "ex-n5-13-6",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "用事が ありますから、５時に うちへ （ ___ ） です。",
+          "options": [
+            "帰らない",
+            "帰るたい",
+            "帰りたくない",
+            "帰りたい"
+          ],
+          "correctIndex": 3,
+          "explanation": "Mẫu muốn làm gì: bỏ ます thêm たい (帰ります → 帰りたい). Nghĩa: Vì có việc bận nên 5 giờ tôi muốn về nhà."
+        },
+        {
+          "id": "ex-n5-13-7",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "のどが かわきましたから、何か （ ___ ） です。",
+          "options": [
+            "飲みたい",
+            "食べたい",
+            "飲みたくない",
+            "寝たい"
+          ],
+          "correctIndex": 0,
+          "explanation": "のどが かわきました (khát nước) nên phù hợp với 飲みたい (muốn uống). Nghĩa: Vì khát nước nên tôi muốn uống gì đó."
+        },
+        {
+          "id": "ex-n5-13-8",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "疲れましたから、何も （ ___ ） です。",
+          "options": [
+            "したい",
+            "したくない",
+            "行きたくない",
+            "寝たくない"
+          ],
+          "correctIndex": 1,
+          "explanation": "何も đi với phủ định; します → したくない (không muốn làm). Nghĩa: Vì mệt rồi nên tôi không muốn làm gì cả."
+        },
+        {
+          "id": "ex-n5-13-9",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "図書館へ 本を （ ___ ） に 行きます。",
+          "options": [
+            "借ります",
+            "借りる",
+            "借り",
+            "借りて"
+          ],
+          "correctIndex": 2,
+          "explanation": "Trước に 行きます chỉ mục đích dùng động từ bỏ ます (借ります → 借り). Nghĩa: Tôi đi đến thư viện để mượn sách."
+        },
+        {
+          "id": "ex-n5-13-10",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "デパートへ （ ___ ） に 行きたいです。",
+          "options": [
+            "買い物します",
+            "買い物して",
+            "買い物する",
+            "買い物"
+          ],
+          "correctIndex": 3,
+          "explanation": "Với động từ nhóm 3 (買い物します), bỏ します và dùng trực tiếp danh từ 買い物 trước に 行きたいです. Nghĩa: Tôi muốn đi bách hóa để mua sắm."
+        }
+      ]
     },
     {
       "id": "minna-n5-14",
@@ -8133,7 +9923,135 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-14-1",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "時間が ありませんから、（ ___ ） ください。",
+          "options": [
+            "急いで",
+            "急ぎて",
+            "急いて",
+            "急って"
+          ],
+          "correctIndex": 0,
+          "explanation": "Động từ nhóm 1 đuôi ぎます chia thể て thành いで (急ぎます → 急いで). Nghĩa: Vì không có thời gian nên xin hãy nhanh lên."
+        },
+        {
+          "id": "ex-n5-14-2",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "今 忙しいですから、また あとで （ ___ ） ください。",
+          "options": [
+            "来って",
+            "来て",
+            "来んで",
+            "来いで"
+          ],
+          "correctIndex": 1,
+          "explanation": "Động từ nhóm 3 来ます chia sang thể て là 来て（きて）. Nghĩa: Bây giờ tôi đang bận nên lát nữa hãy quay lại nhé."
+        },
+        {
+          "id": "ex-n5-14-3",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "荷物が 多いですね。１つ （ ___ ） ましょう。\n…すみません、お願いします。",
+          "options": [
+            "持って",
+            "持つ",
+            "持ち",
+            "持た"
+          ],
+          "correctIndex": 2,
+          "explanation": "Mẫu đề nghị giúp đỡ: V bỏ ます + ましょう (持ちます → 持ちましょう). Nghĩa: Hành lý nhiều quá nhỉ. Để tôi cầm giúp 1 cái nhé. …Xin lỗi, nhờ bạn nhé."
+        },
+        {
+          "id": "ex-n5-14-4",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "ＩＭＣに この レポートを （ ___ ） ましょうか。\n…ええ、すぐ （ ___ ） ください。",
+          "options": [
+            "送って ／ 送り",
+            "送り ／ 送て",
+            "送る ／ 送って",
+            "送り ／ 送って"
+          ],
+          "correctIndex": 3,
+          "explanation": "Trước ましょうか dùng V bỏ ます (送り); trước ください dùng thể て (送ります → 送って). Nghĩa: Tôi gửi bản báo cáo này cho IMC nhé? …Ừ, hãy gửi ngay giúp tôi."
+        },
+        {
+          "id": "ex-n5-14-5",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "テレーザちゃんは どこですか。\n…２階です。太郎君と （ ___ ） います。",
+          "options": [
+            "遊んで",
+            "遊って",
+            "遊びて",
+            "遊いで"
+          ],
+          "correctIndex": 0,
+          "explanation": "Động từ nhóm 1 đuôi びます chia thể て thành んで (遊びます → 遊んで). Nghĩa: Bé Teresa ở đâu vậy? …Ở tầng 2. Đang chơi với bé Taro."
+        },
+        {
+          "id": "ex-n5-14-6",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "雨が （ ___ ） いますね。タクシーを 呼びましょうか。",
+          "options": [
+            "降りて",
+            "降って",
+            "降んで",
+            "降いで"
+          ],
+          "correctIndex": 1,
+          "explanation": "Động từ nhóm 1 降ります (rơi/mưa) chia thể て là 降って. Nghĩa: Trời đang mưa nhỉ. Để tôi gọi taxi nhé?"
+        },
+        {
+          "id": "ex-n5-14-7",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "サントスさんは 今 何を （ ___ ） いますか。\n…プールで （ ___ ） います。",
+          "options": [
+            "して ／ 泳いて",
+            "しって ／ 泳いで",
+            "して ／ 泳いで",
+            "して ／ 泳ぎて"
+          ],
+          "correctIndex": 2,
+          "explanation": "します → して; 泳ぎます (đuôi ぎます) → 泳いで. Nghĩa: Anh Santos bây giờ đang làm gì thế? …Đang bơi ở hồ bơi."
+        },
+        {
+          "id": "ex-n5-14-8",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "寒いですから、窓を （ ___ ） ください。",
+          "options": [
+            "閉めって",
+            "閉んで",
+            "閉めいて",
+            "閉めて"
+          ],
+          "correctIndex": 3,
+          "explanation": "閉めます là động từ nhóm 2 nên bỏ ます thêm て → 閉めて. Nghĩa: Vì trời lạnh nên xin hãy đóng cửa sổ lại."
+        },
+        {
+          "id": "ex-n5-14-9",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "ちょっと （ ___ ） ください。",
+          "options": [
+            "待って",
+            "待ちて",
+            "待んで",
+            "待いて"
+          ],
+          "correctIndex": 0,
+          "explanation": "待ちます là động từ nhóm 1 đuôi ちます, chia thể て thành って → 待って. Nghĩa: Xin vui lòng đợi một chút."
+        }
+      ]
     },
     {
       "id": "minna-n5-15",
@@ -8497,7 +10415,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-15-1",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "たばこを 吸いたいです。\n→ たばこを （ ___ ）。",
+          "options": [
+            "吸っても いいですか",
+            "吸いても いいですか",
+            "吸んでも いいですか",
+            "吸っては いけません"
+          ],
+          "correctIndex": 0,
+          "explanation": "Xin phép làm gì dùng thể て + も いいですか; 吸います → 吸って. Nghĩa: Tôi hút thuốc có được không?"
+        },
+        {
+          "id": "ex-n5-15-2",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "美術館で 写真を 撮りたいです。\n→ 美術館で 写真を （ ___ ）。",
+          "options": [
+            "撮りても いいですか",
+            "撮っても いいですか",
+            "撮んでも いいですか",
+            "撮っては いけません"
+          ],
+          "correctIndex": 1,
+          "explanation": "撮ります (nhóm 1, đuôi ります) → 撮って + も いいですか. Nghĩa: Tôi chụp ảnh ở bảo tàng mỹ thuật có được không?"
+        },
+        {
+          "id": "ex-n5-15-3",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "この カタログが 欲しいです。\n→ この カタログを （ ___ ）。",
+          "options": [
+            "あげても いいですか",
+            "貸しても いいですか",
+            "もらっても いいですか",
+            "もらいても いいですか"
+          ],
+          "correctIndex": 2,
+          "explanation": "Xin nhận thứ gì dùng もらいます → もらっても いいですか. Nghĩa: Tôi lấy cuốn ca-ta-lô này có được không?"
+        },
+        {
+          "id": "ex-n5-15-4",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "あの 部屋を 使っても いいですか。\n…すみません、今 会議を （ ___ ） いますから。",
+          "options": [
+            "使って",
+            "待って",
+            "借りて",
+            "して"
+          ],
+          "correctIndex": 3,
+          "explanation": "Cụm từ cố định 会議を します (họp) chia sang tiếp diễn là 会議を して います. Nghĩa: Tôi dùng căn phòng kia được không? …Xin lỗi, bây giờ đang họp rồi."
+        },
+        {
+          "id": "ex-n5-15-5",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "ここで 食事しても いいですか。\n…すみません、外で （ ___ ） ください。",
+          "options": [
+            "食べて",
+            "使って",
+            "借りて",
+            "待って"
+          ],
+          "correctIndex": 0,
+          "explanation": "Câu hỏi xin phép dùng bữa (食事) nên câu trả lời yêu cầu ăn ở bên ngoài: 外で 食べて ください. Nghĩa: Tôi ăn ở đây có được không? …Xin lỗi, vui lòng ăn ở bên ngoài."
+        },
+        {
+          "id": "ex-n5-15-6",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "この パンチ、借りても いいですか。\n…すみません、今 （ ___ ） いますから。",
+          "options": [
+            "借りて",
+            "使って",
+            "して",
+            "待って"
+          ],
+          "correctIndex": 1,
+          "explanation": "Lý do từ chối cho mượn đồ bấm lỗ (パンチ) là vì đang dùng: 今 使って いますから. Nghĩa: Tôi mượn cái bấm lỗ này được không? …Xin lỗi, bây giờ tôi đang dùng."
+        },
+        {
+          "id": "ex-n5-15-7",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "図書館で 食べ物を （ ___ ）。（食べます）",
+          "options": [
+            "食べても いいです",
+            "食べっては いけません",
+            "食べては いけません",
+            "食べて ください"
+          ],
+          "correctIndex": 2,
+          "explanation": "Mẫu cấm đoán: thể て + は いけません; 食べます → 食べては いけません. Nghĩa: Không được ăn đồ ăn trong thư viện."
+        },
+        {
+          "id": "ex-n5-15-8",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "子どもは お酒を （ ___ ）。（飲みます）",
+          "options": [
+            "飲っては いけません",
+            "飲みては いけません",
+            "飲んでも いいです",
+            "飲んでは いけません"
+          ],
+          "correctIndex": 3,
+          "explanation": "飲みます → 飲んで + は いけません (cấm uống). Nghĩa: Trẻ em không được uống rượu."
+        },
+        {
+          "id": "ex-n5-15-9",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "ミラーさんは 大阪に （ ___ ） います。",
+          "options": [
+            "住んで",
+            "住って",
+            "住みて",
+            "働いて"
+          ],
+          "correctIndex": 0,
+          "explanation": "Diễn tả trạng thái đang sống ở đâu dùng [Địa điểm] に 住んで います (住みます → 住んで). Nghĩa: Anh Miller đang sống ở Osaka."
+        },
+        {
+          "id": "ex-n5-15-10",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "ミラーさんは （ ___ ） いません。独身です。",
+          "options": [
+            "住んで",
+            "結婚して",
+            "働いて",
+            "持って"
+          ],
+          "correctIndex": 1,
+          "explanation": "独身です (độc thân) nên vế trước là 結婚して いません (chưa kết hôn). Nghĩa: Anh Miller chưa kết hôn. Anh ấy độc thân."
+        }
+      ]
     },
     {
       "id": "minna-n5-16",
@@ -9133,7 +11193,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-16-1",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "国へ 帰ってから、大学 （ ___ ） 入って、経済の 研究を します。",
+          "options": [
+            "を",
+            "で",
+            "に",
+            "が"
+          ],
+          "correctIndex": 2,
+          "explanation": "Động từ 入ります (vào học/đi vào) dùng trợ từ に: 大学に 入ります. Nghĩa: Sau khi về nước, tôi sẽ vào đại học và nghiên cứu kinh tế."
+        },
+        {
+          "id": "ex-n5-16-2",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "大阪駅から ＪＲ （ ___ ） 乗って、京都駅 （ ___ ） 降ります。",
+          "options": [
+            "で ／ に",
+            "を ／ で",
+            "に ／ へ",
+            "に ／ で"
+          ],
+          "correctIndex": 3,
+          "explanation": "Lên tàu dùng [Phương tiện] に 乗ります; xuống tàu tại điểm nào dùng [Ga/Trạm] で 降ります. Nghĩa: Từ ga Osaka lên tàu JR rồi xuống ở ga Kyoto."
+        },
+        {
+          "id": "ex-n5-16-3",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "日本は 山 （ ___ ） 多いです。",
+          "options": [
+            "が",
+            "を",
+            "に",
+            "で"
+          ],
+          "correctIndex": 0,
+          "explanation": "Mẫu miêu tả đặc điểm: N1 は N2 が Tính từ. Nghĩa: Nhật Bản có nhiều núi."
+        },
+        {
+          "id": "ex-n5-16-4",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "ここ （ ___ ） お金 （ ___ ） 入れて ください。",
+          "options": [
+            "で ／ を",
+            "に ／ を",
+            "を ／ に",
+            "に ／ で"
+          ],
+          "correctIndex": 1,
+          "explanation": "Cho cái gì vào đâu dùng [Nơi chốn] に [Vật] を 入れます. Nghĩa: Xin hãy cho tiền vào đây."
+        },
+        {
+          "id": "ex-n5-16-5",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "大学 （ ___ ） 出てから、父の 会社 （ ___ ） 働きます。",
+          "options": [
+            "に ／ で",
+            "で ／ に",
+            "を ／ で",
+            "を ／ に"
+          ],
+          "correctIndex": 2,
+          "explanation": "Tốt nghiệp đại học dùng 大学を 出ます; làm việc tại đâu dùng [Nơi chốn] で 働きます. Nghĩa: Sau khi tốt nghiệp đại học, tôi sẽ làm việc ở công ty của bố."
+        },
+        {
+          "id": "ex-n5-16-6",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "銀行で お金を （ ___ ） から、買い物に 行きます。",
+          "options": [
+            "下ろって",
+            "下ろす",
+            "下ろし",
+            "下ろして"
+          ],
+          "correctIndex": 3,
+          "explanation": "Mẫu sau khi làm V1 thì làm V2: V1-て から V2; 下ろします → 下ろして. Nghĩa: Sau khi rút tiền ở ngân hàng, tôi đi mua sắm."
+        },
+        {
+          "id": "ex-n5-16-7",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "甲子園から 電車に （ ___ ）、梅田で 地下鉄に （ ___ ）、日本橋で 降ります。",
+          "options": [
+            "乗って ／ 乗り換えて",
+            "乗りて ／ 乗り換えて",
+            "乗って ／ 乗り換えって",
+            "乗んで ／ 乗り換えて"
+          ],
+          "correctIndex": 0,
+          "explanation": "Nối các hành động liên tiếp bằng thể て: 乗ります → 乗って; 乗り換えます (nhóm 2) → 乗り換えて. Nghĩa: Lên tàu từ Koshien, chuyển sang tàu điện ngầm ở Umeda rồi xuống ở Nippombashi."
+        },
+        {
+          "id": "ex-n5-16-8",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "シャワーを （ ___ ） から、プールに 入って ください。",
+          "options": [
+            "浴んで",
+            "浴びて",
+            "浴って",
+            "浴びる"
+          ],
+          "correctIndex": 1,
+          "explanation": "浴びます là động từ nhóm 2 nên thể て là 浴びて. Nghĩa: Xin hãy tắm vòi sen trước rồi mới vào hồ bơi."
+        },
+        {
+          "id": "ex-n5-16-9",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "佐藤さんは 頭が （ ___ ）、すてきな 人です。",
+          "options": [
+            "いいくて",
+            "いいで",
+            "よくて",
+            "よいで"
+          ],
+          "correctIndex": 2,
+          "explanation": "Nối tính từ いい sang vế sau chia bất quy tắc thành よくて. Nghĩa: Chị Sato vừa thông minh vừa là người tuyệt vời."
+        },
+        {
+          "id": "ex-n5-16-10",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "東京は （ ___ ）、おもしろい 町です。",
+          "options": [
+            "にぎやかくて",
+            "にぎやくて",
+            "にぎやかな",
+            "にぎやかで"
+          ],
+          "correctIndex": 3,
+          "explanation": "Tính từ đuôi な nối câu dùng thể て bằng cách thêm で: にぎやかで. Nghĩa: Tokyo là một thành phố náo nhiệt và thú vị."
+        }
+      ]
     },
     {
       "id": "minna-n5-17",
@@ -9550,7 +11752,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-17-1",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "危ないですから、そちらへ （ ___ ） ください。",
+          "options": [
+            "行かないで",
+            "行かなくて",
+            "行って",
+            "行くないで"
+          ],
+          "correctIndex": 0,
+          "explanation": "Yêu cầu đừng làm gì dùng V-ないで ください; 行きます → 行かないで. Nghĩa: Vì nguy hiểm nên xin đừng đi về phía đó."
+        },
+        {
+          "id": "ex-n5-17-2",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "この 資料は 大切ですから、（ ___ ） ください。",
+          "options": [
+            "なくしないで",
+            "なくさないで",
+            "なくして",
+            "なくさなくて"
+          ],
+          "correctIndex": 1,
+          "explanation": "なくします (nhóm 1, đuôi します) chia sang thể ない là なくさない → なくさないで. Nghĩa: Tài liệu này quan trọng nên xin đừng làm mất."
+        },
+        {
+          "id": "ex-n5-17-3",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "寒いですから、窓を （ ___ ） ください。",
+          "options": [
+            "開けらないで",
+            "開けて",
+            "開けないで",
+            "開けなくて"
+          ],
+          "correctIndex": 2,
+          "explanation": "開けます là động từ nhóm 2, bỏ ます thêm ないで → 開けないで. Nghĩa: Vì trời lạnh nên xin đừng mở cửa sổ."
+        },
+        {
+          "id": "ex-n5-17-4",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "熱が ありますから、おふろに （ ___ ） ください。",
+          "options": [
+            "入ないで",
+            "入って",
+            "入らなくて",
+            "入らないで"
+          ],
+          "correctIndex": 3,
+          "explanation": "入ります là động từ nhóm 1 (đuôi ります → らない) nên thành 入らないで. Nghĩa: Vì đang bị sốt nên xin đừng tắm bồn."
+        },
+        {
+          "id": "ex-n5-17-5",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "寮の 生活は 楽しいですから、（ ___ ） ください。",
+          "options": [
+            "心配しないで",
+            "心配さないで",
+            "心配して",
+            "心配しなくて"
+          ],
+          "correctIndex": 0,
+          "explanation": "心配します là động từ nhóm 3 nên chia thành 心配しないで. Nghĩa: Cuộc sống ở ký túc xá rất vui nên xin đừng lo lắng."
+        },
+        {
+          "id": "ex-n5-17-6",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "肉や 魚は 冷蔵庫に （ ___ ）。（入れます）",
+          "options": [
+            "入れなくても いいです",
+            "入れなければ なりません",
+            "入れらなければ なりません",
+            "入れないで ください"
+          ],
+          "correctIndex": 1,
+          "explanation": "Phải làm gì dùng V-なければ なりません; 入れます (nhóm 2) → 入れなければ なりません. Nghĩa: Thịt và cá phải cho vào tủ lạnh."
+        },
+        {
+          "id": "ex-n5-17-7",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "あしたは 病院へ （ ___ ）。あさって 来て ください。（来ます）",
+          "options": [
+            "来なければ なりません",
+            "来ないても いいです",
+            "来なくても いいです",
+            "来ても いいです"
+          ],
+          "correctIndex": 2,
+          "explanation": "Không cần làm gì dùng V-なくても いいです; 来ます → 来（こ）なくても いいです. Nghĩa: Ngày mai không cần đến bệnh viện đâu. Ngày kia hãy đến nhé."
+        },
+        {
+          "id": "ex-n5-17-8",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "日本の うちで 靴を （ ___ ）。（脱ぎます）",
+          "options": [
+            "脱がなくても いいです",
+            "脱ぎなければ なりません",
+            "脱かないければ なりません",
+            "脱がなければ なりません"
+          ],
+          "correctIndex": 3,
+          "explanation": "脱ぎます (nhóm 1, ぎ→が) chia sang \"phải làm\" là 脱がなければ なりません. Nghĩa: Ở nhà kiểu Nhật phải cởi giày ra."
+        },
+        {
+          "id": "ex-n5-17-9",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "本を （ ___ ） から、これから 図書館へ 行きます。（返します）",
+          "options": [
+            "返さなければ なりません",
+            "返さなくても いいです",
+            "返しなければ なりません",
+            "返さないで ください"
+          ],
+          "correctIndex": 0,
+          "explanation": "返します (nhóm 1, し→さ) chia sang \"phải làm\" là 返さなければ なりません. Nghĩa: Vì phải trả sách nên bây giờ tôi đi đến thư viện."
+        },
+        {
+          "id": "ex-n5-17-10",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "レポートは きょう （ ___ ）。来週の 月曜日までに 出して ください。（出します）",
+          "options": [
+            "出さなければ なりません",
+            "出さなくても いいです",
+            "出しなくても いいです",
+            "出しても いいです"
+          ],
+          "correctIndex": 1,
+          "explanation": "Vì hạn là thứ Hai tuần sau nên hôm nay không cần nộp: 出します → 出さなくても いいです. Nghĩa: Báo cáo hôm nay không cần nộp đâu. Hãy nộp trước thứ Hai tuần sau."
+        }
+      ]
     },
     {
       "id": "minna-n5-18",
@@ -9961,7 +12305,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-18-1",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "車 （ ___ ） 運転 （ ___ ） できます。",
+          "options": [
+            "を ／ が",
+            "に ／ が",
+            "の ／ が",
+            "の ／ を"
+          ],
+          "correctIndex": 2,
+          "explanation": "Nối 2 danh từ dùng の (車の 運転); khả năng dùng [Danh từ] が できます. Nghĩa: Tôi có thể lái ô tô."
+        },
+        {
+          "id": "ex-n5-18-2",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "漢字 （ ___ ） ５０ぐらい 書く こと （ ___ ） できます。",
+          "options": [
+            "が ／ を",
+            "の ／ が",
+            "を ／ を",
+            "を ／ が"
+          ],
+          "correctIndex": 3,
+          "explanation": "漢字を 書く (viết chữ Hán); mẫu khả năng với động từ là V-る こと が できます. Nghĩa: Tôi có thể viết khoảng 50 chữ Hán."
+        },
+        {
+          "id": "ex-n5-18-3",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "会議 （ ___ ） まえに、資料を コピーしなければ なりません。",
+          "options": [
+            "の",
+            "に",
+            "を",
+            "×"
+          ],
+          "correctIndex": 0,
+          "explanation": "Trước danh từ chỉ sự kiện dùng [Danh từ] の まえに. Nghĩa: Trước cuộc họp tôi phải phô-tô tài liệu."
+        },
+        {
+          "id": "ex-n5-18-4",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "２年 （ ___ ） まえに、大学を 出ました。",
+          "options": [
+            "の",
+            "×",
+            "に",
+            "が"
+          ],
+          "correctIndex": 1,
+          "explanation": "Sau lượng từ chỉ khoảng thời gian (２年) đặt trực tiếp まえに, không cần trợ từ. Nghĩa: Tôi đã tốt nghiệp đại học 2 năm trước."
+        },
+        {
+          "id": "ex-n5-18-5",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "わたしは 自転車に （ ___ ） ことが できません。",
+          "options": [
+            "乗ります",
+            "乗って",
+            "乗る",
+            "乗らない"
+          ],
+          "correctIndex": 2,
+          "explanation": "Trước ことが できません dùng thể từ điển: 乗ります → 乗る. Nghĩa: Tôi không biết đi xe đạp."
+        },
+        {
+          "id": "ex-n5-18-6",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "電話で 飛行機の チケットを （ ___ ） ことが できます。",
+          "options": [
+            "予約します",
+            "予約して",
+            "予約しる",
+            "予約する"
+          ],
+          "correctIndex": 3,
+          "explanation": "Động từ nhóm 3 予約します chia sang thể từ điển là 予約する. Nghĩa: Có thể đặt vé máy bay qua điện thoại."
+        },
+        {
+          "id": "ex-n5-18-7",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "趣味は 絵を （ ___ ） ことです。",
+          "options": [
+            "かく",
+            "かいて",
+            "かきます",
+            "かかない"
+          ],
+          "correctIndex": 0,
+          "explanation": "Mẫu nói về sở thích: 趣味は V-る ことです; かきます → かく. Nghĩa: Sở thích của tôi là vẽ tranh."
+        },
+        {
+          "id": "ex-n5-18-8",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "朝 うちで コーヒーを （ ___ ）、会社へ 行きます。（飲みます）",
+          "options": [
+            "飲む まえに",
+            "飲んでから",
+            "飲んだから",
+            "飲みてから"
+          ],
+          "correctIndex": 1,
+          "explanation": "Uống cà phê xong rồi mới đi làm → dùng V-てから (飲みます → 飲んでから). Nghĩa: Buổi sáng sau khi uống cà phê ở nhà, tôi đi đến công ty."
+        },
+        {
+          "id": "ex-n5-18-9",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "料理を （ ___ ）、手を 洗います。（始めます）",
+          "options": [
+            "始めてから",
+            "始めた まえに",
+            "始める まえに",
+            "始め まえに"
+          ],
+          "correctIndex": 2,
+          "explanation": "Rửa tay trước khi bắt đầu nấu ăn → dùng V-る まえに (始めます → 始める まえに). Nghĩa: Trước khi bắt đầu nấu ăn, tôi rửa tay."
+        },
+        {
+          "id": "ex-n5-18-10",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "夜 （ ___ ）、日記を 書きます。（寝ます）",
+          "options": [
+            "寝てから",
+            "寝た まえに",
+            "寝ます まえに",
+            "寝る まえに"
+          ],
+          "correctIndex": 3,
+          "explanation": "Viết nhật ký trước khi đi ngủ → dùng V-る まえに (寝ます → 寝る まえに). Nghĩa: Buổi tối trước khi ngủ tôi viết nhật ký."
+        }
+      ]
     },
     {
       "id": "minna-n5-19",
@@ -10278,7 +12764,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-19-1",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "沖縄へ 行った こと （ ___ ） ありますか。",
+          "options": [
+            "が",
+            "を",
+            "に",
+            "で"
+          ],
+          "correctIndex": 0,
+          "explanation": "Mẫu hỏi về kinh nghiệm: V-た こと が ありますか. Nghĩa: Bạn đã từng đi Okinawa chưa?"
+        },
+        {
+          "id": "ex-n5-19-2",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "ことし １８歳 （ ___ ） なります。",
+          "options": [
+            "で",
+            "に",
+            "が",
+            "を"
+          ],
+          "correctIndex": 1,
+          "explanation": "Mẫu chỉ sự biến đổi với danh từ: [Danh từ] に なります. Nghĩa: Năm nay tôi tròn 18 tuổi."
+        },
+        {
+          "id": "ex-n5-19-3",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "ホテルは 高いですから、友達の うち （ ___ ） 泊まります。",
+          "options": [
+            "で",
+            "を",
+            "に",
+            "が"
+          ],
+          "correctIndex": 2,
+          "explanation": "Động từ 泊まります (ở trọ/ngủ lại) đi với trợ từ に chỉ địa điểm. Nghĩa: Vì khách sạn đắt nên tôi sẽ ở nhờ nhà bạn."
+        },
+        {
+          "id": "ex-n5-19-4",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "たばこは 体 （ ___ ） よくないです。",
+          "options": [
+            "を",
+            "で",
+            "が",
+            "に"
+          ],
+          "correctIndex": 3,
+          "explanation": "Cụm từ cố định: 体に いい / 体に よくない (tốt / không tốt cho cơ thể). Nghĩa: Thuốc lá không tốt cho cơ thể."
+        },
+        {
+          "id": "ex-n5-19-5",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "ミラーさん、行き方が わかりますか。\n…ええ、一度 （ ___ ） ことが ありますから、大丈夫です。",
+          "options": [
+            "行った",
+            "行く",
+            "行って",
+            "行きた"
+          ],
+          "correctIndex": 0,
+          "explanation": "Diễn tả kinh nghiệm đã từng làm gì dùng thể た: 行きます → 行った. Nghĩa: Anh Miller có biết đường đi không? …Vâng, tôi từng đi một lần rồi nên không sao đâu."
+        },
+        {
+          "id": "ex-n5-19-6",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "趣味は 何ですか。\n…絵を （ ___ ） り、音楽を （ ___ ） り する ことです。",
+          "options": [
+            "かきた ／ 聞きた",
+            "かいた ／ 聞いた",
+            "かいた ／ 聞った",
+            "かった ／ 聞いた"
+          ],
+          "correctIndex": 1,
+          "explanation": "Mẫu liệt kê hành động V-たり、V-たり します dùng thể た: かきます → かいた; 聞きます → 聞いた. Nghĩa: Sở thích của bạn là gì? …Là vẽ tranh, nghe nhạc và những việc tương tự."
+        },
+        {
+          "id": "ex-n5-19-7",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "歌舞伎は おもしろいですか。\n…わかりません。わたしは 歌舞伎を （ ___ ） ことが ありませんから……。",
+          "options": [
+            "見る",
+            "見て",
+            "見た",
+            "見った"
+          ],
+          "correctIndex": 2,
+          "explanation": "Chưa từng làm gì dùng V-た ことが ありません; 見ます (nhóm 2) → 見た. Nghĩa: Kịch Kabuki có hay không? …Tôi không biết. Vì tôi chưa từng xem kịch Kabuki..."
+        },
+        {
+          "id": "ex-n5-19-8",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "掃除しましたから、部屋が （ ___ ） なりました。",
+          "options": [
+            "きれいく",
+            "きれいで",
+            "きれいな",
+            "きれいに"
+          ],
+          "correctIndex": 3,
+          "explanation": "Tính từ đuôi な (きれい) kết hợp với なります dùng に → きれいに なりました. Nghĩa: Vì đã dọn dẹp nên căn phòng đã trở nên sạch đẹp."
+        },
+        {
+          "id": "ex-n5-19-9",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "日本は 冬 ５時ごろ （ ___ ） なります。",
+          "options": [
+            "暗く",
+            "暗いに",
+            "暗いで",
+            "暗い"
+          ],
+          "correctIndex": 0,
+          "explanation": "Tính từ đuôi い (暗い) kết hợp với なります: bỏ い thêm く → 暗く なります. Nghĩa: Mùa đông ở Nhật khoảng 5 giờ là trời tối."
+        },
+        {
+          "id": "ex-n5-19-10",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "朝は いい 天気でしたが、午後から （ ___ ） なりました。",
+          "options": [
+            "雨く",
+            "雨に",
+            "雨で",
+            "雨を"
+          ],
+          "correctIndex": 1,
+          "explanation": "Danh từ (雨) kết hợp với なります dùng trợ từ に → 雨に なりました. Nghĩa: Buổi sáng thời tiết đẹp, nhưng từ buổi chiều trời chuyển mưa."
+        }
+      ]
     },
     {
       "id": "minna-n5-20",
@@ -10676,7 +13304,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-20-1",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "きのう 家族に 電話を かけましたか。\n→ きのう 家族に 電話を （ ___ ）？",
+          "options": [
+            "かける",
+            "かけった",
+            "かけた",
+            "かけない"
+          ],
+          "correctIndex": 2,
+          "explanation": "Thể thông thường của quá khứ khẳng định かけました là thể た: かけた (bỏ か, lên giọng ở cuối câu). Nghĩa: Hôm qua cậu có gọi điện cho gia đình không?"
+        },
+        {
+          "id": "ex-n5-20-2",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "わたしは 大阪に 住んで います。\n→ わたしは 大阪に （ ___ ）。",
+          "options": [
+            "住む",
+            "住んで いた",
+            "住んで いない",
+            "住んで いる"
+          ],
+          "correctIndex": 3,
+          "explanation": "Thể thông thường của 住んで います là 住んで いる. Nghĩa: Mình đang sống ở Osaka."
+        },
+        {
+          "id": "ex-n5-20-3",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "もう 帰っても いいですか。\n→ もう （ ___ ）？",
+          "options": [
+            "帰っても いい",
+            "帰っても いいだ",
+            "帰って いい",
+            "帰るも いい"
+          ],
+          "correctIndex": 0,
+          "explanation": "Tính từ đuôi い (いい) chuyển sang thể thông thường chỉ cần bỏ ですか (không thêm だ). Nghĩa: Mình về luôn được chưa?"
+        },
+        {
+          "id": "ex-n5-20-4",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "ビザを もらわなければ なりません。\n→ ビザを （ ___ ）。",
+          "options": [
+            "もらわなければ なる",
+            "もらわなければ ならない",
+            "もらわなくては なる",
+            "もらわなければ ならなかった"
+          ],
+          "correctIndex": 1,
+          "explanation": "Thể thông thường của なりません là ならない. Nghĩa: Phải xin thị thực (visa)."
+        },
+        {
+          "id": "ex-n5-20-5",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "ここで たばこを 吸っては いけません。\n→ ここで たばこを （ ___ ）。",
+          "options": [
+            "吸っては いける",
+            "吸っても いけない",
+            "吸っては いけない",
+            "吸っては いけなかった"
+          ],
+          "correctIndex": 2,
+          "explanation": "Thể thông thường của いけません là いけない. Nghĩa: Không được hút thuốc ở đây."
+        },
+        {
+          "id": "ex-n5-20-6",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "漢字を 読む ことが できません。\n→ 漢字を （ ___ ）。",
+          "options": [
+            "読む ことが できる",
+            "読まない ことが できる",
+            "読む ことが できなかった",
+            "読む ことが できない"
+          ],
+          "correctIndex": 3,
+          "explanation": "Thể thông thường của できません là できない. Nghĩa: Mình không thể đọc được chữ Hán."
+        },
+        {
+          "id": "ex-n5-20-7",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "刺身を 食べた ことが ありません。\n→ 刺身を （ ___ ）。",
+          "options": [
+            "食べた ことが ない",
+            "食べた ことが ある",
+            "食べた ことが あらない",
+            "食べない ことが ある"
+          ],
+          "correctIndex": 0,
+          "explanation": "Thể thông thường của ありません là ない (bất quy tắc). Nghĩa: Mình chưa từng ăn sashimi."
+        },
+        {
+          "id": "ex-n5-20-8",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "ここは きれいな 海でした。\n→ ここは きれいな （ ___ ）。",
+          "options": [
+            "海だ",
+            "海だった",
+            "海じゃなかった",
+            "海かった"
+          ],
+          "correctIndex": 1,
+          "explanation": "Thể thông thường quá khứ của danh từ [N] でした là [N] だった. Nghĩa: Nơi đây từng là một vùng biển đẹp."
+        },
+        {
+          "id": "ex-n5-20-9",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "あの 人は 結婚して いる？\n…ううん、独身だ。\n→ あの 人は （ ___ ）。\n…（ ___ ）。",
+          "options": [
+            "結婚して います ／ いいえ、独身です",
+            "結婚して いますか ／ ううん、独身です",
+            "結婚して いますか ／ いいえ、独身です",
+            "結婚しますか ／ いいえ、独身です"
+          ],
+          "correctIndex": 2,
+          "explanation": "Chuyển sang thể lịch sự: 結婚している？ → 結婚していますか; ううん、独身だ → いいえ、独身です. Nghĩa: Người kia đã kết hôn chưa? …Chưa, vẫn độc thân."
+        },
+        {
+          "id": "ex-n5-20-10",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "ミラーさん、いつも 元気ね。\n…うん、若いから。\n→ ミラーさん、いつも （ ___ ）。\n…（ ___ ） から。",
+          "options": [
+            "元気です ／ はい、若いです",
+            "元気ですね ／ うん、若いです",
+            "元気ですね ／ はい、若いだ",
+            "元気ですね ／ はい、若いです"
+          ],
+          "correctIndex": 3,
+          "explanation": "Chuyển sang thể lịch sự: 元気ね → 元気ですね; うん、若いから → はい、若いですから. Nghĩa: Anh Miller lúc nào cũng khỏe khoắn nhỉ. …Vâng, vì tôi còn trẻ mà."
+        }
+      ]
     },
     {
       "id": "minna-n5-21",
@@ -11276,7 +14046,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-21-1",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "あの レストランの 料理は どうですか。\n…あまり （ ___ ） と 思います。",
+          "options": [
+            "おいしくないです",
+            "おいしくない",
+            "おいしくなかった",
+            "おいしい"
+          ],
+          "correctIndex": 1,
+          "explanation": "Trước と 思います dùng thể thông thường; あまり đi với thể phủ định → おいしくない (không ngon lắm). Nghĩa: Món ăn ở nhà hàng kia thế nào? …Tôi nghĩ là không ngon lắm."
+        },
+        {
+          "id": "ex-n5-21-2",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "鈴木さんは 英語が できますか。\n…ええ、 （ ___ ） と 思います。アメリカに ３年 いましたから。",
+          "options": [
+            "上手だ",
+            "上手な",
+            "上手です",
+            "上手"
+          ],
+          "correctIndex": 0,
+          "explanation": "Tính từ đuôi な trước と 思います phải chia về thể thông thường có だ → 上手だ. Nghĩa: Anh Suzuki biết tiếng Anh không? …Vâng, tôi nghĩ là anh ấy giỏi. Vì anh ấy đã ở Mỹ 3 năm."
+        },
+        {
+          "id": "ex-n5-21-3",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "その 辞書は いいですか。\n…ええ、とても （ ___ ） と 思います。",
+          "options": [
+            "役に 立ちます",
+            "役に 立った",
+            "役に 立つ",
+            "役に 立たない"
+          ],
+          "correctIndex": 2,
+          "explanation": "Động từ 役に 立ちます (có ích) chuyển sang thể thông thường (thể từ điển) trước と 思います → 役に 立つ. Nghĩa: Quyển từ điển đó tốt không? …Vâng, tôi nghĩ là nó rất có ích."
+        },
+        {
+          "id": "ex-n5-21-4",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "田中さんは いますか。\n…かばんが ありませんから、もう うちへ （ ___ ） と 思います。",
+          "options": [
+            "帰る",
+            "帰ります",
+            "帰らない",
+            "帰った"
+          ],
+          "correctIndex": 3,
+          "explanation": "Có もう (đã... rồi) và dấu hiệu không còn cặp sách nên dùng thể quá khứ thông thường 帰った trước と 思います. Nghĩa: Anh Tanaka có ở đây không? …Vì không có cặp sách nên tôi nghĩ anh ấy đã về nhà rồi."
+        },
+        {
+          "id": "ex-n5-21-5",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "Ａ：この 本、おもしろいですよ。\nＢ：そうですか。じゃ、貸して ください。\n→ Ａさんは この 本は （ ___ ） と 言いました。",
+          "options": [
+            "おもしろいだ",
+            "おもしろい",
+            "おもしろいです",
+            "おもしろかった"
+          ],
+          "correctIndex": 1,
+          "explanation": "Thuật lại lời nói gián tiếp với と 言いました dùng thể thông thường; tính từ đuôi い giữ nguyên い (không thêm だ) → おもしろい. Nghĩa: Anh A đã nói rằng quyển sách này hay."
+        },
+        {
+          "id": "ex-n5-21-6",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "Ａ：パーティーは にぎやかでしたか。\nＢ：ええ、とても にぎやかでした。\n→ Ｂさんは パーティーは （ ___ ） と 言いました。",
+          "options": [
+            "とても にぎやかだった",
+            "とても にぎやかだ",
+            "とても にぎやかでした",
+            "とても にぎやかじゃない"
+          ],
+          "correctIndex": 0,
+          "explanation": "Quá khứ thể thông thường của tính từ đuôi な (にぎやかでした) là にぎやかだった. Nghĩa: Anh B đã nói rằng bữa tiệc rất náo nhiệt."
+        },
+        {
+          "id": "ex-n5-21-7",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "Ａ：すみません。日曜日の 試合を 見に 行く ことが できません。\nＢ：そうですか。残念です。\n→ Ａさんは （ ___ ） と 言いました。",
+          "options": [
+            "日曜日の 試合を 見に 行く ことが できる",
+            "日曜日の 試合を 見に 行く ことが できません",
+            "日曜日の 試合を 見に 行く ことが できない",
+            "日曜日の 試合を 見に 行く ことが できなかった"
+          ],
+          "correctIndex": 2,
+          "explanation": "Thể thông thường hiện tại phủ định của できません là できない. Nghĩa: Anh A đã nói rằng anh ấy không thể đi xem trận đấu Chủ nhật."
+        },
+        {
+          "id": "ex-n5-21-8",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "来月 京都で 有名な お祭りが （ ___ ） でしょう？",
+          "options": [
+            "あります",
+            "あった",
+            "ない",
+            "ある"
+          ],
+          "correctIndex": 3,
+          "explanation": "Trước でしょう？ (xác nhận thông tin) dùng thể thông thường; vì là tháng sau (来月) nên dùng thể từ điển ある. Nghĩa: Tháng sau ở Kyoto có lễ hội nổi tiếng phải không?"
+        },
+        {
+          "id": "ex-n5-21-9",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "（ ___ ） でしょう？ 少し 休みましょう。",
+          "options": [
+            "疲れた",
+            "疲れる",
+            "疲れました",
+            "暑かった"
+          ],
+          "correctIndex": 0,
+          "explanation": "Gợi ý nghỉ ngơi một chút nên chọn 疲れた (đã mệt rồi) ở thể thông thường quá khứ trước でしょう？. Nghĩa: Bạn mệt rồi phải không? Hãy nghỉ một chút nhé."
+        },
+        {
+          "id": "ex-n5-21-10",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "あしたは （ ___ ） でしょう？ 早く 帰りましょう。",
+          "options": [
+            "試験だ",
+            "試験",
+            "試験です",
+            "試験の"
+          ],
+          "correctIndex": 1,
+          "explanation": "Danh từ đứng trước でしょう phải bỏ だ → 試験でしょう？. Nghĩa: Ngày mai có bài thi phải không? Về sớm thôi nào."
+        }
+      ]
     },
     {
       "id": "minna-n5-22",
@@ -11676,7 +14588,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-22-1",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "わたしは （ ___ ） うちが 欲しいです。",
+          "options": [
+            "庭が あります",
+            "庭が あった",
+            "庭が ある",
+            "庭が ない"
+          ],
+          "correctIndex": 2,
+          "explanation": "Mệnh đề bổ nghĩa cho danh từ うち dùng thể thông thường (thể từ điển) → 庭が ある. Nghĩa: Tôi muốn có một ngôi nhà có sân vườn."
+        },
+        {
+          "id": "ex-n5-22-2",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "わたしは （ ___ ） 人が 好きです。",
+          "options": [
+            "お酒を 飲まない",
+            "お酒を 飲みません",
+            "お酒を 飲まなかった",
+            "お酒を 飲んで"
+          ],
+          "correctIndex": 0,
+          "explanation": "Mệnh đề bổ nghĩa cho danh từ 人 dùng thể thông thường phủ định (thể ない) của 飲みません → 飲まない. Nghĩa: Tôi thích người không uống rượu."
+        },
+        {
+          "id": "ex-n5-22-3",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "（ ___ ） 本を なくしました。",
+          "options": [
+            "図書館で 借ります",
+            "図書館で 借りました",
+            "図書館で 借りる",
+            "図書館で 借りた"
+          ],
+          "correctIndex": 3,
+          "explanation": "Quyển sách đã mượn ở thư viện nên chia thể thông thường quá khứ (thể た) bổ nghĩa cho 本 → 図書館で 借りた. Nghĩa: Tôi đã làm mất quyển sách mượn ở thư viện."
+        },
+        {
+          "id": "ex-n5-22-4",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "（ ___ ） 手紙は 机の 上に あります。",
+          "options": [
+            "マリアさんから 来る",
+            "マリアさんから 来た",
+            "マリアさんから 来ました",
+            "マリアさんから 来ない"
+          ],
+          "correctIndex": 1,
+          "explanation": "Lá thư đã gửi đến từ Maria nên dùng thể quá khứ thông thường 来た bổ nghĩa cho 手紙. Nghĩa: Lá thư từ chị Maria gửi đến đang ở trên bàn."
+        },
+        {
+          "id": "ex-n5-22-5",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "ここに あった 新聞は （ ___ ） ですか。\n…テレビの 上に あります。",
+          "options": [
+            "だれ",
+            "どれ",
+            "どこ",
+            "いつ"
+          ],
+          "correctIndex": 2,
+          "explanation": "Câu trả lời chỉ vị trí (テレビの 上に あります) nên dùng từ để hỏi どこ (ở đâu). Nghĩa: Tờ báo lúc nãy ở đây giờ đâu rồi? …Ở trên tivi."
+        },
+        {
+          "id": "ex-n5-22-6",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "マリアさんが 作った ケーキは （ ___ ） でしたか。\n…とても おいしかったです。",
+          "options": [
+            "どう",
+            "どれ",
+            "どこ",
+            "いつ"
+          ],
+          "correctIndex": 0,
+          "explanation": "Câu trả lời nêu cảm nhận (とても おいしかったです) nên dùng từ để hỏi どう (thế nào). Nghĩa: Chiếc bánh chị Maria làm thế nào? …Rất ngon."
+        },
+        {
+          "id": "ex-n5-22-7",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "金閣寺へ 行く バスは （ ___ ） ですか。\n…あれです。",
+          "options": [
+            "どこ",
+            "だれ",
+            "どう",
+            "どれ"
+          ],
+          "correctIndex": 3,
+          "explanation": "Câu trả lời là あれです (cái kia) nên dùng từ để hỏi どれ (cái nào trong nhiều cái). Nghĩa: Xe buýt đi chùa Kinkakuji là chiếc nào vậy? …Là chiếc kia."
+        },
+        {
+          "id": "ex-n5-22-8",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "いつ 買いましたか。\n→ これは （ ___ ） 牛乳ですか。",
+          "options": [
+            "いつ 買う",
+            "いつ 買った",
+            "いつ 買いました",
+            "いつ 買わない"
+          ],
+          "correctIndex": 1,
+          "explanation": "Đổi 買いました sang thể quá khứ thông thường 買った để bổ nghĩa cho danh từ 牛乳. Nghĩa: Đây là sữa mua khi nào vậy?"
+        },
+        {
+          "id": "ex-n5-22-9",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "だれが 作りましたか。\n→ これは （ ___ ） ケーキですか。",
+          "options": [
+            "だれが 作った",
+            "だれが 作る",
+            "だれは 作った",
+            "だれが 作りました"
+          ],
+          "correctIndex": 0,
+          "explanation": "Trong mệnh đề bổ nghĩa cho danh từ, chủ ngữ đi với trợ từ が và động từ chia thể thông thường quá khứ → だれが 作った. Nghĩa: Đây là chiếc bánh ai làm vậy?"
+        },
+        {
+          "id": "ex-n5-22-10",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "だれに もらいましたか。\n→ これは （ ___ ） プレゼントですか。",
+          "options": [
+            "だれに もらう",
+            "だれに もらいました",
+            "だれに もらった",
+            "だれが もらった"
+          ],
+          "correctIndex": 2,
+          "explanation": "Giữ nguyên trợ từ に (nhận từ ai) và chuyển もらいました sang thể た → だれに もらった. Nghĩa: Đây là món quà bạn nhận từ ai vậy?"
+        }
+      ]
     },
     {
       "id": "minna-n5-23",
@@ -12042,7 +15096,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-23-1",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "図書館で 本を （ ___ ） とき、カードが 要ります。",
+          "options": [
+            "借ります",
+            "借りる",
+            "借りた",
+            "借りない"
+          ],
+          "correctIndex": 1,
+          "explanation": "Trước とき dùng thể từ điển 借りる để chỉ thời điểm trước/khi mượn sách cần có thẻ. Nghĩa: Khi mượn sách ở thư viện thì cần có thẻ."
+        },
+        {
+          "id": "ex-n5-23-2",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "時間が （ ___ ） とき、朝ごはんを 食べません。",
+          "options": [
+            "ない",
+            "ある",
+            "ありません",
+            "なかった"
+          ],
+          "correctIndex": 0,
+          "explanation": "Thể thông thường phủ định của あります là ない; ない とき diễn tả khi không có thời gian. Nghĩa: Khi không có thời gian, tôi không ăn sáng."
+        },
+        {
+          "id": "ex-n5-23-3",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "お釣りが （ ___ ） とき、この ボタンを 押して ください。",
+          "options": [
+            "出る",
+            "出た",
+            "出ません",
+            "出ない"
+          ],
+          "correctIndex": 3,
+          "explanation": "Khi tiền thừa không ra thì ấn nút này → dùng thể ない của 出ます là 出ない trước とき. Nghĩa: Khi tiền thừa không ra, hãy ấn nút này."
+        },
+        {
+          "id": "ex-n5-23-4",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "（ ___ ） とき、熱い おふろに 入って、早く 寝ます。",
+          "options": [
+            "疲れる",
+            "疲れた",
+            "疲れます",
+            "疲れない"
+          ],
+          "correctIndex": 1,
+          "explanation": "疲れた とき diễn tả trạng thái 'khi bị mệt / đã mệt rồi' (động từ 疲れます thường dùng thể た chỉ trạng thái mệt). Nghĩa: Khi mệt, tôi ngâm bồn nước nóng rồi đi ngủ sớm."
+        },
+        {
+          "id": "ex-n5-23-5",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "うちを （ ___ ） とき、電気を 消しませんでした。",
+          "options": [
+            "出た",
+            "出ます",
+            "出る",
+            "出ない"
+          ],
+          "correctIndex": 2,
+          "explanation": "Tắt điện là việc làm trước khi ra khỏi nhà, nên dùng thể từ điển 出る とき. Nghĩa: Lúc ra khỏi nhà, tôi đã không tắt điện."
+        },
+        {
+          "id": "ex-n5-23-6",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "朝 （ ___ ） とき、家族の 写真に 「おはよう」と 言います。",
+          "options": [
+            "起きた",
+            "起きる",
+            "起きます",
+            "起きない"
+          ],
+          "correctIndex": 0,
+          "explanation": "Nói 'chào buổi sáng' là hành động diễn ra sau khi đã thức dậy, nên dùng thể た → 起きた とき. Nghĩa: Buổi sáng khi thức dậy, tôi nói 'Chào buổi sáng' với tấm ảnh gia đình."
+        },
+        {
+          "id": "ex-n5-23-7",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "（ ___ ） とき、遊びに 来て ください。",
+          "options": [
+            "暇",
+            "暇の",
+            "暇だ",
+            "暇な"
+          ],
+          "correctIndex": 3,
+          "explanation": "Tính từ đuôi な đứng trước とき phải thêm な → 暇な とき. Nghĩa: Khi nào rảnh hãy đến chơi nhé."
+        },
+        {
+          "id": "ex-n5-23-8",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "（ ___ ） とき、よく 旅行を しました。",
+          "options": [
+            "独身な",
+            "独身の",
+            "独身だ",
+            "独身"
+          ],
+          "correctIndex": 1,
+          "explanation": "Danh từ 独身 (độc thân) đứng trước とき phải thêm の → 独身の とき. Nghĩa: Hồi còn độc thân, tôi thường đi du lịch."
+        },
+        {
+          "id": "ex-n5-23-9",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "あの 交差点を 左へ （ ___ ） と、銀行が あります。",
+          "options": [
+            "曲がる",
+            "回す",
+            "入れる",
+            "飲む"
+          ],
+          "correctIndex": 0,
+          "explanation": "Mẫu V-る と chỉ kết quả tất yếu/chỉ đường; rẽ trái ở ngã tư dùng 曲がる. Nghĩa: Rẽ trái ở ngã tư kia là sẽ thấy ngân hàng."
+        },
+        {
+          "id": "ex-n5-23-10",
+          "type": "vocab",
+          "title": "Điền từ",
+          "prompt": "これを 右へ （ ___ ） と、音が 大きく なります。",
+          "options": [
+            "渡る",
+            "曲がる",
+            "回す",
+            "飲む"
+          ],
+          "correctIndex": 2,
+          "explanation": "Vặn nút/núm sang phải dùng động từ 回す ở thể từ điển trước と. Nghĩa: Vặn cái này sang phải thì âm thanh sẽ to lên."
+        }
+      ]
     },
     {
       "id": "minna-n5-24",
@@ -12313,7 +15509,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-24-1",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "ワットさんは わたしに 英語の 辞書を （ ___ ） 。",
+          "options": [
+            "あげました",
+            "くれました",
+            "もらいました",
+            "やりました"
+          ],
+          "correctIndex": 1,
+          "explanation": "Người khác (ワットさん) tặng cho mình (わたしに) thì dùng くれました (không dùng あげました). Nghĩa: Thầy Watt đã tặng tôi quyển từ điển tiếng Anh."
+        },
+        {
+          "id": "ex-n5-24-2",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "わたしは カリナさんに 大学を 案内して （ ___ ） 。",
+          "options": [
+            "もらいました",
+            "くれました",
+            "あげました",
+            "みました"
+          ],
+          "correctIndex": 0,
+          "explanation": "Chủ ngữ là わたしは và người làm giúp là カリナさんに → dùng V-て もらいました (được ai đó làm giúp). Nghĩa: Tôi đã được chị Karina dẫn đi tham quan trường đại học."
+        },
+        {
+          "id": "ex-n5-24-3",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "休みの 日 夫は よく 料理を 作って （ ___ ） 。",
+          "options": [
+            "あげます",
+            "もらいます",
+            "くれます",
+            "します"
+          ],
+          "correctIndex": 2,
+          "explanation": "Chồng (夫は) nấu ăn cho tôi (người nói) nên dùng V-て くれます. Nghĩa: Vào ngày nghỉ, chồng tôi thường nấu ăn cho tôi."
+        },
+        {
+          "id": "ex-n5-24-4",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "駅で 友達に 細かい お金を 貸して （ ___ ） 。",
+          "options": [
+            "くれました",
+            "あげました",
+            "貸しました",
+            "もらいました"
+          ],
+          "correctIndex": 3,
+          "explanation": "Chủ ngữ わたし được lược bỏ, 友達に là người cho mình mượn tiền → dùng 貸して もらいました. Nghĩa: Ở nhà ga, tôi đã được bạn cho mượn tiền lẻ."
+        },
+        {
+          "id": "ex-n5-24-5",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "父は 誕生日に 時計 （ ___ ） くれました。",
+          "options": [
+            "に",
+            "を",
+            "が",
+            "で"
+          ],
+          "correctIndex": 1,
+          "explanation": "Đồ vật được tặng (時計) đi với trợ từ を trước くれました. Nghĩa: Bố đã tặng tôi chiếc đồng hồ vào ngày sinh nhật."
+        },
+        {
+          "id": "ex-n5-24-6",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "おいしい ワインですね。\n…ええ。サントスさん （ ___ ） くれました。",
+          "options": [
+            "が",
+            "を",
+            "に",
+            "で"
+          ],
+          "correctIndex": 0,
+          "explanation": "サントスさん là chủ ngữ (người tặng cho mình) nên dùng trợ từ が trước くれました. Nghĩa: Rượu vang ngon quá nhỉ. …Vâng. Anh Santos đã tặng tôi đấy."
+        },
+        {
+          "id": "ex-n5-24-7",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "わたしは 山田さん （ ___ ） 駅まで 送って もらいました。",
+          "options": [
+            "が",
+            "を",
+            "に",
+            "で"
+          ],
+          "correctIndex": 2,
+          "explanation": "Trong mẫu 〜て もらいます, người thực hiện hành động giúp mình đi với trợ từ に. Nghĩa: Tôi đã được anh Yamada tiễn ra tận nhà ga."
+        },
+        {
+          "id": "ex-n5-24-8",
+          "type": "particle",
+          "title": "Điền trợ từ",
+          "prompt": "わたしは 彼 （ ___ ） 旅行の 本を 送って あげました。",
+          "options": [
+            "が",
+            "を",
+            "で",
+            "に"
+          ],
+          "correctIndex": 3,
+          "explanation": "Trong mẫu 〜て あげます, người nhận lợi ích/hành động (彼) đi với trợ từ に. Nghĩa: Tôi đã gửi tặng anh ấy quyển sách du lịch."
+        },
+        {
+          "id": "ex-n5-24-9",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "グプタ：あ、細かい お金が ない。\nわたし：あ、ありますよ。いくらですか。\nグプタ：すみません。じゃ、１００円 お願いします。\n→ わたしは グプタさんに お金を （ ___ ） 。",
+          "options": [
+            "貸して くれました",
+            "貸して あげました",
+            "貸して もらいました",
+            "借りて あげました"
+          ],
+          "correctIndex": 1,
+          "explanation": "Tôi (わたしは) cho anh Gupta (グプタさんに) mượn tiền nên dùng 貸して あげました. Nghĩa: Tôi đã cho anh Gupta mượn tiền."
+        },
+        {
+          "id": "ex-n5-24-10",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "男の 人：重いでしょう？ 持ちましょうか。\nわたし：ありがとう ございます。\n→ 男の 人は わたしの 荷物を （ ___ ） 。",
+          "options": [
+            "持って くれました",
+            "持って あげました",
+            "持って もらいました",
+            "持って いました"
+          ],
+          "correctIndex": 0,
+          "explanation": "Người đàn ông (男の 人は) xách hành lý giúp tôi (người nói) nên dùng 持って くれました. Nghĩa: Người đàn ông đã xách hành lý giúp tôi."
+        }
+      ]
     },
     {
       "id": "minna-n5-25",
@@ -12591,7 +15929,149 @@
           ]
         }
       ],
-      "kanjiItems": []
+      "kanjiItems": [],
+      "exercises": [
+        {
+          "id": "ex-n5-25-1",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "毎日 日本語を （ ___ ） ら、上手に なります。",
+          "options": [
+            "使う",
+            "使った",
+            "使って",
+            "使います"
+          ],
+          "correctIndex": 1,
+          "explanation": "Thể điều kiện 〜たら hình thành từ thể た + ら; thể た của 使います là 使った. Nghĩa: Nếu mỗi ngày đều dùng tiếng Nhật thì sẽ trở nên giỏi."
+        },
+        {
+          "id": "ex-n5-25-2",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "バスが （ ___ ） ら、タクシーで 行きましょう。",
+          "options": [
+            "来ない",
+            "来た",
+            "来なかった",
+            "来なくて"
+          ],
+          "correctIndex": 2,
+          "explanation": "Thể điều kiện phủ định 〜なかったら: 来ません → 来なかった + ら. Nghĩa: Nếu xe buýt không đến thì chúng ta đi bằng taxi nhé."
+        },
+        {
+          "id": "ex-n5-25-3",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "月曜日が （ ___ ） ら、火曜日に レポートを 出して ください。",
+          "options": [
+            "無理だった",
+            "無理だ",
+            "無理で",
+            "無理な"
+          ],
+          "correctIndex": 0,
+          "explanation": "Tính từ đuôi な chia thể 〜たら: 無理です → 無理だった + ら. Nghĩa: Nếu thứ Hai không tiện (bất khả thi) thì hãy nộp báo cáo vào thứ Ba."
+        },
+        {
+          "id": "ex-n5-25-4",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "日曜日 天気が （ ___ ） ら、ゴルフに 行きませんか。",
+          "options": [
+            "いかった",
+            "いいだった",
+            "よくて",
+            "よかった"
+          ],
+          "correctIndex": 3,
+          "explanation": "いいです là tính từ bất quy tắc, quá khứ thông thường là よかった → よかったら. Nghĩa: Chủ nhật nếu thời tiết đẹp thì đi đánh gôn cùng tôi nhé?"
+        },
+        {
+          "id": "ex-n5-25-5",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "いくら （ ___ ） も、わかりません。",
+          "options": [
+            "考えた",
+            "考えて",
+            "考える",
+            "考えなくて"
+          ],
+          "correctIndex": 1,
+          "explanation": "Mẫu いくら V-ても (dù có... bao nhiêu đi nữa): 考えます chia thể て là 考えて. Nghĩa: Dù có suy nghĩ bao nhiêu đi nữa tôi cũng không hiểu."
+        },
+        {
+          "id": "ex-n5-25-6",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "車は 高いですから、 （ ___ ） も、買いません。",
+          "options": [
+            "便利で",
+            "便利だった",
+            "便利な",
+            "便利くて"
+          ],
+          "correctIndex": 0,
+          "explanation": "Tính từ đuôi な chia thể 〜ても là [tính từ な] + でも → 便利で + も. Nghĩa: Vì ô tô đắt nên dù có tiện lợi tôi cũng không mua."
+        },
+        {
+          "id": "ex-n5-25-7",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "暑かったら、 （ ___ ）",
+          "options": [
+            "何も 買いません。",
+            "サッカーの 試合が あります。",
+            "エアコンを つけて ください。",
+            "毎晩 日本語を 勉強します。"
+          ],
+          "correctIndex": 2,
+          "explanation": "Vế điều kiện 暑かったら (nếu nóng) kết hợp tự nhiên nhất với lời khuyên エアコンを つけて ください (hãy bật điều hòa). Nghĩa: Nếu nóng thì hãy bật điều hòa nhé."
+        },
+        {
+          "id": "ex-n5-25-8",
+          "type": "grammar",
+          "title": "Hoàn thành câu",
+          "prompt": "仕事が 忙しくても、 （ ___ ）",
+          "options": [
+            "エアコンを つけて ください。",
+            "毎晩 日本語を 勉強します。",
+            "入りたいです。",
+            "サッカーの 試合が あります。"
+          ],
+          "correctIndex": 1,
+          "explanation": "Vế nhượng bộ 仕事が 忙しくても (dù công việc có bận) nối với hành động kiên trì 毎晩 日本語を 勉強します. Nghĩa: Dù công việc có bận rộn, tối nào tôi cũng học tiếng Nhật."
+        },
+        {
+          "id": "ex-n5-25-9",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "何時に パワー電気へ 行きますか。（会議が 終わります）\n… （ ___ ） 、すぐ 行きます。",
+          "options": [
+            "会議が 終わっても",
+            "会議が 終わるら",
+            "会議が 終わったら",
+            "会議が 終わりますら"
+          ],
+          "correctIndex": 2,
+          "explanation": "〜たら diễn tả thời điểm sau khi một việc hoàn thành: 終わります → 終わったら. Nghĩa: Mấy giờ bạn đi đến công ty Điện lực Power? …Họp xong tôi sẽ đi ngay."
+        },
+        {
+          "id": "ex-n5-25-10",
+          "type": "conjugation",
+          "title": "Chia thể",
+          "prompt": "いつ 結婚したいですか。（大学を 出ます）\n… （ ___ ） 、すぐ 結婚したいです。",
+          "options": [
+            "大学を 出たら",
+            "大学を 出ったら",
+            "大学を 出ても",
+            "大学を 出るたら"
+          ],
+          "correctIndex": 0,
+          "explanation": "出ます là động từ nhóm II, thể た là 出た → 出たら (sau khi tốt nghiệp đại học). Nghĩa: Khi nào bạn muốn kết hôn? …Tốt nghiệp đại học xong tôi muốn kết hôn ngay."
+        }
+      ]
     }
   ]
 }

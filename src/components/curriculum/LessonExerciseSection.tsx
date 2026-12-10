@@ -19,13 +19,14 @@ export interface DialogueLine {
 
 interface Question {
   id: number;
-  type: "vocab" | "grammar";
+  type: "vocab" | "grammar" | "particle" | "conjugation" | "reading";
   title: string;
   prompt: string;
   dialogue?: DialogueLine[];
   options: string[];
   correctIndex: number;
   explanation: string;
+  isOfficialMondai?: boolean;
 }
 
 export function generateVocabDialogue(v: Vocabulary, langCode: string = "ja"): DialogueLine[] {
@@ -523,8 +524,34 @@ export default function LessonExerciseSection({
     }
   };
 
-  // Generate interactive exercise questions from lesson vocabulary & grammar
+  // Generate interactive exercise questions from official Mondai exercises (if available) or lesson vocab & grammar
   const generateQuestions = useCallback(() => {
+    const officialExercises = lesson.exercises || [];
+    if (officialExercises.length > 0) {
+      const mapped: Question[] = officialExercises.map((ex, idx) => {
+        // Shuffle options while preserving correctIndex
+        const tagged = ex.options.map((text, i) => ({ text, isCorrect: i === ex.correctIndex }));
+        const shuffled = [...tagged].sort(() => Math.random() - 0.5);
+        const newCorrectIdx = shuffled.findIndex((o) => o.isCorrect);
+        return {
+          id: idx + 1,
+          type: ex.type,
+          title: ex.title,
+          prompt: ex.prompt,
+          options: shuffled.map((o) => o.text),
+          correctIndex: newCorrectIdx >= 0 ? newCorrectIdx : 0,
+          explanation: ex.explanation,
+          isOfficialMondai: true,
+        };
+      });
+      setQuestions(mapped);
+      setSelectedAnswers({});
+      setShowTranslation({});
+      setSubmitted(false);
+      setScore(0);
+      return;
+    }
+
     const list: Question[] = [];
     const vocabs = lesson.vocabulary || [];
     const grammars = lesson.grammarPoints || [];
@@ -730,7 +757,21 @@ export default function LessonExerciseSection({
                 )}
               </div>
 
-              <h4 className="text-sm font-extrabold text-gray-900 leading-snug">{q.prompt}</h4>
+              <div className="flex items-start justify-between gap-3">
+                <h4 className="text-sm font-extrabold text-gray-900 leading-relaxed whitespace-pre-line flex-1">
+                  {q.prompt}
+                </h4>
+                {q.isOfficialMondai && (
+                  <button
+                    type="button"
+                    onClick={() => playSpeech(q.prompt.replace(/（\s*___\s*）/g, "、"))}
+                    className="w-8 h-8 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] flex items-center justify-center text-xs transition-colors border border-[#FBD5DC] shrink-0 cursor-pointer"
+                    title="Nghe câu hỏi"
+                  >
+                    🔊
+                  </button>
+                )}
+              </div>
 
               {/* Dialogue Box (A & B with translation toggle button) */}
               {q.dialogue && q.dialogue.length > 0 && (

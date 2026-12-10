@@ -16,9 +16,20 @@ export interface KanjiItem {
   compounds: { kanji: string; hiragana: string; meaning: string }[];
 }
 
+export interface LessonExercise {
+  id: string;
+  type: "vocab" | "grammar" | "particle" | "conjugation" | "reading";
+  title: string;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
 export interface DetailedLesson extends Lesson {
   grammarPoints?: GrammarPoint[];
   kanjiItems?: KanjiItem[];
+  exercises?: LessonExercise[];
 }
 
 export interface CurriculumBook {
