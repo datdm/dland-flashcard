@@ -64,12 +64,8 @@ export function buildVocabSignatureMaps(curriculums: Curriculum[]) {
 }
 
 export function getEquivalentVocabIds(id: string): string[] {
-  if (!cachedIdToSignatureMap || !cachedVocabSignatureMap) return [id];
-  const signature = cachedIdToSignatureMap.get(id);
-  if (!signature) return [id];
-  const matchingSet = cachedVocabSignatureMap.get(signature);
-  if (!matchingSet || matchingSet.size === 0) return [id];
-  return Array.from(matchingSet);
+  // Each curriculum tracks its own vocabulary progress independently
+  return [id];
 }
 
 export async function fetchCurriculumRegistry(): Promise<CurriculumRegistryData | null> {

@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from "react";
 import { ProgressMap, VocabProgress } from "@/types";
 import { getItem, setItem, StorageKeys, updateStreak } from "@/lib/storage";
 import { autoSync, checkAuthStatus, loadProgressFromServer, patchProgressOnServer } from "@/lib/syncService";
-import { getEquivalentVocabIds, loadAllSystemCurriculums } from "@/lib/curriculumRegistry";
 
 const defaultProgress = (): VocabProgress => ({ learned: false, favorite: false });
 
@@ -42,9 +41,6 @@ export function useProgress() {
   }, [reloadProgress]);
 
   useEffect(() => {
-    // Prime system curriculum signature maps for cross-textbook word sync
-    loadAllSystemCurriculums().catch(() => {});
-
     syncProgressFromServer();
 
     window.addEventListener("progress-updated", reloadProgress);
@@ -58,20 +54,17 @@ export function useProgress() {
   }, [reloadProgress, syncProgressFromServer]);
 
   const updateProgress = useCallback((id: string, patch: Partial<VocabProgress>) => {
-    const targetIds = getEquivalentVocabIds(id);
-    if (!targetIds.includes(id)) targetIds.push(id);
-
     const currentMap = getItem<ProgressMap>(StorageKeys.PROGRESS) || progress;
-    const updated: ProgressMap = { ...currentMap };
-    for (const targetId of targetIds) {
-      const current = updated[targetId] ?? defaultProgress();
-      const isLearned = patch.learned !== undefined ? patch.learned : current.learned;
-      const learnedAt = isLearned
-        ? (patch.learnedAt || current.learnedAt || new Date().toISOString())
-        : undefined;
+    const current = currentMap[id] ?? defaultProgress();
+    const isLearned = patch.learned !== undefined ? patch.learned : current.learned;
+    const learnedAt = isLearned
+      ? (patch.learnedAt || current.learnedAt || new Date().toISOString())
+      : undefined;
 
-      updated[targetId] = { ...current, ...patch, learned: isLearned, learnedAt };
-    }
+    const updated: ProgressMap = {
+      ...currentMap,
+      [id]: { ...current, ...patch, learned: isLearned, learnedAt },
+    };
 
     setItem(StorageKeys.PROGRESS, updated);
     setProgress(updated);
@@ -83,9 +76,6 @@ export function useProgress() {
 
   const toggleLearned = useCallback(
     async (id: string) => {
-      const targetIds = getEquivalentVocabIds(id);
-      if (!targetIds.includes(id)) targetIds.push(id);
-
       const currentMap = getItem<ProgressMap>(StorageKeys.PROGRESS) || progress;
       const current = currentMap[id] ?? defaultProgress();
       const learned = !current.learned;
@@ -94,12 +84,11 @@ export function useProgress() {
         learnedAt: learned ? new Date().toISOString() : undefined,
       };
 
-      // 2. Update locally first for all matching vocabulary IDs across textbooks
-      const updated: ProgressMap = { ...currentMap };
-      for (const targetId of targetIds) {
-        const itemCurrent = updated[targetId] ?? defaultProgress();
-        updated[targetId] = { ...itemCurrent, ...newPatch };
-      }
+      // Update strictly for this exact vocabulary ID (independent per curriculum)
+      const updated: ProgressMap = {
+        ...currentMap,
+        [id]: { ...current, ...newPatch },
+      };
 
       setItem(StorageKeys.PROGRESS, updated);
       setProgress(updated);
@@ -111,11 +100,8 @@ export function useProgress() {
         updateStreak();
       }
 
-      // 3. Delta sync to server for all matching IDs
       if (checkAuthStatus()) {
-        for (const targetId of targetIds) {
-          await patchProgressOnServer(targetId, newPatch);
-        }
+        await patchProgressOnServer(id, newPatch);
       } else {
         autoSync();
       }
@@ -125,19 +111,14 @@ export function useProgress() {
 
   const toggleFavorite = useCallback(
     async (id: string) => {
-      const targetIds = getEquivalentVocabIds(id);
-      if (!targetIds.includes(id)) targetIds.push(id);
-
       const currentMap = getItem<ProgressMap>(StorageKeys.PROGRESS) || progress;
       const current = currentMap[id] ?? defaultProgress();
       const newPatch = { favorite: !current.favorite };
 
-      // Update locally for all matching IDs
-      const updated: ProgressMap = { ...currentMap };
-      for (const targetId of targetIds) {
-        const itemCurrent = updated[targetId] ?? defaultProgress();
-        updated[targetId] = { ...itemCurrent, ...newPatch };
-      }
+      const updated: ProgressMap = {
+        ...currentMap,
+        [id]: { ...current, ...newPatch },
+      };
 
       setItem(StorageKeys.PROGRESS, updated);
       setProgress(updated);
@@ -145,11 +126,8 @@ export function useProgress() {
         window.dispatchEvent(new Event("progress-updated"));
       }
 
-      // Delta sync to server
       if (checkAuthStatus()) {
-        for (const targetId of targetIds) {
-          await patchProgressOnServer(targetId, newPatch);
-        }
+        await patchProgressOnServer(id, newPatch);
       } else {
         autoSync();
       }
