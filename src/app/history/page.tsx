@@ -65,6 +65,7 @@ export default function HistoryPage() {
   const [sourceTypeFilter, setSourceTypeFilter] = useState<"all" | "notebook" | "curriculum" | "grammar">("all");
   const [activityTypeFilter, setActivityTypeFilter] = useState<"all" | TimelineItemType>("all");
   const [timelineSearch, setTimelineSearch] = useState<string>("");
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [specificSourceFilter, setSpecificSourceFilter] = useState<string>("all");
   const [selectedCustomDate, setSelectedCustomDate] = useState<string>("");
   const [curriculumTabFilter, setCurriculumTabFilter] = useState<"all" | "in_progress" | "completed">("all");
@@ -1470,10 +1471,10 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
           </span>
         </div>
 
-        {/* Filter Controls Panel */}
-        <div className="bg-gray-50/80 rounded-2xl p-3.5 border border-gray-100 space-y-3">
-          {/* Row 0: Search + Activity Type Pills */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-2.5 border-b border-gray-200/60">
+        {/* Compact 2-Row Editorial Filter Toolbar */}
+        <div className="bg-[#F9FAFB] rounded-2xl p-3 border border-[#EAECEF] space-y-2.5">
+          {/* Row 1: Activity Type Tabs + Search */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-1.5">
               {[
                 { id: "all", label: "Tất cả" },
@@ -1493,22 +1494,22 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                       setActivityTypeFilter(t.id as "all" | TimelineItemType);
                       setCurrentPage(1);
                     }}
-                    className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer inline-flex items-center gap-1 ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all border cursor-pointer inline-flex items-center gap-1 ${
                       active
-                        ? "bg-[#C81E45] text-white border-[#C81E45] shadow-3xs"
-                        : "bg-white text-gray-600 border-gray-200 hover:bg-gray-100"
+                        ? "bg-[#C81E45] text-white border-[#C81E45]"
+                        : "bg-white text-gray-600 border-[#E5E7EB] hover:border-[#FBD5DC] hover:text-[#C81E45]"
                     }`}
                   >
                     <span>{t.label}</span>
                     <span className={`text-[10px] tabular-nums ${active ? "text-white/85" : "text-gray-400"}`}>
-                      ({cnt})
+                      {cnt}
                     </span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="relative w-full lg:w-64 shrink-0">
+            <div className="relative w-full lg:w-72 shrink-0">
               <input
                 type="text"
                 value={timelineSearch}
@@ -1517,160 +1518,112 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                   setCurrentPage(1);
                 }}
                 placeholder="Tìm từ, nghĩa, cấu trúc, bài học..."
-                className="w-full h-8 rounded-xl border border-gray-200 bg-white px-3 pr-7 text-xs text-gray-800 placeholder-gray-400 outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10"
+                className="w-full h-9 rounded-xl border border-[#E5E7EB] bg-white px-3 pr-7 text-xs text-gray-800 placeholder-gray-400 outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/10"
               />
               {timelineSearch && (
                 <button
                   type="button"
                   onClick={() => setTimelineSearch("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs cursor-pointer"
                 >
                   ✕
                 </button>
               )}
             </div>
           </div>
-          {/* Row 1: Source Type Filter & Specific Combobox Selector */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            {/* Source Type Filter Buttons */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-bold text-gray-500 mr-1 flex items-center gap-1 shrink-0">
-                <span>📂</span> Loại nguồn:
-              </span>
-              {[
-                { id: "all", label: "Tất cả" },
-                { id: "notebook", label: "📓 Sổ tay" },
-                { id: "curriculum", label: "📚 Giáo trình" },
-                { id: "grammar", label: "📖 Ngữ pháp" },
-              ].map((st) => (
-                <button
-                  key={st.id}
-                  onClick={() => {
-                    setSourceTypeFilter(st.id as any);
-                    setSpecificSourceFilter("all");
-                    setCurrentPage(1);
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                    sourceTypeFilter === st.id
-                      ? "bg-[#C81E45] text-white border-[#C81E45] shadow-3xs"
-                      : "bg-white text-gray-600 border-gray-200 hover:bg-gray-100"
-                  }`}
-                >
-                  {st.label}
-                </button>
-              ))}
-            </div>
 
-            {/* Combobox Select for Specific Notebook / Curriculum */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-gray-500 shrink-0">Chỉ định:</span>
-              <select
-                value={specificSourceFilter}
-                onChange={(e) => {
-                  setSpecificSourceFilter(e.target.value);
+          {/* Row 2: Compact Dropdown Filters (Source, Specific Book, Time, Exact Date) */}
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#EAECEF]">
+            <select
+              value={sourceTypeFilter}
+              onChange={(e) => {
+                setSourceTypeFilter(e.target.value as any);
+                setSpecificSourceFilter("all");
+                setCurrentPage(1);
+              }}
+              aria-label="Lọc theo loại nguồn"
+              className="h-8 px-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E5E7EB] text-gray-700 outline-none cursor-pointer focus:border-[#C81E45]"
+            >
+              <option value="all">Tất cả nguồn</option>
+              <option value="curriculum">📚 Giáo trình</option>
+              <option value="notebook">📓 Sổ tay</option>
+              <option value="grammar">📖 Bộ ngữ pháp</option>
+            </select>
+
+            <select
+              value={specificSourceFilter}
+              onChange={(e) => {
+                setSpecificSourceFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              aria-label="Chọn giáo trình hoặc sổ tay"
+              className="h-8 px-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E5E7EB] text-gray-700 outline-none cursor-pointer focus:border-[#C81E45] max-w-[240px] truncate"
+            >
+              <option value="all">Tất cả giáo trình & sổ tay</option>
+              {filteredSourceOptions.map((opt) => (
+                <option key={opt.key} value={opt.key}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={selectedCustomDate ? "" : String(timeFilter)}
+              onChange={(e) => {
+                const v = e.target.value;
+                setSelectedCustomDate("");
+                setTimeFilter(/^\d{4}$/.test(v) ? parseInt(v, 10) : (v as any));
+                setCurrentPage(1);
+              }}
+              aria-label="Lọc theo thời gian"
+              className="h-8 px-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E5E7EB] text-gray-700 outline-none cursor-pointer focus:border-[#C81E45]"
+            >
+              <option value="all">Mọi thời gian</option>
+              <option value="1day">Hôm nay (24h)</option>
+              <option value="3days">3 ngày qua</option>
+              <option value="1month">30 ngày qua</option>
+              <option value="3months">3 tháng qua</option>
+              <option value="thisYear">Năm nay</option>
+              {availableYears.map((yr) => (
+                <option key={yr} value={String(yr)}>
+                  Năm {yr}
+                </option>
+              ))}
+            </select>
+
+            <input
+              type="date"
+              value={selectedCustomDate}
+              onChange={(e) => {
+                setSelectedCustomDate(e.target.value);
+                setCurrentPage(1);
+              }}
+              aria-label="Chọn ngày cụ thể"
+              className="h-8 px-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E5E7EB] text-gray-700 outline-none cursor-pointer focus:border-[#C81E45]"
+            />
+
+            {(activityTypeFilter !== "all" ||
+              sourceTypeFilter !== "all" ||
+              specificSourceFilter !== "all" ||
+              timeFilter !== "all" ||
+              selectedCustomDate ||
+              timelineSearch) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setActivityTypeFilter("all");
+                  setSourceTypeFilter("all");
+                  setSpecificSourceFilter("all");
+                  setTimeFilter("all");
+                  setSelectedCustomDate("");
+                  setTimelineSearch("");
                   setCurrentPage(1);
                 }}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-gray-200 text-gray-800 outline-none cursor-pointer focus:ring-2 focus:ring-[#C81E45] max-w-[260px] truncate shadow-3xs"
+                className="h-8 px-2.5 rounded-xl text-xs font-bold text-[#C81E45] hover:bg-[#FFF1F3] transition-colors cursor-pointer ml-auto"
               >
-                <option value="all">-- Tất cả Sổ tay & Giáo trình --</option>
-                {filteredSourceOptions.map((opt) => (
-                  <option key={opt.key} value={opt.key}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Row 2: Preset Time Filters & Custom Date Picker */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2.5 border-t border-gray-200/60">
-            {/* Preset Time Range Filters */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-bold text-gray-500 mr-1 flex items-center gap-1 shrink-0">
-                <span>⏱️</span> Thời gian:
-              </span>
-              {[
-                { id: "all", label: "Tất cả" },
-                { id: "1day", label: "1 ngày" },
-                { id: "3days", label: "3 ngày" },
-                { id: "1month", label: "1 tháng" },
-                { id: "3months", label: "3 tháng" },
-                { id: "1year", label: "1 năm" },
-                { id: "thisYear", label: "Năm nay" },
-              ].map((f) => (
-                <button
-                  key={f.id}
-                  onClick={() => {
-                    setTimeFilter(f.id as any);
-                    setSelectedCustomDate("");
-                    setCurrentPage(1);
-                  }}
-                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                    timeFilter === f.id && !selectedCustomDate
-                      ? "bg-[#C81E45] text-white border-[#C81E45] shadow-3xs"
-                      : "bg-white text-gray-600 border-gray-200 hover:bg-gray-100"
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
-
-              {/* Year Dropdown */}
-              {availableYears.length > 0 && (
-                <select
-                  value={typeof timeFilter === "number" && !selectedCustomDate ? timeFilter : ""}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    if (val) {
-                      setTimeFilter(parseInt(val));
-                      setSelectedCustomDate("");
-                      setCurrentPage(1);
-                    } else {
-                      setTimeFilter("all");
-                    }
-                  }}
-                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all border outline-none cursor-pointer ${
-                    typeof timeFilter === "number" && !selectedCustomDate
-                      ? "bg-[#C81E45] text-white border-[#C81E45] shadow-3xs"
-                      : "bg-white text-gray-600 border-gray-200 hover:bg-gray-100"
-                  }`}
-                >
-                  <option value="" className="text-gray-700 bg-white">Theo năm</option>
-                  {availableYears.map((yr) => (
-                    <option key={yr} value={yr} className="text-gray-700 bg-white">
-                      Năm {yr}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-
-            {/* Custom Exact Date Picker */}
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-xs font-bold text-gray-500 flex items-center gap-1">
-                📅 Ngày chỉ định:
-              </span>
-              <input
-                type="date"
-                value={selectedCustomDate}
-                onChange={(e) => {
-                  setSelectedCustomDate(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-gray-200 text-gray-800 outline-none cursor-pointer focus:ring-2 focus:ring-[#C81E45] shadow-3xs"
-              />
-              {selectedCustomDate && (
-                <button
-                  onClick={() => {
-                    setSelectedCustomDate("");
-                    setCurrentPage(1);
-                  }}
-                  className="text-xs font-bold text-red-600 hover:text-red-800 underline cursor-pointer"
-                >
-                  Xóa
-                </button>
-              )}
-            </div>
+                Đặt lại bộ lọc
+              </button>
+            )}
           </div>
         </div>
 
@@ -1679,145 +1632,201 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
             <span className="text-4xl mb-3">🌱</span>
             <h3 className="font-bold text-gray-700 text-sm">Chưa ghi nhận hoạt động phù hợp</h3>
             <p className="text-xs text-gray-400 mt-1 max-w-sm">
-              Không tìm thấy từ vựng hoặc ngữ pháp nào khớp với bộ lọc nguồn hoặc ngày chỉ định hiện tại.
+              Không tìm thấy hoạt động nào khớp với bộ lọc hiện tại.
             </p>
           </div>
         ) : (
-          <div className="space-y-8 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-100">
+          <div className="space-y-6">
             {paginatedTimeline.map(([date, items]) => {
               const dayVocab = items.filter((i) => i.type === "vocab").length;
               const dayGrammar = items.filter((i) => i.type === "grammar").length;
               const dayKanji = items.filter((i) => i.type === "kanji").length;
               const dayQuiz = items.filter((i) => i.type === "exercise" || i.type === "test").length;
 
-              return (
-              <div key={date} className="relative pl-8">
-                {/* Date bubble */}
-                <div className="absolute left-[3px] top-1.5 w-2 h-2 rounded-full bg-[#C81E45] ring-4 ring-rose-50 z-10" />
+              // Group items within the same day by source/lesson so lesson headers don't repeat 100 times
+              const sourceGroupMap = new Map<string, { source: string; href?: string; items: TimelineItem[] }>();
+              items.forEach((it) => {
+                const key = it.source || "Khác";
+                if (!sourceGroupMap.has(key)) {
+                  sourceGroupMap.set(key, { source: key, href: it.href, items: [] });
+                }
+                const g = sourceGroupMap.get(key)!;
+                if (!g.href && it.href) g.href = it.href;
+                g.items.push(it);
+              });
+              const sourceGroups = Array.from(sourceGroupMap.values());
 
-                {/* Date Header with Daily Breakdown */}
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <h3 className="font-extrabold text-xs text-gray-800 uppercase tracking-wider mr-1">
-                      {date}
-                    </h3>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] text-[#C81E45] text-[11px] font-black border border-[#FBD5DC]">
-                      {items.length} hoạt động
-                    </span>
-                    {dayVocab > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold">
-                        {dayVocab} Từ vựng
+              const typeBadgeMap: Record<TimelineItemType, { label: string; cls: string }> = {
+                vocab: { label: "Từ vựng", cls: "bg-blue-50 text-blue-700 border-blue-200/80" },
+                grammar: { label: "Ngữ pháp", cls: "bg-[#FFF1F3] text-[#C81E45] border-[#FBD5DC]" },
+                kanji: { label: "Kanji", cls: "bg-purple-50 text-purple-700 border-purple-200/80" },
+                exercise: { label: "Bài tập", cls: "bg-amber-50 text-amber-800 border-amber-200/80" },
+                test: { label: "Kiểm tra", cls: "bg-emerald-50 text-emerald-700 border-emerald-200/80" },
+              };
+
+              return (
+                <div key={date} className="space-y-3">
+                  {/* Clean Day Divider Header */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#EAECEF]">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-[#C81E45]" />
+                      <h3 className="font-extrabold text-xs text-gray-900 uppercase tracking-wider mr-1">
+                        {date}
+                      </h3>
+                      <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 text-[11px] font-bold tabular-nums">
+                        {items.length} mục
                       </span>
-                    )}
-                    {dayGrammar > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-rose-50 text-[#C81E45] border border-[#FBD5DC] text-[10px] font-bold">
-                        {dayGrammar} Ngữ pháp
-                      </span>
-                    )}
-                    {dayKanji > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold">
-                        {dayKanji} Kanji
-                      </span>
-                    )}
-                    {dayQuiz > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
-                        {dayQuiz} Bài tập/Kiểm tra
-                      </span>
-                    )}
+                      {dayVocab > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold">
+                          {dayVocab} Từ vựng
+                        </span>
+                      )}
+                      {dayGrammar > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#FFF1F3] text-[#C81E45] text-[10px] font-bold">
+                          {dayGrammar} Ngữ pháp
+                        </span>
+                      )}
+                      {dayKanji > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px] font-bold">
+                          {dayKanji} Kanji
+                        </span>
+                      )}
+                      {dayQuiz > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+                          {dayQuiz} Bài tập/Kiểm tra
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Lesson/Source Grouped Cards */}
+                  <div className="space-y-3">
+                    {sourceGroups.map((group) => {
+                      const groupKey = `${date}::${group.source}`;
+                      const isExpanded = Boolean(expandedGroups[groupKey]);
+                      const INITIAL_SHOW = 8;
+                      const displayedItems = isExpanded ? group.items : group.items.slice(0, INITIAL_SHOW);
+                      const hiddenCount = group.items.length - displayedItems.length;
+
+                      return (
+                        <div
+                          key={groupKey}
+                          className="rounded-2xl border border-[#EAECEF] bg-white overflow-hidden"
+                        >
+                          {/* Source / Lesson Group Header */}
+                          <div className="px-4 py-2.5 bg-[#FAFAFB] border-b border-[#F1F3F5] flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-xs font-extrabold text-[#111827] truncate">
+                                {group.source}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] text-[10px] font-bold text-gray-500 tabular-nums shrink-0">
+                                {group.items.length} mục
+                              </span>
+                            </div>
+
+                            {group.href && (
+                              <Link
+                                href={group.href}
+                                className="text-[11px] font-bold text-[#C81E45] hover:underline shrink-0"
+                              >
+                                Mở bài học →
+                              </Link>
+                            )}
+                          </div>
+
+                          {/* 2-Column Compact Item Grid */}
+                          <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+                            {displayedItems.map((item) => {
+                              const timeStr = new Date(item.learnedAt).toLocaleTimeString("vi-VN", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              });
+                              const badge = typeBadgeMap[item.type];
+
+                              return (
+                                <div
+                                  key={item.id + item.type}
+                                  className="rounded-xl p-3 bg-[#F9FAFB]/80 hover:bg-[#FFF8FA] border border-[#F1F3F5] hover:border-[#FBD5DC] transition-colors flex flex-col justify-between gap-1.5"
+                                >
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                                      <span
+                                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold border shrink-0 ${badge.cls}`}
+                                      >
+                                        {badge.label}
+                                      </span>
+                                      <span className="font-extrabold text-[#111827] text-[13px] leading-snug break-words">
+                                        {item.title}
+                                      </span>
+                                      {item.subTitle && (
+                                        <span className="text-[11px] text-gray-500 font-medium">
+                                          ({item.subTitle})
+                                        </span>
+                                      )}
+                                      {item.scoreBadge && (
+                                        <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                                          ✓ {item.scoreBadge}
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    <div className="flex items-center gap-1.5 shrink-0">
+                                      {item.ttsText && (
+                                        <button
+                                          type="button"
+                                          onClick={() => playTts(item.ttsText!, item.lang)}
+                                          className="w-6 h-6 rounded-md bg-white hover:bg-[#FFF1F3] text-gray-400 hover:text-[#C81E45] border border-[#EAECEF] inline-flex items-center justify-center text-[10px] cursor-pointer transition-colors"
+                                          title="Nghe phát âm"
+                                        >
+                                          🔊
+                                        </button>
+                                      )}
+                                      <span className="text-[10px] font-semibold text-gray-400 tabular-nums">
+                                        {timeStr}
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  {item.meaning && (
+                                    <p className="text-xs text-gray-700 leading-relaxed line-clamp-2">
+                                      {item.meaning}
+                                    </p>
+                                  )}
+
+                                  {item.extraMeta && item.type !== "grammar" && (
+                                    <p className="text-[10px] text-gray-400 truncate">
+                                      {item.extraMeta}
+                                    </p>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* Expand / Collapse Footer */}
+                          {(hiddenCount > 0 || (isExpanded && group.items.length > INITIAL_SHOW)) && (
+                            <div className="px-4 py-2 bg-[#FAFAFB] border-t border-[#F1F3F5] text-center">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedGroups((prev) => ({
+                                    ...prev,
+                                    [groupKey]: !prev[groupKey],
+                                  }))
+                                }
+                                className="text-xs font-bold text-[#C81E45] hover:underline cursor-pointer"
+                              >
+                                {isExpanded
+                                  ? "Thu gọn danh sách ↑"
+                                  : `Xem thêm ${hiddenCount} mục khác ↓`}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
-
-                <div className="space-y-2.5">
-                  {items.map((item) => {
-                    const timeStr = new Date(item.learnedAt).toLocaleTimeString("vi-VN", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    });
-
-                    const typeBadgeMap: Record<TimelineItemType, { label: string; cls: string }> = {
-                      vocab: { label: "Từ vựng", cls: "bg-blue-50 text-blue-700 border-blue-200" },
-                      grammar: { label: "Ngữ pháp", cls: "bg-[#FFF1F3] text-[#C81E45] border-[#FBD5DC]" },
-                      kanji: { label: "Kanji", cls: "bg-purple-50 text-purple-700 border-purple-200" },
-                      exercise: { label: "Bài tập", cls: "bg-amber-50 text-amber-800 border-amber-200" },
-                      test: { label: "Kiểm tra", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-                    };
-                    const badge = typeBadgeMap[item.type];
-
-                    return (
-                      <div
-                        key={item.id + item.type}
-                        className="bg-gray-50/60 hover:bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-100 hover:border-[#FBD5DC] transition-all flex flex-col sm:flex-row sm:items-start justify-between gap-3"
-                      >
-                        <div className="flex items-start gap-3 min-w-0 flex-1">
-                          <span
-                            className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold tracking-wider uppercase shrink-0 mt-0.5 border ${badge.cls}`}
-                          >
-                            {badge.label}
-                          </span>
-
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-extrabold text-gray-900 text-sm sm:text-[15px]">
-                                {item.title}
-                              </span>
-                              {item.subTitle && (
-                                <span className="text-xs text-gray-500 font-semibold">
-                                  ({item.subTitle})
-                                </span>
-                              )}
-                              {item.scoreBadge && (
-                                <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">
-                                  ✓ {item.scoreBadge}
-                                </span>
-                              )}
-                              {item.ttsText && (
-                                <button
-                                  type="button"
-                                  onClick={() => playTts(item.ttsText!, item.lang)}
-                                  className="w-6 h-6 rounded-lg bg-white hover:bg-[#FFF1F3] text-gray-500 hover:text-[#C81E45] border border-gray-200 inline-flex items-center justify-center text-[11px] cursor-pointer transition-colors"
-                                  title="Nghe phát âm"
-                                >
-                                  🔊
-                                </button>
-                              )}
-                            </div>
-
-                            {item.meaning && (
-                              <p className="text-xs text-gray-700 mt-1 leading-relaxed font-medium">
-                                {item.meaning}
-                              </p>
-                            )}
-
-                            {item.extraMeta && (
-                              <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
-                                {item.extraMeta}
-                              </p>
-                            )}
-
-                            <div className="flex items-center gap-3 flex-wrap mt-1.5">
-                              <span className="text-[11px] text-gray-400 font-medium">
-                                📂 {item.source}
-                              </span>
-                              {item.href && (
-                                <Link
-                                  href={item.href}
-                                  className="text-[11px] font-bold text-[#C81E45] hover:underline"
-                                >
-                                  Mở nguồn →
-                                </Link>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="text-[11px] font-bold text-gray-400 sm:text-right shrink-0 tabular-nums">
-                          🕒 {timeStr}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
               );
             })}
 
