@@ -11,11 +11,10 @@ import {
   VerbGroup,
 } from "@/lib/japaneseConjugation";
 import AddToNotebookModal from "@/components/AddToNotebookModal";
-import BreadcrumbNav from "@/components/BreadcrumbNav";
-import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import { checkAuthStatus } from "@/lib/syncService";
 
 type ActiveTab = "theory" | "practice" | "ai-vocab";
+type TheoryViewMode = "detail" | "cheatsheet";
 type PracticeMode = "quiz" | "typing" | "matrix";
 
 interface QuizQuestion {
@@ -37,11 +36,70 @@ interface QuizQuestion {
 
 const STORAGE_KEY_AI_VERBS = "dland_japanese_conjugation_ai_verbs_v1";
 
+const VOWEL_COLUMNS = [
+  {
+    col: "Cột A (あ段)",
+    accent: "text-[#C81E45]",
+    items: [
+      "Thể ない (+ ない)",
+      "Bị động (+ れる)",
+      "Sai khiến (+ せる)",
+      "Sai khiến BĐ (+ される)",
+    ],
+    note: "Riêng う đổi thành わ",
+  },
+  {
+    col: "Cột I (い段)",
+    accent: "text-[#111827]",
+    items: [
+      "Thể ます (+ ます)",
+      "Gốc ghép 〜たい, 〜ながら, 〜やすい",
+      "Biến âm sang Thể て / Thể た",
+    ],
+  },
+  {
+    col: "Cột U (う段)",
+    accent: "text-[#111827]",
+    items: ["Thể Từ điển (nguyên mẫu)", "Thể Cấm chỉ (nguyên mẫu + な)"],
+  },
+  {
+    col: "Cột E (え段)",
+    accent: "text-[#111827]",
+    items: [
+      "Thể Khả năng (+ る)",
+      "Thể Điều kiện (+ ば)",
+      "Thể Mệnh lệnh (giữ nguyên cột E)",
+    ],
+  },
+  {
+    col: "Cột O (お段)",
+    accent: "text-[#111827]",
+    items: ["Thể Ý chí (+ う)", "VD: 書く → 書こう, 行く → 行こう"],
+  },
+];
+
+function SpeakerIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+    </svg>
+  );
+}
+
 export default function JapaneseConjugationPage() {
-  const { activeLanguage } = useLanguageSetting();
   const [activeTab, setActiveTab] = useState<ActiveTab>("theory");
 
-  // Verb bank: Preset + AI generated (persisted in localStorage, guaranteed non-duplicate)
+  // Verb bank: Preset + AI generated
   const [aiVerbs, setAiVerbs] = useState<JapaneseVerbItem[]>([]);
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -54,8 +112,12 @@ export default function JapaneseConjugationPage() {
   const [aiTopic, setAiTopic] = useState<string>("");
 
   // Theory Tab State
+  const [theoryViewMode, setTheoryViewMode] = useState<TheoryViewMode>("detail");
+  const [showFoundation, setShowFoundation] = useState(false);
   const [theorySearch, setTheorySearch] = useState("");
-  const [selectedTheoryForm, setSelectedTheoryForm] = useState<ConjugationFormKey | "ALL">("ALL");
+  const [activeTheoryKey, setActiveTheoryKey] = useState<ConjugationFormKey>(
+    CONJUGATION_FORMS_THEORY[0].key
+  );
 
   // AI Vocab Explorer State
   const [vocabSearch, setVocabSearch] = useState("");
@@ -73,6 +135,7 @@ export default function JapaneseConjugationPage() {
 
   // Practice Tab State
   const [practiceMode, setPracticeMode] = useState<PracticeMode>("quiz");
+  const [showPracticeFilters, setShowPracticeFilters] = useState(false);
   const [practiceGroupFilter, setPracticeGroupFilter] = useState<string>("ALL");
   const [practiceSelectedForms, setPracticeSelectedForms] = useState<ConjugationFormKey[]>(
     CONJUGATION_FORM_KEYS
@@ -96,7 +159,7 @@ export default function JapaneseConjugationPage() {
   );
   const [matrixChecked, setMatrixChecked] = useState(false);
 
-  // Load saved AI verbs from localStorage (reacts to auth/storage changes, scoped to logged-in user)
+  // Load saved AI verbs from localStorage (scoped to logged-in user)
   useEffect(() => {
     const loadAiVerbs = () => {
       if (!checkAuthStatus()) {
@@ -126,7 +189,7 @@ export default function JapaneseConjugationPage() {
     };
   }, []);
 
-  // Combined non-duplicate verb bank (AI verbs first so newly generated words appear on top)
+  // Combined non-duplicate verb bank
   const allVerbs = useMemo(() => {
     const map = new Map<string, JapaneseVerbItem>();
     for (const v of aiVerbs) {
@@ -181,12 +244,10 @@ export default function JapaneseConjugationPage() {
           throw new Error(data.error || "Lỗi khi tạo từ vựng AI.");
         }
 
-        const newVerbs: JapaneseVerbItem[] = Array.isArray(data.verbs)
-          ? data.verbs
-          : [];
+        const newVerbs: JapaneseVerbItem[] = Array.isArray(data.verbs) ? data.verbs : [];
 
         if (newVerbs.length === 0) {
-          setAiError("Không tìm thấy thêm động từ mới phù hợp bộ lọc. Hãy thử đổi nhóm hoặc cấp độ!");
+          setAiError("Không tìm thấy thêm động từ mới phù hợp bộ lọc. Hãy thử đổi nhóm hoặc cấp độ.");
           return;
         }
 
@@ -205,22 +266,20 @@ export default function JapaneseConjugationPage() {
         });
 
         setAiBannerMsg(
-          `✨ Đã tạo thành công ${newVerbs.length} động từ mới (không trùng) với đầy đủ 13 thể!`
+          `Đã tạo thành công ${newVerbs.length} động từ mới (không trùng) kèm đầy đủ 13 thể.`
         );
 
         if (options?.switchToVerb !== false && newVerbs[0]) {
           setSelectedVerbId(newVerbs[0].id);
         }
 
-        if (options?.forPractice && newVerbs[0]) {
-          if (practiceMode === "matrix") {
-            setMatrixVerb(newVerbs[0]);
-            setMatrixInputs({} as Record<ConjugationFormKey, string>);
-            setMatrixChecked(false);
-          }
+        if (options?.forPractice && newVerbs[0] && practiceMode === "matrix") {
+          setMatrixVerb(newVerbs[0]);
+          setMatrixInputs({} as Record<ConjugationFormKey, string>);
+          setMatrixChecked(false);
         }
-      } catch (err: any) {
-        setAiError(err?.message || "Không thể kết nối AI lúc này.");
+      } catch (err: unknown) {
+        setAiError(err instanceof Error ? err.message : "Không thể kết nối AI lúc này.");
       } finally {
         setIsGeneratingAi(false);
       }
@@ -241,19 +300,13 @@ export default function JapaneseConjugationPage() {
   const generateNextQuestion = useCallback(() => {
     const pool = practiceVerbPool.length > 0 ? practiceVerbPool : allVerbs;
     const activeForms =
-      practiceSelectedForms.length > 0
-        ? practiceSelectedForms
-        : CONJUGATION_FORM_KEYS;
+      practiceSelectedForms.length > 0 ? practiceSelectedForms : CONJUGATION_FORM_KEYS;
 
     const randomVerb = pool[Math.floor(Math.random() * pool.length)];
-    const targetFormKey =
-      activeForms[Math.floor(Math.random() * activeForms.length)];
-    const theoryMeta = CONJUGATION_FORMS_THEORY.find(
-      (f) => f.key === targetFormKey
-    )!;
+    const targetFormKey = activeForms[Math.floor(Math.random() * activeForms.length)];
+    const theoryMeta = CONJUGATION_FORMS_THEORY.find((f) => f.key === targetFormKey)!;
     const correctDetail = randomVerb.conjugations[targetFormKey];
 
-    // Build 3 distractor options from other forms of the same verb (ensuring distinct kanji/hiragana)
     const distractorKeys = CONJUGATION_FORM_KEYS.filter(
       (k) =>
         k !== targetFormKey &&
@@ -305,7 +358,6 @@ export default function JapaneseConjugationPage() {
     }
   }, [currentQuestion, generateNextQuestion]);
 
-  // Handle quiz option click
   const handleSelectQuizOption = (idx: number) => {
     if (selectedOptionIdx !== null || !currentQuestion) return;
     setSelectedOptionIdx(idx);
@@ -317,7 +369,6 @@ export default function JapaneseConjugationPage() {
     }));
   };
 
-  // Handle typing check
   const handleCheckTyping = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!currentQuestion || typingChecked) return;
@@ -338,7 +389,6 @@ export default function JapaneseConjugationPage() {
     }));
   };
 
-  // Matrix helpers
   const pickRandomMatrixVerb = () => {
     const pool = practiceVerbPool.length > 0 ? practiceVerbPool : allVerbs;
     const candidates = pool.filter((v) => v.id !== matrixVerb.id);
@@ -351,7 +401,11 @@ export default function JapaneseConjugationPage() {
     setMatrixChecked(false);
   };
 
-  const checkMatrixFormMatch = (verb: JapaneseVerbItem, key: ConjugationFormKey, inputVal: string) => {
+  const checkMatrixFormMatch = (
+    verb: JapaneseVerbItem,
+    key: ConjugationFormKey,
+    inputVal: string
+  ) => {
     const clean = (inputVal || "").trim().toLowerCase();
     if (!clean) return false;
     const detail = verb.conjugations[key];
@@ -364,27 +418,34 @@ export default function JapaneseConjugationPage() {
 
   // Filtered theory forms
   const filteredTheoryForms = useMemo(() => {
-    return CONJUGATION_FORMS_THEORY.filter((form) => {
-      if (selectedTheoryForm !== "ALL" && form.key !== selectedTheoryForm) {
-        return false;
-      }
-      if (!theorySearch.trim()) return true;
-      const q = theorySearch.toLowerCase();
-      return (
+    const q = theorySearch.toLowerCase().trim();
+    if (!q) return CONJUGATION_FORMS_THEORY;
+    return CONJUGATION_FORMS_THEORY.filter(
+      (form) =>
         form.nameVi.toLowerCase().includes(q) ||
         form.nameJp.toLowerCase().includes(q) ||
+        form.shortName.toLowerCase().includes(q) ||
         form.summary.toLowerCase().includes(q) ||
         form.rules.group1.toLowerCase().includes(q)
-      );
-    });
-  }, [selectedTheoryForm, theorySearch]);
+    );
+  }, [theorySearch]);
+
+  const activeTheoryForm = useMemo(() => {
+    return (
+      filteredTheoryForms.find((f) => f.key === activeTheoryKey) ||
+      filteredTheoryForms[0] ||
+      CONJUGATION_FORMS_THEORY[0]
+    );
+  }, [filteredTheoryForms, activeTheoryKey]);
+
+  const activeTheoryIndex = CONJUGATION_FORMS_THEORY.findIndex(
+    (f) => f.key === activeTheoryForm.key
+  );
 
   // Filtered vocab list in Tab 3
   const filteredVocabList = useMemo(() => {
     return allVerbs.filter((v) => {
-      if (vocabSourceFilter !== "ALL" && v.source !== vocabSourceFilter) {
-        return false;
-      }
+      if (vocabSourceFilter !== "ALL" && v.source !== vocabSourceFilter) return false;
       if (vocabGroupFilter === "EXCEPTION" && !v.isException) return false;
       if (
         vocabGroupFilter !== "ALL" &&
@@ -415,7 +476,7 @@ export default function JapaneseConjugationPage() {
   const togglePracticeForm = (key: ConjugationFormKey) => {
     setPracticeSelectedForms((prev) => {
       if (prev.includes(key)) {
-        if (prev.length === 1) return prev; // Keep at least 1 form
+        if (prev.length === 1) return prev;
         return prev.filter((k) => k !== key);
       }
       return [...prev, key];
@@ -426,37 +487,35 @@ export default function JapaneseConjugationPage() {
   const getGroupBadge = (group: VerbGroup, isException?: boolean) => {
     if (group === 1) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
-          Nhóm I (五段){isException ? " ★ Ngoại lệ" : ""}
+        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#F3F4F6] text-[#374151] border border-[#E5E7EB]">
+          Nhóm I (五段){isException ? " · Ngoại lệ" : ""}
         </span>
       );
     }
     if (group === 2) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
           Nhóm II (一段)
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
         Nhóm III (Bất quy tắc)
       </span>
     );
   };
 
   return (
-    <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
-      <BreadcrumbNav items={[{ label: "Luyện Chia 13 Thể" }]} />
-
-      {/* Page Title Row (Curriculum Editorial Style) */}
+    <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-20 space-y-5">
+      {/* Compact Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
             Luyện chia 13 thể động từ Tiếng Nhật
           </h1>
           <p className="text-xs sm:text-[13px] text-[#6B7280] mt-0.5">
-            Lý thuyết phân nhóm, công thức biến âm 13 thể chuẩn JLPT, luyện tập phản xạ và kho động từ AI ({allVerbs.length} từ).
+            Phân nhóm động từ, công thức 13 thể chuẩn JLPT, luyện phản xạ và kho động từ AI ({allVerbs.length} từ).
           </p>
         </div>
 
@@ -467,357 +526,442 @@ export default function JapaneseConjugationPage() {
             handleGenerateAiVerbs({ switchToVerb: true });
           }}
           disabled={isGeneratingAi}
-          className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-[#C81E45] hover:bg-[#A61738] text-white font-semibold text-xs transition-colors disabled:opacity-60 cursor-pointer shrink-0"
+          className="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs transition-colors disabled:opacity-60 cursor-pointer shrink-0"
         >
           {isGeneratingAi ? "Đang tạo động từ..." : "+ AI Tạo động từ mới"}
         </button>
       </div>
 
-      {/* Underline Tab Bar (Exact Lesson Detail Style) */}
-      <div className="flex items-center gap-6 border-b border-[#EAECEF] px-1 overflow-x-auto no-scrollbar">
-        <button
-          type="button"
-          onClick={() => setActiveTab("theory")}
-          className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
-            activeTab === "theory"
-              ? "border-[#C81E45] text-[#C81E45] font-bold"
-              : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
-          }`}
-        >
-          Lý thuyết (13 thể)
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("practice")}
-          className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
-            activeTab === "practice"
-              ? "border-[#C81E45] text-[#C81E45] font-bold"
-              : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
-          }`}
-        >
-          Thực hành chia thể
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("ai-vocab")}
-          className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
-            activeTab === "ai-vocab"
-              ? "border-[#C81E45] text-[#C81E45] font-bold"
-              : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
-          }`}
-        >
-          Kho động từ AI ({allVerbs.length})
-        </button>
+      {/* Underline Tab Bar */}
+      <div className="flex items-center justify-between gap-4 border-b border-[#EAECEF]">
+        <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+          {(
+            [
+              { id: "theory", label: "Lý thuyết 13 thể" },
+              { id: "practice", label: "Thực hành chia thể" },
+              { id: "ai-vocab", label: `Kho động từ AI (${allVerbs.length})` },
+            ] as Array<{ id: ActiveTab; label: string }>
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setActiveTab(t.id)}
+              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer ${
+                activeTab === t.id
+                  ? "border-[#C81E45] text-[#C81E45] font-bold"
+                  : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {activeTab === "theory" && (
+          <div className="hidden sm:flex items-center gap-1 pb-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setTheoryViewMode("detail")}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
+                theoryViewMode === "detail"
+                  ? "bg-[#111827] text-white"
+                  : "text-[#6B7280] hover:bg-[#F3F4F6]"
+              }`}
+            >
+              Chi tiết từng thể
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheoryViewMode("cheatsheet")}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
+                theoryViewMode === "cheatsheet"
+                  ? "bg-[#111827] text-white"
+                  : "text-[#6B7280] hover:bg-[#F3F4F6]"
+              }`}
+            >
+              Bảng tóm tắt 13 thể
+            </button>
+          </div>
+        )}
       </div>
 
       {/* =====================================================================
-          TAB 1: LÝ THUYẾT 13 THỂ ĐỘNG TỪ
+          TAB 1: LÝ THUYẾT 13 THỂ ĐỘNG TỪ (GỌN GÀNG, ĐẦY ĐỦ KIẾN THỨC)
          ===================================================================== */}
       {activeTab === "theory" && (
-        <div className="space-y-6">
-          {/* Section 1: 3 Verb Groups Overview */}
-          <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-gray-200/80">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
-              <div>
-                <h2 className="text-lg sm:text-xl font-extrabold text-gray-900 flex items-center gap-2">
-                  <span>🧭</span> Bước 1: Cách phân biệt 3 Nhóm Động Từ Tiếng Nhật
-                </h2>
-                <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                  Muốn chia đúng 13 thể, trước tiên bạn cần xác định chính xác động từ thuộc Nhóm I, Nhóm II hay Nhóm III.
-                </p>
+        <div className="space-y-4">
+          {/* Collapsible Foundation Strip: 3 Verb Groups + 5 Vowel Columns */}
+          <div className="rounded-2xl bg-white border border-[#EAECEF] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowFoundation((v) => !v)}
+              className="w-full px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#FAFAFB] transition-colors cursor-pointer text-left"
+            >
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="px-2 py-0.5 rounded-md bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[10px] font-bold uppercase tracking-wider shrink-0">
+                  Nền tảng
+                </span>
+                <span className="text-xs sm:text-[13px] font-bold text-[#111827]">
+                  Cách phân biệt 3 Nhóm động từ & Sơ đồ 5 cột nguyên âm (a · i · u · e · o)
+                </span>
               </div>
-            </div>
+              <span className="text-xs font-semibold text-[#C81E45] shrink-0">
+                {showFoundation ? "Thu gọn ▲" : "Xem kiến thức nền ▼"}
+              </span>
+            </button>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              {VERB_GROUPS_OVERVIEW.map((g) => (
-                <div
-                  key={g.group}
-                  className="rounded-2xl p-4 sm:p-5 border border-gray-200 bg-gray-50/70 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      {getGroupBadge(g.group)}
-                      <span className="text-xs font-semibold text-gray-400">
-                        Group {g.group}
-                      </span>
-                    </div>
-                    <h3 className="font-bold text-gray-900 text-base mb-2">
-                      {g.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-gray-600 mb-4 leading-relaxed">
-                      {g.description}
-                    </p>
-                    <div className="space-y-2">
-                      <div className="text-xs font-bold uppercase tracking-wider text-[#C81E45]">
-                        Dấu hiệu nhận biết:
+            {showFoundation && (
+              <div className="px-4 pb-4 pt-3 border-t border-[#EAECEF] space-y-4 bg-[#FAFAFB]/50">
+                {/* 3 Verb Groups */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                  {VERB_GROUPS_OVERVIEW.map((g) => (
+                    <div
+                      key={g.group}
+                      className="rounded-xl p-3.5 bg-white border border-[#EAECEF] space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        {getGroupBadge(g.group)}
+                        <span className="text-[11px] font-semibold text-[#9CA3AF]">
+                          Nhóm {g.group}
+                        </span>
                       </div>
-                      <ul className="space-y-1.5 text-xs sm:text-sm text-gray-700">
+                      <h3 className="text-xs sm:text-[13px] font-bold text-[#111827]">
+                        {g.title}
+                      </h3>
+                      <p className="text-xs text-[#6B7280] leading-relaxed">
+                        {g.description}
+                      </p>
+                      <ul className="space-y-1 text-xs text-[#374151] pt-1 border-t border-[#F3F4F6]">
                         {g.identification.map((rule, idx) => (
-                          <li key={idx} className="flex items-start gap-2">
-                            <span className="text-[#C81E45] font-bold mt-0.5">•</span>
+                          <li key={idx} className="flex items-start gap-1.5">
+                            <span className="text-[#C81E45] font-bold">·</span>
                             <span>{rule}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
 
-            {/* Quick 5-Row (a-i-u-e-o) Map for Group 1 */}
-            <div className="mt-5 rounded-2xl bg-gradient-to-r from-[#FFF6F8] via-[#FFF1F4] to-pink-50/60 p-4 sm:p-5 border border-[#FBD5DC]">
-              <h3 className="text-sm sm:text-base font-extrabold text-[#881337] mb-3 flex items-center gap-2">
-                <span>💡</span> Sơ đồ 5 Cột Nguyên Âm (a - i - u - e - o) cho Động từ Nhóm I
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs sm:text-sm">
-                <div className="bg-white p-3.5 rounded-xl border border-rose-200">
-                  <div className="font-extrabold text-rose-600 mb-1">
-                    1. Cột A (あ段)
+                {/* 5-Column Vowel Map for Group I */}
+                <div className="rounded-xl bg-[#FFF5F6] border border-[#FBD5DC] p-3.5 space-y-2.5">
+                  <div className="text-xs font-bold text-[#881337]">
+                    Sơ đồ 5 cột nguyên âm (a · i · u · e · o) áp dụng cho Động từ Nhóm I
                   </div>
-                  <p className="text-gray-600 text-xs">
-                    • <b>Thể ない</b> (+ ない)<br />
-                    • <b>Thể Bị động</b> (+ れる)<br />
-                    • <b>Thể Sai khiến</b> (+ せる)<br />
-                    • <b>Sai khiến BĐ</b> (+ される)<br />
-                    <span className="text-[11px] text-rose-500 font-semibold">
-                      *Riêng う đổi thành わ!
-                    </span>
-                  </p>
-                </div>
-                <div className="bg-white p-3.5 rounded-xl border border-blue-200">
-                  <div className="font-extrabold text-blue-600 mb-1">
-                    2. Cột I (い段)
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                    {VOWEL_COLUMNS.map((c) => (
+                      <div
+                        key={c.col}
+                        className="rounded-lg bg-white border border-[#FBD5DC]/70 p-2.5 space-y-1"
+                      >
+                        <div className={`text-xs font-extrabold ${c.accent}`}>{c.col}</div>
+                        <ul className="space-y-0.5 text-[11px] text-[#4B5563]">
+                          {c.items.map((item, i) => (
+                            <li key={i}>• {item}</li>
+                          ))}
+                        </ul>
+                        {c.note && (
+                          <div className="text-[10.5px] font-semibold text-[#C81E45] pt-0.5">
+                            *{c.note}
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </div>
-                  <p className="text-gray-600 text-xs">
-                    • <b>Thể ます</b> (+ ます)<br />
-                    • Gốc ghép <b>〜たい, 〜ながら, 〜やすい, 〜にくい</b><br />
-                    • Biến âm sang <b>Thể て / Thể た</b>
-                  </p>
-                </div>
-                <div className="bg-white p-3.5 rounded-xl border border-slate-200">
-                  <div className="font-extrabold text-slate-700 mb-1">
-                    3. Cột U (う段)
-                  </div>
-                  <p className="text-gray-600 text-xs">
-                    • <b>Thể Từ điển</b> (Nguyên mẫu)<br />
-                    • <b>Thể Cấm chỉ</b> (Nguyên mẫu + な)
-                  </p>
-                </div>
-                <div className="bg-white p-3.5 rounded-xl border border-emerald-200">
-                  <div className="font-extrabold text-emerald-600 mb-1">
-                    4. Cột E (え段)
-                  </div>
-                  <p className="text-gray-600 text-xs">
-                    • <b>Thể Khả năng</b> (+ る)<br />
-                    • <b>Thể Điều kiện</b> (+ ば)<br />
-                    • <b>Thể Mệnh lệnh</b> (Giữ nguyên cột E)
-                  </p>
-                </div>
-                <div className="bg-white p-3.5 rounded-xl border border-[#FBD5DC]">
-                  <div className="font-extrabold text-[#C81E45] mb-1">
-                    5. Cột O (お段)
-                  </div>
-                  <p className="text-gray-600 text-xs">
-                    • <b>Thể Ý chí</b> (+ う)<br />
-                    (VD: 書く → 書こう, 行く → 行こう)
-                  </p>
                 </div>
               </div>
-            </div>
-          </section>
+            )}
+          </div>
 
-          {/* Section 2: Detailed 13 Conjugation Forms */}
-          <section className="space-y-4">
-            <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-gray-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-lg sm:text-xl font-extrabold text-gray-900">
-                  📚 Chi tiết Công thức & Cách dùng 13 Thể Động Từ
-                </h2>
-                <p className="text-xs sm:text-sm text-gray-500">
-                  Chọn nhanh từng thể hoặc tìm kiếm theo tên thể / công thức.
-                </p>
-              </div>
+          {/* Mobile View Switcher */}
+          <div className="flex sm:hidden items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setTheoryViewMode("detail")}
+              className={`flex-1 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                theoryViewMode === "detail"
+                  ? "bg-[#111827] text-white border-[#111827]"
+                  : "bg-white text-[#4B5563] border-[#EAECEF]"
+              }`}
+            >
+              Chi tiết từng thể
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheoryViewMode("cheatsheet")}
+              className={`flex-1 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                theoryViewMode === "cheatsheet"
+                  ? "bg-[#111827] text-white border-[#111827]"
+                  : "bg-white text-[#4B5563] border-[#EAECEF]"
+              }`}
+            >
+              Bảng tóm tắt 13 thể
+            </button>
+          </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+          {/* VIEW A: MASTER-DETAIL (Compact Index Left + Full Knowledge Sheet Right) */}
+          {theoryViewMode === "detail" ? (
+            <div className="grid grid-cols-1 lg:grid-cols-[270px_1fr] gap-4 items-start">
+              {/* Left Sidebar: Searchable 13-Form Index */}
+              <div className="rounded-2xl bg-white border border-[#EAECEF] p-3 space-y-2.5 lg:sticky lg:top-4">
                 <input
                   type="text"
                   value={theorySearch}
                   onChange={(e) => setTheorySearch(e.target.value)}
-                  placeholder="🔍 Tìm thể (VD: bị động, sai khiến, て...)"
-                  className="px-3.5 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C81E45] w-full sm:w-64"
+                  placeholder="Tìm nhanh thể (て, bị động...)"
+                  className="w-full px-3 py-2 rounded-xl border border-[#EAECEF] bg-[#F8F9FA] text-xs text-[#111827] focus:outline-none focus:bg-white focus:border-[#C81E45]"
                 />
-              </div>
-            </div>
-
-            {/* Quick Filter Pills for the 13 Forms */}
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                onClick={() => setSelectedTheoryForm("ALL")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  selectedTheoryForm === "ALL"
-                    ? "bg-[#C81E45] text-white shadow-sm"
-                    : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
-                }`}
-              >
-                Tất cả 13 thể
-              </button>
-              {CONJUGATION_FORMS_THEORY.map((f) => (
-                <button
-                  key={f.key}
-                  onClick={() => setSelectedTheoryForm(f.key)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    selectedTheoryForm === f.key
-                      ? "bg-[#C81E45] text-white shadow-sm"
-                      : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
-                  }`}
-                >
-                  #{f.index}. {f.shortName}
-                </button>
-              ))}
-            </div>
-
-            {/* Cards for each of the 13 forms */}
-            <div className="grid grid-cols-1 gap-4">
-              {filteredTheoryForms.map((form) => (
-                <div
-                  key={form.key}
-                  className="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-gray-200/80 transition-all hover:shadow-sm"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-br ${form.badgeColor} text-white font-black text-sm shadow-sm`}
+                <div className="space-y-0.5 max-h-[260px] lg:max-h-[560px] overflow-y-auto pr-0.5">
+                  {filteredTheoryForms.map((f) => {
+                    const isActive = f.key === activeTheoryForm.key;
+                    return (
+                      <button
+                        key={f.key}
+                        type="button"
+                        onClick={() => setActiveTheoryKey(f.key)}
+                        className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          isActive
+                            ? "bg-[#FFF1F3] text-[#C81E45] font-bold border border-[#FBD5DC]"
+                            : "text-[#374151] hover:bg-[#F3F4F6] font-medium border border-transparent"
+                        }`}
                       >
-                        #{form.index}
-                      </span>
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-lg font-extrabold text-gray-900">
-                            {form.nameVi}
-                          </h3>
-                          <span className="px-2.5 py-0.5 rounded-lg bg-[#FFF1F3] text-[#C81E45] font-bold text-xs">
-                            {form.nameJp}
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`w-5 h-5 rounded-md text-[10px] font-bold flex items-center justify-center shrink-0 tabular-nums ${
+                              isActive
+                                ? "bg-[#C81E45] text-white"
+                                : "bg-[#F3F4F6] text-[#6B7280]"
+                            }`}
+                          >
+                            {f.index}
                           </span>
+                          <span className="text-xs truncate">{f.shortName}</span>
                         </div>
-                        <p className="text-xs sm:text-sm text-gray-600 mt-1">
-                          {form.summary}
-                        </p>
-                      </div>
-                    </div>
+                        <span
+                          className={`text-[11px] shrink-0 ${
+                            isActive ? "text-[#C81E45]/80" : "text-[#9CA3AF]"
+                          }`}
+                        >
+                          {f.nameJp}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
+              {/* Right Panel: Focused Complete Form Sheet */}
+              <div className="rounded-2xl bg-white border border-[#EAECEF] p-5 sm:p-6 space-y-5">
+                {/* Form Header */}
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[#EAECEF]">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2 py-0.5 rounded-md bg-[#C81E45] text-white text-[11px] font-bold tabular-nums">
+                        Thể {activeTheoryForm.index}/13
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold">
+                        {activeTheoryForm.nameJp}
+                      </span>
+                    </div>
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[#111827] tracking-tight">
+                      {activeTheoryForm.nameVi}
+                    </h2>
+                    <p className="text-xs sm:text-[13px] text-[#4B5563] leading-relaxed">
+                      {activeTheoryForm.summary}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
+                      type="button"
+                      disabled={activeTheoryIndex <= 0}
+                      onClick={() =>
+                        setActiveTheoryKey(
+                          CONJUGATION_FORMS_THEORY[activeTheoryIndex - 1].key
+                        )
+                      }
+                      className="px-2.5 py-1.5 rounded-lg border border-[#EAECEF] bg-white hover:bg-[#F3F4F6] disabled:opacity-40 text-xs font-bold text-[#374151] cursor-pointer"
+                      title="Thể trước"
+                    >
+                      ←
+                    </button>
+                    <button
+                      type="button"
+                      disabled={activeTheoryIndex >= CONJUGATION_FORMS_THEORY.length - 1}
+                      onClick={() =>
+                        setActiveTheoryKey(
+                          CONJUGATION_FORMS_THEORY[activeTheoryIndex + 1].key
+                        )
+                      }
+                      className="px-2.5 py-1.5 rounded-lg border border-[#EAECEF] bg-white hover:bg-[#F3F4F6] disabled:opacity-40 text-xs font-bold text-[#374151] cursor-pointer"
+                      title="Thể tiếp theo"
+                    >
+                      →
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => {
-                        setPracticeSelectedForms([form.key]);
+                        setPracticeSelectedForms([activeTheoryForm.key]);
                         setCurrentQuestion(null);
                         setActiveTab("practice");
                       }}
-                      className="px-3.5 py-2 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] text-xs font-bold transition-all cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold transition-colors cursor-pointer"
                     >
-                      ✍️ Luyện riêng {form.shortName} →
+                      Luyện thể này →
                     </button>
                   </div>
+                </div>
 
-                  {/* Rules & Usages Grid */}
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5">
-                    {/* Left: Conjugation Formulas */}
-                    <div className="lg:col-span-7 space-y-3">
-                      <div className="text-xs font-extrabold uppercase tracking-wider text-gray-500">
-                        📐 Quy tắc chia theo 3 nhóm:
+                {/* Section A: Structured 3-Group Conjugation Rules Table */}
+                <div className="space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                    Quy tắc chia theo 3 nhóm động từ
+                  </div>
+                  <div className="rounded-xl border border-[#EAECEF] divide-y divide-[#EAECEF] overflow-hidden text-xs sm:text-[13px]">
+                    <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr] bg-white">
+                      <div className="px-3.5 py-2.5 bg-[#FAFAFB] font-bold text-[#111827] sm:border-r border-[#EAECEF]">
+                        Nhóm I (五段)
                       </div>
-                      <div className="space-y-2.5 text-xs sm:text-sm">
-                        <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200/60">
-                          <span className="font-extrabold text-blue-700">
-                            • Nhóm I (五段):{" "}
-                          </span>
-                          <span className="text-gray-800 whitespace-pre-line">
-                            {form.rules.group1}
-                          </span>
-                        </div>
-                        <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/60">
-                          <span className="font-extrabold text-emerald-700">
-                            • Nhóm II (一段):{" "}
-                          </span>
-                          <span className="text-gray-800">
-                            {form.rules.group2}
-                          </span>
-                        </div>
-                        <div className="p-3 rounded-xl bg-[#FFF1F3]/70 border border-[#FBD5DC]">
-                          <span className="font-extrabold text-[#C81E45]">
-                            • Nhóm III (Bất quy tắc):{" "}
-                          </span>
-                          <span className="text-gray-800">
-                            {form.rules.group3}
-                          </span>
-                        </div>
-                        {form.rules.exceptions && (
-                          <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200/70">
-                            <span className="font-extrabold text-amber-700">
-                              ⚠️ Lưu ý / Ngoại lệ:{" "}
-                            </span>
-                            <span className="text-gray-800">
-                              {form.rules.exceptions}
-                            </span>
-                          </div>
-                        )}
+                      <div className="px-3.5 py-2.5 text-[#374151] whitespace-pre-line leading-relaxed">
+                        {activeTheoryForm.rules.group1}
                       </div>
                     </div>
-
-                    {/* Right: Usages & Examples */}
-                    <div className="lg:col-span-5 space-y-4">
-                      <div>
-                        <div className="text-xs font-extrabold uppercase tracking-wider text-gray-500 mb-2">
-                          💡 Mẫu câu ứng dụng thường gặp:
-                        </div>
-                        <ul className="space-y-1.5 text-xs sm:text-sm text-gray-700">
-                          {form.usages.map((u, idx) => (
-                            <li key={idx} className="flex items-start gap-2">
-                              <span className="text-emerald-500 font-bold">✓</span>
-                              <span>{u}</span>
-                            </li>
-                          ))}
-                        </ul>
+                    <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr] bg-white">
+                      <div className="px-3.5 py-2.5 bg-[#FAFAFB] font-bold text-emerald-700 sm:border-r border-[#EAECEF]">
+                        Nhóm II (一段)
                       </div>
+                      <div className="px-3.5 py-2.5 text-[#374151] leading-relaxed">
+                        {activeTheoryForm.rules.group2}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr] bg-white">
+                      <div className="px-3.5 py-2.5 bg-[#FAFAFB] font-bold text-[#C81E45] sm:border-r border-[#EAECEF]">
+                        Nhóm III (Bất quy tắc)
+                      </div>
+                      <div className="px-3.5 py-2.5 text-[#374151] leading-relaxed">
+                        {activeTheoryForm.rules.group3}
+                      </div>
+                    </div>
+                  </div>
 
-                      <div>
-                        <div className="text-xs font-extrabold uppercase tracking-wider text-gray-500 mb-2">
-                          🎯 Ví dụ minh họa:
-                        </div>
-                        <div className="space-y-2">
-                          {form.examples.map((ex, idx) => (
-                            <div
-                              key={idx}
-                              className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-50 border border-gray-200/60 text-xs"
-                            >
-                              <div>
-                                <span className="font-semibold text-gray-500">
-                                  [{ex.group}] {ex.before} →{" "}
-                                </span>
-                                <span className="font-extrabold text-[#C81E45] text-sm">
-                                  {ex.after}
-                                </span>{" "}
-                                <span className="text-gray-500">({ex.afterReading})</span>
-                                <div className="text-gray-600 mt-0.5">
-                                  Nghĩa: {ex.meaning}
-                                </div>
-                              </div>
-                              <button
-                                onClick={() => speakJapanese(ex.after)}
-                                title="Nghe phát âm"
-                                className="p-2 rounded-lg bg-white hover:bg-[#FFF1F3] text-[#C81E45] border border-gray-200 cursor-pointer shrink-0"
-                              >
-                                🔊
-                              </button>
+                  {activeTheoryForm.rules.exceptions && (
+                    <div className="px-3.5 py-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs text-amber-900 leading-relaxed">
+                      <span className="font-bold">Lưu ý / Ngoại lệ: </span>
+                      {activeTheoryForm.rules.exceptions}
+                    </div>
+                  )}
+                </div>
+
+                {/* Section B: Usages & Examples Side by Side */}
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 pt-1">
+                  {/* Usages */}
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                      Mẫu câu ứng dụng thường gặp
+                    </div>
+                    <ul className="rounded-xl border border-[#EAECEF] bg-[#FAFAFB] p-3.5 space-y-2 text-xs sm:text-[13px] text-[#374151]">
+                      {activeTheoryForm.usages.map((u, idx) => (
+                        <li key={idx} className="flex items-start gap-2 leading-relaxed">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#C81E45] mt-1.5 shrink-0" />
+                          <span>{u}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Examples */}
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                      Ví dụ minh họa
+                    </div>
+                    <div className="rounded-xl border border-[#EAECEF] divide-y divide-[#EAECEF] overflow-hidden bg-white">
+                      {activeTheoryForm.examples.map((ex, idx) => (
+                        <div
+                          key={idx}
+                          className="px-3.5 py-2.5 flex items-center justify-between gap-2.5 hover:bg-[#FAFAFB] transition-colors"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-baseline flex-wrap gap-x-1.5 text-xs">
+                              <span className="text-[10.5px] font-semibold text-[#6B7280] px-1.5 py-0.2 rounded bg-[#F3F4F6]">
+                                {ex.group}
+                              </span>
+                              <span className="text-[#6B7280]">{ex.before}</span>
+                              <span className="text-[#9CA3AF]">→</span>
+                              <span className="font-extrabold text-[#C81E45] text-sm">
+                                {ex.after}
+                              </span>
+                              <span className="text-[#6B7280]">({ex.afterReading})</span>
                             </div>
-                          ))}
+                            <div className="text-xs text-[#4B5563] mt-0.5">{ex.meaning}</div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => speakJapanese(ex.after)}
+                            title="Nghe phát âm"
+                            className="w-8 h-8 rounded-lg border border-[#EAECEF] bg-white hover:bg-[#FFF1F3] hover:border-[#FBD5DC] text-[#C81E45] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                          >
+                            <SpeakerIcon />
+                          </button>
                         </div>
-                      </div>
+                      ))}
                     </div>
                   </div>
                 </div>
-              ))}
+              </div>
             </div>
-          </section>
+          ) : (
+            /* VIEW B: COMPACT 13-FORM CHEAT SHEET TABLE */
+            <div className="rounded-2xl bg-white border border-[#EAECEF] overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-[#FAFAFB] text-[#6B7280] border-b border-[#EAECEF]">
+                      <th className="py-3 px-3.5 font-bold w-10">#</th>
+                      <th className="py-3 px-3.5 font-bold min-w-[150px]">Thể động từ</th>
+                      <th className="py-3 px-3.5 font-bold min-w-[230px]">Nhóm I (五段)</th>
+                      <th className="py-3 px-3.5 font-bold min-w-[140px]">Nhóm II (一段)</th>
+                      <th className="py-3 px-3.5 font-bold min-w-[160px]">Nhóm III (する・来る)</th>
+                      <th className="py-3 px-3.5 font-bold text-right">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EAECEF]">
+                    {CONJUGATION_FORMS_THEORY.map((f) => (
+                      <tr key={f.key} className="hover:bg-[#FFF5F6]/50 transition-colors align-top">
+                        <td className="py-3 px-3.5 font-bold text-[#9CA3AF] tabular-nums">
+                          {f.index}
+                        </td>
+                        <td className="py-3 px-3.5">
+                          <div className="font-bold text-[#111827]">{f.shortName}</div>
+                          <div className="text-[11px] text-[#C81E45] font-semibold">{f.nameJp}</div>
+                        </td>
+                        <td className="py-3 px-3.5 text-[#374151] whitespace-pre-line leading-relaxed">
+                          {f.rules.group1}
+                        </td>
+                        <td className="py-3 px-3.5 text-[#374151] leading-relaxed">
+                          {f.rules.group2}
+                        </td>
+                        <td className="py-3 px-3.5 text-[#374151] leading-relaxed">
+                          {f.rules.group3}
+                        </td>
+                        <td className="py-3 px-3.5 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveTheoryKey(f.key);
+                              setTheoryViewMode("detail");
+                            }}
+                            className="text-[#C81E45] hover:underline font-bold cursor-pointer"
+                          >
+                            Chi tiết →
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -825,57 +969,58 @@ export default function JapaneseConjugationPage() {
           TAB 2: BÀI TẬP THỰC HÀNH CHIA 13 THỂ
          ===================================================================== */}
       {activeTab === "practice" && (
-        <div className="space-y-6">
-          {/* Practice Mode & Filter Bar */}
-          <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-gray-200/80 space-y-5">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-4">
+          {/* Compact Single-Row Control Bar */}
+          <div className="rounded-2xl bg-white border border-[#EAECEF] p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               {/* 3 Sub-modes */}
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => setPracticeMode("quiz")}
-                  className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                    practiceMode === "quiz"
-                      ? "bg-[#C81E45] text-white shadow-sm"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                  }`}
-                >
-                  🎯 1. Trắc nghiệm nhanh (4 đáp án)
-                </button>
-                <button
-                  onClick={() => setPracticeMode("typing")}
-                  className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                    practiceMode === "typing"
-                      ? "bg-[#C81E45] text-white shadow-sm"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                  }`}
-                >
-                  ⌨️ 2. Tự gõ đáp án (Kanji / Hiragana)
-                </button>
-                <button
-                  onClick={() => setPracticeMode("matrix")}
-                  className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                    practiceMode === "matrix"
-                      ? "bg-[#C81E45] text-white shadow-sm"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                  }`}
-                >
-                  📋 3. Thử thách Bảng 13 Thể Đầy Đủ
-                </button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: "quiz", label: "Trắc nghiệm (4 đáp án)" },
+                    { id: "typing", label: "Tự gõ đáp án" },
+                    { id: "matrix", label: "Điền đủ 13 thể" },
+                  ] as Array<{ id: PracticeMode; label: string }>
+                ).map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setPracticeMode(m.id)}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                      practiceMode === m.id
+                        ? "bg-[#C81E45] text-white"
+                        : "bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827]"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
               </div>
 
-              {/* Score & AI Add Verb Button */}
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold">
-                  <span className="text-emerald-600">
-                    ✅ Đúng: {score.correct}/{score.total}
+              {/* Right Utilities: Score + Filter Toggle + AI Add */}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="px-3 py-1.5 rounded-xl bg-[#FAFAFB] border border-[#EAECEF] text-xs font-bold tabular-nums flex items-center gap-2">
+                  <span className="text-emerald-700">
+                    Đúng {score.correct}/{score.total}
                   </span>
-                  <span>•</span>
-                  <span className="text-amber-600">
-                    🔥 Chuỗi: {score.streak}
-                  </span>
+                  <span className="text-[#D1D5DB]">·</span>
+                  <span className="text-[#C81E45]">Chuỗi {score.streak}</span>
                 </div>
 
                 <button
+                  type="button"
+                  onClick={() => setShowPracticeFilters((v) => !v)}
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                    showPracticeFilters
+                      ? "bg-[#FFF1F3] border-[#FBD5DC] text-[#C81E45]"
+                      : "bg-white border-[#EAECEF] text-[#4B5563] hover:bg-[#F8F9FA]"
+                  }`}
+                >
+                  Bộ lọc ({practiceSelectedForms.length}/13)
+                </button>
+
+                <button
+                  type="button"
                   onClick={() =>
                     handleGenerateAiVerbs({
                       customCount: 5,
@@ -884,197 +1029,190 @@ export default function JapaneseConjugationPage() {
                     })
                   }
                   disabled={isGeneratingAi}
-                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#C81E45] to-pink-600 hover:from-[#C81E45] hover:to-pink-700 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-[#111827] hover:bg-[#1F2937] text-white text-xs font-bold disabled:opacity-50 cursor-pointer transition-colors"
                 >
-                  <span>{isGeneratingAi ? "⏳" : "🤖"}</span>
-                  <span>
-                    {isGeneratingAi
-                      ? "AI đang tạo..."
-                      : "+ AI Thêm 5 Động Từ Mới Vào Bài Tập"}
-                  </span>
+                  {isGeneratingAi ? "Đang tạo..." : "+ AI 5 từ mới"}
                 </button>
               </div>
             </div>
 
             {aiBannerMsg && (
-              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center justify-between">
+              <div className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center justify-between">
                 <span>{aiBannerMsg}</span>
                 <button
+                  type="button"
                   onClick={() => setAiBannerMsg(null)}
-                  className="text-emerald-600 hover:underline ml-2"
+                  className="text-emerald-700 hover:underline ml-2 cursor-pointer"
                 >
                   Đóng
                 </button>
               </div>
             )}
 
-            {/* Filter by Verb Group & Target Conjugation Forms */}
-            <div className="pt-3 border-t border-gray-100 space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-gray-500 mr-1">
-                  Nhóm động từ:
-                </span>
-                {[
-                  { id: "ALL", label: "Tất cả nhóm" },
-                  { id: "1", label: "Nhóm I (五段)" },
-                  { id: "2", label: "Nhóm II (一段)" },
-                  { id: "3", label: "Nhóm III (する・来る)" },
-                  { id: "EXCEPTION", label: "★ Chỉ từ Ngoại lệ" },
-                ].map((g) => (
-                  <button
-                    key={g.id}
-                    onClick={() => {
-                      setPracticeGroupFilter(g.id);
-                      setCurrentQuestion(null);
-                    }}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      practiceGroupFilter === g.id
-                        ? "bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC]"
-                        : "bg-gray-50 text-gray-600 border border-gray-200"
-                    }`}
-                  >
-                    {g.label}
-                  </button>
-                ))}
-              </div>
+            {/* Collapsible Filter Drawer */}
+            {showPracticeFilters && (
+              <div className="pt-3 border-t border-[#EAECEF] space-y-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-bold text-[#6B7280] mr-1">Nhóm động từ:</span>
+                  {[
+                    { id: "ALL", label: "Tất cả" },
+                    { id: "1", label: "Nhóm I" },
+                    { id: "2", label: "Nhóm II" },
+                    { id: "3", label: "Nhóm III" },
+                    { id: "EXCEPTION", label: "Ngoại lệ" },
+                  ].map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => {
+                        setPracticeGroupFilter(g.id);
+                        setCurrentQuestion(null);
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border ${
+                        practiceGroupFilter === g.id
+                          ? "bg-[#FFF1F3] text-[#C81E45] border-[#FBD5DC]"
+                          : "bg-[#FAFAFB] text-[#4B5563] border-[#EAECEF]"
+                      }`}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
 
-              {practiceMode !== "matrix" && (
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-gray-500">
-                      Các thể muốn luyện ({practiceSelectedForms.length}/13 thể):
-                    </span>
-                    <div className="flex gap-2">
+                {practiceMode !== "matrix" && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#6B7280]">
+                        Các thể luyện ({practiceSelectedForms.length}/13):
+                      </span>
                       <button
+                        type="button"
                         onClick={() => {
                           setPracticeSelectedForms(CONJUGATION_FORM_KEYS);
                           setCurrentQuestion(null);
                         }}
                         className="text-xs font-bold text-[#C81E45] hover:underline cursor-pointer"
                       >
-                        Chọn tất cả 13 thể
+                        Chọn tất cả
                       </button>
                     </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {CONJUGATION_FORMS_THEORY.map((f) => {
+                        const active = practiceSelectedForms.includes(f.key);
+                        return (
+                          <button
+                            key={f.key}
+                            type="button"
+                            onClick={() => togglePracticeForm(f.key)}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                              active
+                                ? "bg-[#C81E45] text-white"
+                                : "bg-[#F3F4F6] text-[#6B7280] hover:bg-[#E5E7EB]"
+                            }`}
+                          >
+                            {f.index}. {f.shortName}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {CONJUGATION_FORMS_THEORY.map((f) => {
-                      const active = practiceSelectedForms.includes(f.key);
-                      return (
-                        <button
-                          key={f.key}
-                          onClick={() => togglePracticeForm(f.key)}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                            active
-                              ? "bg-[#C81E45] text-white shadow-xs"
-                              : "bg-gray-100 text-gray-500 hover:bg-gray-200"
-                          }`}
-                        >
-                          #{f.index} {f.shortName}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            )}
           </div>
 
-          {/* MODE 1 & MODE 2: QUIZ OR TYPING */}
+          {/* MODE 1 & 2: QUIZ OR TYPING */}
           {(practiceMode === "quiz" || practiceMode === "typing") && currentQuestion && (
-            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-gray-200/80 max-w-3xl mx-auto">
-              {/* Verb Prompt Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
-                <div className="flex items-center gap-2">
-                  {getGroupBadge(
-                    currentQuestion.verb.group,
-                    currentQuestion.verb.isException
-                  )}
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+            <div className="rounded-2xl bg-white border border-[#EAECEF] p-5 sm:p-7 max-w-3xl mx-auto space-y-5">
+              {/* Top Meta */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {getGroupBadge(currentQuestion.verb.group, currentQuestion.verb.isException)}
+                  <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FAFAFB] text-[#4B5563] border border-[#EAECEF]">
                     JLPT {currentQuestion.verb.jlptLevel}
                   </span>
                   {currentQuestion.verb.source === "ai" && (
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFE4E8] text-[#C81E45]">
-                      ✨ Từ AI Gen
+                    <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
+                      AI Gen
                     </span>
                   )}
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => speakJapanese(currentQuestion.verb.hiragana)}
-                  className="px-3 py-1.5 rounded-xl bg-[#FFF1F3] text-[#C81E45] text-xs font-bold flex items-center gap-1.5 hover:bg-[#FFE4E8] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] text-xs font-bold cursor-pointer transition-colors"
                 >
-                  <span>🔊</span> Nghe từ gốc
+                  <SpeakerIcon />
+                  <span>Nghe từ gốc</span>
                 </button>
               </div>
 
-              <div className="text-center py-4 px-4 rounded-2xl bg-gradient-to-b from-gray-50 to-white border border-gray-200/70 mb-6">
-                <div className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
+              {/* Word Prompt Card */}
+              <div className="text-center py-5 px-4 rounded-2xl bg-[#FAFAFB] border border-[#EAECEF] space-y-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF]">
                   Động từ nguyên mẫu (辞書形)
                 </div>
-                <div className="text-3xl sm:text-4xl font-black text-gray-900">
+                <div className="text-3xl sm:text-4xl font-black text-[#111827]">
                   {currentQuestion.verb.kanji}
                 </div>
-                <div className="text-base sm:text-lg font-bold text-[#C81E45] mt-1">
+                <div className="text-base font-bold text-[#C81E45]">
                   {currentQuestion.verb.hiragana}{" "}
-                  <span className="text-xs font-normal text-gray-400">
+                  <span className="text-xs font-normal text-[#9CA3AF]">
                     ({currentQuestion.verb.romaji})
                   </span>
                 </div>
-                <div className="text-sm font-semibold text-gray-600 mt-1">
-                  Nghĩa: &ldquo;{currentQuestion.verb.meaning}&rdquo;
+                <div className="text-sm font-medium text-[#4B5563]">
+                  {currentQuestion.verb.meaning}
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-gray-200/70">
-                  <span className="text-xs sm:text-sm text-gray-600">
-                    Hãy chia động từ trên sang:{" "}
-                  </span>
-                  <div className="mt-1.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-[#C81E45] text-white font-extrabold text-sm sm:text-base shadow-sm">
+                <div className="pt-3.5 mt-3.5 border-t border-[#EAECEF]">
+                  <span className="text-xs text-[#6B7280] mr-2">Chia sang:</span>
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-xl bg-[#C81E45] text-white font-bold text-xs sm:text-sm">
                     <span>{currentQuestion.targetFormTitle}</span>
                     <span className="text-[#FFE4E8]">({currentQuestion.targetFormJp})</span>
-                  </div>
+                  </span>
                 </div>
               </div>
 
-              {/* Quiz Options */}
+              {/* Quiz 4 Options */}
               {practiceMode === "quiz" && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {currentQuestion.options.map((opt, idx) => {
                     const isAnswered = selectedOptionIdx !== null;
                     const isSelected = selectedOptionIdx === idx;
                     let btnStyle =
-                      "border-gray-200 bg-white hover:border-[#FBD5DC] hover:bg-[#FFF1F3]/40";
+                      "border-[#EAECEF] bg-white hover:border-[#C81E45] hover:bg-[#FFF5F6]";
 
                     if (isAnswered) {
                       if (opt.isCorrect) {
-                        btnStyle =
-                          "border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-500/30";
+                        btnStyle = "border-emerald-500 bg-emerald-50 text-emerald-900";
                       } else if (isSelected && !opt.isCorrect) {
-                        btnStyle =
-                          "border-rose-500 bg-rose-50 text-rose-900";
+                        btnStyle = "border-rose-500 bg-rose-50 text-rose-900";
                       } else {
-                        btnStyle =
-                          "border-gray-200 opacity-55";
+                        btnStyle = "border-[#EAECEF] opacity-50";
                       }
                     }
 
                     return (
                       <button
                         key={idx}
+                        type="button"
                         onClick={() => handleSelectQuizOption(idx)}
                         disabled={isAnswered}
-                        className={`p-4 rounded-2xl border-2 text-left transition-all flex items-center justify-between cursor-pointer ${btnStyle}`}
+                        className={`p-3.5 rounded-xl border-2 text-left transition-all flex items-center justify-between gap-2 cursor-pointer ${btnStyle}`}
                       >
                         <div>
-                          <div className="text-lg font-extrabold text-gray-900">
+                          <div className="text-base sm:text-lg font-extrabold text-[#111827]">
                             {opt.kanji}
                           </div>
-                          <div className="text-xs sm:text-sm text-gray-500 font-medium">
+                          <div className="text-xs text-[#6B7280] font-medium">
                             {opt.hiragana}
                           </div>
                         </div>
                         {isAnswered && (
-                          <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-gray-200">
-                            {opt.isCorrect ? "✅ Đúng" : opt.formLabel}
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-[#EAECEF] shrink-0">
+                            {opt.isCorrect ? "Đúng" : opt.formLabel}
                           </span>
                         )}
                       </button>
@@ -1085,29 +1223,29 @@ export default function JapaneseConjugationPage() {
 
               {/* Typing Input */}
               {practiceMode === "typing" && (
-                <form onSubmit={handleCheckTyping} className="space-y-4">
-                  <div className="flex flex-col sm:flex-row gap-3">
+                <form onSubmit={handleCheckTyping} className="space-y-3">
+                  <div className="flex flex-col sm:flex-row gap-2.5">
                     <input
                       type="text"
                       value={typingInput}
                       onChange={(e) => setTypingInput(e.target.value)}
                       disabled={typingChecked}
-                      placeholder="Nhập Kanji, Hiragana hoặc Romaji (VD: かきます / 書きます / kakimasu)..."
-                      className="flex-1 px-4 py-3.5 rounded-2xl border-2 border-gray-200 bg-gray-50 text-base font-bold focus:outline-none focus:border-[#C81E45]"
+                      placeholder="Nhập Kanji, Hiragana hoặc Romaji (VD: 書きます / かきます / kakimasu)..."
+                      className="flex-1 px-4 py-3 rounded-xl border border-[#EAECEF] bg-[#F8F9FA] text-sm font-bold text-[#111827] focus:outline-none focus:bg-white focus:border-[#C81E45]"
                       autoFocus
                     />
                     {!typingChecked ? (
                       <button
                         type="submit"
-                        className="px-6 py-3.5 rounded-2xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-sm shadow-md cursor-pointer"
+                        className="px-5 py-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs sm:text-sm cursor-pointer transition-colors"
                       >
-                        Kiểm tra đáp án
+                        Kiểm tra
                       </button>
                     ) : (
                       <button
                         type="button"
                         onClick={generateNextQuestion}
-                        className="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md cursor-pointer"
+                        className="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm cursor-pointer transition-colors"
                       >
                         Câu tiếp theo →
                       </button>
@@ -1115,58 +1253,63 @@ export default function JapaneseConjugationPage() {
                   </div>
 
                   {!typingChecked && (
-                    <div className="flex items-center justify-between text-xs text-gray-500">
+                    <div className="flex items-center justify-between text-xs text-[#6B7280]">
                       <button
                         type="button"
                         onClick={() => setShowTypingHint((v) => !v)}
                         className="text-[#C81E45] font-bold hover:underline cursor-pointer"
                       >
-                        💡 {showTypingHint ? "Ẩn gợi ý công thức" : "Xem gợi ý công thức"}
+                        {showTypingHint ? "Ẩn gợi ý công thức" : "Xem gợi ý công thức"}
                       </button>
-                      <span>Chấp nhận cả chữ Hán, Hiragana hoặc Romaji</span>
+                      <span>Chấp nhận Kanji, Hiragana hoặc Romaji</span>
                     </div>
                   )}
 
                   {showTypingHint && !typingChecked && (
-                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
-                      📐 <b>Gợi ý quy tắc:</b> {currentQuestion.ruleApplied}
+                    <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                      <span className="font-bold">Gợi ý quy tắc: </span>
+                      {currentQuestion.ruleApplied}
                     </div>
                   )}
                 </form>
               )}
 
-              {/* Explanation & Next Button after answering */}
+              {/* Answer Explanation Banner */}
               {(selectedOptionIdx !== null || typingChecked) && (
-                <div className="mt-6 p-4 rounded-2xl bg-[#FFF1F3]/70 border border-[#FBD5DC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-1 text-xs sm:text-sm">
-                    <div className="font-extrabold text-[#881337] flex items-center gap-2">
-                      <span>
+                <div className="p-4 rounded-xl bg-[#FFF5F6] border border-[#FBD5DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1 text-xs sm:text-[13px]">
+                    <div className="font-bold text-[#111827] flex items-center flex-wrap gap-2">
+                      <span className="text-[#C81E45]">
                         {(practiceMode === "quiz" &&
                           selectedOptionIdx !== null &&
                           currentQuestion.options[selectedOptionIdx]?.isCorrect) ||
                         (practiceMode === "typing" && typingIsCorrect)
-                          ? "🎉 Chính xác!"
-                          : "💡 Đáp án chuẩn:"}
+                          ? "Chính xác!"
+                          : "Đáp án chuẩn:"}
                       </span>
-                      <span className="text-base text-[#C81E45]">
+                      <span className="font-extrabold text-[#111827]">
                         {currentQuestion.correctKanji} ({currentQuestion.correctHiragana} /{" "}
                         {currentQuestion.correctRomaji})
                       </span>
                       <button
+                        type="button"
                         onClick={() => speakJapanese(currentQuestion.correctHiragana)}
-                        className="px-2 py-0.5 rounded bg-white border border-gray-200 text-xs cursor-pointer"
+                        className="w-7 h-7 rounded-lg bg-white border border-[#FBD5DC] text-[#C81E45] inline-flex items-center justify-center cursor-pointer"
+                        title="Nghe đáp án"
                       >
-                        🔊
+                        <SpeakerIcon className="w-3 h-3" />
                       </button>
                     </div>
-                    <p className="text-gray-700">
-                      <b>Quy tắc áp dụng:</b> {currentQuestion.ruleApplied}
+                    <p className="text-[#4B5563]">
+                      <span className="font-semibold">Quy tắc: </span>
+                      {currentQuestion.ruleApplied}
                     </p>
                   </div>
 
                   <button
+                    type="button"
                     onClick={generateNextQuestion}
-                    className="px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs sm:text-sm shadow-sm shrink-0 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs shrink-0 cursor-pointer transition-colors"
                   >
                     Câu tiếp theo →
                   </button>
@@ -1177,48 +1320,58 @@ export default function JapaneseConjugationPage() {
 
           {/* MODE 3: FULL 13-FORM MATRIX DRILL */}
           {practiceMode === "matrix" && matrixVerb && (
-            <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-gray-200/80 space-y-5">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+            <div className="rounded-2xl bg-white border border-[#EAECEF] p-5 space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#EAECEF]">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     {getGroupBadge(matrixVerb.group, matrixVerb.isException)}
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                    <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FAFAFB] text-[#4B5563] border border-[#EAECEF]">
                       JLPT {matrixVerb.jlptLevel}
                     </span>
                   </div>
-                  <h3 className="text-2xl font-black text-gray-900 flex items-center gap-2">
-                    <span>{matrixVerb.kanji}</span>
-                    <span className="text-lg font-bold text-[#C81E45]">
-                      ({matrixVerb.hiragana} - {matrixVerb.meaning})
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h3 className="text-xl sm:text-2xl font-black text-[#111827]">
+                      {matrixVerb.kanji}
+                    </h3>
+                    <span className="text-sm sm:text-base font-bold text-[#C81E45]">
+                      {matrixVerb.hiragana}
+                    </span>
+                    <span className="text-xs sm:text-sm text-[#6B7280]">
+                      — {matrixVerb.meaning}
                     </span>
                     <button
+                      type="button"
                       onClick={() => speakJapanese(matrixVerb.hiragana)}
-                      className="text-sm px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-[#FFF1F3] cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-[#FFF1F3] text-[#C81E45] inline-flex items-center justify-center cursor-pointer"
+                      title="Nghe phát âm"
                     >
-                      🔊
+                      <SpeakerIcon className="w-3.5 h-3.5" />
                     </button>
-                  </h3>
+                  </div>
                   {matrixVerb.exceptionNote && (
-                    <p className="text-xs text-amber-600 font-semibold mt-1">
-                      ⚠️ {matrixVerb.exceptionNote}
+                    <p className="text-xs text-amber-700 font-medium mt-1">
+                      Lưu ý: {matrixVerb.exceptionNote}
                     </p>
                   )}
                 </div>
 
                 <div className="flex flex-wrap gap-2">
                   <button
+                    type="button"
                     onClick={pickRandomMatrixVerb}
-                    className="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 cursor-pointer"
+                    className="px-3 py-2 rounded-xl border border-[#EAECEF] bg-white hover:bg-[#F3F4F6] text-xs font-bold text-[#374151] cursor-pointer"
                   >
-                    🎲 Đổi động từ khác
+                    Đổi động từ
                   </button>
                   <button
+                    type="button"
                     onClick={() => setMatrixChecked(true)}
-                    className="px-4 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold shadow-sm cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold cursor-pointer"
                   >
-                    ✅ Chấm điểm cả 13 thể
+                    Chấm điểm 13 thể
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
                       const filled = {} as Record<ConjugationFormKey, string>;
                       for (const k of CONJUGATION_FORM_KEYS) {
@@ -1227,14 +1380,14 @@ export default function JapaneseConjugationPage() {
                       setMatrixInputs(filled);
                       setMatrixChecked(true);
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] text-xs font-bold cursor-pointer"
                   >
-                    👁️ Điền mẫu đáp án
+                    Hiện đáp án
                   </button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {CONJUGATION_FORMS_THEORY.map((form) => {
                   const detail = matrixVerb.conjugations[form.key];
                   const val = matrixInputs[form.key] || "";
@@ -1244,19 +1397,21 @@ export default function JapaneseConjugationPage() {
                   return (
                     <div
                       key={form.key}
-                      className={`p-3.5 rounded-2xl border transition-all ${
+                      className={`p-3 rounded-xl border transition-colors ${
                         matrixChecked
                           ? isOk
                             ? "border-emerald-400 bg-emerald-50/40"
                             : "border-rose-300 bg-rose-50/40"
-                          : "border-gray-200 bg-gray-50/50"
+                          : "border-[#EAECEF] bg-[#FAFAFB]"
                       }`}
                     >
-                      <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                        <span className="text-gray-800">
-                          #{form.index}. {form.shortName} ({form.nameJp})
+                      <div className="flex items-center justify-between text-xs font-bold mb-1.5 gap-2">
+                        <span className="text-[#111827] truncate">
+                          {form.index}. {form.shortName}
                         </span>
-                        <span className="text-gray-400">{detail.meaningVi}</span>
+                        <span className="text-[11px] text-[#9CA3AF] shrink-0">
+                          {form.nameJp}
+                        </span>
                       </div>
                       <input
                         type="text"
@@ -1267,28 +1422,25 @@ export default function JapaneseConjugationPage() {
                             [form.key]: e.target.value,
                           }))
                         }
-                        placeholder="Nhập Kanji / Hiragana / Romaji..."
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#C81E45]"
+                        placeholder="Kanji / Hiragana / Romaji..."
+                        className="w-full px-3 py-2 rounded-lg border border-[#EAECEF] bg-white text-xs sm:text-sm font-bold text-[#111827] focus:outline-none focus:border-[#C81E45]"
                       />
                       {matrixChecked && (
-                        <div className="mt-2 flex items-center justify-between text-xs">
+                        <div className="mt-1.5 flex items-center justify-between text-[11px] gap-1">
                           <span
-                            className={
-                              isOk
-                                ? "text-emerald-700 font-bold"
-                                : "text-rose-600 font-bold"
-                            }
+                            className={`truncate ${
+                              isOk ? "text-emerald-700 font-bold" : "text-rose-600 font-bold"
+                            }`}
                           >
-                            {isOk ? "✅ Đúng!" : "❌ Đáp án:"}{" "}
-                            <span className="text-[#C81E45]">
-                              {detail.kanji} ({detail.hiragana})
-                            </span>
+                            {isOk ? "Đúng · " : "Đáp án: "}
+                            {detail.kanji} ({detail.hiragana})
                           </span>
                           <button
+                            type="button"
                             onClick={() => speakJapanese(detail.hiragana)}
-                            className="text-[#C81E45] hover:underline cursor-pointer"
+                            className="text-[#C81E45] hover:underline shrink-0 cursor-pointer"
                           >
-                            🔊 Nghe
+                            Nghe
                           </button>
                         </div>
                       )}
@@ -1302,406 +1454,343 @@ export default function JapaneseConjugationPage() {
       )}
 
       {/* =====================================================================
-          TAB 3: TỪ VỰNG NGẪU NHIÊN TỪ AI GEN (KHÔNG TRÙNG & ĐẦY ĐỦ 13 THỂ)
+          TAB 3: KHO ĐỘNG TỪ AI (GỌN GÀNG, BẢNG 13 THỂ ĐẦY ĐỦ)
          ===================================================================== */}
       {activeTab === "ai-vocab" && (
-        <div className="space-y-6">
-          {/* AI Random Verb Generator Control Box */}
-          <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-gray-200/80">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gray-100">
-              <div>
-                <h2 className="text-lg sm:text-xl font-extrabold text-gray-900 flex items-center gap-2">
-                  <span>🤖</span> Tạo Động Từ Ngẫu Nhiên Bằng AI (Cam Kết Không Trùng & Đầy Đủ 13 Thể)
-                </h2>
-                <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                  Hệ thống tự động ghi nhớ toàn bộ <b>{allVerbs.length}</b> động từ đã có để yêu cầu AI sinh từ vựng hoàn toàn mới kèm bảng chia đủ 13 thể chuẩn xác.
-                </p>
+        <div className="space-y-4">
+          {/* Compact Inline AI Generator Bar */}
+          <div className="rounded-2xl bg-white border border-[#EAECEF] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs sm:text-[13px] font-bold text-[#111827]">
+                Tạo động từ mới bằng AI{" "}
+                <span className="font-normal text-[#6B7280]">
+                  (tự động tránh trùng {allVerbs.length} từ hiện có)
+                </span>
               </div>
-
-              <div className="flex items-center gap-2">
-                {aiVerbs.length > 0 && (
-                  <button
-                    onClick={() => {
-                      if (confirm("Xóa lịch sử từ AI đã lưu trên trình duyệt?")) {
-                        setAiVerbs([]);
-                        localStorage.removeItem(STORAGE_KEY_AI_VERBS);
-                      }
-                    }}
-                    className="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-500 hover:text-rose-600 cursor-pointer"
-                  >
-                    🗑️ Xóa từ AI đã lưu ({aiVerbs.length})
-                  </button>
-                )}
-              </div>
+              {aiVerbs.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirm("Xóa lịch sử từ AI đã lưu trên trình duyệt?")) {
+                      setAiVerbs([]);
+                      localStorage.removeItem(STORAGE_KEY_AI_VERBS);
+                    }
+                  }}
+                  className="text-xs font-semibold text-[#6B7280] hover:text-rose-600 cursor-pointer"
+                >
+                  Xóa từ AI đã lưu ({aiVerbs.length})
+                </button>
+              )}
             </div>
 
-            {/* AI Parameters */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-500 mb-1">
-                  Trình độ JLPT
-                </label>
-                <select
-                  value={aiLevel}
-                  onChange={(e) => setAiLevel(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-xs sm:text-sm font-bold"
-                >
-                  <option value="ALL">Tất cả (N5 - N1)</option>
-                  <option value="N5">Sơ cấp N5</option>
-                  <option value="N4">Sơ trung cấp N4</option>
-                  <option value="N3">Trung cấp N3</option>
-                  <option value="N2">Thượng cấp N2</option>
-                  <option value="N1">Cao cấp N1</option>
-                </select>
-              </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <select
+                value={aiLevel}
+                onChange={(e) => setAiLevel(e.target.value)}
+                className="px-3 py-2 rounded-xl border border-[#EAECEF] bg-[#F8F9FA] text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#C81E45]"
+              >
+                <option value="ALL">JLPT: Tất cả (N5–N1)</option>
+                <option value="N5">JLPT N5</option>
+                <option value="N4">JLPT N4</option>
+                <option value="N3">JLPT N3</option>
+                <option value="N2">JLPT N2</option>
+                <option value="N1">JLPT N1</option>
+              </select>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-500 mb-1">
-                  Nhóm động từ
-                </label>
-                <select
-                  value={aiGroup}
-                  onChange={(e) => setAiGroup(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-xs sm:text-sm font-bold"
-                >
-                  <option value="ALL">Đa dạng cả 3 nhóm</option>
-                  <option value="1">Chỉ Nhóm I (Godan)</option>
-                  <option value="2">Chỉ Nhóm II (Ichidan)</option>
-                  <option value="3">Chỉ Nhóm III (〜する / 来る)</option>
-                </select>
-              </div>
+              <select
+                value={aiGroup}
+                onChange={(e) => setAiGroup(e.target.value)}
+                className="px-3 py-2 rounded-xl border border-[#EAECEF] bg-[#F8F9FA] text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#C81E45]"
+              >
+                <option value="ALL">Nhóm: Cả 3 nhóm</option>
+                <option value="1">Nhóm I (五段)</option>
+                <option value="2">Nhóm II (一段)</option>
+                <option value="3">Nhóm III (する・来る)</option>
+              </select>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-500 mb-1">
-                  Số lượng mỗi lần tạo
-                </label>
-                <select
-                  value={aiCount}
-                  onChange={(e) => setAiCount(Number(e.target.value))}
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-xs sm:text-sm font-bold"
-                >
-                  <option value={5}>5 động từ mới</option>
-                  <option value={6}>6 động từ mới</option>
-                  <option value={10}>10 động từ mới</option>
-                  <option value={12}>12 động từ mới</option>
-                </select>
-              </div>
+              <select
+                value={aiCount}
+                onChange={(e) => setAiCount(Number(e.target.value))}
+                className="px-3 py-2 rounded-xl border border-[#EAECEF] bg-[#F8F9FA] text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#C81E45]"
+              >
+                <option value={5}>5 động từ</option>
+                <option value={6}>6 động từ</option>
+                <option value={10}>10 động từ</option>
+                <option value={12}>12 động từ</option>
+              </select>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-500 mb-1">
-                  Chủ đề (Tùy chọn)
-                </label>
-                <input
-                  type="text"
-                  value={aiTopic}
-                  onChange={(e) => setAiTopic(e.target.value)}
-                  placeholder="VD: Công sở, nấu ăn, du lịch..."
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-xs sm:text-sm"
-                />
-              </div>
+              <input
+                type="text"
+                value={aiTopic}
+                onChange={(e) => setAiTopic(e.target.value)}
+                placeholder="Chủ đề (công sở, nấu ăn...)"
+                className="px-3 py-2 rounded-xl border border-[#EAECEF] bg-[#F8F9FA] text-xs text-[#111827] focus:outline-none focus:bg-white focus:border-[#C81E45]"
+              />
 
-              <div className="flex items-end">
-                <button
-                  onClick={() => handleGenerateAiVerbs({ switchToVerb: true })}
-                  disabled={isGeneratingAi}
-                  className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#C81E45] via-[#B91C3F] to-pink-600 hover:from-[#C81E45] hover:to-pink-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
-                >
-                  <span>{isGeneratingAi ? "⏳" : "✨"}</span>
-                  <span>
-                    {isGeneratingAi
-                      ? "Đang sinh từ vựng..."
-                      : `AI Gen +${aiCount} Từ Mới`}
-                  </span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => handleGenerateAiVerbs({ switchToVerb: true })}
+                disabled={isGeneratingAi}
+                className="col-span-2 sm:col-span-1 py-2 px-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs disabled:opacity-60 cursor-pointer transition-colors"
+              >
+                {isGeneratingAi ? "Đang tạo..." : `AI Tạo +${aiCount} từ`}
+              </button>
             </div>
 
             {aiError && (
-              <div className="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold">
-                ⚠️ {aiError}
+              <div className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                {aiError}
               </div>
             )}
-
             {aiBannerMsg && (
-              <div className="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+              <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
                 {aiBannerMsg}
               </div>
             )}
           </div>
 
-          {/* Master-Detail Layout: Left = Verb List, Right = Full 13 Conjugation Table */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Left Sidebar: Verb List */}
-            <div className="lg:col-span-4 bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-gray-200/80 flex flex-col max-h-[820px]">
-              <div className="space-y-3 mb-3">
-                <input
-                  type="text"
-                  value={vocabSearch}
-                  onChange={(e) => setVocabSearch(e.target.value)}
-                  placeholder="🔍 Tìm kiếm Kanji, Hiragana, nghĩa..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-gray-200 bg-gray-50 text-xs sm:text-sm"
-                />
+          {/* Master-Detail: Verb List Left + 13-Form Table Right */}
+          <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-4 items-start">
+            {/* Left Verb List */}
+            <div className="rounded-2xl bg-white border border-[#EAECEF] p-3.5 flex flex-col max-h-[760px] space-y-2.5">
+              <input
+                type="text"
+                value={vocabSearch}
+                onChange={(e) => setVocabSearch(e.target.value)}
+                placeholder="Tìm Kanji, Hiragana, nghĩa..."
+                className="w-full px-3 py-2 rounded-xl border border-[#EAECEF] bg-[#F8F9FA] text-xs text-[#111827] focus:outline-none focus:bg-white focus:border-[#C81E45]"
+              />
 
-                <div className="flex flex-wrap gap-1.5">
-                  {[
+              <div className="flex flex-wrap gap-1">
+                {(
+                  [
                     { id: "ALL", label: `Tất cả (${allVerbs.length})` },
-                    { id: "ai", label: `🤖 AI Gen (${aiVerbs.length})` },
-                    { id: "preset", label: `📌 Cơ bản (${PRESET_JAPANESE_VERBS.length})` },
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setVocabSourceFilter(tab.id as any)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${
-                        vocabSourceFilter === tab.id
-                          ? "bg-[#C81E45] text-white"
-                          : "bg-gray-100 text-gray-600"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap gap-1">
-                  {[
-                    { id: "ALL", label: "Mọi nhóm" },
-                    { id: "1", label: "Nhóm I" },
-                    { id: "2", label: "Nhóm II" },
-                    { id: "3", label: "Nhóm III" },
-                    { id: "EXCEPTION", label: "★ Ngoại lệ" },
-                  ].map((g) => (
-                    <button
-                      key={g.id}
-                      onClick={() => setVocabGroupFilter(g.id)}
-                      className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
-                        vocabGroupFilter === g.id
-                          ? "bg-[#FFE4E8] text-[#C81E45]"
-                          : "text-gray-500 hover:bg-gray-100"
-                      }`}
-                    >
-                      {g.label}
-                    </button>
-                  ))}
-                </div>
+                    { id: "ai", label: `AI (${aiVerbs.length})` },
+                    { id: "preset", label: `Cơ bản (${PRESET_JAPANESE_VERBS.length})` },
+                  ] as Array<{ id: "ALL" | "ai" | "preset"; label: string }>
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setVocabSourceFilter(tab.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                      vocabSourceFilter === tab.id
+                        ? "bg-[#C81E45] text-white"
+                        : "bg-[#F3F4F6] text-[#4B5563]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
 
-              <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+              <div className="flex flex-wrap gap-1">
+                {[
+                  { id: "ALL", label: "Mọi nhóm" },
+                  { id: "1", label: "Nhóm I" },
+                  { id: "2", label: "Nhóm II" },
+                  { id: "3", label: "Nhóm III" },
+                  { id: "EXCEPTION", label: "Ngoại lệ" },
+                ].map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setVocabGroupFilter(g.id)}
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold cursor-pointer ${
+                      vocabGroupFilter === g.id
+                        ? "bg-[#FFF1F3] text-[#C81E45]"
+                        : "text-[#6B7280] hover:bg-[#F3F4F6]"
+                    }`}
+                  >
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex-1 overflow-y-auto space-y-1.5 pr-0.5">
                 {filteredVocabList.map((verb) => {
                   const isSelected = selectedVerb?.id === verb.id;
                   return (
                     <button
                       key={verb.id}
+                      type="button"
                       onClick={() => setSelectedVerbId(verb.id)}
-                      className={`w-full text-left p-3 rounded-2xl border transition-all flex items-center justify-between cursor-pointer ${
+                      className={`w-full text-left p-2.5 rounded-xl border transition-colors flex items-center justify-between gap-2 cursor-pointer ${
                         isSelected
-                          ? "border-[#C81E45] bg-[#FFF1F3]/80 shadow-xs"
-                          : "border-gray-100 hover:bg-gray-50"
+                          ? "border-[#C81E45] bg-[#FFF5F6]"
+                          : "border-[#EAECEF] hover:bg-[#FAFAFB]"
                       }`}
                     >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-extrabold text-base text-gray-900">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold text-sm text-[#111827] truncate">
                             {verb.kanji}
                           </span>
-                          <span className="text-xs font-semibold text-[#C81E45]">
+                          <span className="text-xs text-[#C81E45] font-medium truncate">
                             {verb.hiragana}
                           </span>
-                          {verb.source === "ai" && (
-                            <span className="px-1.5 py-0.2 rounded bg-[#FFE4E8] text-[#C81E45] text-[10px] font-bold">
-                              AI
-                            </span>
-                          )}
                         </div>
-                        <div className="text-xs text-gray-600 mt-0.5">
-                          {verb.meaning}
-                        </div>
+                        <div className="text-xs text-[#6B7280] truncate">{verb.meaning}</div>
                       </div>
-
-                      <div className="flex flex-col items-end gap-1 shrink-0">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">
-                          Nhóm {verb.group} • {verb.jlptLevel}
-                        </span>
-                      </div>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#4B5563] shrink-0">
+                        N{verb.group} · {verb.jlptLevel}
+                      </span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Right Detail Panel: Full 13-Form Conjugation Table */}
-            <div className="lg:col-span-8">
-              {selectedVerb && (
-                <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-gray-200/80 space-y-5">
-                  {/* Verb Top Summary */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 mb-2">
-                        {getGroupBadge(selectedVerb.group, selectedVerb.isException)}
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
-                          JLPT {selectedVerb.jlptLevel}
+            {/* Right Detail: Full 13-Form Table */}
+            {selectedVerb && (
+              <div className="rounded-2xl bg-white border border-[#EAECEF] p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[#EAECEF]">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+                      {getGroupBadge(selectedVerb.group, selectedVerb.isException)}
+                      <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FAFAFB] text-[#4B5563] border border-[#EAECEF]">
+                        JLPT {selectedVerb.jlptLevel}
+                      </span>
+                      {selectedVerb.source === "ai" && (
+                        <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]">
+                          AI Gen
                         </span>
-                        {selectedVerb.source === "ai" && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFE4E8] text-[#C81E45]">
-                            ✨ Sinh bởi AI (Không trùng)
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-baseline gap-3 flex-wrap">
-                        <h3 className="text-3xl font-black text-gray-900">
-                          {selectedVerb.kanji}
-                        </h3>
-                        <span className="text-xl font-bold text-[#C81E45]">
-                          {selectedVerb.hiragana}
-                        </span>
-                        <span className="text-sm text-gray-400">
-                          [{selectedVerb.romaji}]
-                        </span>
-                      </div>
-                      <p className="text-base font-bold text-gray-700 mt-1">
-                        Nghĩa: {selectedVerb.meaning}
-                      </p>
-                      {selectedVerb.exceptionNote && (
-                        <p className="text-xs font-semibold text-amber-600 mt-1">
-                          ⚠️ {selectedVerb.exceptionNote}
-                        </p>
                       )}
                     </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        onClick={() => speakJapanese(selectedVerb.hiragana)}
-                        className="px-3.5 py-2 rounded-xl bg-[#FFF1F3] text-[#C81E45] text-xs font-bold hover:bg-[#FFE4E8] cursor-pointer"
-                      >
-                        🔊 Phát âm
-                      </button>
-                      <button
-                        onClick={() =>
-                          setNotebookWord({
-                            kanji: selectedVerb.kanji,
-                            hiragana: selectedVerb.hiragana,
-                            meaning: selectedVerb.meaning,
-                            wordType: "Động từ",
-                          })
-                        }
-                        className="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold hover:bg-amber-100 cursor-pointer"
-                      >
-                        📓 Lưu Sổ tay
-                      </button>
-                      <button
-                        onClick={() => {
-                          setMatrixVerb(selectedVerb);
-                          setMatrixInputs({} as Record<ConjugationFormKey, string>);
-                          setMatrixChecked(false);
-                          setPracticeMode("matrix");
-                          setActiveTab("practice");
-                        }}
-                        className="px-3.5 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold shadow-xs cursor-pointer"
-                      >
-                        ✍️ Luyện điền 13 thể từ này
-                      </button>
+                    <div className="flex items-baseline gap-2.5 flex-wrap">
+                      <h3 className="text-2xl sm:text-3xl font-black text-[#111827]">
+                        {selectedVerb.kanji}
+                      </h3>
+                      <span className="text-lg font-bold text-[#C81E45]">
+                        {selectedVerb.hiragana}
+                      </span>
+                      <span className="text-xs text-[#9CA3AF]">[{selectedVerb.romaji}]</span>
                     </div>
+                    <p className="text-sm font-semibold text-[#374151] mt-0.5">
+                      {selectedVerb.meaning}
+                    </p>
+                    {selectedVerb.exceptionNote && (
+                      <p className="text-xs text-amber-700 font-medium mt-1">
+                        Lưu ý: {selectedVerb.exceptionNote}
+                      </p>
+                    )}
                   </div>
 
-                  {/* Example Sentence Box */}
-                  <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200/70 flex items-center justify-between gap-3">
-                    <div className="space-y-0.5 text-xs sm:text-sm">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                        Câu ví dụ thực tế:
-                      </div>
-                      <div className="font-bold text-gray-900 text-sm sm:text-base">
-                        {selectedVerb.exampleJa}
-                      </div>
-                      <div className="text-[#C81E45] text-xs">
-                        {selectedVerb.exampleReading}
-                      </div>
-                      <div className="text-gray-600 text-xs">
-                        → {selectedVerb.exampleVi}
-                      </div>
-                    </div>
+                  <div className="flex flex-wrap gap-1.5 shrink-0">
                     <button
-                      onClick={() => speakJapanese(selectedVerb.exampleJa)}
-                      className="p-2.5 rounded-xl bg-white border border-gray-200 text-[#C81E45] hover:bg-[#FFF1F3] cursor-pointer shrink-0"
+                      type="button"
+                      onClick={() => speakJapanese(selectedVerb.hiragana)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] text-xs font-bold cursor-pointer"
                     >
-                      🔊
+                      <SpeakerIcon />
+                      <span>Nghe</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setNotebookWord({
+                          kanji: selectedVerb.kanji,
+                          hiragana: selectedVerb.hiragana,
+                          meaning: selectedVerb.meaning,
+                          wordType: "Động từ",
+                        })
+                      }
+                      className="px-3 py-1.5 rounded-xl border border-[#EAECEF] bg-white hover:bg-[#F3F4F6] text-[#374151] text-xs font-bold cursor-pointer"
+                    >
+                      Lưu sổ tay
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMatrixVerb(selectedVerb);
+                        setMatrixInputs({} as Record<ConjugationFormKey, string>);
+                        setMatrixChecked(false);
+                        setPracticeMode("matrix");
+                        setActiveTab("practice");
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold cursor-pointer"
+                    >
+                      Luyện 13 thể từ này
                     </button>
                   </div>
-
-                  {/* Complete 13-Form Table */}
-                  <div>
-                    <h4 className="text-sm font-extrabold uppercase tracking-wider text-gray-500 mb-3">
-                      📊 Bảng Chia Đầy Đủ 13 Thể Động Từ ({selectedVerb.kanji})
-                    </h4>
-
-                    <div className="overflow-x-auto rounded-2xl border border-gray-200">
-                      <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                        <thead>
-                          <tr className="bg-gray-50 text-gray-600 border-b border-gray-200">
-                            <th className="py-3 px-3 font-extrabold">#</th>
-                            <th className="py-3 px-3 font-extrabold">Tên Thể</th>
-                            <th className="py-3 px-3 font-extrabold">Chia (Kanji)</th>
-                            <th className="py-3 px-3 font-extrabold">Hiragana / Romaji</th>
-                            <th className="py-3 px-3 font-extrabold">Ý nghĩa & Công thức</th>
-                            <th className="py-3 px-3 font-extrabold text-center">Nghe</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100">
-                          {CONJUGATION_FORMS_THEORY.map((formMeta) => {
-                            const detail = selectedVerb.conjugations[formMeta.key];
-                            return (
-                              <tr
-                                key={formMeta.key}
-                                className="hover:bg-[#FFF1F3]/30 transition-colors"
-                              >
-                                <td className="py-3 px-3 font-bold text-gray-400">
-                                  #{formMeta.index}
-                                </td>
-                                <td className="py-3 px-3">
-                                  <div className="font-bold text-gray-900">
-                                    {formMeta.shortName}
-                                  </div>
-                                  <div className="text-[11px] text-gray-400">
-                                    {formMeta.nameJp}
-                                  </div>
-                                </td>
-                                <td className="py-3 px-3 font-extrabold text-[#C81E45] text-sm sm:text-base">
-                                  {detail.kanji}
-                                </td>
-                                <td className="py-3 px-3">
-                                  <div className="font-bold text-gray-800">
-                                    {detail.hiragana}
-                                  </div>
-                                  <div className="text-[11px] text-gray-400">
-                                    {detail.romaji}
-                                  </div>
-                                </td>
-                                <td className="py-3 px-3">
-                                  <div className="font-medium text-gray-800">
-                                    {detail.meaningVi}
-                                  </div>
-                                  <div className="text-[11px] text-gray-500">
-                                    {detail.ruleApplied}
-                                  </div>
-                                </td>
-                                <td className="py-3 px-3 text-center">
-                                  <button
-                                    onClick={() => speakJapanese(detail.hiragana)}
-                                    className="p-1.5 rounded-lg hover:bg-[#FFE4E8] text-[#C81E45] cursor-pointer"
-                                    title="Nghe phát âm"
-                                  >
-                                    🔊
-                                  </button>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
                 </div>
-              )}
-            </div>
+
+                {/* Example Sentence */}
+                <div className="px-3.5 py-3 rounded-xl bg-[#FAFAFB] border border-[#EAECEF] flex items-center justify-between gap-3">
+                  <div className="space-y-0.5 text-xs">
+                    <div className="font-bold text-[#111827] text-sm">
+                      {selectedVerb.exampleJa}
+                    </div>
+                    <div className="text-[#C81E45]">{selectedVerb.exampleReading}</div>
+                    <div className="text-[#4B5563]">{selectedVerb.exampleVi}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => speakJapanese(selectedVerb.exampleJa)}
+                    className="w-8 h-8 rounded-lg bg-white border border-[#EAECEF] text-[#C81E45] hover:bg-[#FFF1F3] flex items-center justify-center shrink-0 cursor-pointer"
+                    title="Nghe câu ví dụ"
+                  >
+                    <SpeakerIcon />
+                  </button>
+                </div>
+
+                {/* Complete 13-Form Table */}
+                <div className="overflow-x-auto rounded-xl border border-[#EAECEF]">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-[#FAFAFB] text-[#6B7280] border-b border-[#EAECEF]">
+                        <th className="py-2.5 px-3 font-bold">#</th>
+                        <th className="py-2.5 px-3 font-bold">Tên thể</th>
+                        <th className="py-2.5 px-3 font-bold">Kanji</th>
+                        <th className="py-2.5 px-3 font-bold">Hiragana / Romaji</th>
+                        <th className="py-2.5 px-3 font-bold">Ý nghĩa & Công thức</th>
+                        <th className="py-2.5 px-3 font-bold text-center">Nghe</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EAECEF]">
+                      {CONJUGATION_FORMS_THEORY.map((formMeta) => {
+                        const detail = selectedVerb.conjugations[formMeta.key];
+                        return (
+                          <tr
+                            key={formMeta.key}
+                            className="hover:bg-[#FFF5F6]/50 transition-colors"
+                          >
+                            <td className="py-2.5 px-3 font-bold text-[#9CA3AF] tabular-nums">
+                              {formMeta.index}
+                            </td>
+                            <td className="py-2.5 px-3">
+                              <div className="font-bold text-[#111827]">{formMeta.shortName}</div>
+                              <div className="text-[11px] text-[#9CA3AF]">{formMeta.nameJp}</div>
+                            </td>
+                            <td className="py-2.5 px-3 font-extrabold text-[#C81E45] text-sm">
+                              {detail.kanji}
+                            </td>
+                            <td className="py-2.5 px-3">
+                              <div className="font-semibold text-[#111827]">{detail.hiragana}</div>
+                              <div className="text-[11px] text-[#9CA3AF]">{detail.romaji}</div>
+                            </td>
+                            <td className="py-2.5 px-3">
+                              <div className="font-medium text-[#111827]">{detail.meaningVi}</div>
+                              <div className="text-[11px] text-[#6B7280]">{detail.ruleApplied}</div>
+                            </td>
+                            <td className="py-2.5 px-3 text-center">
+                              <button
+                                type="button"
+                                onClick={() => speakJapanese(detail.hiragana)}
+                                className="w-7 h-7 rounded-lg hover:bg-[#FFF1F3] text-[#C81E45] inline-flex items-center justify-center cursor-pointer"
+                                title="Nghe phát âm"
+                              >
+                                <SpeakerIcon className="w-3.5 h-3.5" />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
