@@ -49,6 +49,7 @@ interface ServerBattleRoom {
   wordIndex: { 1: number; 2: number };
   currentWordStartedAt: { 1: number; 2: number };
   wordOrder: { 1: number[]; 2: number[] };
+  playerLastSolvedWords: { 1: BattleSolvedWord | null; 2: BattleSolvedWord | null };
   lastSolvedWord: BattleSolvedWord | null;
   lastCombatEvent: BattleCombatEvent | null;
   lastMissEvent: BattleMissEvent | null;
@@ -282,9 +283,21 @@ function shuffledIndexOrder(n: number): number[] {
 function resetPlayerProgress(room: ServerBattleRoom): void {
   const n = room.words.length;
   const now = Date.now();
-  room.wordOrder = { 1: shuffledIndexOrder(n), 2: shuffledIndexOrder(n) };
+  const order1 = shuffledIndexOrder(n);
+  const order2 = shuffledIndexOrder(n);
+  // Guarantee distinct words at every position (especially index 0) when n > 1
+  if (n > 1) {
+    for (let i = 0; i < n; i++) {
+      if (order2[i] === order1[i]) {
+        const swapIdx = (i + 1) % n;
+        [order2[i], order2[swapIdx]] = [order2[swapIdx], order2[i]];
+      }
+    }
+  }
+  room.wordOrder = { 1: order1, 2: order2 };
   room.wordIndex = { 1: 0, 2: 0 };
   room.currentWordStartedAt = { 1: now, 2: now };
+  room.playerLastSolvedWords = { 1: null, 2: null };
 }
 
 function getPlayerWord(room: ServerBattleRoom, slot: 1 | 2): BattleWord | null {
@@ -399,6 +412,10 @@ export function toPublicRoomState(room: ServerBattleRoom): BattleRoomPublicState
     playerWords: {
       1: buildCurrentWordPrompt(room, 1),
       2: buildCurrentWordPrompt(room, 2),
+    },
+    playerLastSolvedWords: {
+      1: room.playerLastSolvedWords[1] ? { ...room.playerLastSolvedWords[1] } : null,
+      2: room.playerLastSolvedWords[2] ? { ...room.playerLastSolvedWords[2] } : null,
     },
     lastSolvedWord: room.lastSolvedWord ? { ...room.lastSolvedWord } : null,
     lastCombatEvent: room.lastCombatEvent ? { ...room.lastCombatEvent } : null,
@@ -669,6 +686,7 @@ export function createBattleRoom(params: {
     wordIndex: { 1: 0, 2: 0 },
     currentWordStartedAt: { 1: now, 2: now },
     wordOrder: { 1: [], 2: [] },
+    playerLastSolvedWords: { 1: null, 2: null },
     lastSolvedWord: null,
     lastCombatEvent: null,
     lastMissEvent: null,
@@ -1154,7 +1172,7 @@ export function performBattleAction(params: {
     // Independent question streams: each fighter skips only their own question
     actor.combo = 0;
     actor.skipVoted = false;
-    room.lastSolvedWord = {
+    const skippedEntry: BattleSolvedWord = {
       meaning: skippedWord.meaning,
       kanji: skippedWord.kanji,
       hiragana: skippedWord.hiragana,
@@ -1162,6 +1180,8 @@ export function performBattleAction(params: {
       solvedByName: `${actor.name} (bỏ qua)`,
       timestamp: Date.now(),
     };
+    room.playerLastSolvedWords[skipSlot] = skippedEntry;
+    room.lastSolvedWord = skippedEntry;
     pushSystemMessage(room, `${actor.name} đã bỏ qua một từ.`);
     advancePlayerWord(room, skipSlot);
 
@@ -1238,7 +1258,7 @@ export function performBattleAction(params: {
       room.combatLog = room.combatLog.slice(-40);
     }
 
-    room.lastSolvedWord = {
+    const solvedEntry: BattleSolvedWord = {
       meaning: word.meaning,
       kanji: word.kanji,
       hiragana: word.hiragana,
@@ -1249,6 +1269,8 @@ export function performBattleAction(params: {
       damage,
       timestamp: now,
     };
+    room.playerLastSolvedWords[answerSlot] = solvedEntry;
+    room.lastSolvedWord = solvedEntry;
 
     if (opponent.hp <= 0) {
       finalizeMatch(room, actor.slot, "ko");

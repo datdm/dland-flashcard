@@ -468,6 +468,12 @@ function BattleRoomContent() {
       : role === "player2"
       ? room.playerWords?.[2] ?? null
       : null;
+  const myLastSolvedWord =
+    role === "player1"
+      ? room.playerLastSolvedWords?.[1] ?? null
+      : role === "player2"
+      ? room.playerLastSolvedWords?.[2] ?? null
+      : room.lastSolvedWord;
   const bothSeated = Boolean(p1 && p2);
   const allPlayersReady = Boolean(p1 && p2 && p1.ready && p2.ready);
   const canStart = isHost && room.status === "waiting" && allPlayersReady;
@@ -575,8 +581,8 @@ function BattleRoomContent() {
                         const res = await sendAction("submit_answer", ans);
                         return Boolean(res.correct);
                       }}
-                      onSkipWord={() => {
-                        sendAction("skip_word");
+                      onSkipWord={async () => {
+                        await sendAction("skip_word");
                       }}
                     />
                   ) : isPlayer ? (
@@ -812,26 +818,28 @@ function BattleRoomContent() {
               </div>
             )}
 
-            {/* Last solved word bar */}
-            {room.lastSolvedWord && room.status === "playing" && (
+            {/* Last solved word bar (isolated per player so opponent actions never leak or change your view) */}
+            {myLastSolvedWord && room.status === "playing" && (
               <div className="px-4 py-2.5 rounded-xl bg-white border border-[#EAECEF] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="text-[#4B5563]">
-                  <span className="font-semibold text-[#6B7280] mr-1.5">Từ vừa qua:</span>
-                  <span className="font-bold text-[#111827]">{room.lastSolvedWord.meaning}</span>
+                  <span className="font-semibold text-[#6B7280] mr-1.5">
+                    {isPlayer ? "Từ vừa qua của bạn:" : "Từ vừa qua:"}
+                  </span>
+                  <span className="font-bold text-[#111827]">{myLastSolvedWord.meaning}</span>
                   <span className="mx-1.5 text-[#9CA3AF]">→</span>
                   <span className="font-extrabold text-[#C81E45]">
-                    {room.lastSolvedWord.kanji || room.lastSolvedWord.hiragana}
+                    {myLastSolvedWord.kanji || myLastSolvedWord.hiragana}
                   </span>
-                  {room.lastSolvedWord.kanji &&
-                    room.lastSolvedWord.hiragana &&
-                    room.lastSolvedWord.kanji !== room.lastSolvedWord.hiragana && (
-                      <span className="text-[#6B7280]"> ({room.lastSolvedWord.hiragana})</span>
+                  {myLastSolvedWord.kanji &&
+                    myLastSolvedWord.hiragana &&
+                    myLastSolvedWord.kanji !== myLastSolvedWord.hiragana && (
+                      <span className="text-[#6B7280]"> ({myLastSolvedWord.hiragana})</span>
                     )}
                 </div>
                 <div className="text-[11px] font-semibold text-[#6B7280]">
-                  {room.lastSolvedWord.solvedBySlot === 0
+                  {myLastSolvedWord.solvedBySlot === 0
                     ? "Đã bỏ qua"
-                    : `${room.lastSolvedWord.solvedByName} · ${room.lastSolvedWord.skillNameVi} (-${room.lastSolvedWord.damage} HP)`}
+                    : `${myLastSolvedWord.solvedByName} · ${myLastSolvedWord.skillNameVi} (-${myLastSolvedWord.damage} HP)`}
                 </div>
               </div>
             )}

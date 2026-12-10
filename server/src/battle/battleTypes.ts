@@ -140,6 +140,8 @@ export interface BattleRoomPublicState {
   spectators: BattleSpectatorState[];
   /** Each fighter has an independent question stream */
   playerWords: { 1: BattleWordPrompt | null; 2: BattleWordPrompt | null };
+  /** Per-player last solved/skipped word so one player's progress never spoils or overwrites the other's UI */
+  playerLastSolvedWords: { 1: BattleSolvedWord | null; 2: BattleSolvedWord | null };
   lastSolvedWord: BattleSolvedWord | null;
   lastCombatEvent: BattleCombatEvent | null;
   lastMissEvent: BattleMissEvent | null;

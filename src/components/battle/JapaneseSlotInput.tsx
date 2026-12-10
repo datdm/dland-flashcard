@@ -21,7 +21,7 @@ interface JapaneseSlotInputProps {
   disabled?: boolean;
   embedded?: boolean;
   onSubmitAnswer: (answer: string) => Promise<boolean>;
-  onSkipWord: () => void;
+  onSkipWord: () => Promise<void> | void;
 }
 
 const CHOICE_LABELS = ["A", "B", "C", "D"];
@@ -50,6 +50,7 @@ export default function JapaneseSlotInput({
   const [isComposing, setIsComposing] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [skipping, setSkipping] = useState(false);
   const [wrongFlash, setWrongFlash] = useState(false);
   const [wrongChoiceId, setWrongChoiceId] = useState<string | null>(null);
 
@@ -74,6 +75,7 @@ export default function JapaneseSlotInput({
     setWrongFlash(false);
     setWrongChoiceId(null);
     setSubmitting(false);
+    setSkipping(false);
 
     if (answerMode !== "quiz") {
       window.setTimeout(() => {
@@ -283,15 +285,23 @@ export default function JapaneseSlotInput({
 
           <button
             type="button"
-            onClick={onSkipWord}
-            disabled={disabled || skipVoted}
+            onClick={async () => {
+              if (disabled || skipping || submitting) return;
+              setSkipping(true);
+              try {
+                await onSkipWord();
+              } finally {
+                setSkipping(false);
+              }
+            }}
+            disabled={disabled || skipVoted || skipping || submitting}
             className={`px-2 py-1 rounded-lg border text-[10px] font-bold transition-colors cursor-pointer disabled:opacity-45 ${
               embedded
                 ? "bg-[#141926] border-[#343E57] text-slate-300 hover:text-white hover:border-slate-400"
                 : "bg-white border-[#EAECEF] text-[#6B7280] hover:text-[#111827]"
             }`}
           >
-            {skipVoted ? "Đã đề nghị bỏ qua" : "Bỏ qua"}
+            {skipping ? "Đang bỏ qua..." : "Bỏ qua"}
           </button>
         </div>
       </div>
