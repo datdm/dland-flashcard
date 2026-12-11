@@ -34,7 +34,7 @@ textarea {
 }
 
 html {
-  font-size: 15px;
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -43,6 +43,13 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   line-height: 1.55;
+}
+
+/* Desktop typography slightly larger for comfortable reading */
+@media (min-width: 1024px) {
+  html {
+    font-size: 16.5px;
+  }
 }
 
 /* Mobile typography slightly tighter and cleaner */
@@ -68,4 +75,23 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
+}
+
+@keyframes vocabAutoAdvance {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-vocab-advance-fast {
+  transform-origin: left center;
+  animation: vocabAutoAdvance 1400ms linear forwards;
+}
+
+.animate-vocab-advance-slow {
+  transform-origin: left center;
+  animation: vocabAutoAdvance 2200ms linear forwards;
 }

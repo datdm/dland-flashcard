@@ -54,6 +54,8 @@ const MAX_WORDS_PER_SESSION = 3;
 const QUIZ_TARGET_WORD_SLOTS = 12;
 const QUIZ_RANDOM_ALL_SLOTS = 8;
 const QUIZ_TARGET_CORRECT = QUIZ_TARGET_WORD_SLOTS + QUIZ_RANDOM_ALL_SLOTS;
+const AUTO_ADVANCE_CORRECT_MS = 1400;
+const AUTO_ADVANCE_WRONG_MS = 2200;
 
 const KANJI_RE = /[\u4E00-\u9FFF\u3400-\u4DBF]/;
 const HIRAGANA_RE = /[\u3040-\u309F]/;
@@ -429,7 +431,8 @@ export default function LessonVocabLearnFlow({
   const [turnsUsed, setTurnsUsed] = useState(0);
   const [tileBank, setTileBank] = useState<TileItem[]>([]);
   const [chosenTileIds, setChosenTileIds] = useState<string[]>([]);
-  const [tileFeedback, setTileFeedback] = useState<"idle" | "correct" | "wrong">("idle");
+  const [tileFeedback, setTileFeedback] = useState<"idle" | "correct" | "wrong" | "skipped">("idle");
+  const [autoAdvanceTick, setAutoAdvanceTick] = useState(0);
   const [wordRoundStatus, setWordRoundStatus] = useState<
     Record<string, { round1: boolean; round2: boolean }>
   >({});
@@ -554,7 +557,8 @@ export default function LessonVocabLearnFlow({
     }
 
     clearAutoAdvance();
-    const delayMs = isRight ? 700 : 1250;
+    setAutoAdvanceTick((t) => t + 1);
+    const delayMs = isRight ? AUTO_ADVANCE_CORRECT_MS : AUTO_ADVANCE_WRONG_MS;
     autoAdvanceTimerRef.current = window.setTimeout(() => {
       autoAdvanceTimerRef.current = null;
       if (nextQueue.length === 0 || nextCorrect >= QUIZ_TARGET_CORRECT) {
@@ -626,7 +630,8 @@ export default function LessonVocabLearnFlow({
       setTurnsUsed(nextTurnsUsed);
 
       clearAutoAdvance();
-      const delayMs = isCorrect ? 850 : 1300;
+      setAutoAdvanceTick((t) => t + 1);
+      const delayMs = isCorrect ? AUTO_ADVANCE_CORRECT_MS : AUTO_ADVANCE_WRONG_MS;
       autoAdvanceTimerRef.current = window.setTimeout(() => {
         autoAdvanceTimerRef.current = null;
         const isOutOfTurns = nextTurnsUsed >= maxTurns;
@@ -668,6 +673,47 @@ export default function LessonVocabLearnFlow({
       isJa,
     ]
   );
+
+  const handleSkipTileStep = useCallback(() => {
+    if (!currentStep || tileFeedback !== "idle") return;
+
+    const nextTurnsUsed = turnsUsed + 1;
+    setTurnsUsed(nextTurnsUsed);
+    setTileFeedback("skipped");
+    setAutoAdvanceTick((t) => t + 1);
+
+    const speakWord = currentStep.vocab.kanji || currentStep.vocab.hiragana || "";
+    if (speakWord) speakText(speakWord);
+
+    clearAutoAdvance();
+    autoAdvanceTimerRef.current = window.setTimeout(() => {
+      autoAdvanceTimerRef.current = null;
+      const isOutOfTurns = nextTurnsUsed >= maxTurns;
+      const isLastStep = stepIndex + 1 >= phase2Steps.length;
+      if (isLastStep || isOutOfTurns) {
+        finishSessionAndPersist(wordRoundStatus);
+        return;
+      }
+      const nextIdx = stepIndex + 1;
+      setStepIndex(nextIdx);
+      setChosenTileIds([]);
+      setTileFeedback("idle");
+      setTileBank(buildTileBank(phase2Steps[nextIdx], vocabulary, isJa));
+    }, AUTO_ADVANCE_WRONG_MS);
+  }, [
+    currentStep,
+    tileFeedback,
+    turnsUsed,
+    speakText,
+    clearAutoAdvance,
+    maxTurns,
+    stepIndex,
+    phase2Steps,
+    finishSessionAndPersist,
+    wordRoundStatus,
+    vocabulary,
+    isJa,
+  ]);
 
   const handleSelectTile = (tileId: string) => {
     if (!currentStep || tileFeedback !== "idle") return;
@@ -717,15 +763,15 @@ export default function LessonVocabLearnFlow({
     const unlearnedCount = vocabulary.filter((v) => !getVocabProgress(v.id).learned).length;
 
     return (
-      <div className="max-w-xl mx-auto">
-        <div className="bg-white rounded-2xl border border-[#EAECEF] p-8 sm:p-10 text-center space-y-5 shadow-xs">
+      <div className="max-w-xl lg:max-w-2xl mx-auto">
+        <div className="bg-white rounded-2xl border border-[#EAECEF] p-8 sm:p-10 md:p-12 text-center space-y-6 shadow-xs">
           {unlearnedCount > 0 ? (
             <>
-              <div className="space-y-2">
-                <h3 className="text-lg sm:text-xl font-extrabold text-[#111827]">
+              <div className="space-y-2.5">
+                <h3 className="text-lg sm:text-xl md:text-2xl font-extrabold text-[#111827]">
                   Học từ vựng bài học
                 </h3>
-                <p className="text-xs sm:text-sm text-[#6B7280] leading-relaxed">
+                <p className="text-xs sm:text-sm md:text-base text-[#6B7280] leading-relaxed">
                   Hệ thống sẽ chọn ngẫu nhiên{" "}
                   <strong>{Math.min(MAX_WORDS_PER_SESSION, unlearnedCount)} từ chưa học</strong>{" "}
                   (còn {unlearnedCount} từ chưa học trong bài).
@@ -735,28 +781,28 @@ export default function LessonVocabLearnFlow({
               <button
                 type="button"
                 onClick={handleStartRandomUnlearned}
-                className="px-7 py-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm font-extrabold cursor-pointer transition-colors shadow-sm"
+                className="px-7 py-3 md:px-9 md:py-3.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm md:text-base font-extrabold cursor-pointer transition-colors shadow-sm"
               >
                 Bắt đầu học
               </button>
             </>
           ) : (
             <>
-              <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-xl font-black">
+              <div className="w-12 h-12 md:w-14 md:h-14 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-xl md:text-2xl font-black">
                 ✓
               </div>
               <div className="space-y-1.5">
-                <h3 className="text-base sm:text-lg font-extrabold text-[#111827]">
+                <h3 className="text-base sm:text-lg md:text-xl font-extrabold text-[#111827]">
                   Bạn đã học hết từ vựng trong bài này
                 </h3>
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-xs md:text-sm text-[#6B7280]">
                   Không còn từ chưa học nào để bắt đầu lượt mới.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onExit}
-                className="px-5 py-2.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#374151] text-xs sm:text-sm font-bold cursor-pointer transition-colors"
+                className="px-5 py-2.5 md:px-6 md:py-3 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#374151] text-xs sm:text-sm md:text-base font-bold cursor-pointer transition-colors"
               >
                 Quay lại danh sách
               </button>
@@ -776,24 +822,24 @@ export default function LessonVocabLearnFlow({
     const progressPct = Math.min(100, Math.round((quizCorrect / QUIZ_TARGET_CORRECT) * 100));
 
     return (
-      <div className="max-w-2xl mx-auto space-y-4">
-        <div className="bg-white rounded-2xl border border-[#EAECEF] p-5 sm:p-6 space-y-5 shadow-xs">
+      <div className="max-w-2xl lg:max-w-3xl mx-auto space-y-4">
+        <div className="bg-white rounded-2xl border border-[#EAECEF] p-5 sm:p-6 md:p-8 space-y-5 md:space-y-6 shadow-xs">
           {/* Header & Progress */}
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[11px] font-extrabold">
+              <span className="px-3 py-1 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs md:text-sm font-extrabold">
                 Vòng 1/2 · Trắc nghiệm
               </span>
               <button
                 type="button"
                 onClick={() => finishSessionAndPersist(wordRoundStatus)}
-                className="px-3 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer transition-colors"
+                className="px-3.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs md:text-sm font-bold cursor-pointer transition-colors"
               >
                 Kết thúc
               </button>
             </div>
 
-            <div className="w-full h-2 rounded-full bg-[#F3F4F6] overflow-hidden">
+            <div className="w-full h-2.5 rounded-full bg-[#F3F4F6] overflow-hidden">
               <div
                 className="h-full bg-[#C81E45] rounded-full transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
@@ -802,14 +848,14 @@ export default function LessonVocabLearnFlow({
           </div>
 
           {/* Question Box */}
-          <div className="rounded-2xl bg-[#FAFAFB] border border-[#EAECEF] px-4 py-7 text-center">
-            <div className="text-2xl sm:text-4xl font-extrabold text-[#111827] font-jp tracking-tight">
+          <div className="rounded-2xl bg-[#FAFAFB] border border-[#EAECEF] px-5 py-8 md:py-10 text-center">
+            <div className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#111827] font-jp tracking-tight leading-snug">
               {currentQuiz.questionFacet.value}
             </div>
           </div>
 
           {/* 4 Options */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-3.5">
             {currentQuiz.options.map((opt, idx) => {
               const isSelected = selectedQuizOption === opt;
               const isCorrectOpt = opt === currentQuiz.answerFacet.value;
@@ -834,58 +880,71 @@ export default function LessonVocabLearnFlow({
                   type="button"
                   disabled={isAnswered}
                   onClick={() => handleChooseQuizOption(opt)}
-                  className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between gap-2.5 ${cls}`}
+                  className={`p-3.5 md:p-4.5 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${cls}`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-6 h-6 rounded-lg bg-black/5 flex items-center justify-center text-xs font-extrabold shrink-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-black/5 flex items-center justify-center text-xs md:text-sm font-extrabold shrink-0">
                       {["A", "B", "C", "D"][idx]}
                     </span>
-                    <span className="text-sm sm:text-base font-bold font-jp break-words">
+                    <span className="text-base md:text-lg font-bold font-jp break-words">
                       {opt}
                     </span>
                   </div>
                   {isAnswered && isCorrectOpt && (
-                    <span className="text-emerald-600 font-extrabold text-sm shrink-0">✓</span>
+                    <span className="text-emerald-600 font-extrabold text-base md:text-lg shrink-0">✓</span>
                   )}
                   {isAnswered && isSelected && !isCorrectOpt && (
-                    <span className="text-rose-600 font-extrabold text-sm shrink-0">✕</span>
+                    <span className="text-rose-600 font-extrabold text-base md:text-lg shrink-0">✕</span>
                   )}
                 </button>
               );
             })}
           </div>
 
-          {/* Brief Auto-Advance Feedback */}
+          {/* Brief Auto-Advance Feedback + Timing Bar */}
           {isAnswered && (
             <div
-              className={`p-3.5 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
+              className={`rounded-xl border overflow-hidden ${
                 isRight
                   ? "bg-emerald-50 border-emerald-200 text-emerald-900"
                   : "bg-rose-50 border-rose-200 text-rose-900"
               }`}
             >
-              <div className="space-y-0.5">
-                <div className="font-extrabold">
-                  {isRight
-                    ? "Chính xác!"
-                    : "Chưa đúng! Lượt này không được tính."}
+              <div className="p-4 text-xs md:text-sm flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-1">
+                  <div className="font-extrabold">
+                    {isRight
+                      ? "Chính xác!"
+                      : "Chưa đúng! Lượt này không được tính."}
+                  </div>
+                  <div className="text-xs md:text-sm opacity-90 font-jp">
+                    <strong>{currentQuiz.vocab.kanji || currentQuiz.vocab.hiragana}</strong>
+                    {currentQuiz.vocab.kanji &&
+                      currentQuiz.vocab.hiragana &&
+                      currentQuiz.vocab.kanji !== currentQuiz.vocab.hiragana && (
+                        <span> ({currentQuiz.vocab.hiragana})</span>
+                      )}{" "}
+                    · {currentQuiz.vocab.meaning}
+                  </div>
                 </div>
-                <div className="text-[11px] opacity-90 font-jp">
-                  <strong>{currentQuiz.vocab.kanji || currentQuiz.vocab.hiragana}</strong>
-                  {currentQuiz.vocab.kanji &&
-                    currentQuiz.vocab.hiragana &&
-                    currentQuiz.vocab.kanji !== currentQuiz.vocab.hiragana && (
-                      <span> ({currentQuiz.vocab.hiragana})</span>
-                    )}{" "}
-                  · {currentQuiz.vocab.meaning}
-                </div>
+
+                <span className="text-xs md:text-sm font-bold opacity-75 shrink-0">
+                  {quizCorrect >= QUIZ_TARGET_CORRECT
+                    ? "Đang sang Vòng 2..."
+                    : "Đang chuyển câu..."}
+                </span>
               </div>
 
-              <span className="text-[11px] font-bold opacity-75 shrink-0">
-                {quizCorrect >= QUIZ_TARGET_CORRECT
-                  ? "Đang sang Vòng 2..."
-                  : "Đang chuyển câu..."}
-              </span>
+              <div className="w-full h-1.5 bg-black/5 overflow-hidden">
+                <div
+                  key={`quiz-timer-${autoAdvanceTick}`}
+                  className={`h-full w-full ${
+                    isRight
+                      ? "bg-emerald-500 animate-vocab-advance-fast"
+                      : "bg-rose-500 animate-vocab-advance-slow"
+                  }`}
+                />
+              </div>
             </div>
           )}
         </div>
@@ -902,23 +961,23 @@ export default function LessonVocabLearnFlow({
     const isAllSlotsFilled = chosenTileIds.length >= currentStep.targetChars.length;
 
     return (
-      <div className="max-w-2xl mx-auto space-y-4">
-        <div className="bg-white rounded-2xl border border-[#EAECEF] p-5 sm:p-6 space-y-5 shadow-xs">
+      <div className="max-w-2xl lg:max-w-3xl mx-auto space-y-4">
+        <div className="bg-white rounded-2xl border border-[#EAECEF] p-5 sm:p-6 md:p-8 space-y-5 md:space-y-6 shadow-xs">
           {/* Header: Turns Budget (8 turns) & Progress */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[11px] font-extrabold">
+              <div className="flex items-center gap-2.5">
+                <span className="px-3 py-1 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs md:text-sm font-extrabold">
                   Vòng 2/2 · Chọn ô chữ
                 </span>
-                <span className="text-xs font-bold text-[#6B7280] tabular-nums">
+                <span className="text-xs md:text-sm font-bold text-[#6B7280] tabular-nums">
                   Đã qua {completedStepsCount}/{phase2Steps.length} bước
                 </span>
               </div>
 
               <div className="flex items-center gap-2">
                 <div
-                  className={`px-3 py-1 rounded-full text-xs font-extrabold border tabular-nums ${
+                  className={`px-3 py-1 rounded-full text-xs md:text-sm font-extrabold border tabular-nums ${
                     turnsLeft <= 2
                       ? "bg-rose-50 border-rose-200 text-rose-700"
                       : "bg-amber-50 border-amber-200 text-amber-800"
@@ -929,7 +988,7 @@ export default function LessonVocabLearnFlow({
                 <button
                   type="button"
                   onClick={() => finishSessionAndPersist(wordRoundStatus)}
-                  className="px-3 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer transition-colors"
+                  className="px-3.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs md:text-sm font-bold cursor-pointer transition-colors"
                 >
                   Kết thúc
                 </button>
@@ -943,7 +1002,7 @@ export default function LessonVocabLearnFlow({
                 return (
                   <div
                     key={idx}
-                    className={`h-2 flex-1 rounded-full transition-colors ${
+                    className={`h-2.5 flex-1 rounded-full transition-colors ${
                       used ? "bg-[#E5E7EB]" : "bg-[#C81E45]"
                     }`}
                   />
@@ -952,7 +1011,7 @@ export default function LessonVocabLearnFlow({
             </div>
 
             {/* Per-Word 2-Round Status Chips */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2.5">
               {selectedWords.map((w, idx) => {
                 const st = wordRoundStatus[w.id] || { round1: false, round2: false };
                 const isCurrentWord = currentStep.vocab.id === w.id;
@@ -960,7 +1019,7 @@ export default function LessonVocabLearnFlow({
                 return (
                   <div
                     key={w.id}
-                    className={`rounded-xl border px-2.5 py-2 text-center transition-colors ${
+                    className={`rounded-xl border px-3 py-2.5 text-center transition-colors ${
                       isDone
                         ? "bg-emerald-50 border-emerald-200"
                         : isCurrentWord
@@ -968,12 +1027,12 @@ export default function LessonVocabLearnFlow({
                         : "bg-[#F9FAFB] border-[#EAECEF]"
                     }`}
                   >
-                    <div className="text-[10px] font-bold text-[#6B7280] truncate">
+                    <div className="text-[11px] md:text-xs font-bold text-[#6B7280] truncate">
                       Từ {idx + 1}
                     </div>
-                    <div className="flex items-center justify-center gap-1 mt-1 text-[10px] font-extrabold">
+                    <div className="flex items-center justify-center gap-1.5 mt-1 text-[11px] md:text-xs font-extrabold">
                       <span
-                        className={`px-1.5 py-0.5 rounded ${
+                        className={`px-2 py-0.5 rounded ${
                           st.round1
                             ? "bg-emerald-600 text-white"
                             : isCurrentWord && currentStep.round === 1
@@ -984,7 +1043,7 @@ export default function LessonVocabLearnFlow({
                         L1
                       </span>
                       <span
-                        className={`px-1.5 py-0.5 rounded ${
+                        className={`px-2 py-0.5 rounded ${
                           st.round2
                             ? "bg-emerald-600 text-white"
                             : isCurrentWord && currentStep.round === 2
@@ -1002,21 +1061,21 @@ export default function LessonVocabLearnFlow({
           </div>
 
           {/* Question Prompt */}
-          <div className="rounded-2xl bg-[#FAFAFB] border border-[#EAECEF] px-4 py-5 text-center space-y-2">
-            <div className="flex items-center justify-center text-[11px] font-bold">
-              <span className="px-2 py-0.5 rounded-md bg-white border border-[#EAECEF] text-[#4B5563]">
+          <div className="rounded-2xl bg-[#FAFAFB] border border-[#EAECEF] px-5 py-6 md:py-7 text-center space-y-2.5">
+            <div className="flex items-center justify-center text-xs md:text-sm font-bold">
+              <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#EAECEF] text-[#4B5563]">
                 Lần {currentStep.round}/2
               </span>
             </div>
 
-            <div className="text-xl sm:text-2xl font-extrabold text-[#111827] leading-snug">
+            <div className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#111827] leading-snug">
               {currentStep.promptMeaning}
             </div>
           </div>
 
           {/* Assembled Answer Slots */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#6B7280]">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between text-xs md:text-sm font-semibold text-[#6B7280]">
               <span>Đáp án của bạn (bấm vào ô để bỏ chọn):</span>
               {chosenTileIds.length > 0 && tileFeedback === "idle" && (
                 <button
@@ -1029,7 +1088,7 @@ export default function LessonVocabLearnFlow({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2 min-h-[60px] p-3 rounded-2xl bg-[#F8F9FA] border border-dashed border-[#D1D5DB]">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 min-h-[68px] md:min-h-[82px] p-3.5 rounded-2xl bg-[#F8F9FA] border border-dashed border-[#D1D5DB]">
               {currentStep.targetChars.map((_, idx) => {
                 const chosenId = chosenTileIds[idx];
                 const char = chosenId ? tileMap.get(chosenId) || "" : "";
@@ -1039,17 +1098,19 @@ export default function LessonVocabLearnFlow({
                     type="button"
                     disabled={!chosenId || tileFeedback !== "idle"}
                     onClick={() => handleRemoveSlot(idx)}
-                    className={`w-11 h-12 sm:w-13 sm:h-14 rounded-xl border-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold font-jp transition-all ${
+                    className={`w-12 h-13 sm:w-14 sm:h-15 md:w-16 md:h-16 rounded-xl border-2 flex items-center justify-center text-2xl md:text-3xl font-extrabold font-jp transition-all ${
                       tileFeedback === "correct"
                         ? "border-emerald-500 bg-emerald-50 text-emerald-800"
                         : tileFeedback === "wrong"
                         ? "border-rose-500 bg-rose-50 text-rose-800"
+                        : tileFeedback === "skipped"
+                        ? "border-amber-400 bg-amber-50 text-amber-800"
                         : char
                         ? "border-[#C81E45] bg-[#FFF1F3] text-[#111827] cursor-pointer hover:bg-[#FFE4E8]"
                         : "border-[#D1D5DB] bg-white text-[#9CA3AF]"
                     }`}
                   >
-                    {char || <span className="text-xs font-mono opacity-45">{idx + 1}</span>}
+                    {char || <span className="text-xs md:text-sm font-mono opacity-45">{idx + 1}</span>}
                   </button>
                 );
               })}
@@ -1057,11 +1118,11 @@ export default function LessonVocabLearnFlow({
           </div>
 
           {/* Selectable Character Tile Bank */}
-          <div className="space-y-2">
-            <div className="text-[11px] font-semibold text-[#6B7280]">
+          <div className="space-y-2.5">
+            <div className="text-xs md:text-sm font-semibold text-[#6B7280]">
               Chọn các ô ký tự theo đúng thứ tự:
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
               {tileBank.map((tile) => {
                 const isUsed = chosenTileIds.includes(tile.id);
                 return (
@@ -1070,7 +1131,7 @@ export default function LessonVocabLearnFlow({
                     type="button"
                     disabled={isUsed || tileFeedback !== "idle" || isAllSlotsFilled}
                     onClick={() => handleSelectTile(tile.id)}
-                    className={`min-w-[44px] h-11 sm:min-w-[50px] sm:h-12 px-2.5 rounded-xl border-2 text-lg sm:text-xl font-extrabold font-jp transition-all ${
+                    className={`min-w-[46px] h-12 sm:min-w-[52px] sm:h-13 md:min-w-[58px] md:h-14 px-3 rounded-xl border-2 text-xl md:text-2xl font-extrabold font-jp transition-all ${
                       isUsed
                         ? "border-dashed border-[#E5E7EB] bg-[#F3F4F6] text-transparent cursor-default"
                         : tileFeedback !== "idle" || isAllSlotsFilled
@@ -1085,38 +1146,67 @@ export default function LessonVocabLearnFlow({
             </div>
           </div>
 
-          {/* Auto-Evaluate Status or Brief Feedback */}
+          {/* Auto-Evaluate Status + Skip Button, or Brief Feedback + Timing Bar */}
           {tileFeedback === "idle" ? (
-            <div className="text-center text-xs text-[#6B7280] font-medium pt-1">
-              Chọn đủ {currentStep.targetChars.length} ô ký tự để tự động kiểm tra và chuyển tiếp.
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-1">
+              <span className="text-xs md:text-sm text-[#6B7280] font-medium text-center sm:text-left">
+                Chọn đủ {currentStep.targetChars.length} ô ký tự để tự động kiểm tra và chuyển tiếp.
+              </span>
+              <button
+                type="button"
+                onClick={handleSkipTileStep}
+                className="px-4 py-2 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] hover:border-[#9CA3AF] text-[#4B5563] text-xs md:text-sm font-bold cursor-pointer transition-colors shrink-0"
+              >
+                Bỏ qua →
+              </button>
             </div>
           ) : (
             <div
-              className={`p-3.5 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
+              className={`rounded-xl border overflow-hidden ${
                 tileFeedback === "correct"
                   ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                  : tileFeedback === "skipped"
+                  ? "bg-amber-50 border-amber-200 text-amber-900"
                   : "bg-rose-50 border-rose-200 text-rose-900"
               }`}
             >
-              <div className="space-y-0.5">
-                <div className="font-extrabold">
-                  {tileFeedback === "correct"
-                    ? `Chính xác! Hoàn thành Lần ${currentStep.round}/2 (${currentStep.scriptLabel}).`
-                    : "Sai rồi! Lượt này không được tính."}
+              <div className="p-4 text-xs md:text-sm flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-1">
+                  <div className="font-extrabold">
+                    {tileFeedback === "correct"
+                      ? `Chính xác! Hoàn thành Lần ${currentStep.round}/2 (${currentStep.scriptLabel}).`
+                      : tileFeedback === "skipped"
+                      ? "Đã bỏ qua! Lượt này không được tính."
+                      : "Sai rồi! Lượt này không được tính."}
+                  </div>
+                  <div className="text-xs md:text-sm font-jp">
+                    Đáp án đúng:{" "}
+                    <strong className="text-base md:text-lg">{currentStep.targetAnswer}</strong>
+                  </div>
                 </div>
-                <div className="text-[11px] font-jp">
-                  Đáp án đúng:{" "}
-                  <strong className="text-sm">{currentStep.targetAnswer}</strong>
-                </div>
+                <span className="text-xs md:text-sm font-bold opacity-75 shrink-0">
+                  {turnsUsed >= maxTurns ||
+                  ((tileFeedback === "correct" || tileFeedback === "skipped") &&
+                    stepIndex + 1 >= phase2Steps.length)
+                    ? "Đang tổng kết..."
+                    : tileFeedback === "correct" || tileFeedback === "skipped"
+                    ? "Đang chuyển tiếp..."
+                    : "Đang tạo lại lượt..."}
+                </span>
               </div>
-              <span className="text-[11px] font-bold opacity-75 shrink-0">
-                {turnsUsed >= maxTurns ||
-                (tileFeedback === "correct" && stepIndex + 1 >= phase2Steps.length)
-                  ? "Đang tổng kết..."
-                  : tileFeedback === "correct"
-                  ? "Đang chuyển tiếp..."
-                  : "Đang tạo lại lượt..."}
-              </span>
+
+              <div className="w-full h-1.5 bg-black/5 overflow-hidden">
+                <div
+                  key={`tile-timer-${autoAdvanceTick}`}
+                  className={`h-full w-full ${
+                    tileFeedback === "correct"
+                      ? "bg-emerald-500 animate-vocab-advance-fast"
+                      : tileFeedback === "skipped"
+                      ? "bg-amber-500 animate-vocab-advance-slow"
+                      : "bg-rose-500 animate-vocab-advance-slow"
+                  }`}
+                />
+              </div>
             </div>
           )}
         </div>
@@ -1138,8 +1228,8 @@ export default function LessonVocabLearnFlow({
   const allPassed = passedWords.length === selectedWords.length;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
-      <div className="bg-white rounded-2xl border border-[#EAECEF] p-5 sm:p-6 space-y-5 shadow-xs">
+    <div className="max-w-2xl lg:max-w-3xl mx-auto space-y-4">
+      <div className="bg-white rounded-2xl border border-[#EAECEF] p-5 sm:p-6 md:p-8 space-y-5 shadow-xs">
         <div className="text-center space-y-2 border-b border-[#F3F4F6] pb-4">
           <div
             className={`w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-2xl font-black ${
@@ -1150,18 +1240,18 @@ export default function LessonVocabLearnFlow({
           >
             {allPassed ? "✓" : "!"}
           </div>
-          <h3 className="text-lg sm:text-xl font-extrabold text-[#111827]">
+          <h3 className="text-lg sm:text-xl md:text-2xl font-extrabold text-[#111827]">
             {allPassed
               ? `Hoàn thành xuất sắc! Đã học ${passedWords.length}/${selectedWords.length} từ`
               : `Kết thúc phiên học · Đã học ${passedWords.length}/${selectedWords.length} từ`}
           </h3>
-          <p className="text-xs text-[#6B7280] tabular-nums">
+          <p className="text-xs md:text-sm text-[#6B7280] tabular-nums">
             Vòng 1: đúng {quizCorrect}/{quizAttempts} câu · Vòng 2: sử dụng {turnsUsed}/{maxTurns} lượt
           </p>
         </div>
 
         {/* Per-word Status List */}
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {selectedWords.map((w) => {
             const st = wordRoundStatus[w.id] || { round1: false, round2: false };
             const isWordPassed = st.round1 && st.round2;
@@ -1171,7 +1261,7 @@ export default function LessonVocabLearnFlow({
             return (
               <div
                 key={w.id}
-                className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 ${
+                className={`p-4 rounded-xl border flex items-center justify-between gap-3 ${
                   isWordPassed
                     ? "bg-emerald-50/50 border-emerald-200"
                     : "bg-amber-50/40 border-amber-200"
@@ -1179,17 +1269,17 @@ export default function LessonVocabLearnFlow({
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="text-base font-extrabold text-[#111827] font-jp">
+                    <span className="text-base md:text-xl font-extrabold text-[#111827] font-jp">
                       {main}
                     </span>
                     {sub && (
-                      <span className="text-xs text-[#6B7280] font-jp">{sub}</span>
+                      <span className="text-xs md:text-sm text-[#6B7280] font-jp">{sub}</span>
                     )}
                   </div>
-                  <div className="text-xs font-semibold text-[#C81E45] mt-0.5">
+                  <div className="text-xs md:text-sm font-semibold text-[#C81E45] mt-0.5">
                     {w.meaning}
                   </div>
-                  <div className="flex items-center gap-2 mt-1.5 text-[10px] font-bold">
+                  <div className="flex items-center gap-2 mt-1.5 text-[11px] md:text-xs font-bold">
                     <span className={st.round1 ? "text-emerald-700" : "text-rose-600"}>
                       Lần 1 (Kana): {st.round1 ? "✓ Đạt" : "✕ Chưa đạt"}
                     </span>
@@ -1205,13 +1295,13 @@ export default function LessonVocabLearnFlow({
                   <button
                     type="button"
                     onClick={() => speakText(main)}
-                    className="w-8 h-8 rounded-lg bg-white border border-[#EAECEF] text-[#4B5563] hover:text-[#C81E45] flex items-center justify-center cursor-pointer"
+                    className="w-9 h-9 rounded-lg bg-white border border-[#EAECEF] text-[#4B5563] hover:text-[#C81E45] flex items-center justify-center cursor-pointer"
                     title="Nghe phát âm"
                   >
-                    <VolumeIcon className="w-3.5 h-3.5" />
+                    <VolumeIcon className="w-4 h-4" />
                   </button>
                   <span
-                    className={`px-2.5 py-1 rounded-lg text-xs font-extrabold border ${
+                    className={`px-3 py-1.5 rounded-lg text-xs md:text-sm font-extrabold border ${
                       isWordPassed
                         ? "bg-emerald-600 text-white border-emerald-600"
                         : "bg-white text-amber-700 border-amber-300"
@@ -1231,7 +1321,7 @@ export default function LessonVocabLearnFlow({
             <button
               type="button"
               onClick={handleStartRandomUnlearned}
-              className="flex-1 py-2.5 px-4 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs sm:text-sm font-extrabold cursor-pointer transition-colors"
+              className="flex-1 py-3 px-4 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm md:text-base font-extrabold cursor-pointer transition-colors"
             >
               Bắt đầu học lượt mới →
             </button>
@@ -1241,7 +1331,7 @@ export default function LessonVocabLearnFlow({
             <button
               type="button"
               onClick={() => startSessionWithWords(unpassedWords)}
-              className="flex-1 py-2.5 px-4 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC] text-xs sm:text-sm font-bold cursor-pointer transition-colors"
+              className="flex-1 py-3 px-4 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC] text-sm md:text-base font-bold cursor-pointer transition-colors"
             >
               Học lại từ chưa đạt
             </button>
@@ -1250,7 +1340,7 @@ export default function LessonVocabLearnFlow({
           <button
             type="button"
             onClick={onExit}
-            className="py-2.5 px-4 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#374151] text-xs sm:text-sm font-bold cursor-pointer transition-colors"
+            className="py-3 px-5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#374151] text-sm md:text-base font-bold cursor-pointer transition-colors"
           >
             Danh sách từ
           </button>
