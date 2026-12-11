@@ -46,8 +46,14 @@ interface Phase2Step {
 
 type Stage = "select" | "quiz" | "tiles" | "summary";
 
+type QuizSlot =
+  | { kind: "target"; wordId: string }
+  | { kind: "random" };
+
 const MAX_WORDS_PER_SESSION = 3;
-const QUIZ_TARGET_CORRECT = 10;
+const QUIZ_TARGET_WORD_SLOTS = 12;
+const QUIZ_RANDOM_ALL_SLOTS = 8;
+const QUIZ_TARGET_CORRECT = QUIZ_TARGET_WORD_SLOTS + QUIZ_RANDOM_ALL_SLOTS;
 
 const KANJI_RE = /[\u4E00-\u9FFF\u3400-\u4DBF]/;
 const HIRAGANA_RE = /[\u3040-\u309F]/;
@@ -155,9 +161,30 @@ function getFacetValueForWord(v: Vocabulary, key: FacetKey, isJa: boolean): stri
   return (v.kanji || v.hiragana || v.meaning || "").trim() || null;
 }
 
-function buildPhase1Question(
+function buildPhase1SlotQueue(targetWords: Vocabulary[]): QuizSlot[] {
+  const slots: QuizSlot[] = [];
+
+  if (targetWords.length > 0) {
+    const shuffledTargets = shuffleArray(targetWords);
+    for (let i = 0; i < QUIZ_TARGET_WORD_SLOTS; i++) {
+      slots.push({
+        kind: "target",
+        wordId: shuffledTargets[i % shuffledTargets.length].id,
+      });
+    }
+  }
+
+  for (let i = 0; i < QUIZ_RANDOM_ALL_SLOTS; i++) {
+    slots.push({ kind: "random" });
+  }
+
+  return shuffleArray(slots);
+}
+
+function buildPhase1QuestionForSlot(
   allVocab: Vocabulary[],
   targetWords: Vocabulary[],
+  slot: QuizSlot,
   isJa: boolean,
   prevSignature: string | null,
   questionNumber: number
@@ -168,18 +195,20 @@ function buildPhase1Question(
   const targetIdSet = new Set(targetWords.map((w) => w.id));
   const eligibleTargets = eligibleAll.filter((v) => targetIdSet.has(v.id));
 
-  // Ensure target words are heavily practiced while mixing random words from the entire lesson
-  const pickFromTarget =
-    eligibleTargets.length > 0 &&
-    (eligibleAll.length <= eligibleTargets.length || Math.random() < 0.65);
-
-  const pool = pickFromTarget ? eligibleTargets : eligibleAll;
+  let pool: Vocabulary[];
+  if (slot.kind === "target") {
+    const exactTarget = eligibleAll.find((v) => v.id === slot.wordId);
+    pool = exactTarget ? [exactTarget] : eligibleTargets.length > 0 ? eligibleTargets : eligibleAll;
+  } else {
+    // Random across all vocabulary in the lesson (both learned and unlearned)
+    pool = eligibleAll;
+  }
 
   let chosenWord = pool[Math.floor(Math.random() * pool.length)];
   let qFacet: WordFacet | null = null;
   let aFacet: WordFacet | null = null;
 
-  for (let attempt = 0; attempt < 10; attempt++) {
+  for (let attempt = 0; attempt < 12; attempt++) {
     const candidate = pool[Math.floor(Math.random() * pool.length)];
     const facets = extractWordFacets(candidate, isJa);
     if (facets.length < 2) continue;
@@ -247,7 +276,7 @@ function buildPhase1Question(
   return {
     id: `p1-${questionNumber}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     vocab: chosenWord,
-    isTargetWord: targetIdSet.has(chosenWord.id),
+    isTargetWord: slot.kind === "target",
     questionFacet: qFacet,
     answerFacet: aFacet,
     options,
@@ -387,7 +416,8 @@ export default function LessonVocabLearnFlow({
   const [stage, setStage] = useState<Stage>("select");
   const [sessionWords, setSessionWords] = useState<Vocabulary[]>([]);
 
-  // Phase 1 (Quiz to 10 correct) states
+  // Phase 1 (Quiz: 20 correct turns = 12 target words + 8 random all vocabulary) states
+  const [quizSlotQueue, setQuizSlotQueue] = useState<QuizSlot[]>([]);
   const [quizCorrect, setQuizCorrect] = useState(0);
   const [quizAttempts, setQuizAttempts] = useState(0);
   const [currentQuiz, setCurrentQuiz] = useState<Phase1Question | null>(null);
@@ -450,9 +480,13 @@ export default function LessonVocabLearnFlow({
       words.forEach((w) => {
         initialStatus[w.id] = { round1: false, round2: false };
       });
+      const initialQueue = buildPhase1SlotQueue(words);
+      const firstQ = initialQueue[0]
+        ? buildPhase1QuestionForSlot(vocabulary, words, initialQueue[0], isJa, null, 1)
+        : null;
       setSessionWords(words);
       setWordRoundStatus(initialStatus);
-      const firstQ = buildPhase1Question(vocabulary, words, isJa, null, 1);
+      setQuizSlotQueue(initialQueue);
       setQuizCorrect(0);
       setQuizAttempts(0);
       setSelectedQuizOption(null);
@@ -499,6 +533,17 @@ export default function LessonVocabLearnFlow({
     const nextAttempts = quizAttempts + 1;
     const currentSig = `${currentQuiz.vocab.id}:${currentQuiz.questionFacet.key}:${currentQuiz.answerFacet.key}`;
 
+    let nextQueue: QuizSlot[];
+    if (isRight) {
+      nextQueue = quizSlotQueue.slice(1);
+    } else if (quizSlotQueue.length > 1) {
+      const [failedSlot, ...rest] = quizSlotQueue;
+      const insertAt = Math.floor(Math.random() * rest.length) + 1;
+      nextQueue = [...rest.slice(0, insertAt), failedSlot, ...rest.slice(insertAt)];
+    } else {
+      nextQueue = quizSlotQueue;
+    }
+
     setSelectedQuizOption(option);
     setQuizAttempts(nextAttempts);
 
@@ -512,13 +557,16 @@ export default function LessonVocabLearnFlow({
     const delayMs = isRight ? 700 : 1250;
     autoAdvanceTimerRef.current = window.setTimeout(() => {
       autoAdvanceTimerRef.current = null;
-      if (nextCorrect >= QUIZ_TARGET_CORRECT) {
+      if (nextQueue.length === 0 || nextCorrect >= QUIZ_TARGET_CORRECT) {
+        setQuizSlotQueue([]);
         handleStartPhase2(selectedWords);
         return;
       }
-      const nextQ = buildPhase1Question(
+      setQuizSlotQueue(nextQueue);
+      const nextQ = buildPhase1QuestionForSlot(
         vocabulary,
         selectedWords,
+        nextQueue[0],
         isJa,
         currentSig,
         nextAttempts + 1
@@ -733,14 +781,9 @@ export default function LessonVocabLearnFlow({
           {/* Header & Progress */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[11px] font-extrabold">
-                  Vòng 1/2 · Trắc nghiệm
-                </span>
-                <span className="text-xs font-extrabold text-[#111827] tabular-nums">
-                  Đúng {quizCorrect}/{QUIZ_TARGET_CORRECT} lần
-                </span>
-              </div>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[11px] font-extrabold">
+                Vòng 1/2 · Trắc nghiệm
+              </span>
               <button
                 type="button"
                 onClick={() => finishSessionAndPersist(wordRoundStatus)}
@@ -759,23 +802,9 @@ export default function LessonVocabLearnFlow({
           </div>
 
           {/* Question Box */}
-          <div className="rounded-2xl bg-[#FAFAFB] border border-[#EAECEF] px-4 py-6 text-center space-y-2">
-            <div className="flex items-center justify-center gap-2 text-[11px] font-bold">
-              <span className="px-2 py-0.5 rounded-md bg-white border border-[#EAECEF] text-[#4B5563]">
-                Câu hỏi: {currentQuiz.questionFacet.label}
-              </span>
-              <span className="text-[#9CA3AF]">→</span>
-              <span className="px-2 py-0.5 rounded-md bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45]">
-                Chọn: {currentQuiz.answerFacet.label}
-              </span>
-            </div>
-
-            <div className="text-2xl sm:text-4xl font-extrabold text-[#111827] font-jp tracking-tight pt-1">
+          <div className="rounded-2xl bg-[#FAFAFB] border border-[#EAECEF] px-4 py-7 text-center">
+            <div className="text-2xl sm:text-4xl font-extrabold text-[#111827] font-jp tracking-tight">
               {currentQuiz.questionFacet.value}
-            </div>
-
-            <div className="text-[11px] text-[#6B7280]">
-              {currentQuiz.isTargetWord ? "Thuộc 3 từ mục tiêu phiên này" : "Câu hỏi ngẫu nhiên trong bài học"}
             </div>
           </div>
 
@@ -838,7 +867,7 @@ export default function LessonVocabLearnFlow({
               <div className="space-y-0.5">
                 <div className="font-extrabold">
                   {isRight
-                    ? `Chính xác! (${quizCorrect}/${QUIZ_TARGET_CORRECT})`
+                    ? "Chính xác!"
                     : "Chưa đúng! Lượt này không được tính."}
                 </div>
                 <div className="text-[11px] opacity-90 font-jp">
@@ -974,12 +1003,9 @@ export default function LessonVocabLearnFlow({
 
           {/* Question Prompt */}
           <div className="rounded-2xl bg-[#FAFAFB] border border-[#EAECEF] px-4 py-5 text-center space-y-2">
-            <div className="flex items-center justify-center gap-2 text-[11px] font-bold">
+            <div className="flex items-center justify-center text-[11px] font-bold">
               <span className="px-2 py-0.5 rounded-md bg-white border border-[#EAECEF] text-[#4B5563]">
                 Lần {currentStep.round}/2
-              </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45]">
-                Nghĩa → {currentStep.scriptLabel} ({currentStep.targetChars.length} ô)
               </span>
             </div>
 
