@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { Vocabulary, VocabProgress, WORD_TYPE_STYLES, WordType, getFieldLabels, getSpeechLangCode, getLanguageMetadata } from "@/types";
+import { Vocabulary, VocabProgress, WORD_TYPE_STYLES, WordType, ALL_FIELDS, VocabField, CardSideSettings, DEFAULT_SETTINGS, getFieldLabels, getSpeechLangCode, getLanguageMetadata } from "@/types";
+import { useFlashCardSettings } from "@/hooks/useFlashCardSettings";
+import FieldSelector from "@/components/FieldSelector";
 import { DialogueLine, generateVocabDialogue } from "./LessonExerciseSection";
 import { hiraganaToRomaji } from "@/lib/japaneseConjugation";
 import { SearchIcon, VolumeIcon, StarIcon } from "@/components/NavIcons";
@@ -42,9 +44,36 @@ export default function LessonVocabSection({
   const isJa = (langCode || "").toLowerCase() === "ja";
 
   // ====================== STUDY MODE STATES ======================
+  const { settings: cardSettings, saveSettings: saveCardSettings } = useFlashCardSettings();
+  const [showCardSettings, setShowCardSettings] = useState(false);
   const [studyIndex, setStudyIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [studyList, setStudyList] = useState<Vocabulary[]>(vocabulary);
+
+  const handleSwapCardSides = () => {
+    saveCardSettings({
+      ...cardSettings,
+      front: { ...cardSettings.back },
+      back: { ...cardSettings.front },
+    });
+  };
+
+  const handleResetCardSettings = () => {
+    saveCardSettings({
+      ...cardSettings,
+      front: { ...DEFAULT_SETTINGS.front },
+      back: { ...DEFAULT_SETTINGS.back },
+    });
+  };
+
+  const getVisibleCardFields = (vocab: Vocabulary, side: CardSideSettings): VocabField[] => {
+    const fields = ALL_FIELDS.filter((f) => side[f] && Boolean(vocab[f]));
+    // Graceful fallback: if Kanji is selected on a kana-only word with no kanji field, show hiragana so card isn't blank
+    if (fields.length === 0 && side.kanji && !vocab.kanji && vocab.hiragana) {
+      return ["hiragana"];
+    }
+    return fields;
+  };
 
   useEffect(() => {
     setStudyList(vocabulary);
@@ -519,26 +548,87 @@ export default function LessonVocabSection({
       {mode === "study" && currentStudyItem && (
         <div className="space-y-4 max-w-2xl mx-auto py-2">
           {/* Study Header Navigation */}
-          <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 font-medium">
             <button
+              type="button"
               onClick={() => setMode("list")}
-              className="text-[#C81E45] hover:underline flex items-center gap-1 font-bold"
+              className="text-[#C81E45] hover:underline flex items-center gap-1 font-bold cursor-pointer"
             >
               ← Trở về danh sách
             </button>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 flex-wrap">
               <button
+                type="button"
+                onClick={() => setShowCardSettings((prev) => !prev)}
+                className={`px-2.5 py-1 rounded-lg border transition-all flex items-center gap-1 cursor-pointer font-semibold ${
+                  showCardSettings
+                    ? "bg-[#FFF1F3] border-[#C81E45] text-[#C81E45]"
+                    : "bg-white border-[#EAECEF] text-gray-700 hover:border-[#FBD5DC] hover:text-[#C81E45]"
+                }`}
+                title="Cài đặt hiển thị mặt trước và mặt sau"
+              >
+                ⚙️ Hiển thị thẻ
+              </button>
+              <button
+                type="button"
                 onClick={handleShuffleStudy}
-                className="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition-all flex items-center gap-1"
+                className="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition-all flex items-center gap-1 cursor-pointer"
                 title="Xáo trộn ngẫu nhiên"
               >
                 🔀 Xáo thẻ
               </button>
-              <span className="font-extrabold text-gray-800">
+              <span className="font-extrabold text-gray-800 tabular-nums">
                 Thẻ {studyIndex + 1} / {studyList.length}
               </span>
             </div>
           </div>
+
+          {/* Front / Back Display Settings Panel */}
+          {showCardSettings && (
+            <div className="bg-white rounded-2xl border border-[#FBD5DC] p-4 sm:p-5 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#F1F3F5]">
+                <div>
+                  <h3 className="text-xs font-extrabold text-[#111827]">
+                    Cài đặt hiển thị mặt trước & mặt sau
+                  </h3>
+                  <p className="text-[11px] text-[#6B7280] mt-0.5">
+                    Chọn các trường thông tin muốn hiển thị trên từng mặt thẻ (tự động lưu).
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleSwapCardSides}
+                    className="px-2.5 py-1 rounded-lg bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC] text-[11px] font-bold transition-colors cursor-pointer"
+                  >
+                    ⇄ Đảo 2 mặt
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetCardSettings}
+                    className="px-2.5 py-1 rounded-lg bg-[#FAFAFB] hover:bg-gray-100 text-[#4B5563] border border-[#EAECEF] text-[11px] font-semibold transition-colors cursor-pointer"
+                  >
+                    Mặc định
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FieldSelector
+                  label="Mặt trước"
+                  settings={cardSettings.front}
+                  onChange={(front) => saveCardSettings({ ...cardSettings, front })}
+                  langCode={langCode}
+                />
+                <FieldSelector
+                  label="Mặt sau"
+                  settings={cardSettings.back}
+                  onChange={(back) => saveCardSettings({ ...cardSettings, back })}
+                  langCode={langCode}
+                />
+              </div>
+            </div>
+          )}
 
           {/* Flashcard Box with Flip */}
           <div
@@ -581,51 +671,73 @@ export default function LessonVocabSection({
               </button>
             </div>
 
-            {/* Card Content (Flip toggle) */}
-            <div className="my-6 text-center space-y-3 relative z-10">
-              {!isFlipped ? (
-                <>
-                  <div className="text-4xl sm:text-5xl font-extrabold text-gray-900 tracking-tight">
-                    {currentStudyItem.kanji || currentStudyItem.hiragana}
-                  </div>
-                  {currentStudyItem.kanji && currentStudyItem.hiragana && (
-                    <div className="text-xl sm:text-2xl font-bold text-[#C81E45] font-mono">
-                      {currentStudyItem.hiragana}
+            {/* Card Content (Flip toggle driven by cardSettings.front / cardSettings.back) */}
+            {(() => {
+              const activeSideSettings = isFlipped ? cardSettings.back : cardSettings.front;
+              const visibleFields = getVisibleCardFields(currentStudyItem, activeSideSettings);
+
+              return (
+                <div className="my-6 text-center space-y-3 relative z-10">
+                  {visibleFields.length === 0 ? (
+                    <div className="space-y-2 py-4">
+                      <p className="text-sm font-semibold text-gray-400">
+                        Chưa chọn trường hiển thị cho {isFlipped ? "mặt sau" : "mặt trước"}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowCardSettings(true);
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] text-xs font-bold hover:bg-[#FFE4E8] transition-colors cursor-pointer"
+                      >
+                        ⚙️ Mở cài đặt hiển thị
+                      </button>
                     </div>
+                  ) : (
+                    <>
+                      {visibleFields.map((field) => (
+                        <div key={field} className="flex flex-col items-center">
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-0.5">
+                            {labels[field]}
+                          </span>
+                          <div
+                            className={
+                              field === "kanji"
+                                ? "text-4xl sm:text-5xl font-extrabold text-gray-900 tracking-tight font-jp"
+                                : field === "hiragana"
+                                ? "text-xl sm:text-2xl font-bold text-[#C81E45] font-mono"
+                                : field === "onyomi"
+                                ? "text-base sm:text-lg font-semibold text-[#C81E45]"
+                                : field === "meaning"
+                                ? "text-2xl sm:text-3xl font-extrabold text-emerald-800"
+                                : "text-sm sm:text-base text-gray-600 italic"
+                            }
+                          >
+                            {currentStudyItem[field]}
+                          </div>
+                        </div>
+                      ))}
+
+                      {activeSideSettings.hiragana && currentStudyItem.phonetic && (
+                        <div className="text-xs text-gray-400 font-mono">
+                          [{currentStudyItem.phonetic}]
+                        </div>
+                      )}
+
+                      <p className="text-xs text-gray-400 pt-3">
+                        👆 Nhấp vào thẻ để lật sang {isFlipped ? "mặt trước" : "mặt sau"}
+                      </p>
+                    </>
                   )}
-                  {currentStudyItem.phonetic && (
-                    <div className="text-xs text-gray-400 font-mono">
-                      [{currentStudyItem.phonetic}]
-                    </div>
-                  )}
-                  <p className="text-xs text-gray-400 pt-3">
-                    👆 Nhấp vào thẻ để xem Nghĩa tiếng Việt
-                  </p>
-                </>
-              ) : (
-                <div className="space-y-3 animate-fadeIn">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-600">
-                    Ý Nghĩa
-                  </span>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-emerald-800">
-                    {currentStudyItem.meaning}
-                  </div>
-                  {currentStudyItem.onyomi && (
-                    <p className="text-xs text-[#C81E45] font-semibold">
-                      {labels.onyomi}: {currentStudyItem.onyomi}
-                    </p>
-                  )}
-                  <p className="text-xs text-gray-400 pt-3">
-                    👆 Nhấp vào thẻ để lật lại {isJa ? "tiếng Nhật" : langMeta.name}
-                  </p>
                 </div>
-              )}
-            </div>
+              );
+            })()}
 
             {/* Bottom Card Footer */}
             <div className="border-t border-gray-100 pt-3 flex items-center justify-between text-xs text-gray-400">
               <span className="flex items-center gap-1 font-semibold text-[#C81E45]">
-                ↻ {isFlipped ? "Mặt sau (Nghĩa)" : `Mặt trước (${langMeta.name})`}
+                ↻ {isFlipped ? "Mặt sau" : "Mặt trước"}
               </span>
               <span className="text-[11px]">Nhấn thẻ hoặc nút bên dưới</span>
             </div>
