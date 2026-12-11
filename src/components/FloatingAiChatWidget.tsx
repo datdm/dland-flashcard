@@ -17,11 +17,47 @@ type ImageItem = {
   mimeType: string;
 };
 
+function RobotIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12 8V4H8" />
+      <rect width="16" height="12" x="4" y="8" rx="3" />
+      <path d="M2 14h2" />
+      <path d="M20 14h2" />
+      <path d="M9 13v2" />
+      <path d="M15 13v2" />
+    </svg>
+  );
+}
+
 export default function FloatingAiChatWidget() {
   const { activeLanguage } = useLanguageSetting();
   const [isOpen, setIsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 240);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const scrollToPageTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 639px)");
@@ -398,18 +434,49 @@ export default function FloatingAiChatWidget() {
 
   return (
     <>
-      {/* Floating Launcher Button (Bottom Right - Sleek Dark Pill matching mockup) */}
+      {/* Floating Bottom-Right Action Stack: Scroll-to-Top (TOP) + Hỏi AI */}
       {!isOpen && (
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
+        <div
           style={{ bottom: isMobile ? "calc(4rem + env(safe-area-inset-bottom, 0px))" : undefined }}
-          className="fixed right-4 sm:bottom-6 sm:right-6 z-[100] flex items-center gap-2 px-4 py-2.5 bg-[#111827] hover:bg-[#1F2937] text-white rounded-full shadow-lg hover:shadow-xl active:scale-95 transition-all duration-200 cursor-pointer border border-white/10 text-xs sm:text-sm font-semibold"
-          title="Hỏi đáp Gia sư AI Gemini (Mở khung chat)"
+          className="fixed right-4 sm:bottom-6 sm:right-6 z-[100] flex flex-col items-end gap-2"
         >
-          <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-          <span>Hỏi Gemini</span>
-        </button>
+          {showScrollTop && (
+            <button
+              type="button"
+              onClick={scrollToPageTop}
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-white/95 hover:bg-[#FFF1F3] text-[#111827] hover:text-[#C81E45] rounded-full shadow-md hover:shadow-lg active:scale-95 transition-all duration-200 cursor-pointer border border-[#EAECEF] hover:border-[#FBD5DC] text-xs font-extrabold tracking-wide backdrop-blur-xs"
+              title="Lên đầu trang"
+              aria-label="Lên đầu trang"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-3.5 h-3.5 shrink-0"
+                aria-hidden="true"
+              >
+                <path d="m18 15-6-6-6 6" />
+              </svg>
+              <span>TOP</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-[#111827] hover:bg-[#1F2937] text-white rounded-full shadow-lg hover:shadow-xl active:scale-95 transition-all duration-200 cursor-pointer border border-white/10 text-xs sm:text-sm font-semibold"
+            title="Hỏi đáp Gia sư AI (Mở khung chat)"
+          >
+            <span className="relative flex items-center justify-center shrink-0">
+              <RobotIcon className="w-4 h-4 text-white" />
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#111827]" />
+            </span>
+            <span>Hỏi AI</span>
+          </button>
+        </div>
       )}
 
       {/* Floating Chat Modal / Panel */}
@@ -430,14 +497,14 @@ export default function FloatingAiChatWidget() {
           <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-[#111827] text-white flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="relative shrink-0">
-                <div className="w-8 h-8 rounded-xl bg-[#C81E45] flex items-center justify-center text-white text-xs font-bold">
-                  AI
+                <div className="w-8 h-8 rounded-xl bg-[#C81E45] flex items-center justify-center text-white">
+                  <RobotIcon className="w-4 h-4" />
                 </div>
                 <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-[#111827] rounded-full"></span>
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-xs sm:text-sm font-bold truncate">Gia Sư Gemini AI</h3>
+                  <h3 className="text-xs sm:text-sm font-bold truncate">Gia Sư AI</h3>
                   <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-white/10 text-gray-200 border border-white/15">
                     {activeLanguage.code.toUpperCase()}
                   </span>
