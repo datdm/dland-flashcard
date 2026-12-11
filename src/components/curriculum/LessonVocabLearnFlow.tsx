@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { Vocabulary, VocabProgress, getSpeechLangCode } from "@/types";
 import { VolumeIcon } from "@/components/NavIcons";
 
@@ -378,35 +378,20 @@ export default function LessonVocabLearnFlow({
 }: Props) {
   const isJa = (langCode || "").toLowerCase() === "ja";
 
-  const pickDefaultThreeIds = useCallback(
-    (excludeIds: string[] = []): string[] => {
-      const excludeSet = new Set(excludeIds);
-      const unlearned = vocabulary.filter(
-        (v) => !getVocabProgress(v.id).learned && !excludeSet.has(v.id)
-      );
-      if (unlearned.length >= MAX_WORDS_PER_SESSION) {
-        return unlearned.slice(0, MAX_WORDS_PER_SESSION).map((v) => v.id);
-      }
-      const fallbackUnlearned = vocabulary.filter((v) => !getVocabProgress(v.id).learned);
-      if (fallbackUnlearned.length > 0) {
-        return fallbackUnlearned.slice(0, MAX_WORDS_PER_SESSION).map((v) => v.id);
-      }
-      const notExcluded = vocabulary.filter((v) => !excludeSet.has(v.id));
-      const pool = notExcluded.length >= MAX_WORDS_PER_SESSION ? notExcluded : vocabulary;
-      return pool.slice(0, Math.min(MAX_WORDS_PER_SESSION, pool.length)).map((v) => v.id);
-    },
-    [vocabulary, getVocabProgress]
-  );
+  const pickRandomUnlearnedWords = useCallback((): Vocabulary[] => {
+    const unlearned = vocabulary.filter((v) => !getVocabProgress(v.id).learned);
+    if (unlearned.length === 0) return [];
+    return shuffleArray(unlearned).slice(0, Math.min(MAX_WORDS_PER_SESSION, unlearned.length));
+  }, [vocabulary, getVocabProgress]);
 
   const [stage, setStage] = useState<Stage>("select");
-  const [selectedIds, setSelectedIds] = useState<string[]>(() => pickDefaultThreeIds());
+  const [sessionWords, setSessionWords] = useState<Vocabulary[]>([]);
 
   // Phase 1 (Quiz to 10 correct) states
   const [quizCorrect, setQuizCorrect] = useState(0);
   const [quizAttempts, setQuizAttempts] = useState(0);
   const [currentQuiz, setCurrentQuiz] = useState<Phase1Question | null>(null);
   const [selectedQuizOption, setSelectedQuizOption] = useState<string | null>(null);
-  const [lastQuizSignature, setLastQuizSignature] = useState<string | null>(null);
 
   // Phase 2 (Tile selection, 2 rounds per word, 8 turns total for 3 words) states
   const [phase2Steps, setPhase2Steps] = useState<Phase2Step[]>([]);
@@ -419,12 +404,20 @@ export default function LessonVocabLearnFlow({
     Record<string, { round1: boolean; round2: boolean }>
   >({});
 
-  const selectedWords = useMemo(() => {
-    const idMap = new Map(vocabulary.map((v) => [v.id, v]));
-    return selectedIds
-      .map((id) => idMap.get(id))
-      .filter((v): v is Vocabulary => Boolean(v));
-  }, [vocabulary, selectedIds]);
+  const autoAdvanceTimerRef = useRef<number | null>(null);
+
+  const clearAutoAdvance = useCallback(() => {
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => clearAutoAdvance();
+  }, [clearAutoAdvance]);
+
+  const selectedWords = sessionWords;
 
   const maxTurns =
     selectedWords.length === 3 ? 8 : Math.max(selectedWords.length * 2 + 2, 4);
@@ -441,52 +434,43 @@ export default function LessonVocabLearnFlow({
     [langCode]
   );
 
-  // Keep selectedIds synced if vocabulary changes (e.g. switching lesson)
+  // Reset when switching lesson
   useEffect(() => {
-    setSelectedIds(pickDefaultThreeIds());
+    clearAutoAdvance();
+    setSessionWords([]);
     setStage("select");
-  }, [vocabulary]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const handleToggleSelectWord = (wordId: string) => {
-    setSelectedIds((prev) => {
-      if (prev.includes(wordId)) {
-        return prev.filter((id) => id !== wordId);
-      }
-      if (prev.length >= MAX_WORDS_PER_SESSION) {
-        return prev;
-      }
-      return [...prev, wordId];
-    });
-  };
-
-  const handlePickRandomThree = () => {
-    const unlearned = vocabulary.filter((v) => !getVocabProgress(v.id).learned);
-    const pool = unlearned.length >= MAX_WORDS_PER_SESSION ? unlearned : vocabulary;
-    const picked = shuffleArray(pool)
-      .slice(0, Math.min(MAX_WORDS_PER_SESSION, pool.length))
-      .map((v) => v.id);
-    setSelectedIds(picked);
-  };
+  }, [vocabulary, clearAutoAdvance]);
 
   // ==================== START SESSION (PHASE 1) ====================
   const startSessionWithWords = useCallback(
     (words: Vocabulary[]) => {
       if (words.length === 0) return;
+      clearAutoAdvance();
+      const initialStatus: Record<string, { round1: boolean; round2: boolean }> = {};
+      words.forEach((w) => {
+        initialStatus[w.id] = { round1: false, round2: false };
+      });
+      setSessionWords(words);
+      setWordRoundStatus(initialStatus);
       const firstQ = buildPhase1Question(vocabulary, words, isJa, null, 1);
       setQuizCorrect(0);
       setQuizAttempts(0);
       setSelectedQuizOption(null);
       setCurrentQuiz(firstQ);
-      setLastQuizSignature(
-        firstQ ? `${firstQ.vocab.id}:${firstQ.questionFacet.key}:${firstQ.answerFacet.key}` : null
-      );
       setStage("quiz");
     },
-    [vocabulary, isJa]
+    [vocabulary, isJa, clearAutoAdvance]
   );
+
+  const handleStartRandomUnlearned = useCallback(() => {
+    const picked = pickRandomUnlearnedWords();
+    if (picked.length === 0) return;
+    startSessionWithWords(picked);
+  }, [pickRandomUnlearnedWords, startSessionWithWords]);
 
   const handleStartPhase2 = useCallback(
     (words: Vocabulary[]) => {
+      clearAutoAdvance();
       const steps = buildPhase2Steps(words, isJa);
       const initialStatus: Record<string, { round1: boolean; round2: boolean }> = {};
       words.forEach((w) => {
@@ -503,55 +487,53 @@ export default function LessonVocabLearnFlow({
       }
       setStage("tiles");
     },
-    [vocabulary, isJa]
+    [vocabulary, isJa, clearAutoAdvance]
   );
 
-  // ==================== PHASE 1 HANDLERS ====================
+  // ==================== PHASE 1 HANDLERS (AUTO-ADVANCE) ====================
   const handleChooseQuizOption = (option: string) => {
     if (!currentQuiz || selectedQuizOption !== null) return;
-    setSelectedQuizOption(option);
-    setQuizAttempts((prev) => prev + 1);
 
     const isRight = option === currentQuiz.answerFacet.value;
+    const nextCorrect = isRight ? quizCorrect + 1 : quizCorrect;
+    const nextAttempts = quizAttempts + 1;
+    const currentSig = `${currentQuiz.vocab.id}:${currentQuiz.questionFacet.key}:${currentQuiz.answerFacet.key}`;
+
+    setSelectedQuizOption(option);
+    setQuizAttempts(nextAttempts);
+
     if (isRight) {
-      setQuizCorrect((prev) => prev + 1);
+      setQuizCorrect(nextCorrect);
       const speakWord = currentQuiz.vocab.kanji || currentQuiz.vocab.hiragana || "";
       if (speakWord) speakText(speakWord);
     }
+
+    clearAutoAdvance();
+    const delayMs = isRight ? 700 : 1250;
+    autoAdvanceTimerRef.current = window.setTimeout(() => {
+      autoAdvanceTimerRef.current = null;
+      if (nextCorrect >= QUIZ_TARGET_CORRECT) {
+        handleStartPhase2(selectedWords);
+        return;
+      }
+      const nextQ = buildPhase1Question(
+        vocabulary,
+        selectedWords,
+        isJa,
+        currentSig,
+        nextAttempts + 1
+      );
+      setSelectedQuizOption(null);
+      setCurrentQuiz(nextQ);
+    }, delayMs);
   };
 
-  const handleNextQuiz = useCallback(() => {
-    if (quizCorrect >= QUIZ_TARGET_CORRECT) {
-      handleStartPhase2(selectedWords);
-      return;
-    }
-    const nextQ = buildPhase1Question(
-      vocabulary,
-      selectedWords,
-      isJa,
-      lastQuizSignature,
-      quizAttempts + 1
-    );
-    setSelectedQuizOption(null);
-    setCurrentQuiz(nextQ);
-    setLastQuizSignature(
-      nextQ ? `${nextQ.vocab.id}:${nextQ.questionFacet.key}:${nextQ.answerFacet.key}` : null
-    );
-  }, [
-    quizCorrect,
-    handleStartPhase2,
-    selectedWords,
-    vocabulary,
-    isJa,
-    lastQuizSignature,
-    quizAttempts,
-  ]);
-
-  // ==================== PHASE 2 HANDLERS ====================
+  // ==================== PHASE 2 HANDLERS (AUTO-EVALUATE & AUTO-ADVANCE) ====================
   const currentStep = phase2Steps[stepIndex] || null;
 
   const finishSessionAndPersist = useCallback(
     (finalStatus: Record<string, { round1: boolean; round2: boolean }>) => {
+      clearAutoAdvance();
       const now = new Date().toISOString();
       selectedWords.forEach((w) => {
         const st = finalStatus[w.id];
@@ -563,14 +545,93 @@ export default function LessonVocabLearnFlow({
       });
       setStage("summary");
     },
-    [selectedWords, getVocabProgress, updateProgress]
+    [selectedWords, getVocabProgress, updateProgress, clearAutoAdvance]
+  );
+
+  const evaluateTiles = useCallback(
+    (finalChosenIds: string[]) => {
+      if (!currentStep) return;
+
+      const tileMap = new Map(tileBank.map((t) => [t.id, t.char]));
+      const assembled = finalChosenIds.map((id) => tileMap.get(id) || "").join("");
+      const isCorrect = assembled === currentStep.targetAnswer;
+      const nextTurnsUsed = turnsUsed + 1;
+
+      let nextStatus = wordRoundStatus;
+      if (isCorrect) {
+        const cur = wordRoundStatus[currentStep.vocab.id] || { round1: false, round2: false };
+        nextStatus = {
+          ...wordRoundStatus,
+          [currentStep.vocab.id]: {
+            ...cur,
+            [currentStep.round === 1 ? "round1" : "round2"]: true,
+          },
+        };
+        setWordRoundStatus(nextStatus);
+        setTileFeedback("correct");
+        const speakWord = currentStep.vocab.kanji || currentStep.vocab.hiragana || "";
+        if (speakWord) speakText(speakWord);
+      } else {
+        setTileFeedback("wrong");
+      }
+
+      setTurnsUsed(nextTurnsUsed);
+
+      clearAutoAdvance();
+      const delayMs = isCorrect ? 850 : 1300;
+      autoAdvanceTimerRef.current = window.setTimeout(() => {
+        autoAdvanceTimerRef.current = null;
+        const isOutOfTurns = nextTurnsUsed >= maxTurns;
+
+        if (isCorrect) {
+          const isLastStep = stepIndex + 1 >= phase2Steps.length;
+          if (isLastStep || isOutOfTurns) {
+            finishSessionAndPersist(nextStatus);
+            return;
+          }
+          const nextIdx = stepIndex + 1;
+          setStepIndex(nextIdx);
+          setChosenTileIds([]);
+          setTileFeedback("idle");
+          setTileBank(buildTileBank(phase2Steps[nextIdx], vocabulary, isJa));
+        } else {
+          if (isOutOfTurns) {
+            finishSessionAndPersist(nextStatus);
+            return;
+          }
+          setChosenTileIds([]);
+          setTileFeedback("idle");
+          setTileBank(buildTileBank(currentStep, vocabulary, isJa));
+        }
+      }, delayMs);
+    },
+    [
+      currentStep,
+      tileBank,
+      turnsUsed,
+      wordRoundStatus,
+      speakText,
+      clearAutoAdvance,
+      maxTurns,
+      stepIndex,
+      phase2Steps,
+      finishSessionAndPersist,
+      vocabulary,
+      isJa,
+    ]
   );
 
   const handleSelectTile = (tileId: string) => {
     if (!currentStep || tileFeedback !== "idle") return;
     if (chosenTileIds.includes(tileId)) return;
     if (chosenTileIds.length >= currentStep.targetChars.length) return;
-    setChosenTileIds((prev) => [...prev, tileId]);
+
+    const nextChosen = [...chosenTileIds, tileId];
+    setChosenTileIds(nextChosen);
+
+    if (nextChosen.length === currentStep.targetChars.length) {
+      evaluateTiles(nextChosen);
+    }
   };
 
   const handleRemoveSlot = (slotIdx: number) => {
@@ -583,106 +644,16 @@ export default function LessonVocabLearnFlow({
     setChosenTileIds([]);
   };
 
-  const handleSubmitTiles = useCallback(() => {
-    if (!currentStep || tileFeedback !== "idle") return;
-    if (chosenTileIds.length < currentStep.targetChars.length) return;
-
-    const tileMap = new Map(tileBank.map((t) => [t.id, t.char]));
-    const assembled = chosenTileIds.map((id) => tileMap.get(id) || "").join("");
-    const isCorrect = assembled === currentStep.targetAnswer;
-    const nextTurnsUsed = turnsUsed + 1;
-
-    setTurnsUsed(nextTurnsUsed);
-
-    if (isCorrect) {
-      setTileFeedback("correct");
-      const speakWord = currentStep.vocab.kanji || currentStep.vocab.hiragana || "";
-      if (speakWord) speakText(speakWord);
-
-      setWordRoundStatus((prev) => {
-        const cur = prev[currentStep.vocab.id] || { round1: false, round2: false };
-        return {
-          ...prev,
-          [currentStep.vocab.id]: {
-            ...cur,
-            [currentStep.round === 1 ? "round1" : "round2"]: true,
-          },
-        };
-      });
-    } else {
-      setTileFeedback("wrong");
-    }
-  }, [currentStep, tileFeedback, chosenTileIds, tileBank, turnsUsed, speakText]);
-
-  const handleAdvanceAfterTileCheck = useCallback(() => {
-    if (!currentStep || tileFeedback === "idle") return;
-
-    const isOutOfTurns = turnsUsed >= maxTurns;
-
-    if (tileFeedback === "correct") {
-      const isLastStep = stepIndex + 1 >= phase2Steps.length;
-      if (isLastStep || isOutOfTurns) {
-        finishSessionAndPersist(wordRoundStatus);
-        return;
-      }
-      const nextIdx = stepIndex + 1;
-      setStepIndex(nextIdx);
-      setChosenTileIds([]);
-      setTileFeedback("idle");
-      setTileBank(buildTileBank(phase2Steps[nextIdx], vocabulary, isJa));
-    } else {
-      // Wrong: turn was consumed and step did NOT pass
-      if (isOutOfTurns) {
-        finishSessionAndPersist(wordRoundStatus);
-        return;
-      }
-      // Retry the same step with freshly shuffled tiles
-      setChosenTileIds([]);
-      setTileFeedback("idle");
-      setTileBank(buildTileBank(currentStep, vocabulary, isJa));
-    }
-  }, [
-    currentStep,
-    tileFeedback,
-    turnsUsed,
-    maxTurns,
-    stepIndex,
-    phase2Steps,
-    finishSessionAndPersist,
-    wordRoundStatus,
-    vocabulary,
-    isJa,
-  ]);
-
-  // Keyboard shortcuts for snappy desktop play
+  // Backspace shortcut to remove last chosen tile
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (stage === "quiz" && selectedQuizOption !== null && e.key === "Enter") {
-        e.preventDefault();
-        handleNextQuiz();
-      } else if (stage === "tiles") {
-        if (tileFeedback === "idle" && e.key === "Backspace") {
-          setChosenTileIds((prev) => prev.slice(0, -1));
-        } else if (e.key === "Enter") {
-          e.preventDefault();
-          if (tileFeedback === "idle") {
-            handleSubmitTiles();
-          } else {
-            handleAdvanceAfterTileCheck();
-          }
-        }
+      if (stage === "tiles" && tileFeedback === "idle" && e.key === "Backspace") {
+        setChosenTileIds((prev) => prev.slice(0, -1));
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [
-    stage,
-    selectedQuizOption,
-    handleNextQuiz,
-    tileFeedback,
-    handleSubmitTiles,
-    handleAdvanceAfterTileCheck,
-  ]);
+  }, [stage, tileFeedback]);
 
   const completedStepsCount = useMemo(() => {
     return Object.values(wordRoundStatus).reduce(
@@ -692,173 +663,57 @@ export default function LessonVocabLearnFlow({
   }, [wordRoundStatus]);
 
   // =========================================================================
-  // STAGE 0: SELECT 3 WORDS TO LEARN
+  // STAGE 0: SIMPLE START SCREEN (ONLY START BUTTON — RANDOM UNLEARNED WORDS)
   // =========================================================================
   if (stage === "select") {
-    const unlearnedTotal = vocabulary.filter((v) => !getVocabProgress(v.id).learned).length;
+    const unlearnedCount = vocabulary.filter((v) => !getVocabProgress(v.id).learned).length;
+
     return (
-      <div className="max-w-3xl mx-auto space-y-4">
-        <div className="bg-white rounded-2xl border border-[#EAECEF] p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F3F4F6] pb-3.5">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded-md bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[10px] font-extrabold uppercase tracking-wider">
-                  Học chuyên sâu · Tối đa 3 từ / lượt
-                </span>
-                <span className="text-[11px] font-semibold text-[#6B7280]">
-                  Còn {unlearnedTotal} từ chưa học
-                </span>
+      <div className="max-w-xl mx-auto">
+        <div className="bg-white rounded-2xl border border-[#EAECEF] p-8 sm:p-10 text-center space-y-5 shadow-xs">
+          {unlearnedCount > 0 ? (
+            <>
+              <div className="space-y-2">
+                <h3 className="text-lg sm:text-xl font-extrabold text-[#111827]">
+                  Học từ vựng bài học
+                </h3>
+                <p className="text-xs sm:text-sm text-[#6B7280] leading-relaxed">
+                  Hệ thống sẽ chọn ngẫu nhiên{" "}
+                  <strong>{Math.min(MAX_WORDS_PER_SESSION, unlearnedCount)} từ chưa học</strong>{" "}
+                  (còn {unlearnedCount} từ chưa học trong bài).
+                </p>
               </div>
-              <h3 className="text-base sm:text-lg font-extrabold text-[#111827] mt-1">
-                Chọn 3 từ vựng cho phiên học này
-              </h3>
-              <p className="text-xs text-[#6B7280] mt-0.5 leading-relaxed">
-                <strong>Vòng 1:</strong> Trắc nghiệm 4 đáp án ngẫu nhiên đến khi đúng <strong>10 lần</strong> ·{" "}
-                <strong>Vòng 2:</strong> Ghép ô Hiragana &amp; Kanji (2 lần/từ, tối đa <strong>{maxTurns} lượt</strong>) để hoàn thành.
-              </p>
-            </div>
 
-            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={handlePickRandomThree}
-                className="px-3 py-2 rounded-xl border border-[#EAECEF] bg-[#F8F9FA] hover:bg-[#F3F4F6] text-xs font-bold text-[#374151] cursor-pointer transition-colors"
+                onClick={handleStartRandomUnlearned}
+                className="px-7 py-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm font-extrabold cursor-pointer transition-colors shadow-sm"
               >
-                Chọn ngẫu nhiên 3 từ
+                Bắt đầu học
               </button>
-              <button
-                type="button"
-                disabled={selectedWords.length === 0}
-                onClick={() => startSessionWithWords(selectedWords)}
-                className="px-4 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-45 text-white text-xs sm:text-sm font-extrabold cursor-pointer transition-colors shadow-xs"
-              >
-                Bắt đầu học ({selectedWords.length}/{Math.min(MAX_WORDS_PER_SESSION, vocabulary.length)}) →
-              </button>
-            </div>
-          </div>
-
-          {/* Selected 3 Words Preview Strip */}
-          {selectedWords.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {selectedWords.map((w, idx) => {
-                const main = w.kanji || w.hiragana || "";
-                const sub = w.kanji && w.hiragana && w.kanji !== w.hiragana ? w.hiragana : "";
-                return (
-                  <div
-                    key={w.id}
-                    className="rounded-xl bg-[#FFF7F9] border border-[#FBD5DC] p-3 flex items-start justify-between gap-2"
-                  >
-                    <div className="min-w-0">
-                      <div className="text-[10px] font-extrabold text-[#C81E45] uppercase">
-                        Từ {idx + 1}
-                      </div>
-                      <div className="text-base font-extrabold text-[#111827] font-jp truncate mt-0.5">
-                        {main}
-                      </div>
-                      {sub && (
-                        <div className="text-[11px] text-[#6B7280] font-jp truncate">{sub}</div>
-                      )}
-                      <div className="text-xs font-semibold text-[#C81E45] truncate mt-0.5">
-                        {w.meaning}
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-end gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => speakText(main)}
-                        className="w-7 h-7 rounded-lg bg-white border border-[#FBD5DC] text-[#C81E45] hover:bg-[#FFE4E8] flex items-center justify-center cursor-pointer"
-                        title="Nghe phát âm"
-                      >
-                        <VolumeIcon className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleToggleSelectWord(w.id)}
-                        className="text-[10px] font-bold text-[#6B7280] hover:text-[#C81E45] cursor-pointer"
-                      >
-                        Bỏ chọn
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Full Lesson Vocab Picker (Max 3 selectable) */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-[11px] font-bold text-[#6B7280]">
-              <span>
-                Danh sách từ trong bài (đã chọn {selectedIds.length}/{Math.min(MAX_WORDS_PER_SESSION, vocabulary.length)} từ)
-              </span>
+            </>
+          ) : (
+            <>
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-xl font-black">
+                ✓
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-base sm:text-lg font-extrabold text-[#111827]">
+                  Bạn đã học hết từ vựng trong bài này
+                </h3>
+                <p className="text-xs text-[#6B7280]">
+                  Không còn từ chưa học nào để bắt đầu lượt mới.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={onExit}
-                className="text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#374151] text-xs sm:text-sm font-bold cursor-pointer transition-colors"
               >
-                ← Quay lại danh sách
+                Quay lại danh sách
               </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[340px] overflow-y-auto pr-1">
-              {vocabulary.map((v) => {
-                const isSelected = selectedIds.includes(v.id);
-                const isLearned = getVocabProgress(v.id).learned;
-                const disabled = !isSelected && selectedIds.length >= MAX_WORDS_PER_SESSION;
-                const main = v.kanji || v.hiragana || "";
-                const sub = v.kanji && v.hiragana && v.kanji !== v.hiragana ? v.hiragana : "";
-
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => handleToggleSelectWord(v.id)}
-                    className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${
-                      isSelected
-                        ? "bg-[#FFF1F3] border-[#C81E45] ring-1 ring-[#C81E45]/30 cursor-pointer"
-                        : disabled
-                        ? "bg-[#F9FAFB] border-[#EAECEF] opacity-45 cursor-not-allowed"
-                        : "bg-white border-[#EAECEF] hover:border-[#FBD5DC] cursor-pointer"
-                    }`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline gap-1.5 flex-wrap">
-                        <span className="text-sm font-bold text-[#111827] font-jp truncate">
-                          {main}
-                        </span>
-                        {sub && (
-                          <span className="text-[11px] text-[#6B7280] font-jp truncate">
-                            ({sub})
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-xs text-[#C81E45] font-semibold truncate mt-0.5">
-                        {v.meaning}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {isLearned && (
-                        <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
-                          Đã học
-                        </span>
-                      )}
-                      <span
-                        className={`w-5 h-5 rounded-md border flex items-center justify-center text-[11px] font-extrabold ${
-                          isSelected
-                            ? "bg-[#C81E45] border-[#C81E45] text-white"
-                            : "bg-white border-[#D1D5DB] text-transparent"
-                        }`}
-                      >
-                        ✓
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+            </>
+          )}
         </div>
       </div>
     );
@@ -888,10 +743,10 @@ export default function LessonVocabLearnFlow({
               </div>
               <button
                 type="button"
-                onClick={() => setStage("select")}
-                className="text-xs font-semibold text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                onClick={() => finishSessionAndPersist(wordRoundStatus)}
+                className="px-3 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer transition-colors"
               >
-                Đổi 3 từ
+                Kết thúc
               </button>
             </div>
 
@@ -900,19 +755,6 @@ export default function LessonVocabLearnFlow({
                 className="h-full bg-[#C81E45] rounded-full transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
-            </div>
-
-            {/* 3 Target Words Compact Reminder */}
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#6B7280]">
-              <span className="font-semibold">3 từ mục tiêu:</span>
-              {selectedWords.map((w) => (
-                <span
-                  key={w.id}
-                  className="px-2 py-0.5 rounded-md bg-[#F8F9FA] border border-[#EAECEF] text-[#374151] font-jp font-semibold"
-                >
-                  {w.kanji || w.hiragana}
-                </span>
-              ))}
             </div>
           </div>
 
@@ -984,54 +826,37 @@ export default function LessonVocabLearnFlow({
             })}
           </div>
 
-          {/* Feedback & Continue */}
+          {/* Brief Auto-Advance Feedback */}
           {isAnswered && (
-            <div className="space-y-3 pt-1">
-              <div
-                className={`p-3.5 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
-                  isRight
-                    ? "bg-emerald-50 border-emerald-200 text-emerald-900"
-                    : "bg-rose-50 border-rose-200 text-rose-900"
-                }`}
-              >
-                <div className="space-y-0.5">
-                  <div className="font-extrabold">
-                    {isRight
-                      ? `Chính xác! (${quizCorrect}/${QUIZ_TARGET_CORRECT})`
-                      : "Chưa đúng! Lượt này không được tính."}
-                  </div>
-                  <div className="text-[11px] opacity-90 font-jp">
-                    <strong>{currentQuiz.vocab.kanji || currentQuiz.vocab.hiragana}</strong>
-                    {currentQuiz.vocab.kanji &&
-                      currentQuiz.vocab.hiragana &&
-                      currentQuiz.vocab.kanji !== currentQuiz.vocab.hiragana && (
-                        <span> ({currentQuiz.vocab.hiragana})</span>
-                      )}{" "}
-                    · {currentQuiz.vocab.meaning}
-                  </div>
+            <div
+              className={`p-3.5 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
+                isRight
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                  : "bg-rose-50 border-rose-200 text-rose-900"
+              }`}
+            >
+              <div className="space-y-0.5">
+                <div className="font-extrabold">
+                  {isRight
+                    ? `Chính xác! (${quizCorrect}/${QUIZ_TARGET_CORRECT})`
+                    : "Chưa đúng! Lượt này không được tính."}
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    speakText(currentQuiz.vocab.kanji || currentQuiz.vocab.hiragana || "")
-                  }
-                  className="w-8 h-8 rounded-lg bg-white/90 border border-black/10 flex items-center justify-center text-[#111827] hover:text-[#C81E45] cursor-pointer shrink-0"
-                  title="Nghe phát âm"
-                >
-                  <VolumeIcon className="w-3.5 h-3.5" />
-                </button>
+                <div className="text-[11px] opacity-90 font-jp">
+                  <strong>{currentQuiz.vocab.kanji || currentQuiz.vocab.hiragana}</strong>
+                  {currentQuiz.vocab.kanji &&
+                    currentQuiz.vocab.hiragana &&
+                    currentQuiz.vocab.kanji !== currentQuiz.vocab.hiragana && (
+                      <span> ({currentQuiz.vocab.hiragana})</span>
+                    )}{" "}
+                  · {currentQuiz.vocab.meaning}
+                </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleNextQuiz}
-                className="w-full py-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm font-extrabold cursor-pointer transition-colors shadow-xs"
-              >
+              <span className="text-[11px] font-bold opacity-75 shrink-0">
                 {quizCorrect >= QUIZ_TARGET_CORRECT
-                  ? "Sang Vòng 2: Ghép ô chữ (8 lượt) →"
-                  : "Câu tiếp theo →"}
-              </button>
+                  ? "Đang sang Vòng 2..."
+                  : "Đang chuyển câu..."}
+              </span>
             </div>
           )}
         </div>
@@ -1062,14 +887,23 @@ export default function LessonVocabLearnFlow({
                 </span>
               </div>
 
-              <div
-                className={`px-3 py-1 rounded-full text-xs font-extrabold border tabular-nums ${
-                  turnsLeft <= 2
-                    ? "bg-rose-50 border-rose-200 text-rose-700"
-                    : "bg-amber-50 border-amber-200 text-amber-800"
-                }`}
-              >
-                Còn {turnsLeft}/{maxTurns} lượt
+              <div className="flex items-center gap-2">
+                <div
+                  className={`px-3 py-1 rounded-full text-xs font-extrabold border tabular-nums ${
+                    turnsLeft <= 2
+                      ? "bg-rose-50 border-rose-200 text-rose-700"
+                      : "bg-amber-50 border-amber-200 text-amber-800"
+                  }`}
+                >
+                  Còn {turnsLeft}/{maxTurns} lượt
+                </div>
+                <button
+                  type="button"
+                  onClick={() => finishSessionAndPersist(wordRoundStatus)}
+                  className="px-3 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer transition-colors"
+                >
+                  Kết thúc
+                </button>
               </div>
             </div>
 
@@ -1225,60 +1059,38 @@ export default function LessonVocabLearnFlow({
             </div>
           </div>
 
-          {/* Submit or Feedback Bar */}
+          {/* Auto-Evaluate Status or Brief Feedback */}
           {tileFeedback === "idle" ? (
-            <button
-              type="button"
-              disabled={!isAllSlotsFilled}
-              onClick={handleSubmitTiles}
-              className="w-full py-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-extrabold cursor-pointer transition-colors shadow-xs"
-            >
-              Kiểm tra đáp án (dùng 1 lượt)
-            </button>
+            <div className="text-center text-xs text-[#6B7280] font-medium pt-1">
+              Chọn đủ {currentStep.targetChars.length} ô ký tự để tự động kiểm tra và chuyển tiếp.
+            </div>
           ) : (
-            <div className="space-y-3">
-              <div
-                className={`p-3.5 rounded-xl border text-xs flex items-center justify-between gap-2 ${
-                  tileFeedback === "correct"
-                    ? "bg-emerald-50 border-emerald-200 text-emerald-900"
-                    : "bg-rose-50 border-rose-200 text-rose-900"
-                }`}
-              >
-                <div className="space-y-0.5">
-                  <div className="font-extrabold">
-                    {tileFeedback === "correct"
-                      ? `Chính xác! Hoàn thành Lần ${currentStep.round}/2 (${currentStep.scriptLabel}).`
-                      : "Sai rồi! Lượt này không được tính."}
-                  </div>
-                  <div className="text-[11px] font-jp">
-                    Đáp án đúng:{" "}
-                    <strong className="text-sm">{currentStep.targetAnswer}</strong>
-                  </div>
+            <div
+              className={`p-3.5 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
+                tileFeedback === "correct"
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                  : "bg-rose-50 border-rose-200 text-rose-900"
+              }`}
+            >
+              <div className="space-y-0.5">
+                <div className="font-extrabold">
+                  {tileFeedback === "correct"
+                    ? `Chính xác! Hoàn thành Lần ${currentStep.round}/2 (${currentStep.scriptLabel}).`
+                    : "Sai rồi! Lượt này không được tính."}
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    speakText(currentStep.vocab.kanji || currentStep.vocab.hiragana || "")
-                  }
-                  className="w-8 h-8 rounded-lg bg-white/90 border border-black/10 flex items-center justify-center text-[#111827] hover:text-[#C81E45] cursor-pointer shrink-0"
-                  title="Nghe phát âm"
-                >
-                  <VolumeIcon className="w-3.5 h-3.5" />
-                </button>
+                <div className="text-[11px] font-jp">
+                  Đáp án đúng:{" "}
+                  <strong className="text-sm">{currentStep.targetAnswer}</strong>
+                </div>
               </div>
-
-              <button
-                type="button"
-                onClick={handleAdvanceAfterTileCheck}
-                className="w-full py-3 rounded-xl bg-[#111827] hover:bg-[#1F2937] text-white text-sm font-extrabold cursor-pointer transition-colors"
-              >
+              <span className="text-[11px] font-bold opacity-75 shrink-0">
                 {turnsUsed >= maxTurns ||
                 (tileFeedback === "correct" && stepIndex + 1 >= phase2Steps.length)
-                  ? "Xem kết quả hoàn thành →"
+                  ? "Đang tổng kết..."
                   : tileFeedback === "correct"
-                  ? "Bước tiếp theo →"
-                  : `Thử lại bước này (còn ${Math.max(0, maxTurns - turnsUsed)} lượt) →`}
-              </button>
+                  ? "Đang chuyển tiếp..."
+                  : "Đang tạo lại lượt..."}
+              </span>
             </div>
           )}
         </div>
@@ -1389,25 +1201,23 @@ export default function LessonVocabLearnFlow({
 
         {/* Summary Actions */}
         <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-          <button
-            type="button"
-            onClick={() => {
-              const nextIds = pickDefaultThreeIds(selectedWords.map((w) => w.id));
-              setSelectedIds(nextIds);
-              setStage("select");
-            }}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs sm:text-sm font-extrabold cursor-pointer transition-colors"
-          >
-            Học 3 từ tiếp theo →
-          </button>
+          {vocabulary.some((v) => !getVocabProgress(v.id).learned) && (
+            <button
+              type="button"
+              onClick={handleStartRandomUnlearned}
+              className="flex-1 py-2.5 px-4 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs sm:text-sm font-extrabold cursor-pointer transition-colors"
+            >
+              Bắt đầu học lượt mới →
+            </button>
+          )}
 
           {unpassedWords.length > 0 && (
             <button
               type="button"
-              onClick={() => startSessionWithWords(selectedWords)}
+              onClick={() => startSessionWithWords(unpassedWords)}
               className="flex-1 py-2.5 px-4 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC] text-xs sm:text-sm font-bold cursor-pointer transition-colors"
             >
-              Học lại 3 từ này
+              Học lại từ chưa đạt
             </button>
           )}
 

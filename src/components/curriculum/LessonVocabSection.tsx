@@ -353,7 +353,7 @@ export default function LessonVocabSection({
                 : "bg-[#FFF1F3] text-[#C81E45] border-[#FBD5DC] hover:bg-[#FFE4E8]"
             }`}
           >
-            Học từ (3 từ)
+            Học từ
           </button>
 
           <button
