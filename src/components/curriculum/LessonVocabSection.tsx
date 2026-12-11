@@ -5,6 +5,7 @@ import { Vocabulary, VocabProgress, WORD_TYPE_STYLES, WordType, ALL_FIELDS, Voca
 import { useFlashCardSettings } from "@/hooks/useFlashCardSettings";
 import FieldSelector from "@/components/FieldSelector";
 import { DialogueLine, generateVocabDialogue } from "./LessonExerciseSection";
+import LessonVocabLearnFlow from "./LessonVocabLearnFlow";
 import { hiraganaToRomaji } from "@/lib/japaneseConjugation";
 import { SearchIcon, VolumeIcon, StarIcon } from "@/components/NavIcons";
 
@@ -35,7 +36,7 @@ export default function LessonVocabSection({
   updateProgress,
   langCode = "ja",
 }: Props) {
-  const [mode, setMode] = useState<"list" | "study" | "quiz">("list");
+  const [mode, setMode] = useState<"list" | "learn" | "study" | "quiz">("list");
   const [searchQuery, setSearchQuery] = useState("");
   const [learnedFilter, setLearnedFilter] = useState<"all" | "unlearned" | "learned">("all");
 
@@ -341,6 +342,18 @@ export default function LessonVocabSection({
             }`}
           >
             Danh sách ({totalCount})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMode("learn")}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+              mode === "learn"
+                ? "bg-[#C81E45] text-white border-[#C81E45]"
+                : "bg-[#FFF1F3] text-[#C81E45] border-[#FBD5DC] hover:bg-[#FFE4E8]"
+            }`}
+          >
+            Học từ (3 từ)
           </button>
 
           <button
@@ -1092,6 +1105,19 @@ export default function LessonVocabSection({
             </div>
           )}
         </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* 4. GUIDED 3-WORD LEARN FLOW (10 QUIZ -> 8-TURN TILE BUILD)   */}
+      {/* ============================================================ */}
+      {mode === "learn" && (
+        <LessonVocabLearnFlow
+          vocabulary={vocabulary}
+          getVocabProgress={getVocabProgress}
+          updateProgress={updateProgress}
+          langCode={langCode}
+          onExit={() => setMode("list")}
+        />
       )}
     </div>
   );
