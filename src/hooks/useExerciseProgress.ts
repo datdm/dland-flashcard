@@ -161,13 +161,20 @@ export function useExerciseProgress() {
   }, []);
 
   const recordExerciseResult = useCallback(
-    (lessonId: string, correct: number, total: number, passed: boolean) => {
+    (lessonId: string, correct: number, total: number, _passed?: boolean) => {
       if (!lessonId || total <= 0) return;
       const now = new Date().toISOString();
+      // Require 100% accuracy to pass curriculum exercises
+      const passed = correct === total;
       setProgress((prev) => {
         const base = readExerciseProgressFromStorage();
         const existing = base[lessonId] || prev[lessonId];
-        const nextPassed = Boolean(existing?.passed) || passed;
+        const existingWasPerfect =
+          Boolean(existing?.passed) &&
+          (existing?.correctCount === undefined ||
+            existing?.totalCount === undefined ||
+            existing.correctCount >= existing.totalCount);
+        const nextPassed = existingWasPerfect || passed;
         const nextCorrect = Math.max(correct, existing?.correctCount || 0);
         const updated: ExerciseProgressMap = {
           ...prev,
@@ -175,7 +182,7 @@ export function useExerciseProgress() {
           [lessonId]: {
             ...existing,
             passed: nextPassed,
-            passedAt: passed ? now : existing?.passedAt,
+            passedAt: passed ? now : existingWasPerfect ? existing?.passedAt : undefined,
             correctCount: Math.min(nextCorrect, total),
             totalCount: total,
           },
@@ -183,6 +190,7 @@ export function useExerciseProgress() {
         setItem(StorageKeys.EXERCISE_PROGRESS, updated);
         if (typeof window !== "undefined") {
           if (nextPassed) localStorage.setItem(`${LEGACY_PREFIX}${lessonId}`, "true");
+          else localStorage.removeItem(`${LEGACY_PREFIX}${lessonId}`);
           window.dispatchEvent(new Event("progress-updated"));
         }
         if (passed) updateStreak();
@@ -232,7 +240,14 @@ export function useExerciseProgress() {
   );
 
   const isExercisePassed = useCallback(
-    (lessonId: string): boolean => Boolean(progress[lessonId]?.passed),
+    (lessonId: string): boolean => {
+      const rec = progress[lessonId];
+      if (!rec) return false;
+      if (rec.correctCount !== undefined && rec.totalCount !== undefined && rec.totalCount > 0) {
+        return rec.correctCount >= rec.totalCount;
+      }
+      return Boolean(rec.passed);
+    },
     [progress]
   );
 

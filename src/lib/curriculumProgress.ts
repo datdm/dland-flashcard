@@ -79,12 +79,17 @@ export function computeLessonProgress(
   const exProg = lesson?.id ? exerciseProgress[lesson.id] : undefined;
 
   const hasExerciseSection = vocabCount > 0 || grammarCount > 0;
-  const isExercisePassed = Boolean(exProg?.passed);
   const exerciseQuestionCount = hasExerciseSection
     ? lesson?.exercises && lesson.exercises.length > 0
       ? lesson.exercises.length
       : exProg?.totalCount || Math.min(5, vocabCount) + Math.min(4, grammarCount)
     : 0;
+  // Require 100% accuracy to count exercise as passed
+  const isExercisePassed = hasExerciseSection
+    ? exProg?.correctCount !== undefined && exProg?.totalCount !== undefined && exProg.totalCount > 0
+      ? exProg.correctCount >= exProg.totalCount
+      : Boolean(exProg?.passed)
+    : false;
   const exerciseCorrectCount = hasExerciseSection
     ? exProg?.correctCount !== undefined
       ? Math.min(exProg.correctCount, exerciseQuestionCount)

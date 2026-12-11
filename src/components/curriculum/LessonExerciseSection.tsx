@@ -663,12 +663,11 @@ export default function LessonExerciseSection({
     setScore(correct);
     setSubmitted(true);
 
-    const percentage = Math.round((correct / questions.length) * 100);
-    const passed = percentage >= 70 || correct === questions.length;
+    const passed = correct === questions.length;
     if (onResult) {
       onResult(correct, questions.length, passed);
     }
-    // Pass if score >= 70% or all correct if small test
+    // Pass only when 100% of questions are answered correctly
     if (passed) {
       onPass();
     }
@@ -685,7 +684,7 @@ export default function LessonExerciseSection({
   const answeredCount = Object.keys(selectedAnswers).length;
   const isAllAnswered = answeredCount === questions.length;
   const passPercentage = Math.round((score / questions.length) * 100);
-  const isPassScore = passPercentage >= 70;
+  const isPassScore = questions.length > 0 && score === questions.length;
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -697,7 +696,7 @@ export default function LessonExerciseSection({
           </span>
           <h2 className="text-xl font-black mt-2">Bài Tập Tổng Hợp Bài Học</h2>
           <p className="text-xs text-gray-300 mt-1 max-w-xl">
-            Hoàn thành các câu hỏi kiểm tra từ vựng & ngữ pháp bên dưới với điểm số đạt từ **70% trở lên** để hoàn thành điều kiện Bài tập.
+            Hoàn thành chính xác <strong>100%</strong> ({questions.length}/{questions.length} câu) các câu hỏi kiểm tra từ vựng & ngữ pháp bên dưới để đạt điều kiện Bài tập.
           </p>
         </div>
 
@@ -725,7 +724,9 @@ export default function LessonExerciseSection({
           </h3>
           <p className="text-xs font-medium">
             Bạn đã trả lời đúng <strong className="text-sm font-black">{score} / {questions.length}</strong> câu ({passPercentage}%).
-            {isPassScore ? " Điều kiện Bài tập của bài học này đã được ghi nhận hoàn thành!" : " Vui lòng xem lại các câu chưa chính xác và thử làm lại."}
+            {isPassScore
+              ? " Điều kiện Bài tập của bài học này đã được ghi nhận hoàn thành!"
+              : ` Cần làm đúng 100% (${questions.length}/${questions.length} câu) để Đạt. Vui lòng xem lại các câu sai và thử làm lại.`}
           </p>
 
           <div className="pt-2 flex justify-center gap-3">

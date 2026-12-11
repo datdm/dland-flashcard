@@ -69,6 +69,10 @@ export default function HistoryPage() {
   const [specificSourceFilter, setSpecificSourceFilter] = useState<string>("all");
   const [selectedCustomDate, setSelectedCustomDate] = useState<string>("");
   const [curriculumTabFilter, setCurriculumTabFilter] = useState<"all" | "in_progress" | "completed">("all");
+  const [curriculumLevelFilter, setCurriculumLevelFilter] = useState<string>("all");
+  const [detailBookFilter, setDetailBookFilter] = useState<string>("all");
+  const [detailLessonSearch, setDetailLessonSearch] = useState<string>("");
+  const [showAllDetailLessons, setShowAllDetailLessons] = useState<boolean>(false);
   const [systemVocabList, setSystemVocabList] = useState<any[]>([]);
   const [systemGrammarList, setSystemGrammarList] = useState<any[]>([]);
   const [systemKanjiList, setSystemKanjiList] = useState<any[]>([]);
@@ -92,6 +96,10 @@ export default function HistoryPage() {
   useEffect(() => {
     setSpecificSourceFilter("all");
     setSourceTypeFilter("all");
+    setCurriculumLevelFilter("all");
+    setDetailBookFilter("all");
+    setDetailLessonSearch("");
+    setShowAllDetailLessons(false);
     setCurrentPage(1);
   }, [effectiveLang]);
 
@@ -486,6 +494,18 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
         total: stats.totalItems,
         learned: stats.learnedItems,
         percentage: stats.percentage,
+        totalLessons: stats.totalLessons,
+        completedLessons: stats.completedLessons,
+        totalVocab: stats.totalVocab,
+        learnedVocab: stats.learnedVocab,
+        totalGrammar: stats.totalGrammar,
+        learnedGrammar: stats.learnedGrammar,
+        totalKanji: stats.totalKanji,
+        learnedKanji: stats.learnedKanji,
+        totalExercises: stats.totalExercises,
+        passedExercises: stats.passedExercises,
+        totalTests: stats.totalTests,
+        passedTests: stats.passedTests,
       };
     });
   }, [activeRepoBooks, progress, grammarProgress, kanjiProgress, exerciseProgress, effectiveLang]);
@@ -510,15 +530,26 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
 
     return sortedLevels.map((lvl) => {
       const items = groupsMap.get(lvl) || [];
-      const totalVocab = items.reduce((acc, i) => acc + i.total, 0);
-      const learnedVocab = items.reduce((acc, i) => acc + i.learned, 0);
-      const percentage = totalVocab > 0 ? Math.round((learnedVocab / totalVocab) * 100) : 0;
+      const totalItems = items.reduce((acc, i) => acc + i.total, 0);
+      const learnedItems = items.reduce((acc, i) => acc + i.learned, 0);
+      const totalLessons = items.reduce((acc, i) => acc + i.totalLessons, 0);
+      const completedLessons = items.reduce((acc, i) => acc + i.completedLessons, 0);
+      const percentage =
+        totalItems > 0
+          ? learnedItems >= totalItems
+            ? 100
+            : learnedItems > 0
+            ? Math.max(1, Math.min(99, Math.round((learnedItems / totalItems) * 100)))
+            : 0
+          : 0;
 
       return {
         level: lvl,
         items,
-        totalVocab,
-        learnedVocab,
+        totalItems,
+        learnedItems,
+        totalLessons,
+        completedLessons,
         percentage,
       };
     });
@@ -994,76 +1025,156 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Curriculums Progress */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-xs flex flex-col">
-          <div className="flex items-center justify-between mb-3 pb-2 border-b border-gray-100">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-              <span>📚</span> Tiến độ Giáo trình
-            </h2>
-            <span className="text-[10px] font-extrabold text-[#C81E45] bg-[#FFF1F3] border border-[#FBD5DC] px-2.5 py-0.5 rounded-full">
-              Phân loại Cấp độ
-            </span>
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAECEF] flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[#F1F3F5]">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-bold text-[#111827] flex items-center gap-2">
+                <span>📚</span> Tiến độ Giáo trình
+              </h2>
+              <span className="px-2 py-0.5 rounded-md bg-[#FAFAFB] border border-[#EAECEF] text-[10px] font-bold text-[#6B7280] tabular-nums">
+                {curriculumProgresses.length} giáo trình
+              </span>
+            </div>
+
+            {groupedCurriculumProgresses.length > 1 && (
+              <div className="flex items-center gap-1 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setCurriculumLevelFilter("all")}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    curriculumLevelFilter === "all"
+                      ? "bg-[#C81E45] text-white"
+                      : "bg-[#F9FAFB] text-[#6B7280] hover:text-[#111827] border border-[#EAECEF]"
+                  }`}
+                >
+                  Tất cả
+                </button>
+                {groupedCurriculumProgresses.map((g) => (
+                  <button
+                    key={g.level}
+                    type="button"
+                    onClick={() => setCurriculumLevelFilter(g.level)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      curriculumLevelFilter === g.level
+                        ? "bg-[#C81E45] text-white"
+                        : "bg-[#F9FAFB] text-[#6B7280] hover:text-[#111827] border border-[#EAECEF]"
+                    }`}
+                  >
+                    {g.level}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {curriculumProgresses.length === 0 ? (
-            <p className="text-xs text-gray-400 italic">Chưa có giáo trình nào.</p>
+            <p className="text-xs text-gray-400 italic py-4">Chưa có giáo trình nào.</p>
           ) : (
-            <div className="space-y-4 flex-1 max-h-[460px] overflow-y-auto pr-1 no-scrollbar">
-              {groupedCurriculumProgresses.map((group) => {
-                const badgeColor = 
-                  group.level === "N5" ? "bg-[#FFE4E8] text-[#C81E45] border-[#FBD5DC]" :
-                  group.level === "N4" ? "bg-emerald-100 text-emerald-700 border-emerald-200" :
-                  group.level === "N3" ? "bg-amber-100 text-amber-800 border-amber-200" :
-                  group.level === "N2" ? "bg-rose-100 text-rose-700 border-rose-200" :
-                  group.level === "N1" ? "bg-[#FFE4E8] text-[#C81E45] border-[#FBD5DC]" :
-                  group.level === "IELTS" ? "bg-amber-500 text-white" :
-                  "bg-blue-100 text-blue-700 border-blue-200";
+            <div className="space-y-3 flex-1 max-h-[460px] overflow-y-auto pr-1 no-scrollbar">
+              {groupedCurriculumProgresses
+                .filter((g) => curriculumLevelFilter === "all" || g.level === curriculumLevelFilter)
+                .map((group) => {
+                  const badgeColor =
+                    group.level === "N5" ? "bg-[#FFF1F3] text-[#C81E45] border-[#FBD5DC]" :
+                    group.level === "N4" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
+                    group.level === "N3" ? "bg-amber-50 text-amber-800 border-amber-200" :
+                    group.level === "N2" ? "bg-rose-50 text-rose-700 border-rose-200" :
+                    group.level === "N1" ? "bg-purple-50 text-purple-700 border-purple-200" :
+                    "bg-blue-50 text-blue-700 border-blue-200";
 
-                return (
-                  <div key={group.level} className="space-y-2.5 bg-gray-50/70 rounded-2xl p-3 border border-gray-100">
-                    {/* Level Group Header */}
-                    <div className="flex items-center justify-between pb-1.5 border-b border-gray-200/50">
-                      <div className="flex items-center gap-2">
-                        <span className={`px-2 py-0.5 text-[10px] font-black rounded-md border ${badgeColor}`}>
-                          {group.level}
-                        </span>
-                        <span className="text-xs font-bold text-gray-800">
-                          {group.level.startsWith("N") ? `Cấp độ JLPT ${group.level}` : group.level}
-                        </span>
-                        <span className="text-[10px] text-gray-400 font-medium">
-                          ({group.items.length} sách)
+                  return (
+                    <div key={group.level} className="space-y-2">
+                      {/* Level Group Strip */}
+                      <div className="flex items-center justify-between px-1">
+                        <div className="flex items-center gap-2">
+                          <span className={`px-2 py-0.5 text-[10px] font-extrabold rounded-md border ${badgeColor}`}>
+                            {group.level}
+                          </span>
+                          <span className="text-xs font-bold text-[#374151]">
+                            {group.level.startsWith("N") ? `JLPT ${group.level}` : group.level}
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-semibold text-[#6B7280] tabular-nums">
+                          {group.completedLessons}/{group.totalLessons} bài ·{" "}
+                          <strong className="text-[#C81E45]">{group.percentage}%</strong>
                         </span>
                       </div>
 
-                      <span className="text-xs font-extrabold text-[#C81E45]">
-                        {group.learnedVocab}/{group.totalVocab} từ ({group.percentage}%)
-                      </span>
-                    </div>
+                      {/* Book items */}
+                      <div className="space-y-2">
+                        {group.items.map((c) => {
+                          const isBookDone = c.percentage >= 100;
+                          return (
+                            <Link
+                              key={c.id}
+                              href={`/curriculum?level=${encodeURIComponent(c.level)}`}
+                              className="block p-3 rounded-xl bg-[#FAFAFB] hover:bg-[#FFF5F6] border border-[#EAECEF] hover:border-[#FBD5DC] transition-all group"
+                            >
+                              <div className="flex items-center justify-between gap-2 mb-1.5">
+                                <span className="font-bold text-xs text-[#111827] group-hover:text-[#C81E45] truncate">
+                                  {c.name}
+                                </span>
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <span className="text-[11px] font-semibold text-[#6B7280] tabular-nums">
+                                    {c.completedLessons}/{c.totalLessons} bài
+                                  </span>
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${
+                                      isBookDone
+                                        ? "bg-emerald-100 text-emerald-700"
+                                        : c.percentage > 0
+                                        ? "bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]"
+                                        : "bg-gray-100 text-gray-500"
+                                    }`}
+                                  >
+                                    {c.percentage}%
+                                  </span>
+                                </div>
+                              </div>
 
-                    {/* Book items under this level */}
-                    <div className="space-y-2 pt-0.5">
-                      {group.items.map((c) => (
-                        <div key={c.id} className="space-y-1 bg-white p-2.5 rounded-xl border border-gray-100 shadow-3xs">
-                          <div className="flex justify-between items-center text-xs">
-                            <span className="font-bold text-gray-700 truncate max-w-[200px] flex items-center gap-1.5">
-                              <span className="text-[10px] text-gray-400">📖</span>
-                              {c.name}
-                            </span>
-                            <span className="font-bold text-[#C81E45] shrink-0 text-[11px]">
-                              {c.learned}/{c.total} từ ({c.percentage}%)
-                            </span>
-                          </div>
-                          <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
-                            <div
-                              className="bg-[#C81E45] h-1.5 rounded-full transition-all duration-300"
-                              style={{ width: `${c.percentage}%` }}
-                            />
-                          </div>
-                        </div>
-                      ))}
+                              <div className="w-full bg-white rounded-full h-1.5 overflow-hidden border border-[#EAECEF]">
+                                <div
+                                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                                    isBookDone ? "bg-emerald-500" : "bg-[#C81E45]"
+                                  }`}
+                                  style={{ width: `${c.percentage}%` }}
+                                />
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[10px] font-medium text-[#6B7280] tabular-nums">
+                                {c.totalVocab > 0 && (
+                                  <span>
+                                    Từ vựng <strong className="text-[#111827]">{c.learnedVocab}/{c.totalVocab}</strong>
+                                  </span>
+                                )}
+                                {c.totalGrammar > 0 && (
+                                  <span>
+                                    Ngữ pháp <strong className="text-[#111827]">{c.learnedGrammar}/{c.totalGrammar}</strong>
+                                  </span>
+                                )}
+                                {c.totalKanji > 0 && (
+                                  <span>
+                                    Kanji <strong className="text-[#111827]">{c.learnedKanji}/{c.totalKanji}</strong>
+                                  </span>
+                                )}
+                                {c.totalExercises > 0 && (
+                                  <span>
+                                    Bài tập <strong className="text-[#111827]">{c.passedExercises}/{c.totalExercises}</strong>
+                                  </span>
+                                )}
+                                {c.totalTests > 0 && (
+                                  <span>
+                                    Kiểm tra <strong className="text-[#111827]">{c.passedTests}/{c.totalTests}</strong>
+                                  </span>
+                                )}
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
             </div>
           )}
         </div>
@@ -1114,186 +1225,301 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
       </div>
 
       {/* Detailed Curriculum Lessons Progress */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-xs space-y-3.5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAECEF] space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#F1F3F5]">
           <div>
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
+            <h2 className="text-base font-bold text-[#111827] flex items-center gap-2">
               <span>🎓</span> Tiến độ Chi tiết Bài học Giáo trình
             </h2>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Theo dõi chi tiết các bài học đang học một phần hoặc đã hoàn thành
+            <p className="text-xs text-[#6B7280] mt-0.5">
+              Theo dõi chi tiết từ vựng, ngữ pháp, kanji, bài tập (đạt 100%) và kiểm tra từng bài học
             </p>
           </div>
 
-          {/* Sub-tabs Filter */}
-          <div className="flex items-center gap-1.5 bg-gray-100 p-1 rounded-2xl shrink-0">
-            {[
-              { id: "all", label: `Tất cả (${curriculumProgressDetails.totalActiveCount})` },
-              { id: "in_progress", label: `⭕ Đang học (${curriculumProgressDetails.inProgressCount})` },
-              { id: "completed", label: `✅ Hoàn thành (${curriculumProgressDetails.completedCount})` },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setCurriculumTabFilter(tab.id as any)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  curriculumTabFilter === tab.id
-                    ? "bg-white text-[#C81E45] shadow-3xs"
-                    : "text-gray-600 hover:text-gray-900"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Book Filter Dropdown */}
+            {(() => {
+              const bookNames = Array.from(
+                new Set(curriculumProgressDetails.allActiveLessons.map((l) => l.curriculumName))
+              );
+              if (bookNames.length <= 1) return null;
+              return (
+                <select
+                  value={detailBookFilter}
+                  onChange={(e) => {
+                    setDetailBookFilter(e.target.value);
+                    setShowAllDetailLessons(false);
+                  }}
+                  aria-label="Lọc theo giáo trình"
+                  className="h-8 px-2.5 rounded-xl text-xs font-semibold bg-[#FAFAFB] border border-[#EAECEF] text-[#374151] outline-none focus:border-[#C81E45] cursor-pointer max-w-[200px] truncate"
+                >
+                  <option value="all">Tất cả giáo trình ({bookNames.length})</option>
+                  {bookNames.map((bn) => (
+                    <option key={bn} value={bn}>
+                      {bn}
+                    </option>
+                  ))}
+                </select>
+              );
+            })()}
+
+            {/* Compact Search when many lessons */}
+            {curriculumProgressDetails.totalActiveCount > 4 && (
+              <input
+                type="text"
+                value={detailLessonSearch}
+                onChange={(e) => {
+                  setDetailLessonSearch(e.target.value);
+                  setShowAllDetailLessons(false);
+                }}
+                placeholder="Tìm bài học..."
+                className="h-8 w-36 sm:w-44 px-3 rounded-xl text-xs bg-[#FAFAFB] border border-[#EAECEF] text-[#111827] placeholder-[#9CA3AF] outline-none focus:border-[#C81E45]"
+              />
+            )}
+
+            {/* Sub-tabs Filter */}
+            <div className="flex items-center gap-1 bg-[#F3F4F6] p-1 rounded-xl shrink-0">
+              {[
+                { id: "all", label: `Tất cả (${curriculumProgressDetails.totalActiveCount})` },
+                { id: "in_progress", label: `Đang học (${curriculumProgressDetails.inProgressCount})` },
+                { id: "completed", label: `Hoàn thành (${curriculumProgressDetails.completedCount})` },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setCurriculumTabFilter(tab.id as any);
+                    setShowAllDetailLessons(false);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    curriculumTabFilter === tab.id
+                      ? "bg-white text-[#C81E45] shadow-3xs"
+                      : "text-[#6B7280] hover:text-[#111827]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
         {/* Display Items List */}
         {(() => {
-          const displayList =
+          const baseList =
             curriculumTabFilter === "in_progress"
               ? curriculumProgressDetails.inProgressList
               : curriculumTabFilter === "completed"
               ? curriculumProgressDetails.completedList
               : curriculumProgressDetails.allActiveLessons;
 
-          if (displayList.length === 0) {
+          const q = detailLessonSearch.trim().toLowerCase();
+          const filteredList = baseList
+            .filter((item) => {
+              if (detailBookFilter !== "all" && item.curriculumName !== detailBookFilter) return false;
+              if (q && !`${item.name} ${item.curriculumName} ${item.level || ""}`.toLowerCase().includes(q)) {
+                return false;
+              }
+              return true;
+            })
+            .sort((a, b) => {
+              if (a.isFinished !== b.isFinished) return a.isFinished ? 1 : -1;
+              return b.percentage - a.percentage;
+            });
+
+          if (filteredList.length === 0) {
             return (
-              <div className="flex flex-col items-center justify-center py-10 text-center text-gray-400">
+              <div className="flex flex-col items-center justify-center py-10 text-center text-[#9CA3AF]">
                 <span className="text-3xl mb-2">📖</span>
-                <p className="text-xs font-semibold">Chưa có dữ liệu bài học nào ở mục này.</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">
-                  Vào các bài học trong Lộ trình để bắt đầu tích lũy tiến độ từ vựng & ngữ pháp!
+                <p className="text-xs font-semibold text-[#6B7280]">Chưa có bài học nào phù hợp.</p>
+                <p className="text-[11px] text-[#9CA3AF] mt-0.5">
+                  Vào các bài học trong Giáo trình để bắt đầu tích lũy tiến độ học tập.
                 </p>
               </div>
             );
           }
 
+          const INITIAL_LESSON_LIMIT = 8;
+          const visibleLessons = showAllDetailLessons
+            ? filteredList
+            : filteredList.slice(0, INITIAL_LESSON_LIMIT);
+          const remainingLessons = filteredList.length - visibleLessons.length;
+
           return (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {displayList.map((item) => (
-                <div
-                  key={item.id}
-                  className={`p-4 rounded-2xl border transition-all flex flex-col justify-between space-y-3 ${
-                    item.isFinished
-                      ? "bg-emerald-50/40 border-emerald-200/80 shadow-3xs"
-                      : "bg-[#FFF1F3]/30 border-[#FBD5DC] shadow-3xs"
-                  }`}
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {item.level && (
-                          <span className={`text-[10px] font-black px-2 py-0.5 rounded-md border ${
-                            item.level === "N5" ? "bg-[#FFE4E8] text-[#C81E45] border-[#FBD5DC]" :
-                            item.level === "N4" ? "bg-emerald-100 text-emerald-700 border-emerald-200" :
-                            item.level === "N3" ? "bg-amber-100 text-amber-800 border-amber-200" :
-                            item.level === "N2" ? "bg-rose-100 text-rose-700 border-rose-200" :
-                            item.level === "N1" ? "bg-[#FFE4E8] text-[#C81E45] border-[#FBD5DC]" :
-                            "bg-blue-100 text-blue-700 border-blue-200"
-                          }`}>
-                            {item.level}
-                          </span>
-                        )}
-                        <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-md bg-white border border-gray-200 text-[#C81E45] shadow-3xs">
-                          📖 {item.curriculumName}
-                        </span>
-                      </div>
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          item.isFinished
-                            ? "bg-emerald-600 text-white"
-                            : "bg-[#C81E45] text-white"
-                        }`}
-                      >
-                        {item.isFinished ? "✅ Hoàn thành 100%" : `⭕ Đang học (${item.percentage}%)`}
-                      </span>
-                    </div>
+            <div className="space-y-3.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {visibleLessons.map((item) => {
+                  const vocabDone = item.totalVocab > 0 && item.learnedVocab >= item.totalVocab;
+                  const grammarDone = item.totalGrammar > 0 && item.learnedGrammar >= item.totalGrammar;
+                  const kanjiDone = item.totalKanji > 0 && item.learnedKanji >= item.totalKanji;
 
-                    <h4 className="font-extrabold text-sm text-gray-800 leading-snug">{item.name}</h4>
+                  const levelCls =
+                    item.level === "N5" ? "bg-[#FFF1F3] text-[#C81E45] border-[#FBD5DC]" :
+                    item.level === "N4" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
+                    item.level === "N3" ? "bg-amber-50 text-amber-800 border-amber-200" :
+                    item.level === "N2" ? "bg-rose-50 text-rose-700 border-rose-200" :
+                    item.level === "N1" ? "bg-purple-50 text-purple-700 border-purple-200" :
+                    "bg-blue-50 text-blue-700 border-blue-200";
 
-                    {/* Real-time Progress Bar */}
-                    <div className="space-y-1 pt-1">
-                      <div className="flex justify-between items-center text-[10px] font-bold text-gray-500">
-                        <span>Tiến độ tổng thể bài:</span>
-                        <span className={item.isFinished ? "text-emerald-700 font-extrabold" : "text-[#C81E45] font-extrabold"}>
-                          {item.totalLearned}/{item.totalItems} mục ({item.percentage}%)
-                        </span>
-                      </div>
-                      <div className="w-full bg-white rounded-full h-2 overflow-hidden border border-gray-100">
-                        <div
-                          className={`h-2 rounded-full transition-all duration-300 ${
-                            item.isFinished ? "bg-emerald-500" : "bg-[#C81E45]"
-                          }`}
-                          style={{ width: `${item.percentage}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Breakdown Badges */}
-                    <div className="flex flex-wrap items-center gap-2 pt-1.5 text-[10px] font-semibold text-gray-600">
-                      {item.totalVocab > 0 && (
-                        <span className="bg-white/80 px-2 py-0.5 rounded-md border border-gray-100">
-                          📝 {item.learnedVocab}/{item.totalVocab} từ
-                        </span>
-                      )}
-                      {item.totalGrammar > 0 && (
-                        <span className="bg-white/80 px-2 py-0.5 rounded-md border border-gray-100">
-                          📖 {item.learnedGrammar}/{item.totalGrammar} ngữ pháp
-                        </span>
-                      )}
-                      {item.totalKanji > 0 && (
-                        <span className="bg-white/80 px-2 py-0.5 rounded-md border border-gray-100">
-                          🉐 {item.learnedKanji}/{item.totalKanji} kanji
-                        </span>
-                      )}
-                      {item.hasExerciseSection && (
-                        <span
-                          className={`px-2 py-0.5 rounded-md border ${
-                            item.isExercisePassed
-                              ? "bg-emerald-50 border-emerald-200/80 text-emerald-700"
-                              : "bg-white/80 border-gray-100 text-gray-600"
-                          }`}
-                        >
-                          Bài tập:{" "}
-                          <strong className={item.isExercisePassed ? "text-emerald-700" : "text-gray-900"}>
-                            {item.isExercisePassed ? "Đạt" : "Chưa đạt"}
-                          </strong>{" "}
-                          ({item.exerciseCorrect}/{item.exerciseTotal})
-                        </span>
-                      )}
-                      {item.hasTestSection && (
-                        <span
-                          className={`px-2 py-0.5 rounded-md border ${
-                            item.isTestPassed
-                              ? "bg-emerald-50 border-emerald-200/80 text-emerald-700"
-                              : "bg-white/80 border-gray-100 text-gray-600"
-                          }`}
-                        >
-                          Kiểm tra:{" "}
-                          <strong className={item.isTestPassed ? "text-emerald-700" : "text-gray-900"}>
-                            {item.isTestPassed ? "Đạt" : "Chưa đạt"}
-                          </strong>{" "}
-                          ({item.testCorrect}/{item.testTotal})
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t border-gray-100/60 flex items-center justify-between">
-                    <span className="text-[9px] text-gray-400">
-                      {item.completedAt
-                        ? `✓ Hoàn thành: ${new Date(item.completedAt).toLocaleDateString("vi-VN")}`
-                        : "Đang lưu tiến độ liên tục"}
-                    </span>
-                    <Link
-                      href={`/curriculum/${item.id}`}
-                      className="text-xs font-extrabold text-[#C81E45] hover:text-[#881337] bg-white px-3 py-1.5 rounded-xl border border-gray-200 shadow-3xs transition-colors"
+                  return (
+                    <div
+                      key={item.id}
+                      className={`p-4 rounded-xl border transition-all flex flex-col justify-between gap-3 ${
+                        item.isFinished
+                          ? "bg-white border-emerald-200/90 hover:border-emerald-300"
+                          : "bg-white border-[#EAECEF] hover:border-[#FBD5DC]"
+                      }`}
                     >
-                      {item.isFinished ? "Xem lại bài →" : "Học tiếp bài này →"}
-                    </Link>
-                  </div>
+                      <div className="space-y-2.5">
+                        {/* Top Metadata Row */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            {item.level && (
+                              <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md border shrink-0 ${levelCls}`}>
+                                {item.level}
+                              </span>
+                            )}
+                            <span className="text-[11px] font-semibold text-[#6B7280] truncate">
+                              {item.curriculumName}
+                            </span>
+                          </div>
+
+                          <span
+                            className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0 tabular-nums ${
+                              item.isFinished
+                                ? "bg-emerald-100 text-emerald-700"
+                                : "bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]"
+                            }`}
+                          >
+                            {item.isFinished ? "✓ Hoàn thành" : `${item.percentage}%`}
+                          </span>
+                        </div>
+
+                        {/* Lesson Title */}
+                        <h4 className="font-bold text-sm text-[#111827] leading-snug line-clamp-1">
+                          {item.name}
+                        </h4>
+
+                        {/* Slim Progress Bar */}
+                        <div className="space-y-1">
+                          <div className="w-full bg-[#F3F4F6] rounded-full h-1.5 overflow-hidden">
+                            <div
+                              className={`h-1.5 rounded-full transition-all duration-300 ${
+                                item.isFinished ? "bg-emerald-500" : "bg-[#C81E45]"
+                              }`}
+                              style={{ width: `${item.percentage}%` }}
+                            />
+                          </div>
+                          <div className="flex justify-between items-center text-[10px] font-medium text-[#6B7280] tabular-nums">
+                            <span>Tiến độ bài học</span>
+                            <span>
+                              {item.totalLearned}/{item.totalItems} mục
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Clean Breakdown Chips */}
+                        <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold tabular-nums">
+                          {item.totalVocab > 0 && (
+                            <span
+                              className={`px-2 py-0.5 rounded-md border ${
+                                vocabDone
+                                  ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                  : "bg-[#FAFAFB] border-[#EAECEF] text-[#4B5563]"
+                              }`}
+                            >
+                              {vocabDone ? "✓ " : ""}Từ vựng {item.learnedVocab}/{item.totalVocab}
+                            </span>
+                          )}
+                          {item.totalGrammar > 0 && (
+                            <span
+                              className={`px-2 py-0.5 rounded-md border ${
+                                grammarDone
+                                  ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                  : "bg-[#FAFAFB] border-[#EAECEF] text-[#4B5563]"
+                              }`}
+                            >
+                              {grammarDone ? "✓ " : ""}Ngữ pháp {item.learnedGrammar}/{item.totalGrammar}
+                            </span>
+                          )}
+                          {item.totalKanji > 0 && (
+                            <span
+                              className={`px-2 py-0.5 rounded-md border ${
+                                kanjiDone
+                                  ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                  : "bg-[#FAFAFB] border-[#EAECEF] text-[#4B5563]"
+                              }`}
+                            >
+                              {kanjiDone ? "✓ " : ""}Kanji {item.learnedKanji}/{item.totalKanji}
+                            </span>
+                          )}
+                          {item.hasExerciseSection && (
+                            <span
+                              className={`px-2 py-0.5 rounded-md border ${
+                                item.isExercisePassed
+                                  ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                  : "bg-[#FAFAFB] border-[#EAECEF] text-[#4B5563]"
+                              }`}
+                            >
+                              {item.isExercisePassed
+                                ? `✓ Bài tập (${item.exerciseCorrect}/${item.exerciseTotal})`
+                                : `Bài tập ${item.exerciseCorrect}/${item.exerciseTotal}`}
+                            </span>
+                          )}
+                          {item.hasTestSection && (
+                            <span
+                              className={`px-2 py-0.5 rounded-md border ${
+                                item.isTestPassed
+                                  ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                  : "bg-[#FAFAFB] border-[#EAECEF] text-[#4B5563]"
+                              }`}
+                            >
+                              {item.isTestPassed
+                                ? `✓ Kiểm tra (${item.testCorrect}/${item.testTotal})`
+                                : `Kiểm tra ${item.testCorrect}/${item.testTotal}`}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Footer Row */}
+                      <div className="pt-2.5 border-t border-[#F1F3F5] flex items-center justify-between gap-2">
+                        <span className="text-[11px] text-[#9CA3AF]">
+                          {item.completedAt
+                            ? `Hoàn thành ${new Date(item.completedAt).toLocaleDateString("vi-VN")}`
+                            : item.isFinished
+                            ? "Đã hoàn thành toàn bộ"
+                            : `Còn ${Math.max(0, item.totalItems - item.totalLearned)} mục chưa xong`}
+                        </span>
+                        <Link
+                          href={`/curriculum/${item.id}`}
+                          className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors shrink-0 ${
+                            item.isFinished
+                              ? "bg-[#FAFAFB] hover:bg-emerald-50 text-[#374151] hover:text-emerald-700 border border-[#EAECEF]"
+                              : "bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC]"
+                          }`}
+                        >
+                          {item.isFinished ? "Ôn lại →" : "Học tiếp →"}
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {(remainingLessons > 0 || (showAllDetailLessons && filteredList.length > INITIAL_LESSON_LIMIT)) && (
+                <div className="text-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllDetailLessons((prev) => !prev)}
+                    className="px-4 py-1.5 rounded-xl bg-[#FAFAFB] hover:bg-[#FFF1F3] border border-[#EAECEF] hover:border-[#FBD5DC] text-xs font-bold text-[#C81E45] transition-colors cursor-pointer"
+                  >
+                    {showAllDetailLessons
+                      ? "Thu gọn danh sách ↑"
+                      : `Xem thêm ${remainingLessons} bài học khác ↓`}
+                  </button>
                 </div>
-              ))}
+              )}
             </div>
           );
         })()}
