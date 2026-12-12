@@ -88,10 +88,10 @@ body {
 
 .animate-vocab-advance-fast {
   transform-origin: left center;
-  animation: vocabAutoAdvance 2400ms linear forwards;
+  animation: vocabAutoAdvance 2000ms linear forwards;
 }
 
 .animate-vocab-advance-slow {
   transform-origin: left center;
-  animation: vocabAutoAdvance 3800ms linear forwards;
+  animation: vocabAutoAdvance 3000ms linear forwards;
 }
