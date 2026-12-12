@@ -150,7 +150,7 @@ export function inferStudiedBooksFromVocabIds(
       } else if (id.startsWith("n2-")) {
         matchedBookId = "n2-shinkanzen";
       } else if (id.startsWith("n3-")) {
-        matchedBookId = "n3-soumatome";
+        matchedBookId = "n3-mimikara";
       } else if (id.startsWith("n4-")) {
         matchedBookId = "n4-minna-2";
       } else if (id.startsWith("n5-")) {

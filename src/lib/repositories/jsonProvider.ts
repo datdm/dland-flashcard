@@ -452,7 +452,14 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
           const mimiN3Data = await fetchJsonData<{
             lessons: DetailedLesson[];
           }>("/data/n3-mimi-kara-oboeru.json");
-          const mimiN3Lessons = mimiN3Data?.lessons || [];
+          const hasMimiData = Boolean(mimiN3Data?.lessons && mimiN3Data.lessons.length > 0);
+          const mimiN3Lessons = hasMimiData
+            ? mimiN3Data!.lessons
+            : (data.lessons || []).map((l) => ({
+                ...l,
+                level: "N3" as JLPTLevel,
+                curriculum: "Mimi Kara Oboeru N3 (Từ vựng & Bài tập)",
+              }));
           const mimiN3Vocab = mimiN3Lessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
           const mimiN3Grammar = mimiN3Lessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
           const mimiN3Kanji = mimiN3Lessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
@@ -465,7 +472,9 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
               publisher: "ALC Press",
               tag: "Từ vựng & Bài tập",
               icon: "🎧",
-              description: "Trọn bộ 12 Unit giáo trình Mimi Kara Oboeru N3 Goi gồm 880 từ vựng trọng tâm JLPT N3 dịch nghĩa tiếng Việt và 238 câu bài tập luyện tập.",
+              description: hasMimiData
+                ? "Trọn bộ 12 Unit giáo trình Mimi Kara Oboeru N3 Goi gồm 880 từ vựng trọng tâm JLPT N3 dịch nghĩa tiếng Việt và 238 câu bài tập luyện tập."
+                : "Giáo trình JLPT N3 trọng tâm gồm từ vựng, ngữ pháp và Hán tự theo chủ đề (đang dùng bộ N3 dự phòng khi chưa có file n3-mimi-kara-oboeru.json).",
               totalLessons: mimiN3Lessons.length,
               totalVocab: mimiN3Vocab,
               totalGrammar: mimiN3Grammar,
