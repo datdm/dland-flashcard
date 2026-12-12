@@ -14,11 +14,6 @@ import { Vocabulary, GrammarPoint } from "@/types";
 const LEVEL_FILES: Record<string, string> = {
   N5: "/data/n5-curriculum.json",
   N4: "/data/n4-curriculum.json",
-  N3: "/data/n3-curriculum.json",
-  N2: "/data/n2-curriculum.json",
-  N1: "/data/n1-curriculum.json",
-  EN: "/data/en-curriculum.json",
-  DE: "/data/de-curriculum.json"
 };
 
 function getActiveLanguageCode(): string {
@@ -59,160 +54,128 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
     const groups: CurriculumLevelGroup[] = [];
 
     if (langCode === "en") {
-      const data = await fetchJsonData<{
-        level: string;
-        title: string;
-        description: string;
-        lessons: DetailedLesson[];
-      }>(LEVEL_FILES.EN);
-
-      if (data) {
-        let totalVocab = 0;
-        let totalGrammar = 0;
-        data.lessons.forEach((l) => {
-          totalVocab += l.vocabulary?.length || 0;
-          totalGrammar += l.grammarPoints?.length || 0;
-        });
-
-        const books: CurriculumBook[] = [
-          {
-            id: "en-ielts-52w",
-            name: "Lộ Trình IELTS 7.0 (52 Tuần)",
-            level: "IELTS",
-            publisher: "Cambridge & IELTS Official",
-            tag: "Lộ trình 52 Tuần",
-            icon: "🏆",
-            description: "Chương trình luyện thi IELTS 7.0 toàn diện 4 giai đoạn trong 12 tháng (52 tuần).",
-            totalLessons: 0,
-            totalVocab: 0,
-            totalGrammar: 0,
-            totalKanji: 0,
-            lessons: [],
-            status: "updating"
-          },
-          {
-            id: "en-mindset-ielts",
-            name: "Mindset for IELTS (Foundation ➔ Band 7.5)",
-            level: "IELTS",
-            publisher: "Cambridge University Press",
-            tag: "Cambridge Official",
-            icon: "📘",
-            description: "Bộ giáo trình chuẩn Cambridge rèn luyện 4 kỹ năng Nghe - Nói - Đọc - Viết theo từng Band điểm.",
-            totalLessons: 0,
-            totalVocab: 0,
-            totalGrammar: 0,
-            totalKanji: 0,
-            lessons: [],
-            status: "updating"
-          },
-          {
-            id: "en-cambridge-vocab",
-            name: "Cambridge Grammar & Vocabulary for IELTS",
-            level: "IELTS",
-            publisher: "Cambridge University Press",
-            tag: "Từ vựng & Ngữ pháp",
-            icon: "📖",
-            description: "25 chuyên đề ngữ pháp và từ vựng trọng tâm thường xuất hiện nhất trong bài thi IELTS Academic.",
-            totalLessons: 0,
-            totalVocab: 0,
-            totalGrammar: 0,
-            totalKanji: 0,
-            lessons: [],
-            status: "updating"
-          }
-        ];
-
-        groups.push({
-          level: "N5", // Level slot
-          title: data.title,
-          description: data.description,
+      const books: CurriculumBook[] = [
+        {
+          id: "en-ielts-52w",
+          name: "Lộ Trình IELTS 7.0 (52 Tuần)",
+          level: "IELTS",
+          publisher: "Cambridge & IELTS Official",
+          tag: "Lộ trình 52 Tuần",
+          icon: "🏆",
+          description: "Chương trình luyện thi IELTS 7.0 toàn diện 4 giai đoạn trong 12 tháng (52 tuần).",
           totalLessons: 0,
           totalVocab: 0,
           totalGrammar: 0,
           totalKanji: 0,
-          books,
-          lessons: []
-        });
-      }
+          lessons: [],
+          status: "updating"
+        },
+        {
+          id: "en-mindset-ielts",
+          name: "Mindset for IELTS (Foundation ➔ Band 7.5)",
+          level: "IELTS",
+          publisher: "Cambridge University Press",
+          tag: "Cambridge Official",
+          icon: "📘",
+          description: "Bộ giáo trình chuẩn Cambridge rèn luyện 4 kỹ năng Nghe - Nói - Đọc - Viết theo từng Band điểm.",
+          totalLessons: 0,
+          totalVocab: 0,
+          totalGrammar: 0,
+          totalKanji: 0,
+          lessons: [],
+          status: "updating"
+        },
+        {
+          id: "en-cambridge-vocab",
+          name: "Cambridge Grammar & Vocabulary for IELTS",
+          level: "IELTS",
+          publisher: "Cambridge University Press",
+          tag: "Từ vựng & Ngữ pháp",
+          icon: "📖",
+          description: "25 chuyên đề ngữ pháp và từ vựng trọng tâm thường xuất hiện nhất trong bài thi IELTS Academic.",
+          totalLessons: 0,
+          totalVocab: 0,
+          totalGrammar: 0,
+          totalKanji: 0,
+          lessons: [],
+          status: "updating"
+        }
+      ];
+
+      groups.push({
+        level: "N5",
+        title: "Lộ trình IELTS 7.0 (52 Tuần)",
+        description: "Nội dung giáo trình Tiếng Anh (IELTS) đang được biên soạn chuẩn theo tài liệu gốc và sẽ sớm ra mắt.",
+        totalLessons: 0,
+        totalVocab: 0,
+        totalGrammar: 0,
+        totalKanji: 0,
+        books,
+        lessons: []
+      });
       return groups;
     }
 
     if (langCode === "de") {
-      const data = await fetchJsonData<{
-        level: string;
-        title: string;
-        description: string;
-        lessons: DetailedLesson[];
-      }>(LEVEL_FILES.DE);
-
-      if (data) {
-        let totalVocab = 0;
-        let totalGrammar = 0;
-        data.lessons.forEach((l) => {
-          totalVocab += l.vocabulary?.length || 0;
-          totalGrammar += l.grammarPoints?.length || 0;
-        });
-
-        const books: CurriculumBook[] = [
-          {
-            id: "de-netzwerk-a1",
-            name: "Netzwerk Neu A1",
-            level: "A1",
-            publisher: "Klett Sprachen",
-            tag: "Chuẩn Goethe/Telc",
-            icon: "🇩🇪",
-            description: "Giáo trình Tiếng Đức sơ cấp A1 chuẩn khung tham chiếu Châu Âu CEFR và kỳ thi Goethe-Zertifikat A1.",
-            totalLessons: 0,
-            totalVocab: 0,
-            totalGrammar: 0,
-            totalKanji: 0,
-            lessons: [],
-            status: "updating"
-          },
-          {
-            id: "de-schritte-a1",
-            name: "Schritte International Neu A1",
-            level: "A1",
-            publisher: "Hueber Verlag",
-            tag: "Giao tiếp đời sống",
-            icon: "📙",
-            description: "Phương pháp học tiếng Đức thực hành qua các câu chuyện ảnh và tình huống sinh hoạt hàng ngày tại Đức.",
-            totalLessons: 0,
-            totalVocab: 0,
-            totalGrammar: 0,
-            totalKanji: 0,
-            lessons: [],
-            status: "updating"
-          },
-          {
-            id: "de-aspekte-b1",
-            name: "Aspekte Neu B1-B2",
-            level: "B1-B2",
-            publisher: "Klett Sprachen",
-            tag: "Trung cấp B1-B2",
-            icon: "📗",
-            description: "Tiếng Đức trung cấp chuyên sâu phục vụ du học, làm việc và định cư tại CHLB Đức.",
-            totalLessons: 0,
-            totalVocab: 0,
-            totalGrammar: 0,
-            totalKanji: 0,
-            lessons: [],
-            status: "updating"
-          }
-        ];
-
-        groups.push({
-          level: "N5",
-          title: data.title,
-          description: data.description,
+      const books: CurriculumBook[] = [
+        {
+          id: "de-netzwerk-a1",
+          name: "Netzwerk Neu A1",
+          level: "A1",
+          publisher: "Klett Sprachen",
+          tag: "Chuẩn Goethe/Telc",
+          icon: "🇩🇪",
+          description: "Giáo trình Tiếng Đức sơ cấp A1 chuẩn khung tham chiếu Châu Âu CEFR và kỳ thi Goethe-Zertifikat A1.",
           totalLessons: 0,
           totalVocab: 0,
           totalGrammar: 0,
           totalKanji: 0,
-          books,
-          lessons: []
-        });
-      }
+          lessons: [],
+          status: "updating"
+        },
+        {
+          id: "de-schritte-a1",
+          name: "Schritte International Neu A1",
+          level: "A1",
+          publisher: "Hueber Verlag",
+          tag: "Giao tiếp đời sống",
+          icon: "📙",
+          description: "Phương pháp học tiếng Đức thực hành qua các câu chuyện ảnh và tình huống sinh hoạt hàng ngày tại Đức.",
+          totalLessons: 0,
+          totalVocab: 0,
+          totalGrammar: 0,
+          totalKanji: 0,
+          lessons: [],
+          status: "updating"
+        },
+        {
+          id: "de-aspekte-b1",
+          name: "Aspekte Neu B1-B2",
+          level: "B1-B2",
+          publisher: "Klett Sprachen",
+          tag: "Trung cấp B1-B2",
+          icon: "📗",
+          description: "Tiếng Đức trung cấp chuyên sâu phục vụ du học, làm việc và định cư tại CHLB Đức.",
+          totalLessons: 0,
+          totalVocab: 0,
+          totalGrammar: 0,
+          totalKanji: 0,
+          lessons: [],
+          status: "updating"
+        }
+      ];
+
+      groups.push({
+        level: "N5",
+        title: "Giáo trình Tiếng Đức (A1–B2)",
+        description: "Nội dung giáo trình Tiếng Đức đang được biên soạn chuẩn theo sách gốc và sẽ sớm ra mắt.",
+        totalLessons: 0,
+        totalVocab: 0,
+        totalGrammar: 0,
+        totalKanji: 0,
+        books,
+        lessons: []
+      });
       return groups;
     }
 
@@ -230,6 +193,125 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
           totalGrammar: 0,
           totalKanji: 0,
           books: [],
+          lessons: []
+        });
+        continue;
+      }
+
+      if (level === "N3") {
+        const mimiN3Data = await fetchJsonData<{
+          lessons: DetailedLesson[];
+        }>("/data/n3-mimi-kara-oboeru.json");
+        const mimiN3Lessons = mimiN3Data?.lessons || [];
+        const mimiN3Vocab = mimiN3Lessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
+        const mimiN3Grammar = mimiN3Lessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
+        const mimiN3Kanji = mimiN3Lessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
+
+        const n3Books: CurriculumBook[] = [
+          {
+            id: "n3-mimikara",
+            name: "Mimi Kara Oboeru N3 (Từ vựng & Bài tập)",
+            level: "N3",
+            publisher: "ALC Press",
+            tag: "Từ vựng & Bài tập",
+            icon: "🎧",
+            description: "Trọn bộ 12 Unit giáo trình Mimi Kara Oboeru N3 Goi gồm 880 từ vựng trọng tâm JLPT N3 dịch nghĩa tiếng Việt và 238 câu bài tập luyện tập.",
+            totalLessons: mimiN3Lessons.length,
+            totalVocab: mimiN3Vocab,
+            totalGrammar: mimiN3Grammar,
+            totalKanji: mimiN3Kanji,
+            lessons: mimiN3Lessons,
+            status: mimiN3Lessons.length > 0 ? "completed" : "updating"
+          },
+          {
+            id: "n3-shinkanzen",
+            name: "Shinkanzen Master N3 (Ngữ pháp & Từ vựng)",
+            level: "N3",
+            publisher: "3A Corporation",
+            tag: "Chinh phục JLPT",
+            icon: "📕",
+            description: "Phân tích ngữ pháp chuyên sâu, phân biệt các cặp mẫu câu dễ nhầm lẫn và bài tập chuẩn đề thi thật JLPT N3.",
+            totalLessons: 0,
+            totalVocab: 0,
+            totalGrammar: 0,
+            totalKanji: 0,
+            lessons: [],
+            status: "updating"
+          },
+          {
+            id: "n3-try",
+            name: "Try! JLPT N3 (Ngữ pháp theo chủ đề)",
+            level: "N3",
+            publisher: "ASK Publishing",
+            tag: "Ngữ pháp theo chủ đề",
+            icon: "📗",
+            description: "Học ngữ pháp qua các bài văn, thư điện tử và đoạn hội thoại tự nhiên trong đời sống thực tế.",
+            totalLessons: 0,
+            totalVocab: 0,
+            totalGrammar: 0,
+            totalKanji: 0,
+            lessons: [],
+            status: "updating"
+          }
+        ];
+
+        groups.push({
+          level: "N3",
+          title: "N3 - Trung cấp (Mimi Kara Oboeru N3)",
+          description: "Chinh phục từ vựng và ngữ pháp trung cấp JLPT N3 theo giáo trình chuẩn Nhật Bản.",
+          totalLessons: mimiN3Lessons.length,
+          totalVocab: mimiN3Vocab,
+          totalGrammar: mimiN3Grammar,
+          totalKanji: mimiN3Kanji,
+          books: n3Books,
+          lessons: mimiN3Lessons
+        });
+        continue;
+      }
+
+      if (level === "N2") {
+        const n2Books: CurriculumBook[] = [
+          {
+            id: "n2-soumatome",
+            name: "Nihongo Soumatome N2 (8 tuần)",
+            level: "N2",
+            publisher: "ASK Publishing",
+            tag: "Trọng tâm JLPT N2",
+            icon: "📙",
+            description: "Chương trình 8 tuần cô đọng từ vựng học thuật, thành ngữ và mẫu câu phức hợp N2.",
+            totalLessons: 0,
+            totalVocab: 0,
+            totalGrammar: 0,
+            totalKanji: 0,
+            lessons: [],
+            status: "updating"
+          },
+          {
+            id: "n2-try",
+            name: "Try! JLPT N2 (Ngữ pháp văn cảnh)",
+            level: "N2",
+            publisher: "ASK Publishing",
+            tag: "Ngữ pháp văn cảnh",
+            icon: "📗",
+            description: "Tổng hợp ngữ pháp N2 qua các bài viết tin tức, báo chí và hội thoại trang trọng.",
+            totalLessons: 0,
+            totalVocab: 0,
+            totalGrammar: 0,
+            totalKanji: 0,
+            lessons: [],
+            status: "updating"
+          }
+        ];
+
+        groups.push({
+          level: "N2",
+          title: "N2 - Trung cao cấp (JLPT N2)",
+          description: "Chương trình giáo trình JLPT N2 đang được biên soạn theo sách gốc và sẽ sớm ra mắt.",
+          totalLessons: 0,
+          totalVocab: 0,
+          totalGrammar: 0,
+          totalKanji: 0,
+          books: n2Books,
           lessons: []
         });
         continue;
@@ -448,138 +530,18 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
               status: "updating"
             }
           );
-        } else if (level === "N3") {
-          const mimiN3Data = await fetchJsonData<{
-            lessons: DetailedLesson[];
-          }>("/data/n3-mimi-kara-oboeru.json");
-          const hasMimiData = Boolean(mimiN3Data?.lessons && mimiN3Data.lessons.length > 0);
-          const mimiN3Lessons = hasMimiData
-            ? mimiN3Data!.lessons
-            : (data.lessons || []).map((l) => ({
-                ...l,
-                level: "N3" as JLPTLevel,
-                curriculum: "Mimi Kara Oboeru N3 (Từ vựng & Bài tập)",
-              }));
-          const mimiN3Vocab = mimiN3Lessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
-          const mimiN3Grammar = mimiN3Lessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
-          const mimiN3Kanji = mimiN3Lessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
-
-          books.push(
-            {
-              id: "n3-mimikara",
-              name: "Mimi Kara Oboeru N3 (Từ vựng & Bài tập)",
-              level: "N3",
-              publisher: "ALC Press",
-              tag: "Từ vựng & Bài tập",
-              icon: "🎧",
-              description: hasMimiData
-                ? "Trọn bộ 12 Unit giáo trình Mimi Kara Oboeru N3 Goi gồm 880 từ vựng trọng tâm JLPT N3 dịch nghĩa tiếng Việt và 238 câu bài tập luyện tập."
-                : "Giáo trình JLPT N3 trọng tâm gồm từ vựng, ngữ pháp và Hán tự theo chủ đề (đang dùng bộ N3 dự phòng khi chưa có file n3-mimi-kara-oboeru.json).",
-              totalLessons: mimiN3Lessons.length,
-              totalVocab: mimiN3Vocab,
-              totalGrammar: mimiN3Grammar,
-              totalKanji: mimiN3Kanji,
-              lessons: mimiN3Lessons,
-              status: "completed"
-            },
-            {
-              id: "n3-shinkanzen",
-              name: "Shinkanzen Master N3 (Ngữ pháp & Từ vựng)",
-              level: "N3",
-              publisher: "3A Corporation",
-              tag: "Chinh phục JLPT",
-              icon: "📕",
-              description: "Phân tích ngữ pháp chuyên sâu, phân biệt các cặp mẫu câu dễ nhầm lẫn và bài tập chuẩn đề thi thật JLPT N3.",
-              totalLessons: 0,
-              totalVocab: 0,
-              totalGrammar: 0,
-              totalKanji: 0,
-              lessons: [],
-              status: "updating"
-            },
-            {
-              id: "n3-try",
-              name: "Try! JLPT N3 (Ngữ pháp theo chủ đề)",
-              level: "N3",
-              publisher: "ASK Publishing",
-              tag: "Ngữ pháp theo chủ đề",
-              icon: "📗",
-              description: "Học ngữ pháp qua các bài văn, thư điện tử và đoạn hội thoại tự nhiên trong đời sống thực tế.",
-              totalLessons: 0,
-              totalVocab: 0,
-              totalGrammar: 0,
-              totalKanji: 0,
-              lessons: [],
-              status: "updating"
-            }
-          );
-        } else if (level === "N2") {
-          books.push(
-            {
-              id: "n2-soumatome",
-              name: "Nihongo Soumatome N2 (8 tuần)",
-              level: "N2",
-              publisher: "ASK Publishing",
-              tag: "Trọng tâm JLPT N2",
-              icon: "📙",
-              description: "Chương trình 8 tuần cô đọng từ vựng học thuật, thành ngữ và mẫu câu phức hợp N2.",
-              totalLessons: 0,
-              totalVocab: 0,
-              totalGrammar: 0,
-              totalKanji: 0,
-              lessons: [],
-              status: "updating"
-            },
-            {
-              id: "n2-try",
-              name: "Try! JLPT N2 (Ngữ pháp văn cảnh)",
-              level: "N2",
-              publisher: "ASK Publishing",
-              tag: "Ngữ pháp văn cảnh",
-              icon: "📗",
-              description: "Tổng hợp ngữ pháp N2 qua các bài viết tin tức, báo chí và hội thoại trang trọng.",
-              totalLessons: 0,
-              totalVocab: 0,
-              totalGrammar: 0,
-              totalKanji: 0,
-              lessons: [],
-              status: "updating"
-            }
-          );
         }
 
-        const isComingSoonLevel = level === "N2";
-        const activeN3Book = level === "N3" ? books.find((b) => b.id === "n3-mimikara") : undefined;
         groups.push({
           level,
           title: data.title,
           description: data.description,
-          totalLessons: isComingSoonLevel
-            ? 0
-            : activeN3Book
-            ? activeN3Book.totalLessons
-            : data.lessons.length,
-          totalVocab: isComingSoonLevel
-            ? 0
-            : activeN3Book
-            ? activeN3Book.totalVocab
-            : totalVocab,
-          totalGrammar: isComingSoonLevel
-            ? 0
-            : activeN3Book
-            ? activeN3Book.totalGrammar
-            : totalGrammar,
-          totalKanji: isComingSoonLevel
-            ? 0
-            : activeN3Book
-            ? activeN3Book.totalKanji
-            : totalKanji,
+          totalLessons: data.lessons.length,
+          totalVocab,
+          totalGrammar,
+          totalKanji,
           books,
-          lessons: isComingSoonLevel
-            ? []
-            : activeN3Book
-            ? activeN3Book.lessons
-            : data.lessons
+          lessons: data.lessons
         });
       }
     }

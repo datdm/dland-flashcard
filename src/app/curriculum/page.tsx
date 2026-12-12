@@ -10,7 +10,6 @@ import { useGrammarProgress } from "@/hooks/useGrammarProgress";
 import { useKanjiProgress } from "@/hooks/useKanjiProgress";
 import { useExerciseProgress } from "@/hooks/useExerciseProgress";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
-import IeltsRoadmapDashboard from "@/components/IeltsRoadmapDashboard";
 import { SearchIcon } from "@/components/NavIcons";
 import { computeLessonProgress, computeLessonsCollectionStats } from "@/lib/curriculumProgress";
 
@@ -90,7 +89,6 @@ function CurriculumContent() {
   );
   const [activeBookId, setActiveBookId] = useState<string>(urlBook || "");
   const [loading, setLoading] = useState(true);
-  const [enData, setEnData] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<LessonStatusFilter>("all");
 
@@ -116,18 +114,6 @@ function CurriculumContent() {
   useEffect(() => {
     async function loadData() {
       setLoading(true);
-      if (activeLanguage.code === "en") {
-        try {
-          const res = await fetch("/data/en-curriculum.json");
-          if (res.ok) {
-            const data = await res.json();
-            setEnData(data);
-          }
-        } catch (e) {
-          console.error("Failed to load English curriculum JSON", e);
-        }
-      }
-
       const repo = getCurriculumRepository();
       const data = await repo.getCurriculums(activeLanguage.code);
       setGroups(data);
@@ -330,13 +316,6 @@ function CurriculumContent() {
         <div className="bg-white rounded-2xl border border-[#EAECEF] py-16 text-center text-sm text-[#6B7280] font-medium">
           Đang tải kho giáo trình...
         </div>
-      ) : activeLanguage.code === "en" ? (
-        <IeltsRoadmapDashboard
-          lessons={enData?.lessons || activeGroup?.lessons || []}
-          materials={enData?.materials || []}
-          timetable={enData?.weeklyTimetable || []}
-          mockTests={enData?.mockTests || []}
-        />
       ) : !activeGroup ? (
         <div className="bg-white rounded-2xl p-10 text-center border border-[#EAECEF] space-y-2.5">
           <span className="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[11px] font-bold">

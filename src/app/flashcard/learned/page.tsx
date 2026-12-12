@@ -40,10 +40,6 @@ export default function FlashCardLearnedPage() {
         const urls = [
           "/data/n5-curriculum.json",
           "/data/n4-curriculum.json",
-          "/data/n3-curriculum.json",
-          "/data/n2-curriculum.json",
-          "/data/de-curriculum.json",
-          "/data/en-curriculum.json"
         ];
 
         let allVocab: any[] = [];
