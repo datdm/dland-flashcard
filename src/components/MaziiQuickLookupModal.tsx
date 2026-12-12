@@ -225,23 +225,31 @@ export default function MaziiQuickLookupModal({
   };
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#111827]/60 backdrop-blur-[4px] animate-in fade-in duration-200">
       <div 
-        className={`bg-white w-full ${showDrawModal ? "max-w-3xl" : "max-w-lg"} rounded-3xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[85vh] transition-all duration-200 animate-in zoom-in-95`}
+        className={`bg-white w-full ${showDrawModal ? "max-w-3xl" : "max-w-[500px]"} rounded-[20px] shadow-2xl border border-[#EAECEF] overflow-hidden flex flex-col max-h-[88dvh] transition-all duration-200 animate-in zoom-in-95`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xl">🔍</span>
-            <div>
-              <h3 className="font-extrabold text-sm">Tra Cứu Từ Điển Mazii</h3>
-              <p className="text-[10px] text-amber-100 font-medium">Nhật - Việt • Hán Tự • Furigana chuẩn Mazii.net</p>
+        {/* Modal Header (LearnD Crimson-Blush Editorial Theme - synced with Extension) */}
+        <div className="px-5 py-4 bg-[#FFF5F6] border-b border-[#FBD5DC] flex items-center justify-between gap-2 shrink-0">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="font-extrabold text-[15px] text-[#111827] flex items-center gap-1.5">
+                <span>📖</span>
+                <span>Tra Cứu Từ Điển Mazii</span>
+              </h3>
+              <span className="px-2 py-0.5 rounded-full bg-white border border-[#FBD5DC] text-[#C81E45] text-[10px] font-bold">
+                Mazii.net
+              </span>
             </div>
+            <p className="text-[11px] text-[#6B7280] font-medium mt-0.5">
+              Nhật - Việt · Hán Tự · Furigana & lưu nhanh vào Sổ tay
+            </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors font-bold text-sm cursor-pointer"
+            className="w-8 h-8 rounded-[9px] hover:bg-white flex items-center justify-center text-[#6B7280] hover:text-[#C81E45] transition-colors font-bold text-base cursor-pointer shrink-0"
             title="Đóng tra cứu"
           >
             ✕
@@ -249,21 +257,21 @@ export default function MaziiQuickLookupModal({
         </div>
 
         {/* Quick Search Bar */}
-        <div className="px-6 py-3 bg-amber-50/80 border-b border-amber-100 flex items-center gap-2">
-          <form onSubmit={handleManualSearch} className="flex-1 flex items-center gap-2 bg-white px-3 py-1.5 rounded-2xl border border-amber-200 shadow-3xs focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-200 transition-all">
-            <span className="text-xs text-amber-500">🔍</span>
+        <div className="px-5 py-3 bg-[#FAFAFB] border-b border-[#EAECEF] flex items-center gap-2 shrink-0">
+          <form onSubmit={handleManualSearch} className="flex-1 flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-[#EAECEF] focus-within:border-[#C81E45] focus-within:ring-2 focus-within:ring-[#C81E45]/15 transition-all">
+            <span className="text-xs text-[#C81E45]">🔍</span>
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Nhập từ vựng, Kanji cần tra..."
-              className="w-full text-xs font-bold text-gray-800 focus:outline-none bg-transparent"
+              className="w-full text-xs font-semibold text-[#111827] placeholder-[#9CA3AF] focus:outline-none bg-transparent"
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm("")}
-                className="text-xs text-gray-400 hover:text-gray-600 p-0.5 cursor-pointer"
+                className="text-xs text-[#9CA3AF] hover:text-[#374151] p-0.5 cursor-pointer"
                 title="Xóa chữ"
               >
                 ✕
@@ -271,7 +279,7 @@ export default function MaziiQuickLookupModal({
             )}
             <button
               type="submit"
-              className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-[11px] font-extrabold transition-colors cursor-pointer shrink-0"
+              className="px-2.5 py-1 bg-[#C81E45] hover:bg-[#A61738] text-white rounded-lg text-[11px] font-bold transition-colors cursor-pointer shrink-0"
             >
               Tra từ
             </button>
@@ -280,20 +288,20 @@ export default function MaziiQuickLookupModal({
           <button
             type="button"
             onClick={() => setShowDrawModal((prev) => !prev)}
-            className={`px-3 py-2 ${
+            className={`px-3 py-2 border rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
               showDrawModal
-                ? "bg-amber-600 text-white border-amber-600 shadow-xs"
-                : "bg-white hover:bg-amber-100 text-amber-800 border-amber-200"
-            } border rounded-2xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0`}
+                ? "bg-[#C81E45] text-white border-[#C81E45]"
+                : "bg-white hover:bg-[#FFF5F6] text-[#374151] hover:text-[#C81E45] border-[#EAECEF] hover:border-[#FBD5DC]"
+            }`}
             title={showDrawModal ? "Đóng bảng vẽ" : "Vẽ Kanji để tra từ"}
           >
             <span>🖌️</span>
-            <span>{showDrawModal ? "Đang vẽ" : "Vẽ Kanji"}</span>
+            <span className="hidden sm:inline">{showDrawModal ? "Đang vẽ" : "Vẽ Kanji"}</span>
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-4 flex-1">
+        <div className="p-5 overflow-y-auto space-y-4 flex-1 min-h-0">
           {showDrawModal && (
             <KanjiDrawModal
               isOpen={showDrawModal}
@@ -308,57 +316,60 @@ export default function MaziiQuickLookupModal({
           )}
           {loading ? (
             <div className="flex flex-col items-center justify-center py-12 space-y-3">
-              <div className="w-8 h-8 border-3 border-amber-500 border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs font-bold text-gray-500">Đang tra cứu từ điển Mazii cho "{searchedWord}"...</p>
+              <div className="w-8 h-8 border-3 border-[#C81E45] border-t-transparent rounded-full animate-spin" />
+              <p className="text-xs font-bold text-[#6B7280]">Đang tra cứu từ điển Mazii cho &ldquo;{searchedWord}&rdquo;...</p>
             </div>
           ) : results.length === 0 ? (
             <div className="text-center py-8 space-y-3">
               <span className="text-3xl">📖</span>
-              <p className="text-xs text-gray-600 font-bold">Chưa tìm thấy giải nghĩa cho từ "{searchedWord}"</p>
+              <p className="text-xs text-[#4B5563] font-bold">Chưa tìm thấy giải nghĩa cho từ &ldquo;{searchedWord}&rdquo;</p>
               <a
                 href={`https://mazii.net/search/word?dict=javi&query=${encodeURIComponent(searchedWord)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500 text-white text-xs font-bold rounded-xl shadow-xs hover:bg-amber-600 transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
               >
                 🌐 Mở tìm kiếm trên Mazii.net →
               </a>
             </div>
           ) : (
             <div className="space-y-4">
-              {/* Word Header Card */}
-              <div className="bg-amber-50/60 p-4 rounded-2xl border border-amber-200/60 flex items-start justify-between gap-3">
-                <div>
+              {/* Word Preview Card (matching Extension .dland-preview-box) */}
+              <div className="bg-[#FFF5F6] p-4 rounded-[14px] border border-[#FBD5DC] flex items-center justify-between gap-3">
+                <div className="min-w-0">
                   <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="text-2xl font-black text-gray-900">
+                    <span className="text-2xl font-black text-[#111827] leading-tight">
                       {currentItem.kanji || currentItem.hiragana || searchedWord}
                     </span>
                     {currentItem.hiragana && currentItem.kanji !== currentItem.hiragana && (
-                      <span className="text-base font-bold text-amber-700 font-mono">
+                      <span className="text-sm font-bold text-[#C81E45] font-mono">
                         【{currentItem.hiragana}】
-                      </span>
-                    )}
-                    {currentItem.onyomi && (
-                      <span className="px-2 py-0.5 bg-amber-200/60 text-amber-900 text-[11px] font-extrabold rounded-md uppercase">
-                        Hán Việt: {currentItem.onyomi}
-                      </span>
-                    )}
-                    {currentItem.level && (
-                      <span className="px-2 py-0.5 bg-[#FFE4E8] text-[#C81E45] text-[10px] font-extrabold rounded-full">
-                        {currentItem.level}
                       </span>
                     )}
                   </div>
 
-                  <span className="text-[10px] text-gray-400 font-medium mt-1 block">
-                    Nguồn: {currentItem.source || "Mazii Dictionary"}
-                  </span>
+                  <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
+                    {currentItem.onyomi && (
+                      <span className="px-2 py-0.5 bg-white border border-[#FBD5DC] text-[#881337] text-[10px] font-extrabold rounded-md uppercase">
+                        Hán Việt: {currentItem.onyomi}
+                      </span>
+                    )}
+                    {currentItem.level && (
+                      <span className="px-2 py-0.5 bg-[#C81E45] text-white text-[10px] font-extrabold rounded-md">
+                        {currentItem.level}
+                      </span>
+                    )}
+                    <span className="text-[10px] text-[#6B7280] font-medium">
+                      {currentItem.source || "Mazii Dictionary"}
+                    </span>
+                  </div>
                 </div>
 
-                {/* Pronounce button */}
+                {/* Pronounce button (matching Extension .dland-speak-btn) */}
                 <button
+                  type="button"
                   onClick={() => playSpeech(currentItem.kanji || currentItem.hiragana || searchedWord)}
-                  className="p-2.5 bg-white hover:bg-amber-100 text-amber-700 rounded-xl border border-amber-200 shadow-3xs transition-colors shrink-0 cursor-pointer"
+                  className="w-9 h-9 rounded-[11px] bg-white hover:bg-[#C81E45] text-[#C81E45] hover:text-white border border-[#FBD5DC] hover:border-[#C81E45] flex items-center justify-center transition-all shrink-0 cursor-pointer text-base"
                   title="Phát âm từ này"
                 >
                   🔊
@@ -368,15 +379,16 @@ export default function MaziiQuickLookupModal({
               {/* Multiple definitions selector (if multiple matches) */}
               {results.length > 1 && (
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-                  <span className="text-[10px] font-bold text-gray-400 whitespace-nowrap mr-1">Các kết quả:</span>
+                  <span className="text-[10px] font-bold text-[#6B7280] whitespace-nowrap mr-1">Kết quả:</span>
                   {results.slice(0, 5).map((item, idx) => (
                     <button
                       key={idx}
+                      type="button"
                       onClick={() => setActiveTab(idx)}
-                      className={`px-2.5 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition-all border cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all border cursor-pointer ${
                         activeTab === idx
-                          ? "bg-amber-500 text-white border-amber-500 shadow-3xs"
-                          : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                          ? "bg-[#C81E45] text-white border-[#C81E45]"
+                          : "bg-[#FAFAFB] text-[#374151] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
                       }`}
                     >
                       {item.kanji || item.hiragana} (#{idx + 1})
@@ -386,14 +398,14 @@ export default function MaziiQuickLookupModal({
               )}
 
               {/* Meanings & Explanations */}
-              <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-3xs space-y-2">
-                <h4 className="text-[11px] font-extrabold text-gray-400 uppercase tracking-wider">
-                  📖 Ý nghĩa tiếng Việt:
+              <div className="bg-white p-4 rounded-[14px] border border-[#EAECEF] space-y-2">
+                <h4 className="text-[11px] font-extrabold text-[#6B7280] uppercase tracking-wider">
+                  Nghĩa tiếng Việt
                 </h4>
-                <div className="text-sm font-semibold text-gray-800 leading-relaxed whitespace-pre-line">
+                <div className="text-[13px] font-semibold text-[#111827] leading-relaxed whitespace-pre-line">
                   {currentItem.meaning?.split("; ").map((mean, mIdx) => (
                     <div key={mIdx} className="flex items-start gap-2 py-0.5">
-                      <span className="text-amber-500 font-bold">•</span>
+                      <span className="text-[#C81E45] font-bold">•</span>
                       <span>{mean}</span>
                     </div>
                   )) || currentItem.meaning}
@@ -402,24 +414,25 @@ export default function MaziiQuickLookupModal({
 
               {/* Real Mazii Examples Section */}
               {currentItem.examples && currentItem.examples.length > 0 && (
-                <div className="bg-amber-50/40 p-4 rounded-2xl border border-amber-200/50 space-y-2.5">
-                  <h4 className="text-[11px] font-extrabold text-amber-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>💬</span> Câu ví dụ thực tế (Mazii):
+                <div className="bg-[#FAFAFB] p-4 rounded-[14px] border border-[#EAECEF] space-y-2.5">
+                  <h4 className="text-[11px] font-extrabold text-[#881337] uppercase tracking-wider flex items-center gap-1.5">
+                    <span>💬</span> Câu ví dụ (Mazii)
                   </h4>
                   <div className="space-y-2">
                     {currentItem.examples.map((ex, exIdx) => (
-                      <div key={exIdx} className="bg-white p-3 rounded-xl border border-amber-100 shadow-3xs space-y-1">
+                      <div key={exIdx} className="bg-white p-3 rounded-xl border border-[#EAECEF] space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-gray-900 leading-relaxed">{ex.japanese}</span>
+                          <span className="text-xs font-bold text-[#111827] leading-relaxed">{ex.japanese}</span>
                           <button
+                            type="button"
                             onClick={() => playSpeech(ex.japanese)}
-                            className="p-1 text-gray-400 hover:text-amber-600 transition-colors shrink-0 cursor-pointer"
+                            className="p-1 text-[#9CA3AF] hover:text-[#C81E45] transition-colors shrink-0 cursor-pointer"
                             title="Nghe câu ví dụ"
                           >
                             🔊
                           </button>
                         </div>
-                        <div className="text-[11px] text-gray-600 italic leading-relaxed">
+                        <div className="text-[11px] text-[#6B7280] italic leading-relaxed">
                           {ex.vietnamese}
                         </div>
                       </div>
@@ -431,38 +444,38 @@ export default function MaziiQuickLookupModal({
           )}
         </div>
 
-        {/* Modal Footer Actions */}
-        <div className="px-6 py-3.5 bg-gray-50 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+        {/* Modal Footer Actions (matching Extension .dland-modal-footer) */}
+        <div className="px-5 py-3.5 bg-[#FAFAFB] border-t border-[#EAECEF] flex flex-wrap items-center justify-between gap-2 shrink-0">
           <a
             href={`https://mazii.net/search/word?dict=javi&query=${encodeURIComponent(searchedWord)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-extrabold text-amber-600 hover:text-amber-800 flex items-center gap-1 transition-colors"
+            className="text-xs font-bold text-[#C81E45] hover:text-[#881337] flex items-center gap-1 transition-colors"
           >
-            <span>🌐 Xem trên Mazii.net</span>
+            <span>🌐 Mazii.net</span>
             <span>↗</span>
           </a>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 bg-white hover:bg-[#FFF5F6] border border-[#EAECEF] hover:border-[#FBD5DC] text-[#374151] hover:text-[#C81E45] text-xs font-bold rounded-[11px] transition-colors cursor-pointer"
+            >
+              Đóng
+            </button>
+
             {!hideAddToNotebook && (
               <button
                 type="button"
                 disabled={loading || !searchedWord.trim()}
                 onClick={handleAddToNotebookClick}
-                className="px-4 py-2 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-extrabold rounded-[11px] shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
-                <span>🔖</span>
-                <span>Thêm vào Sổ tay</span>
+                <span>💾</span>
+                <span>Lưu vào Sổ tay</span>
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold rounded-xl transition-colors cursor-pointer"
-            >
-              Đóng
-            </button>
           </div>
         </div>
       </div>

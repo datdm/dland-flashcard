@@ -280,12 +280,12 @@ export default function SelectionLookupTooltip({
           }}
           className="animate-in fade-in zoom-in-90 duration-150 pointer-events-auto select-none touch-manipulation flex flex-col items-center"
         >
-          <div className="flex items-center gap-1.5 p-1 bg-gray-900/90 text-white rounded-full shadow-2xl backdrop-blur-md border border-white/20">
+          <div className="flex items-center gap-1.5 p-1 bg-white/95 text-[#111827] rounded-full shadow-[0_10px_26px_rgba(17,24,39,0.16),0_2px_8px_rgba(200,30,69,0.12)] backdrop-blur-md border border-[#FBD5DC]">
             <button
               type="button"
               onClick={triggerLookup}
               onTouchEnd={triggerLookup}
-              className="flex items-center gap-1 px-3 py-1 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white rounded-full text-xs font-extrabold shadow-sm hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#C81E45] hover:bg-[#A61738] text-white rounded-full text-xs font-bold shadow-xs hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
             >
               <span>🔍</span>
               <span>Tra Mazii</span>
@@ -295,7 +295,7 @@ export default function SelectionLookupTooltip({
               type="button"
               onClick={triggerTranslate}
               onTouchEnd={triggerTranslate}
-              className="flex items-center gap-1 px-3 py-1 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white rounded-full text-xs font-extrabold shadow-sm hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#111827] hover:bg-[#1F2937] text-white rounded-full text-xs font-bold shadow-xs hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
             >
               <span>🌐</span>
               <span>Dịch Tiếng Việt</span>
@@ -303,7 +303,7 @@ export default function SelectionLookupTooltip({
           </div>
 
           {/* Arrow indicator */}
-          <div className="w-2 h-2 bg-gray-900/90 rotate-45 mx-auto -mt-1 border-r border-b border-white/20" />
+          <div className="w-2 h-2 bg-white rotate-45 mx-auto -mt-1 border-r border-b border-[#FBD5DC]" />
         </div>
       )}
 

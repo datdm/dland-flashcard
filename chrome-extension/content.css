@@ -73,7 +73,8 @@
 .dland-modal-dialog {
   background: #ffffff !important;
   width: 100% !important;
-  max-width: 480px !important;
+  max-width: 500px !important;
+  max-height: 88dvh !important;
   border-radius: 20px !important;
   border: 1px solid #eaecef !important;
   box-shadow: 0 25px 50px -12px rgba(17, 24, 39, 0.28) !important;
@@ -283,6 +284,22 @@
 .dland-btn-save:disabled {
   opacity: 0.5 !important;
   cursor: not-allowed !important;
+}
+
+.dland-mazii-ext-link {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #c81e45 !important;
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  transition: color 0.15s !important;
+}
+
+.dland-mazii-ext-link:hover {
+  color: #881337 !important;
+  text-decoration: underline !important;
 }
 
 /* 3. Toast Notifications */

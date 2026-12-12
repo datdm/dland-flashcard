@@ -941,9 +941,17 @@
         </div>
       </div>
 
-      <div class="dland-modal-footer">
-        <button type="button" class="dland-btn-cancel" id="dland-btn-cancel">Hủy</button>
-        <button type="button" class="dland-btn-save" id="dland-btn-save">💾 Lưu vào Sổ tay</button>
+      <div class="dland-modal-footer" style="justify-content: space-between;">
+        <a
+          href="https://mazii.net/search/word?dict=javi&query=${encodeURIComponent(wordToLookup)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="dland-mazii-ext-link"
+        >🌐 Mazii.net ↗</a>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button type="button" class="dland-btn-cancel" id="dland-btn-cancel">Đóng</button>
+          <button type="button" class="dland-btn-save" id="dland-btn-save">💾 Lưu vào Sổ tay</button>
+        </div>
       </div>
     `;
 
