@@ -380,7 +380,7 @@ export default function HomePage() {
             {isAuthenticated ? (
               <>
                 <Link
-                  href="/flashcard/all?daily50=true"
+                  href="/flashcard/all"
                   className="px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs sm:text-[13px] font-semibold transition-colors"
                 >
                   Ôn Flashcard ngay

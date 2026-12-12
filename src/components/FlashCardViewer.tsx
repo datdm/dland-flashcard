@@ -15,6 +15,9 @@ interface FlashCardViewerProps {
   dailyLimit?: number;
   langCode?: string;
   defaultShuffled?: boolean;
+  sessionLabel?: string;
+  hideUnlearnedFilter?: boolean;
+  distractorPool?: Vocabulary[];
 }
 
 interface QuizQuestion {
@@ -32,6 +35,9 @@ export default function FlashCardViewer({
   dailyLimit,
   langCode,
   defaultShuffled = true,
+  sessionLabel,
+  hideUnlearnedFilter = false,
+  distractorPool,
 }: FlashCardViewerProps) {
   const { progress, getVocabProgress, toggleLearned, toggleFavorite } = useProgress();
   const { settings, saveSettings } = useFlashCardSettings();
@@ -145,6 +151,8 @@ export default function FlashCardViewer({
 
     if (!baseList || baseList.length === 0) return;
 
+    const pool = distractorPool && distractorPool.length > 0 ? distractorPool : vocabulary;
+
     const questions: QuizQuestion[] = baseList.map((item, idx) => {
       const isJpToVi = idx % 2 === 0;
       const primaryJp = item.kanji || item.hiragana || "";
@@ -152,9 +160,13 @@ export default function FlashCardViewer({
 
       if (isJpToVi) {
         const correctAnswer = primaryVi;
-        const distractors = vocabulary
-          .filter((v) => v.id !== item.id && v.meaning && v.meaning !== correctAnswer)
-          .map((v) => v.meaning!);
+        const distractors = Array.from(
+          new Set(
+            pool
+              .filter((v) => v.id !== item.id && v.meaning && v.meaning !== correctAnswer)
+              .map((v) => v.meaning!)
+          )
+        );
         const shuffledDistractors = distractors.sort(() => Math.random() - 0.5).slice(0, 3);
         const defaultFallbacks = [
           "Chào buổi sáng",
@@ -182,10 +194,14 @@ export default function FlashCardViewer({
         };
       } else {
         const correctAnswer = primaryJp;
-        const distractors = vocabulary
-          .filter((v) => v.id !== item.id)
-          .map((v) => v.kanji || v.hiragana || "")
-          .filter((t) => t && t !== correctAnswer);
+        const distractors = Array.from(
+          new Set(
+            pool
+              .filter((v) => v.id !== item.id)
+              .map((v) => v.kanji || v.hiragana || "")
+              .filter((t) => t && t !== correctAnswer)
+          )
+        );
         const shuffledDistractors = distractors.sort(() => Math.random() - 0.5).slice(0, 3);
         const defaultFallbacks = ["ほん", "がくせい", "せんせい", "くるま", "ともだち"];
         while (shuffledDistractors.length < 3) {
@@ -217,7 +233,7 @@ export default function FlashCardViewer({
     setQuizFinished(false);
     setNewlyPassedIds([]);
     setIncorrectItems([]);
-  }, [originalSessionWords, deck, vocabulary]);
+  }, [originalSessionWords, deck, vocabulary, distractorPool, langMeta.name]);
 
   const handleStartQuizMode = () => {
     generateQuiz();
@@ -441,24 +457,26 @@ export default function FlashCardViewer({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1.5">
                     <span className="px-2.5 py-0.5 bg-[#FFF1F3] text-[#C81E45] rounded-full text-[10px] font-bold uppercase tracking-wider">
-                      {dailyLimit ? "Mục tiêu 50 từ mỗi ngày" : "Phiên ôn tập"}
+                      {dailyLimit ? "Mục tiêu 50 từ mỗi ngày" : sessionLabel || "Phiên ôn tập"}
                     </span>
                   </div>
                   {title && <h1 className="text-xl font-bold text-gray-900 truncate" title={title}>{title}</h1>}
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  <button
-                    onClick={toggleFilter}
-                    title="Lọc chưa học"
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                      filterUnlearned
-                        ? "bg-amber-100 text-amber-800 border border-amber-200"
-                        : "bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100 hover:text-gray-900"
-                    }`}
-                  >
-                    <span>{filterUnlearned ? "🎯 Chưa học" : "⭕ Tất cả"}</span>
-                  </button>
+                  {!hideUnlearnedFilter && (
+                    <button
+                      onClick={toggleFilter}
+                      title="Lọc chưa học"
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                        filterUnlearned
+                          ? "bg-amber-100 text-amber-800 border border-amber-200"
+                          : "bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100 hover:text-gray-900"
+                      }`}
+                    >
+                      <span>{filterUnlearned ? "🎯 Chưa học" : "⭕ Tất cả"}</span>
+                    </button>
+                  )}
                   <button
                     onClick={toggleShuffle}
                     title={shuffled ? "Đang bật trộn ngẫu nhiên (Nhấn để chuyển sang thứ tự gốc)" : "Bật trộn ngẫu nhiên"}

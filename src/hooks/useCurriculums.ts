@@ -26,6 +26,28 @@ function getActiveLanguageCode(): string {
   return getSavedLanguage();
 }
 
+function isLegacySampleCurriculum(c: { id?: string; name?: string }): boolean {
+  const id = (c.id || "").trim().toLowerCase();
+  const name = (c.name || "").trim().toLowerCase();
+  return (
+    name === "mẫu n5" ||
+    name === "mau n5" ||
+    id.startsWith("sample-") ||
+    id.includes("sample-n5")
+  );
+}
+
+function sanitizeCurriculumsList(list: Curriculum[]): Curriculum[] {
+  return list
+    .filter((c) => !isLegacySampleCurriculum(c))
+    .map((c) => {
+      if (c.id === "default-n5-super-master-tango" || c.name.toLowerCase().includes("super master")) {
+        return { ...c, name: "N5 Speed Master 語彙" };
+      }
+      return c;
+    });
+}
+
 export function useCurriculums() {
   const [curriculums, setCurriculums] = useState<Curriculum[]>([]);
   const [repoCurriculums, setRepoCurriculums] = useState<Curriculum[]>([]);
@@ -82,20 +104,10 @@ export function useCurriculums() {
   }, [activeLang]);
 
   const refreshCurriculums = useCallback(async () => {
-    // Helper to sanitize old "Super Master" names in localStorage
-    const sanitizeCurriculums = (list: Curriculum[]) => {
-      return list.map((c) => {
-        if (c.id === "default-n5-super-master-tango" || c.name.toLowerCase().includes("super master")) {
-          return { ...c, name: "N5 Speed Master 語彙" };
-        }
-        return c;
-      });
-    };
-
     // If logged out, only show built-in default curriculums (no stale user custom curriculums)
     if (!checkAuthStatus()) {
       const defaults = DEFAULT_VOCABULARY?.curriculums
-        ? sanitizeCurriculums(DEFAULT_VOCABULARY.curriculums)
+        ? sanitizeCurriculumsList(DEFAULT_VOCABULARY.curriculums)
         : [];
       setCurriculums(defaults);
       return;
@@ -104,9 +116,14 @@ export function useCurriculums() {
     // Load local data first (reset to defaults if cleared)
     const data = getItem<CurriculumsData>(StorageKeys.CURRICULUMS);
     if (data?.curriculums && data.curriculums.length > 0) {
-      setCurriculums(sanitizeCurriculums(data.curriculums));
+      const hadLegacySample = data.curriculums.some(isLegacySampleCurriculum);
+      const sanitized = sanitizeCurriculumsList(data.curriculums);
+      setCurriculums(sanitized);
+      if (hadLegacySample) {
+        setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: sanitized });
+      }
     } else if (DEFAULT_VOCABULARY?.curriculums) {
-      const sanitized = sanitizeCurriculums(DEFAULT_VOCABULARY.curriculums);
+      const sanitized = sanitizeCurriculumsList(DEFAULT_VOCABULARY.curriculums);
       setCurriculums(sanitized);
     } else {
       setCurriculums([]);
@@ -117,12 +134,16 @@ export function useCurriculums() {
       const serverList = await loadCurriculumsFromServer();
       if (serverList !== null) {
         if (serverList.length > 0) {
-          const sanitized = sanitizeCurriculums(serverList);
+          const hadLegacySample = serverList.some(isLegacySampleCurriculum);
+          const sanitized = sanitizeCurriculumsList(serverList);
           setCurriculums(sanitized);
           setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: sanitized });
+          if (hadLegacySample) {
+            autoSync();
+          }
         } else {
           const defaults = DEFAULT_VOCABULARY?.curriculums
-            ? sanitizeCurriculums(DEFAULT_VOCABULARY.curriculums)
+            ? sanitizeCurriculumsList(DEFAULT_VOCABULARY.curriculums)
             : [];
           setCurriculums(defaults);
         }
@@ -137,14 +158,14 @@ export function useCurriculums() {
 
     const handleLocalUpdate = () => {
       if (!checkAuthStatus()) {
-        setCurriculums(DEFAULT_VOCABULARY?.curriculums || []);
+        setCurriculums(sanitizeCurriculumsList(DEFAULT_VOCABULARY?.curriculums || []));
         return;
       }
       const data = getItem<CurriculumsData>(StorageKeys.CURRICULUMS);
       if (data?.curriculums && data.curriculums.length > 0) {
-        setCurriculums(data.curriculums);
+        setCurriculums(sanitizeCurriculumsList(data.curriculums));
       } else {
-        setCurriculums(DEFAULT_VOCABULARY?.curriculums || []);
+        setCurriculums(sanitizeCurriculumsList(DEFAULT_VOCABULARY?.curriculums || []));
       }
     };
 
@@ -198,6 +219,7 @@ export function useCurriculums() {
     });
 
     curriculums.forEach((c) => {
+      if (isLegacySampleCurriculum(c)) return;
       const norm = c.name.toLowerCase().replace("super master", "speed master").trim();
       if (map.has(c.id) || seenNormNames.has(norm)) return;
 

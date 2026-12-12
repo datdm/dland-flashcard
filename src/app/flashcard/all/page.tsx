@@ -9,9 +9,24 @@ import FlashCardViewer from "@/components/FlashCardViewer";
 import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
-import { autoSync } from "@/lib/syncService";
+import type { Vocabulary } from "@/types";
 
 type SourceFilter = "all" | "all_curriculums" | "all_notebooks" | string;
+
+type TaggedVocabulary = Vocabulary & {
+  sourceType: "curriculum" | "notebook";
+  sourceName: string;
+};
+
+function dedupeVocabulary(items: TaggedVocabulary[]): TaggedVocabulary[] {
+  const seen = new Set<string>();
+  return items.filter((v) => {
+    const key = `${v.kanji || ""}_${v.hiragana || ""}_${v.meaning || ""}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 
 export default function FlashCardAllPage() {
   const { activeLanguage } = useLanguageSetting();
@@ -19,172 +34,247 @@ export default function FlashCardAllPage() {
   const { notebooks } = useNotebooks();
   const { progress } = useProgress();
   const [source, setSource] = useState<SourceFilter>("all");
-  const [isDaily50, setIsDaily50] = useState(false);
+
+  const liveLearnedIds = useMemo(() => {
+    const ids = new Set<string>();
+    Object.entries(progress).forEach(([id, p]) => {
+      if (p?.learned) ids.add(id);
+    });
+    return ids;
+  }, [progress]);
+
+  // Keep current session deck stable if user unmarks a card while reviewing,
+  // while automatically including newly synced/learned IDs and resetting on source/language switch.
+  const [sessionLearnedIds, setSessionLearnedIds] = useState<Set<string>>(
+    () => new Set(liveLearnedIds)
+  );
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const searchParams = new URLSearchParams(window.location.search);
-      if (searchParams.get("daily50") === "true") {
-        setIsDaily50(true);
-        localStorage.setItem("flashcash-is-daily-50", "true");
-      } else {
-        const stored = localStorage.getItem("flashcash-is-daily-50");
-        if (stored !== null) {
-          setIsDaily50(stored === "true");
-        }
-      }
-    }
-  }, []);
+    setSessionLearnedIds(new Set(liveLearnedIds));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [source, activeLanguage.code]);
 
-  const handleToggleDaily50 = () => {
-    const nextVal = !isDaily50;
-    setIsDaily50(nextVal);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("flashcash-is-daily-50", nextVal ? "true" : "false");
-      autoSync();
-    }
-  };
+  useEffect(() => {
+    setSessionLearnedIds((prev) => {
+      if (liveLearnedIds.size === 0) {
+        return prev.size === 0 ? prev : new Set();
+      }
+      let hasNew = false;
+      liveLearnedIds.forEach((id) => {
+        if (!prev.has(id)) hasNew = true;
+      });
+      if (!hasNew) return prev;
+      const next = new Set(prev);
+      liveLearnedIds.forEach((id) => next.add(id));
+      return next;
+    });
+  }, [liveLearnedIds]);
 
   const langNotebooks = useMemo(() => {
     return notebooks.filter((nb) => (nb.lang || "ja") === activeLanguage.code);
   }, [notebooks, activeLanguage.code]);
 
-  const totalCurriculumVocabCount = useMemo(() => {
-    return curriculums.reduce((acc, c) => acc + (c.lessons?.reduce((lAcc, l) => lAcc + (l.vocabulary?.length || 0), 0) || 0), 0);
-  }, [curriculums]);
+  // Full pool for realistic quiz distractors even when learned count is small
+  const fullDistractorPool = useMemo(() => {
+    const curriculumVocab: Vocabulary[] = curriculums.flatMap((c) =>
+      c.lessons.flatMap((l) => l.vocabulary || [])
+    );
+    const notebookVocab: Vocabulary[] = langNotebooks.flatMap(
+      (nb) => nb.vocabulary || []
+    );
+    return [...curriculumVocab, ...notebookVocab];
+  }, [curriculums, langNotebooks]);
 
-  const totalNotebookVocabCount = useMemo(() => {
-    return langNotebooks.reduce((acc, nb) => acc + (nb.vocabulary?.length || 0), 0);
-  }, [langNotebooks]);
+  const learnedCurriculumEntries = useMemo(() => {
+    return curriculums
+      .map((c) => {
+        const items: TaggedVocabulary[] = c.lessons.flatMap((l) =>
+          (l.vocabulary || [])
+            .filter((v) => liveLearnedIds.has(v.id))
+            .map((v) => ({
+              ...v,
+              sourceType: "curriculum" as const,
+              sourceName: `${c.name} • ${l.name}`,
+            }))
+        );
+        return { curriculum: c, count: items.length };
+      })
+      .filter((entry) => entry.count > 0);
+  }, [curriculums, liveLearnedIds]);
 
-  // Get all vocabulary based on filter
-  const allVocab = useMemo(() => {
-    const curriculumVocab = curriculums.flatMap((c) =>
+  const learnedNotebookEntries = useMemo(() => {
+    return langNotebooks
+      .map((nb) => {
+        const count = (nb.vocabulary || []).filter((v) =>
+          liveLearnedIds.has(v.id)
+        ).length;
+        return { notebook: nb, count };
+      })
+      .filter((entry) => entry.count > 0);
+  }, [langNotebooks, liveLearnedIds]);
+
+  const totalCurriculumLearnedCount = useMemo(() => {
+    const list: TaggedVocabulary[] = curriculums.flatMap((c) =>
       c.lessons.flatMap((l) =>
-        (l.vocabulary || []).map((v) => ({
-          ...v,
-          sourceType: "curriculum" as const,
-          sourceName: `${c.name} • ${l.name}`,
-        }))
+        (l.vocabulary || [])
+          .filter((v) => liveLearnedIds.has(v.id))
+          .map((v) => ({
+            ...v,
+            sourceType: "curriculum" as const,
+            sourceName: `${c.name} • ${l.name}`,
+          }))
       )
     );
-    const notebookVocab = langNotebooks.flatMap((nb) =>
-      (nb.vocabulary || []).map((v) => ({
-        ...v,
-        sourceType: "notebook" as const,
-        sourceName: `Sổ tay: ${nb.name}`,
-      }))
+    return dedupeVocabulary(list).length;
+  }, [curriculums, liveLearnedIds]);
+
+  const totalNotebookLearnedCount = useMemo(() => {
+    const list: TaggedVocabulary[] = langNotebooks.flatMap((nb) =>
+      (nb.vocabulary || [])
+        .filter((v) => liveLearnedIds.has(v.id))
+        .map((v) => ({
+          ...v,
+          sourceType: "notebook" as const,
+          sourceName: `Sổ tay: ${nb.name}`,
+        }))
+    );
+    return dedupeVocabulary(list).length;
+  }, [langNotebooks, liveLearnedIds]);
+
+  const totalAllLearnedCount = useMemo(() => {
+    const curriculumVocab: TaggedVocabulary[] = curriculums.flatMap((c) =>
+      c.lessons.flatMap((l) =>
+        (l.vocabulary || [])
+          .filter((v) => liveLearnedIds.has(v.id))
+          .map((v) => ({
+            ...v,
+            sourceType: "curriculum" as const,
+            sourceName: `${c.name} • ${l.name}`,
+          }))
+      )
+    );
+    const notebookVocab: TaggedVocabulary[] = langNotebooks.flatMap((nb) =>
+      (nb.vocabulary || [])
+        .filter((v) => liveLearnedIds.has(v.id))
+        .map((v) => ({
+          ...v,
+          sourceType: "notebook" as const,
+          sourceName: `Sổ tay: ${nb.name}`,
+        }))
+    );
+    return dedupeVocabulary([...curriculumVocab, ...notebookVocab]).length;
+  }, [curriculums, langNotebooks, liveLearnedIds]);
+
+  // Reset source to "all" if selected source no longer exists for active language
+  useEffect(() => {
+    if (
+      source === "all" ||
+      source === "all_curriculums" ||
+      source === "all_notebooks"
+    ) {
+      return;
+    }
+    const existsInCurr = curriculums.some((c) => c.id === source);
+    const existsInNb = langNotebooks.some((nb) => nb.id === source);
+    if (!existsInCurr && !existsInNb) {
+      setSource("all");
+    }
+  }, [source, curriculums, langNotebooks]);
+
+  // Build unlimited list of learned vocabulary for the selected source
+  const learnedVocab = useMemo(() => {
+    const curriculumVocab: TaggedVocabulary[] = curriculums.flatMap((c) =>
+      c.lessons.flatMap((l) =>
+        (l.vocabulary || [])
+          .filter((v) => sessionLearnedIds.has(v.id))
+          .map((v) => ({
+            ...v,
+            sourceType: "curriculum" as const,
+            sourceName: `${c.name} • ${l.name}`,
+          }))
+      )
+    );
+    const notebookVocab: TaggedVocabulary[] = langNotebooks.flatMap((nb) =>
+      (nb.vocabulary || [])
+        .filter((v) => sessionLearnedIds.has(v.id))
+        .map((v) => ({
+          ...v,
+          sourceType: "notebook" as const,
+          sourceName: `Sổ tay: ${nb.name}`,
+        }))
     );
 
     if (source === "all") {
-      const seen = new Set<string>();
-      const combined = [...curriculumVocab, ...notebookVocab];
-      return combined.filter((v) => {
-        const key = `${v.kanji || ""}_${v.hiragana || ""}_${v.meaning || ""}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
+      return dedupeVocabulary([...curriculumVocab, ...notebookVocab]);
     }
 
     if (source === "all_curriculums") {
-      const seen = new Set<string>();
-      return curriculumVocab.filter((v) => {
-        const key = `${v.kanji || ""}_${v.hiragana || ""}_${v.meaning || ""}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
+      return dedupeVocabulary(curriculumVocab);
     }
 
     if (source === "all_notebooks") {
-      const seen = new Set<string>();
-      return notebookVocab.filter((v) => {
-        const key = `${v.kanji || ""}_${v.hiragana || ""}_${v.meaning || ""}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
+      return dedupeVocabulary(notebookVocab);
     }
-    
-    // Check if it's a curriculum ID
+
     const curriculum = curriculums.find((c) => c.id === source);
     if (curriculum) {
       return curriculum.lessons.flatMap((l) =>
-        (l.vocabulary || []).map((v) => ({
-          ...v,
-          sourceType: "curriculum" as const,
-          sourceName: `${curriculum.name} • ${l.name}`,
-        }))
+        (l.vocabulary || [])
+          .filter((v) => sessionLearnedIds.has(v.id))
+          .map((v) => ({
+            ...v,
+            sourceType: "curriculum" as const,
+            sourceName: `${curriculum.name} • ${l.name}`,
+          }))
       );
     }
-    
-    // Otherwise it's a notebook ID
+
     const notebook = langNotebooks.find((nb) => nb.id === source);
     if (notebook) {
-      return (notebook.vocabulary || []).map((v) => ({
-        ...v,
-        sourceType: "notebook" as const,
-        sourceName: `Sổ tay: ${notebook.name}`,
-      }));
+      return (notebook.vocabulary || [])
+        .filter((v) => sessionLearnedIds.has(v.id))
+        .map((v) => ({
+          ...v,
+          sourceType: "notebook" as const,
+          sourceName: `Sổ tay: ${notebook.name}`,
+        }));
     }
-    
+
     return [];
+  }, [source, curriculums, langNotebooks, sessionLearnedIds]);
+
+  const currentTitle = useMemo(() => {
+    if (source === "all") return "Ôn lại từ đã học";
+    if (source === "all_curriculums") return "Từ đã học — Tất cả Giáo trình";
+    if (source === "all_notebooks") return "Từ đã học — Tất cả Sổ tay";
+    return (
+      curriculums.find((c) => c.id === source)?.name ||
+      langNotebooks.find((nb) => nb.id === source)?.name ||
+      "Ôn lại từ đã học"
+    );
   }, [source, curriculums, langNotebooks]);
 
-  const todayDateStr = useMemo(() => new Date().toDateString(), []);
-
-  const currentVocabIds = useMemo(() => {
-    return new Set(allVocab.map((v) => v.id));
-  }, [allVocab]);
-
-  const daily50Progress = useMemo(() => {
-    const learnedTodayList = Object.entries(progress).filter(([id, p]) => {
-      if (!p.learned || !p.learnedAt) return false;
-      const isToday = new Date(p.learnedAt).toDateString() === todayDateStr;
-      if (!isToday) return false;
-      return currentVocabIds.size === 0 || currentVocabIds.has(id);
-    });
-
-    const learnedCount = learnedTodayList.length;
-    const target = 50;
-    const remaining = Math.max(0, target - learnedCount);
-    const percentage = Math.min(100, Math.round((learnedCount / target) * 100));
-
-    return {
-      learnedCount,
-      target,
-      remaining,
-      percentage,
-      isCompleted: learnedCount >= target,
-    };
-  }, [progress, todayDateStr, currentVocabIds]);
-
-  if (curriculums.length === 0 && notebooks.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4 bg-white rounded-3xl border border-gray-100 shadow-2xs p-8 max-w-2xl mx-auto mt-8">
-        <div className="text-5xl mb-2">📭</div>
-        <p className="text-gray-500 font-medium">Chưa có từ vựng nào. Hãy thêm từ vựng hoặc đổi nguồn học.</p>
-        <Link href="/curriculum" className="px-6 py-3 bg-[#C81E45] text-white rounded-2xl font-bold text-sm shadow-md hover:bg-[#A61738] transition-colors">
-          Đến trang Giáo trình
-        </Link>
-      </div>
-    );
-  }
-
   return (
-    <AuthGuard featureName="Ôn Tập Flashcard Tổng Hợp" description="Đăng nhập để lật thẻ Flashcard, ghi nhớ từ vựng và tự động cập nhật độ thông thạo SRS.">
+    <AuthGuard
+      featureName="Ôn Tập Flashcard Tổng Hợp"
+      description="Đăng nhập để ôn lại toàn bộ từ vựng đã học không giới hạn bằng thẻ lật Flashcard và trắc nghiệm."
+    >
       <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen pb-24 space-y-5">
         <BreadcrumbNav items={[{ label: "Ôn Flashcard" }]} />
 
-        {/* Page Title Row (Curriculum Editorial Style) */}
+        {/* Page Title Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
-              Ôn tập Flashcard tổng hợp
-            </h1>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
+                Ôn tập Flashcard tổng hợp
+              </h1>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[11px] font-bold">
+                Từ đã học • Không giới hạn ({totalAllLearnedCount} từ)
+              </span>
+            </div>
             <p className="text-xs sm:text-[13px] text-[#6B7280] mt-0.5">
-              Lọc và ôn tập từ vựng theo giáo trình hoặc sổ tay cá nhân bằng thẻ lật SRS và trắc nghiệm.
+              Ôn lại toàn bộ từ vựng đã học theo giáo trình hoặc sổ tay cá nhân, không giới hạn số lượng từ mỗi phiên.
             </p>
           </div>
           <Link
@@ -195,150 +285,57 @@ export default function FlashCardAllPage() {
           </Link>
         </div>
 
-        {/* Daily 50 Blush Hero Toggle Card */}
-        <div
-          className={`rounded-2xl p-4 sm:p-5 border transition-all ${
-            isDaily50
-              ? "bg-gradient-to-r from-[#FFF6F8] via-[#FFF1F4] to-[#FFE9EE] border-[#FBD5DC]"
-              : "bg-white border-[#EAECEF]"
-          }`}
-        >
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#FBD5DC] text-[#C81E45] text-[10px] font-bold uppercase tracking-wider">
-                  Daily 50
-                </span>
-                <h3 className="text-sm font-bold text-[#111827]">
-                  Luyện 50 từ ngẫu nhiên mỗi ngày
-                </h3>
-                {isDaily50 && (
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                      daily50Progress.isCompleted
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
-                        : "bg-amber-50 text-amber-700 border-amber-200/80"
-                    }`}
-                  >
-                    {daily50Progress.isCompleted ? "Đã hoàn thành" : "Đang thực hiện"}
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-[#6B7280] mt-1">
-                Xáo trộn cố định 50 từ trong ngày (hỗ trợ cả Thẻ Flashcard và Trắc nghiệm 4 đáp án).
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleToggleDaily50}
-              aria-label="Bật hoặc tắt chế độ 50 từ ngẫu nhiên"
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-                isDaily50 ? "bg-[#C81E45]" : "bg-gray-200"
-              }`}
-            >
-              <span
-                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                  isDaily50 ? "translate-x-5" : "translate-x-0"
-                }`}
-              />
-            </button>
-          </div>
-
-          {/* Progress của 50 từ nếu chọn 50 từ ngẫu nhiên */}
-          {isDaily50 && (
-            <div className="mt-5 pt-4 border-t border-amber-100/90 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-gray-700 flex items-center gap-1.5">
-                    <span>📊</span> Tiến độ mục tiêu 50 từ hôm nay:
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-lg text-xs font-black bg-amber-100 text-amber-950 border border-amber-200">
-                    {daily50Progress.learnedCount} / 50 từ
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 text-xs">
-                  {daily50Progress.isCompleted ? (
-                    <span className="text-emerald-600 font-extrabold flex items-center gap-1">
-                      <span>✨</span> Xuất sắc! Đã đạt 100% mục tiêu hôm nay
-                    </span>
-                  ) : (
-                    <span className="text-gray-500 font-medium">
-                      Còn lại: <strong className="text-amber-800 font-bold">{daily50Progress.remaining} từ</strong>
-                    </span>
-                  )}
-                  <span className="text-gray-300 hidden sm:inline">•</span>
-                  <span className="font-black text-amber-700">{daily50Progress.percentage}%</span>
-                </div>
-              </div>
-
-              {/* Thanh tiến độ */}
-              <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden p-0.5 border border-gray-200/50">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ease-out ${
-                    daily50Progress.isCompleted
-                      ? "bg-gradient-to-r from-emerald-500 to-teal-500 shadow-xs"
-                      : "bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500"
-                  }`}
-                  style={{ width: `${daily50Progress.percentage}%` }}
-                />
-              </div>
-
-              {/* Thống kê 3 chỉ số */}
-              <div className="grid grid-cols-3 gap-2.5 pt-1 text-center">
-                <div className="bg-white/90 rounded-2xl p-2.5 border border-gray-100 shadow-3xs">
-                  <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Mục tiêu</div>
-                  <div className="text-xs sm:text-sm font-black text-gray-800 mt-0.5">50 từ</div>
-                </div>
-                <div className="bg-white/90 rounded-2xl p-2.5 border border-gray-100 shadow-3xs">
-                  <div className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">Đã học hôm nay</div>
-                  <div className="text-xs sm:text-sm font-black text-emerald-700 mt-0.5">{daily50Progress.learnedCount} từ</div>
-                </div>
-                <div className="bg-white/90 rounded-2xl p-2.5 border border-gray-100 shadow-3xs">
-                  <div className="text-[10px] text-amber-600 font-bold uppercase tracking-wider">Cần học thêm</div>
-                  <div className="text-xs sm:text-sm font-black text-amber-700 mt-0.5">{daily50Progress.remaining} từ</div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
         {/* Filter Section */}
-        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-gray-100 shadow-2xs mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-gray-100 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2 shrink-0">
-            <span>🎯</span> Chọn nguồn ôn tập
+            <span>🎯</span> Chọn nguồn từ đã học
           </h2>
-          
+
           <div className="relative w-full sm:max-w-md">
             <select
               value={source}
               onChange={(e) => setSource(e.target.value)}
               className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 text-gray-700 text-xs font-bold rounded-2xl appearance-none pr-10 focus:outline-hidden focus:border-[#C81E45] focus:ring-2 focus:ring-[#FBD5DC] transition-all cursor-pointer shadow-xs"
             >
-              <option value="all">🌟 Tất cả từ vựng (Toàn bộ Giáo trình & Sổ tay)</option>
-              <option value="all_curriculums">📚 Tất cả Giáo trình ({totalCurriculumVocabCount} từ)</option>
-              <option value="all_notebooks">📓 Tất cả Sổ tay cá nhân ({totalNotebookVocabCount} từ)</option>
+              <option value="all">
+                🌟 Tất cả từ đã học ({totalAllLearnedCount} từ)
+              </option>
+              <option value="all_curriculums">
+                📚 Từ đã học trong Giáo trình ({totalCurriculumLearnedCount} từ)
+              </option>
+              <option value="all_notebooks">
+                📓 Từ đã học trong Sổ tay ({totalNotebookLearnedCount} từ)
+              </option>
 
-              {curriculums.filter((c) => (c.lessons?.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0) || 0) > 0).length > 0 && (
-                <optgroup label="📚 Giáo trình từng sách" className="font-bold text-gray-400">
-                  {curriculums
-                    .filter((c) => (c.lessons?.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0) || 0) > 0)
-                    .map((c) => {
-                      const count = c.lessons?.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0) || 0;
-                      return (
-                        <option key={c.id} value={c.id} className="text-gray-700 font-semibold">
-                          📖 {c.name} ({count} từ)
-                        </option>
-                      );
-                    })}
+              {learnedCurriculumEntries.length > 0 && (
+                <optgroup
+                  label="📚 Giáo trình từng sách"
+                  className="font-bold text-gray-400"
+                >
+                  {learnedCurriculumEntries.map(({ curriculum, count }) => (
+                    <option
+                      key={curriculum.id}
+                      value={curriculum.id}
+                      className="text-gray-700 font-semibold"
+                    >
+                      📖 {curriculum.name} ({count} từ đã học)
+                    </option>
+                  ))}
                 </optgroup>
               )}
-              {notebooks.length > 0 && (
-                <optgroup label="📓 Sổ tay cá nhân từng sổ" className="font-bold text-gray-400">
-                  {notebooks.map((nb) => (
-                    <option key={nb.id} value={nb.id} className="text-gray-700 font-semibold">
-                      📓 {nb.name} ({nb.vocabulary?.length || 0} từ)
+
+              {learnedNotebookEntries.length > 0 && (
+                <optgroup
+                  label="📓 Sổ tay cá nhân từng sổ"
+                  className="font-bold text-gray-400"
+                >
+                  {learnedNotebookEntries.map(({ notebook, count }) => (
+                    <option
+                      key={notebook.id}
+                      value={notebook.id}
+                      className="text-gray-700 font-semibold"
+                    >
+                      📓 {notebook.name} ({count} từ đã học)
                     </option>
                   ))}
                 </optgroup>
@@ -351,26 +348,49 @@ export default function FlashCardAllPage() {
         </div>
 
         {/* Flashcard Viewer Section */}
-        <div className="mt-8">
-          {allVocab.length === 0 ? (
-            <div className="flex flex-col items-center justify-center min-h-[300px] bg-white rounded-3xl border border-gray-100 shadow-2xs p-8 text-center max-w-xl mx-auto">
-              <div className="text-4xl mb-4">📭</div>
-              <h3 className="font-bold text-gray-900 text-lg mb-1">Không có từ vựng nào</h3>
-              <p className="text-sm text-gray-500">Nguồn được chọn chưa có bất kỳ từ vựng nào.</p>
+        <div className="mt-6">
+          {learnedVocab.length === 0 ? (
+            <div className="flex flex-col items-center justify-center min-h-[300px] bg-white rounded-3xl border border-gray-100 shadow-2xs p-8 text-center max-w-xl mx-auto gap-3">
+              <div className="text-4xl">📭</div>
+              <h3 className="font-bold text-gray-900 text-lg">
+                Chưa có từ vựng đã học nào
+              </h3>
+              <p className="text-sm text-gray-500">
+                {source === "all"
+                  ? "Hãy vào Giáo trình hoặc Sổ tay để học và đánh dấu các từ đã thuộc trước khi ôn tập tại đây."
+                  : "Nguồn bạn chọn chưa có từ nào được đánh dấu là đã học. Hãy thử chọn nguồn khác hoặc học thêm từ mới."}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                {source !== "all" && totalAllLearnedCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSource("all")}
+                    className="px-4 py-2.5 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] rounded-2xl font-bold text-xs hover:bg-[#FFE4E8] transition-colors cursor-pointer"
+                  >
+                    Xem tất cả từ đã học ({totalAllLearnedCount})
+                  </button>
+                )}
+                <Link
+                  href="/curriculum"
+                  className="px-5 py-2.5 bg-[#C81E45] text-white rounded-2xl font-bold text-xs shadow-sm hover:bg-[#A61738] transition-colors"
+                >
+                  Đến trang Giáo trình
+                </Link>
+                <Link
+                  href="/notebooks"
+                  className="px-5 py-2.5 bg-white text-gray-700 border border-gray-200 rounded-2xl font-bold text-xs hover:bg-gray-50 transition-colors"
+                >
+                  Đến Sổ tay từ vựng
+                </Link>
+              </div>
             </div>
           ) : (
-            <FlashCardViewer 
-              vocabulary={allVocab} 
-              title={
-                source === "all" 
-                  ? "Ôn tập tổng hợp" 
-                  : source === "all_curriculums"
-                  ? "Tất cả Giáo trình"
-                  : source === "all_notebooks"
-                  ? "Tất cả Sổ tay"
-                  : curriculums.find(c => c.id === source)?.name || notebooks.find(nb => nb.id === source)?.name || "Ôn tập"
-              } 
-              dailyLimit={isDaily50 ? 50 : undefined}
+            <FlashCardViewer
+              vocabulary={learnedVocab}
+              distractorPool={fullDistractorPool}
+              title={currentTitle}
+              sessionLabel="Ôn lại từ đã học • Không giới hạn"
+              hideUnlearnedFilter={true}
               defaultShuffled={true}
             />
           )}
@@ -379,3 +399,4 @@ export default function FlashCardAllPage() {
     </AuthGuard>
   );
 }
+
