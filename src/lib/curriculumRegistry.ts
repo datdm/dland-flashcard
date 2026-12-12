@@ -149,7 +149,7 @@ export function inferStudiedBooksFromVocabIds(
         matchedBookId = "en-ielts-52w";
       } else if (id.startsWith("n2-")) {
         matchedBookId = "n2-shinkanzen";
-      } else if (id.startsWith("n3-")) {
+      } else if (id.startsWith("mimi-n3-") || id.startsWith("n3-")) {
         matchedBookId = "n3-mimikara";
       } else if (id.startsWith("n4-")) {
         matchedBookId = "n4-minna-2";

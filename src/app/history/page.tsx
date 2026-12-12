@@ -181,6 +181,7 @@ export default function HistoryPage() {
           { url: "/data/n5-kanji-minna.json", name: "Luyện chữ Hán Minna Sơ cấp 1 (N5)", lang: "ja" },
           { url: "/data/n4-kanji-minna.json", name: "Luyện chữ Hán Minna Sơ cấp 2 (N4)", lang: "ja" },
           { url: "/data/n5-super-master.json", name: "N5 Speed Master (Từ vựng & Ngữ pháp)", lang: "ja" },
+          { url: "/data/n3-mimi-kara-oboeru.json", name: "Mimi Kara Oboeru N3 (Từ vựng & Bài tập)", lang: "ja" },
         ];
 
         const allVocab: any[] = [];
