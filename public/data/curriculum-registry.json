@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updatedAt": "2026-12-12T04:23:59.941Z",
+  "updatedAt": "2026-12-12T05:24:20.868Z",
   "languages": {
     "ja": {
       "code": "ja",
@@ -21,7 +21,7 @@
           "totalVocab": 1052,
           "totalGrammar": 169,
           "description": "Toàn bộ 25 bài học Minna no Nihongo I đầy đủ: Từ vựng, Ngữ pháp, Hán tự, Bài tập và Kiểm tra N5.",
-          "totalKanji": 826
+          "totalKanji": 475
         },
         {
           "id": "n5-kanji-minna",
@@ -107,7 +107,7 @@
           "totalVocab": 1137,
           "totalGrammar": 149,
           "description": "Toàn bộ 25 bài học Minna no Nihongo II đầy đủ: Từ vựng, Ngữ pháp, Hán tự, Bài tập và Kiểm tra N4.",
-          "totalKanji": 787
+          "totalKanji": 293
         },
         {
           "id": "n4-kanji-minna",
