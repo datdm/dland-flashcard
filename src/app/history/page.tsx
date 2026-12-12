@@ -1107,7 +1107,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                           return (
                             <Link
                               key={c.id}
-                              href={`/curriculum?level=${encodeURIComponent(c.level)}`}
+                              href={`/curriculum?level=${encodeURIComponent(c.level)}&book=${encodeURIComponent(c.id)}`}
                               className="block p-3 rounded-xl bg-[#FAFAFB] hover:bg-[#FFF5F6] border border-[#EAECEF] hover:border-[#FBD5DC] transition-all group"
                             >
                               <div className="flex items-center justify-between gap-2 mb-1.5">

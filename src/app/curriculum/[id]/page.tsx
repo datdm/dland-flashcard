@@ -30,6 +30,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
   const { activeLanguage } = useLanguageSetting();
   const langCode = activeLanguage.code;
   const [lesson, setLesson] = useState<DetailedLesson | null>(null);
+  const [backTarget, setBackTarget] = useState<{ level?: string; bookId?: string }>({});
   const [loading, setLoading] = useState(true);
 
   // Main Tabs & AI Sub-tabs
@@ -139,7 +140,25 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
     async function loadLesson() {
       setLoading(true);
       const repo = getCurriculumRepository();
-      const data = await repo.getLessonById(id);
+      const [data, allGroups] = await Promise.all([
+        repo.getLessonById(id),
+        repo.getAllCurriculums().catch(() => []),
+      ]);
+
+      // Resolve exact parent level & book so "← Giáo trình" returns to the right curriculum book
+      let resolvedLevel: string | undefined = data?.level;
+      let resolvedBookId: string | undefined;
+      for (const group of allGroups) {
+        for (const book of group.books || []) {
+          if (book.lessons?.some((l) => l.id === id)) {
+            resolvedLevel = group.level || data?.level;
+            resolvedBookId = book.id;
+            break;
+          }
+        }
+        if (resolvedBookId) break;
+      }
+      setBackTarget({ level: resolvedLevel, bookId: resolvedBookId });
 
       // Enrich kanjiItems with svgStrokes from KanjiRepository when missing
       if (data && data.kanjiItems && data.kanjiItems.length > 0) {
@@ -369,7 +388,13 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             {/* Subtle Right Navigation Actions */}
             <div className="flex items-center gap-2 shrink-0">
               <Link
-                href="/curriculum"
+                href={
+                  backTarget.level && backTarget.bookId
+                    ? `/curriculum?level=${encodeURIComponent(backTarget.level)}&book=${encodeURIComponent(backTarget.bookId)}`
+                    : backTarget.level || lesson.level
+                    ? `/curriculum?level=${encodeURIComponent(backTarget.level || lesson.level || "N5")}`
+                    : "/curriculum"
+                }
                 className="px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white text-[#4B5563] hover:text-[#111827] border border-[#EAECEF] text-xs font-semibold transition-colors"
               >
                 ← Giáo trình
