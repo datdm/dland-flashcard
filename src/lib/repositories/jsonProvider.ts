@@ -449,7 +449,30 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             }
           );
         } else if (level === "N3") {
+          const mimiN3Data = await fetchJsonData<{
+            lessons: DetailedLesson[];
+          }>("/data/n3-mimi-kara-oboeru.json");
+          const mimiN3Lessons = mimiN3Data?.lessons || [];
+          const mimiN3Vocab = mimiN3Lessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
+          const mimiN3Grammar = mimiN3Lessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
+          const mimiN3Kanji = mimiN3Lessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
+
           books.push(
+            {
+              id: "n3-mimikara",
+              name: "Mimi Kara Oboeru N3 (Từ vựng & Bài tập)",
+              level: "N3",
+              publisher: "ALC Press",
+              tag: "Từ vựng & Bài tập",
+              icon: "🎧",
+              description: "Trọn bộ 12 Unit giáo trình Mimi Kara Oboeru N3 Goi gồm 880 từ vựng trọng tâm JLPT N3 dịch nghĩa tiếng Việt và 238 câu bài tập luyện tập.",
+              totalLessons: mimiN3Lessons.length,
+              totalVocab: mimiN3Vocab,
+              totalGrammar: mimiN3Grammar,
+              totalKanji: mimiN3Kanji,
+              lessons: mimiN3Lessons,
+              status: "completed"
+            },
             {
               id: "n3-shinkanzen",
               name: "Shinkanzen Master N3 (Ngữ pháp & Từ vựng)",
@@ -473,21 +496,6 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
               tag: "Ngữ pháp theo chủ đề",
               icon: "📗",
               description: "Học ngữ pháp qua các bài văn, thư điện tử và đoạn hội thoại tự nhiên trong đời sống thực tế.",
-              totalLessons: 0,
-              totalVocab: 0,
-              totalGrammar: 0,
-              totalKanji: 0,
-              lessons: [],
-              status: "updating"
-            },
-            {
-              id: "n3-mimikara",
-              name: "Mimi Kara Oboeru N3 (Luyện nghe & từ vựng)",
-              level: "N3",
-              publisher: "ALC Press",
-              tag: "Luyện nghe phản xạ",
-              icon: "🎧",
-              description: "Ghi nhớ từ vựng và mẫu câu qua thính giác và file âm thanh phát âm bản xứ tốc độ tự nhiên.",
               totalLessons: 0,
               totalVocab: 0,
               totalGrammar: 0,
@@ -531,17 +539,38 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
           );
         }
 
-        const isComingSoonLevel = level === "N3" || level === "N2";
+        const isComingSoonLevel = level === "N2";
+        const activeN3Book = level === "N3" ? books.find((b) => b.id === "n3-mimikara") : undefined;
         groups.push({
           level,
           title: data.title,
           description: data.description,
-          totalLessons: isComingSoonLevel ? 0 : data.lessons.length,
-          totalVocab: isComingSoonLevel ? 0 : totalVocab,
-          totalGrammar: isComingSoonLevel ? 0 : totalGrammar,
-          totalKanji: isComingSoonLevel ? 0 : totalKanji,
+          totalLessons: isComingSoonLevel
+            ? 0
+            : activeN3Book
+            ? activeN3Book.totalLessons
+            : data.lessons.length,
+          totalVocab: isComingSoonLevel
+            ? 0
+            : activeN3Book
+            ? activeN3Book.totalVocab
+            : totalVocab,
+          totalGrammar: isComingSoonLevel
+            ? 0
+            : activeN3Book
+            ? activeN3Book.totalGrammar
+            : totalGrammar,
+          totalKanji: isComingSoonLevel
+            ? 0
+            : activeN3Book
+            ? activeN3Book.totalKanji
+            : totalKanji,
           books,
-          lessons: isComingSoonLevel ? [] : data.lessons
+          lessons: isComingSoonLevel
+            ? []
+            : activeN3Book
+            ? activeN3Book.lessons
+            : data.lessons
         });
       }
     }

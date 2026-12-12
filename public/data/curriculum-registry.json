@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updatedAt": "2026-12-12T03:55:33.599Z",
+  "updatedAt": "2026-12-12T04:23:59.941Z",
   "languages": {
     "ja": {
       "code": "ja",
@@ -182,17 +182,17 @@
         },
         {
           "id": "n3-mimikara",
-          "name": "Mimi Kara Oboeru N3",
+          "name": "Mimi Kara Oboeru N3 (Từ vựng)",
           "level": "N3",
-          "file": "/data/n3-curriculum.json",
+          "file": "/data/n3-mimi-kara-oboeru.json",
           "format": "level",
           "publisher": "ALC Press",
-          "tag": "Luyện nghe phản xạ",
+          "tag": "Từ vựng & Bài tập",
           "icon": "🎧",
-          "totalLessons": 0,
-          "totalVocab": 0,
+          "totalLessons": 12,
+          "totalVocab": 880,
           "totalGrammar": 0,
-          "description": "Ghi nhớ từ vựng và mẫu câu qua thính giác và âm thanh bản xứ."
+          "description": "Trọn bộ 12 Unit giáo trình Mimi Kara Oboeru N3 Goi (880 từ vựng chuẩn JLPT N3 dịch nghĩa tiếng Việt + 238 câu bài tập luyện tập)."
         },
         {
           "id": "n2-soumatome",
