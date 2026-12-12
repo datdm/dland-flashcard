@@ -7,6 +7,7 @@ import { useNotebooks } from "@/hooks/useNotebooks";
 import { useProgress } from "@/hooks/useProgress";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import FilterBar, { FilterTab } from "@/components/FilterBar";
+import LessonVocabLearnFlow from "@/components/curriculum/LessonVocabLearnFlow";
 import { useAuth } from "@/context/AuthContext";
 import { Vocabulary, WordType, WORD_TYPES, WORD_TYPE_STYLES, getFieldLabels, getSpeechLangCode } from "@/types";
 
@@ -80,10 +81,11 @@ export default function NotebookDetailPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { notebooks, save, addVocab, updateVocab, deleteVocab, moveVocab, moveMultipleVocab, exportNotebook, importVocabFromJson, checkDuplicate } = useNotebooks();
-  const { toggleLearned, toggleFavorite, progress } = useProgress();
+  const { toggleLearned, toggleFavorite, progress, getVocabProgress, updateProgress } = useProgress();
   const { activeLangCode } = useLanguageSetting();
   const { user } = useAuth();
 
+  const [viewMode, setViewMode] = useState<"list" | "learn">("list");
   const [form, setForm] = useState<VocabFields>(EMPTY_FIELDS);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -99,6 +101,10 @@ export default function NotebookDetailPage() {
     ? tabFromQuery
     : "all";
   const [tab, setTab] = useState<FilterTab>(initialTab);
+
+  useEffect(() => {
+    setViewMode("list");
+  }, [id]);
 
   useEffect(() => {
     const t = searchParams.get("tab") as FilterTab;
@@ -606,12 +612,25 @@ export default function NotebookDetailPage() {
               </>
             )}
             {notebook.vocabulary.length > 0 && (
-              <Link
-                href={`/flashcard/notebook/${id}`}
-                className="px-4 py-2.5 bg-gradient-to-r from-[#C81E45] to-[#A61738] text-white rounded-2xl text-xs font-bold shadow-2xs hover:opacity-95 transition-opacity"
-              >
-                🎴 Flashcard
-              </Link>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setViewMode((prev) => (prev === "learn" ? "list" : "learn"))}
+                  className={`px-4 py-2.5 rounded-2xl text-xs font-bold shadow-2xs transition-colors cursor-pointer ${
+                    viewMode === "learn"
+                      ? "bg-[#111827] text-white hover:bg-gray-800"
+                      : "bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] hover:bg-[#FFE4E8]"
+                  }`}
+                >
+                  {viewMode === "learn" ? "← Danh sách từ" : "🎯 Học từ"}
+                </button>
+                <Link
+                  href={`/flashcard/notebook/${id}`}
+                  className="px-4 py-2.5 bg-gradient-to-r from-[#C81E45] to-[#A61738] text-white rounded-2xl text-xs font-bold shadow-2xs hover:opacity-95 transition-opacity"
+                >
+                  🎴 Flashcard
+                </Link>
+              </>
             )}
           </div>
         </div>
@@ -629,6 +648,16 @@ export default function NotebookDetailPage() {
         </div>
       )}
 
+      {viewMode === "learn" && notebookVocabulary.length > 0 ? (
+        <LessonVocabLearnFlow
+          vocabulary={notebookVocabulary}
+          getVocabProgress={getVocabProgress}
+          updateProgress={updateProgress}
+          langCode={effectiveLang}
+          onExit={() => setViewMode("list")}
+        />
+      ) : (
+        <>
       {/* Search Bar */}
       {notebookVocabulary.length > 0 && (
         <div className="mb-4 relative">
@@ -896,6 +925,8 @@ export default function NotebookDetailPage() {
               </button>
             </div>
           )}
+        </>
+      )}
         </>
       )}
 
