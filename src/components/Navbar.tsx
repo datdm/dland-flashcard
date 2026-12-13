@@ -112,6 +112,16 @@ const JA_EXAM_CHILDREN: NavItem[] = [
   },
 ];
 
+const JA_ENTERTAINMENT_CHILDREN: NavItem[] = [
+  {
+    id: "entertainment-battle",
+    href: "/battle",
+    label: "Đấu trường online",
+    icon: "⚔️",
+    shortTag: "1v1",
+  },
+];
+
 function SearchParamsSync({ onChange }: { onChange: (search: string) => void }) {
   const searchParams = useSearchParams();
   const str = searchParams.toString();
@@ -193,6 +203,7 @@ function inferNavGroup(item: NavItem): NavGroupKey {
   }
   if (
     href.startsWith("/practice") ||
+    href.startsWith("/entertainment") ||
     href.startsWith("/battle") ||
     href === "/conjugation" ||
     href === "/translate" ||
@@ -320,7 +331,14 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
           overviewLabel: "Trang Luyện thi JLPT",
           children: JA_EXAM_CHILDREN,
         },
-        { href: "/battle", label: "Đấu trường online", icon: "⚔️", group: "practice" },
+        {
+          href: "/entertainment",
+          label: "Giải trí",
+          icon: "🎮",
+          group: "practice",
+          overviewLabel: "Trang Giải trí",
+          children: JA_ENTERTAINMENT_CHILDREN,
+        },
         { href: "/practice", label: "Luyện chuyên sâu", icon: "🏆", group: "practice" },
         { href: "/conjugation", label: "Luyện chia 13 thể", icon: "🔀", group: "practice" },
         { href: "/translate", label: "Dịch văn bản", icon: "🌐", group: "practice" },
@@ -396,9 +414,24 @@ export default function Navbar() {
     items: displayNavItems.filter((item) => inferNavGroup(item) === groupKey),
   })).filter((g) => g.items.length > 0);
 
-  const activeNavItem = navItems.find((item) =>
-    item.href === "/" ? pathname === "/" : pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href))
-  );
+  const findActiveNavItem = (items: NavItem[]): NavItem | undefined => {
+    for (const item of items) {
+      if (item.children?.length) {
+        const childMatch = findActiveNavItem(item.children);
+        if (childMatch) return childMatch;
+      }
+      if (
+        item.href === "/"
+          ? pathname === "/"
+          : pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`))
+      ) {
+        return item;
+      }
+    }
+    return undefined;
+  };
+
+  const activeNavItem = findActiveNavItem(navItems);
 
   useEffect(() => {
     if (activeNavItem && typeof document !== "undefined") {

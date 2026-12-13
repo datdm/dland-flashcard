@@ -265,11 +265,24 @@ export function SwordsIcon({ className = "w-[17px] h-[17px]" }: IconProps) {
   );
 }
 
+export function GamepadIcon({ className = "w-[17px] h-[17px]" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...baseProps}>
+      <rect x="2" y="6" width="20" height="12" rx="5" />
+      <path d="M6 12h4" />
+      <path d="M8 10v4" />
+      <circle cx="15.5" cy="11" r="0.8" fill="currentColor" stroke="none" />
+      <circle cx="17.5" cy="13" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export function NavHrefIcon({ href, className = "w-[17px] h-[17px]" }: { href: string; className?: string }) {
   if (href === "/") return <HomeIcon className={className} />;
   if (href === "/search") return <SearchIcon className={className} />;
   if (href.startsWith("/curriculum") || href === "/grammar" || href === "/vocabulary") return <BookOpenIcon className={className} />;
   if (href.startsWith("/exam")) return <FileTextIcon className={className} />;
+  if (href.startsWith("/entertainment")) return <GamepadIcon className={className} />;
   if (href.startsWith("/battle")) return <SwordsIcon className={className} />;
   if (href === "/practice") return <StarIcon className={className} />;
   if (href === "/conjugation") return <ShuffleIcon className={className} />;
