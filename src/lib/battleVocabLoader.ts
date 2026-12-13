@@ -34,6 +34,7 @@ const DATA_FILES: Array<{ level: Exclude<BattleLevel, "ALL">; file: string; type
   { level: "N5", file: "n5-super-master.json", type: "supermaster" },
   { level: "N4", file: "n4-curriculum.json", type: "curriculum" },
   { level: "N3", file: "n3-mimi-kara-oboeru.json", type: "curriculum" },
+  { level: "N2", file: "n2-mimi-kara-oboeru.json", type: "curriculum" },
 ];
 
 function sanitizeDisplayWord(w: RawVocab): { kanji: string; hiragana: string; meaning: string } | null {

@@ -270,7 +270,30 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
       }
 
       if (level === "N2") {
+        const mimiN2Data = await fetchJsonData<{
+          lessons: DetailedLesson[];
+        }>("/data/n2-mimi-kara-oboeru.json");
+        const mimiN2Lessons = mimiN2Data?.lessons || [];
+        const mimiN2Vocab = mimiN2Lessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
+        const mimiN2Grammar = mimiN2Lessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
+        const mimiN2Kanji = mimiN2Lessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
+
         const n2Books: CurriculumBook[] = [
+          {
+            id: "n2-mimikara",
+            name: "Mimi Kara Oboeru N2 (Từ vựng & Bài tập)",
+            level: "N2",
+            publisher: "ALC Press",
+            tag: "Từ vựng & Bài tập",
+            icon: "🎧",
+            description: "Trọn bộ 14 Unit giáo trình Mimi Kara Oboeru N2 Goi gồm 1.160 từ vựng trọng tâm JLPT N2 dịch nghĩa tiếng Việt và 252 câu bài tập luyện tập.",
+            totalLessons: mimiN2Lessons.length,
+            totalVocab: mimiN2Vocab,
+            totalGrammar: mimiN2Grammar,
+            totalKanji: mimiN2Kanji,
+            lessons: mimiN2Lessons,
+            status: mimiN2Lessons.length > 0 ? "completed" : "updating"
+          },
           {
             id: "n2-soumatome",
             name: "Nihongo Soumatome N2 (8 tuần)",
@@ -305,14 +328,14 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
 
         groups.push({
           level: "N2",
-          title: "N2 - Trung cao cấp (JLPT N2)",
-          description: "Chương trình giáo trình JLPT N2 đang được biên soạn theo sách gốc và sẽ sớm ra mắt.",
-          totalLessons: 0,
-          totalVocab: 0,
-          totalGrammar: 0,
-          totalKanji: 0,
+          title: "N2 - Trung cao cấp (Mimi Kara Oboeru N2)",
+          description: "Chinh phục 1.160 từ vựng trung cao cấp JLPT N2 theo giáo trình chuẩn Nhật Bản Mimi Kara Oboeru N2.",
+          totalLessons: mimiN2Lessons.length,
+          totalVocab: mimiN2Vocab,
+          totalGrammar: mimiN2Grammar,
+          totalKanji: mimiN2Kanji,
           books: n2Books,
-          lessons: []
+          lessons: mimiN2Lessons
         });
         continue;
       }

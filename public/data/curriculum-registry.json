@@ -195,6 +195,20 @@
           "description": "Trọn bộ 12 Unit giáo trình Mimi Kara Oboeru N3 Goi (880 từ vựng chuẩn JLPT N3 dịch nghĩa tiếng Việt + 238 câu bài tập luyện tập)."
         },
         {
+          "id": "n2-mimikara",
+          "name": "Mimi Kara Oboeru N2 (Từ vựng)",
+          "level": "N2",
+          "file": "/data/n2-mimi-kara-oboeru.json",
+          "format": "level",
+          "publisher": "ALC Press",
+          "tag": "Từ vựng & Bài tập",
+          "icon": "🎧",
+          "totalLessons": 14,
+          "totalVocab": 1160,
+          "totalGrammar": 0,
+          "description": "Trọn bộ 14 Unit giáo trình Mimi Kara Oboeru N2 Goi (1.160 từ vựng chuẩn JLPT N2 dịch nghĩa tiếng Việt + 252 câu bài tập luyện tập)."
+        },
+        {
           "id": "n2-soumatome",
           "name": "Nihongo Soumatome N2",
           "level": "N2",
