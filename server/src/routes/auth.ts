@@ -1,4 +1,5 @@
 import express, { Request, Response } from 'express';
+import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import pool from '../db';
@@ -35,18 +36,19 @@ router.post('/register', async (req: Request, res: Response) => {
 
     // Hash password
     const passwordHash = await bcrypt.hash(password, 10);
+    const sessionId = crypto.randomUUID();
 
-    // Create user
+    // Create user with initial single-device active session
     const result = await pool.query(
-      'INSERT INTO users (username, password_hash) VALUES ($1, $2) RETURNING id, username, created_at',
-      [username, passwordHash]
+      'INSERT INTO users (username, password_hash, active_session_id) VALUES ($1, $2, $3) RETURNING id, username, created_at',
+      [username, passwordHash, sessionId]
     );
 
     const user = result.rows[0];
 
-    // Generate JWT
+    // Generate JWT bound to this single-device session
     const token = jwt.sign(
-      { userId: user.id },
+      { userId: user.id, sessionId },
       process.env.JWT_SECRET!,
       { expiresIn: '7d' }
     );
@@ -101,9 +103,16 @@ router.post('/login', async (req: Request, res: Response) => {
       });
     }
 
-    // Generate JWT
+    // Generate new single-device session ID (invalidates any previous device session)
+    const sessionId = crypto.randomUUID();
+    await pool.query(
+      'UPDATE users SET active_session_id = $1 WHERE id = $2',
+      [sessionId, user.id]
+    );
+
+    // Generate JWT bound to this single-device session
     const token = jwt.sign(
-      { userId: user.id },
+      { userId: user.id, sessionId },
       process.env.JWT_SECRET!,
       { expiresIn: '7d' }
     );
@@ -120,6 +129,20 @@ router.post('/login', async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error('Login error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Logout (clear active session if it matches current device)
+router.post('/logout', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    await pool.query(
+      'UPDATE users SET active_session_id = NULL WHERE id = $1 AND active_session_id = $2',
+      [req.userId, req.sessionId]
+    );
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Logout error:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

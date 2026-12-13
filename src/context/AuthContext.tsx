@@ -130,19 +130,55 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    const handleSessionExpired = () => {
+    const handleSessionExpired = (event: Event) => {
+      const customEvent = event as CustomEvent<{ message?: string }>;
       setUser(null);
       setIsAuthenticated(false);
+      if (customEvent?.detail?.message) {
+        setAuthModalConfig({
+          isOpen: true,
+          reason: customEvent.detail.message,
+        });
+      }
     };
+
+    // Periodically and on tab focus verify single-device session is still active
+    let lastCheckAt = Date.now();
+    const checkActiveSession = () => {
+      if (!syncService.checkAuthStatus()) return;
+      if (document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (now - lastCheckAt < 10_000) return;
+      lastCheckAt = now;
+      void syncService.validateSession();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        checkActiveSession();
+      }
+    };
+
+    const sessionHeartbeat = window.setInterval(() => {
+      if (syncService.checkAuthStatus() && document.visibilityState === "visible") {
+        lastCheckAt = Date.now();
+        void syncService.validateSession();
+      }
+    }, 30_000);
 
     window.addEventListener("storage", handleStorageChange);
     window.addEventListener("auth-state-changed", handleStorageChange);
     window.addEventListener("auth-session-expired", handleSessionExpired);
+    window.addEventListener("focus", checkActiveSession);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
+      window.clearInterval(sessionHeartbeat);
       window.removeEventListener("storage", handleStorageChange);
       window.removeEventListener("auth-state-changed", handleStorageChange);
       window.removeEventListener("auth-session-expired", handleSessionExpired);
+      window.removeEventListener("focus", checkActiveSession);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [validateSessionAndSync]);
 

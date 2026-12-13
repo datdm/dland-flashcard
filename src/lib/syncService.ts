@@ -267,21 +267,28 @@ async function trackedFetch(input: RequestInfo | URL, init?: RequestInit): Promi
     const response = await fetch(input, fetchOptions);
     clearTimeout(timeoutId);
     if (!response.ok) {
-      if (response.status === 401) {
-        handleSessionExpired();
-      } else {
-        let errMsg = 'Có lỗi xảy ra khi kết nối server';
-        let errCode = '';
-        try {
-          const data = await response.clone().json();
-          errMsg = data.error || errMsg;
-          errCode = data.code || '';
-        } catch {}
-        if (response.status === 403 && errCode === 'ACCOUNT_LOCKED') {
+      let errMsg = 'Có lỗi xảy ra khi kết nối server';
+      let errCode = '';
+      try {
+        const data = await response.clone().json();
+        errMsg = data.error || errMsg;
+        errCode = data.code || '';
+      } catch {}
+
+      const reqUrl = typeof input === 'string' ? input : input.toString();
+      const isCredentialCheck =
+        reqUrl.includes('/api/auth/login') || reqUrl.includes('/api/auth/change-password');
+
+      if (response.status === 401 && !isCredentialCheck) {
+        if (errCode === 'SESSION_REVOKED') {
           handleSessionExpired(errMsg);
         } else {
-          triggerErrorNotification(errMsg);
+          handleSessionExpired();
         }
+      } else if (response.status === 403 && errCode === 'ACCOUNT_LOCKED') {
+        handleSessionExpired(errMsg);
+      } else if (!isCredentialCheck) {
+        triggerErrorNotification(errMsg);
       }
     }
     return response;
@@ -388,6 +395,15 @@ export async function login(username: string, password: string): Promise<{ succe
 // Logout user
 export function logout(): void {
   if (typeof window === 'undefined') return;
+  const token = getAuthToken();
+  if (token) {
+    // Notify server to clear active single-device session (best-effort)
+    fetch(`${API_URL}/api/auth/logout`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      keepalive: true,
+    }).catch(() => {});
+  }
   cancelPendingAutoSync();
   localStorage.removeItem(AUTH_TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
@@ -398,7 +414,7 @@ export function logout(): void {
 }
 
 // Validate token & session with backend on initial load
-export async function validateSession(): Promise<{ valid: boolean; user?: User }> {
+export async function validateSession(): Promise<{ valid: boolean; user?: User; reason?: string }> {
   const token = getAuthToken();
   if (!token) return { valid: false };
 
@@ -415,9 +431,17 @@ export async function validateSession(): Promise<{ valid: boolean; user?: User }
       }
     }
 
-    // Invalid token or expired or user not found -> clear local stale auth
-    handleSessionExpired();
-    return { valid: false };
+    let customMessage: string | undefined;
+    try {
+      const errData = await response.json();
+      if (errData?.code === 'SESSION_REVOKED' || errData?.code === 'ACCOUNT_LOCKED') {
+        customMessage = errData.error;
+      }
+    } catch {}
+
+    // Invalid token, expired, locked, or logged in on another device -> clear local stale auth
+    handleSessionExpired(customMessage);
+    return { valid: false, reason: customMessage };
   } catch (error) {
     console.error('Validate session network error:', error);
     // Offline mode: keep local cached user if present
