@@ -66,8 +66,11 @@ interface ComputedLesson {
   lesson: DetailedLesson;
   index: number;
   vocabCount: number;
+  learnedVocabCount: number;
   grammarCount: number;
+  learnedGrammarCount: number;
   kanjiCount: number;
+  learnedKanjiCount: number;
   hasExerciseSection: boolean;
   isExercisePassed: boolean;
   hasTestSection: boolean;
@@ -214,8 +217,11 @@ function CurriculumContent() {
         lesson,
         index: idx,
         vocabCount: summary.vocabCount,
+        learnedVocabCount: summary.learnedVocabCount,
         grammarCount: summary.grammarCount,
+        learnedGrammarCount: summary.learnedGrammarCount,
         kanjiCount: summary.kanjiCount,
+        learnedKanjiCount: summary.learnedKanjiCount,
         hasExerciseSection: summary.hasExerciseSection,
         isExercisePassed: summary.isExercisePassed,
         hasTestSection: summary.hasTestSection,
@@ -653,17 +659,46 @@ function CurriculumContent() {
 
                           {/* Middle Row: Metadata Chips */}
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563]">
-                              Từ vựng: <strong className="text-[#111827]">{item.vocabCount}</strong>
-                            </span>
+                            {item.vocabCount > 0 && (
+                              <span
+                                className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium tabular-nums ${
+                                  item.learnedVocabCount >= item.vocabCount
+                                    ? "bg-emerald-50 border-emerald-200/80 text-emerald-700"
+                                    : "bg-[#F8F9FA] border-[#F1F3F5] text-[#4B5563]"
+                                }`}
+                              >
+                                Từ vựng:{" "}
+                                <strong className={item.learnedVocabCount >= item.vocabCount ? "text-emerald-700" : "text-[#111827]"}>
+                                  {item.learnedVocabCount}/{item.vocabCount}
+                                </strong>
+                              </span>
+                            )}
                             {item.grammarCount > 0 && (
-                              <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563]">
-                                Ngữ pháp: <strong className="text-[#111827]">{item.grammarCount}</strong>
+                              <span
+                                className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium tabular-nums ${
+                                  item.learnedGrammarCount >= item.grammarCount
+                                    ? "bg-emerald-50 border-emerald-200/80 text-emerald-700"
+                                    : "bg-[#F8F9FA] border-[#F1F3F5] text-[#4B5563]"
+                                }`}
+                              >
+                                Ngữ pháp:{" "}
+                                <strong className={item.learnedGrammarCount >= item.grammarCount ? "text-emerald-700" : "text-[#111827]"}>
+                                  {item.learnedGrammarCount}/{item.grammarCount}
+                                </strong>
                               </span>
                             )}
                             {!isMultilingual && item.kanjiCount > 0 && (
-                              <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563]">
-                                Kanji: <strong className="text-[#111827]">{item.kanjiCount}</strong>
+                              <span
+                                className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium tabular-nums ${
+                                  item.learnedKanjiCount >= item.kanjiCount
+                                    ? "bg-emerald-50 border-emerald-200/80 text-emerald-700"
+                                    : "bg-[#F8F9FA] border-[#F1F3F5] text-[#4B5563]"
+                                }`}
+                              >
+                                Kanji:{" "}
+                                <strong className={item.learnedKanjiCount >= item.kanjiCount ? "text-emerald-700" : "text-[#111827]"}>
+                                  {item.learnedKanjiCount}/{item.kanjiCount}
+                                </strong>
                               </span>
                             )}
                             {item.hasExerciseSection && (
