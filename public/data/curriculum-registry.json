@@ -195,6 +195,20 @@
           "description": "Trọn bộ 12 Unit giáo trình Mimi Kara Oboeru N3 Goi (880 từ vựng chuẩn JLPT N3 dịch nghĩa tiếng Việt + 238 câu bài tập luyện tập)."
         },
         {
+          "id": "n3-soumatome-bunpou",
+          "name": "Nihongo Soumatome N3 (Ngữ pháp Bunpou)",
+          "level": "N3",
+          "file": "/data/n3-soumatome-bunpou.json",
+          "format": "level",
+          "publisher": "ASK Publishing",
+          "tag": "Ngữ pháp 6 tuần",
+          "icon": "📙",
+          "totalLessons": 36,
+          "totalVocab": 0,
+          "totalGrammar": 127,
+          "description": "Trọn bộ 6 tuần (36 bài học) giáo trình Nihongo Soumatome N3 Bunpou gồm 127 mẫu ngữ pháp trọng tâm JLPT N3 kèm giải thích, ví dụ và 221 câu bài tập."
+        },
+        {
           "id": "n2-mimikara",
           "name": "Mimi Kara Oboeru N2 (Từ vựng)",
           "level": "N2",

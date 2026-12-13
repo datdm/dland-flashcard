@@ -182,6 +182,7 @@ export default function HistoryPage() {
           { url: "/data/n4-kanji-minna.json", name: "Luyện chữ Hán Minna Sơ cấp 2 (N4)", lang: "ja" },
           { url: "/data/n5-super-master.json", name: "N5 Speed Master (Từ vựng & Ngữ pháp)", lang: "ja" },
           { url: "/data/n3-mimi-kara-oboeru.json", name: "Mimi Kara Oboeru N3 (Từ vựng & Bài tập)", lang: "ja" },
+          { url: "/data/n3-soumatome-bunpou.json", name: "Nihongo Soumatome N3 (Ngữ pháp Bunpou)", lang: "ja" },
           { url: "/data/n2-mimi-kara-oboeru.json", name: "Mimi Kara Oboeru N2 (Từ vựng & Bài tập)", lang: "ja" },
         ];
 

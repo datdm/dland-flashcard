@@ -199,13 +199,19 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
       }
 
       if (level === "N3") {
-        const mimiN3Data = await fetchJsonData<{
-          lessons: DetailedLesson[];
-        }>("/data/n3-mimi-kara-oboeru.json");
+        const [mimiN3Data, souN3BunpouData] = await Promise.all([
+          fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-mimi-kara-oboeru.json"),
+          fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-soumatome-bunpou.json"),
+        ]);
         const mimiN3Lessons = mimiN3Data?.lessons || [];
         const mimiN3Vocab = mimiN3Lessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
         const mimiN3Grammar = mimiN3Lessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
         const mimiN3Kanji = mimiN3Lessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
+
+        const souN3Lessons = souN3BunpouData?.lessons || [];
+        const souN3Vocab = souN3Lessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
+        const souN3Grammar = souN3Lessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
+        const souN3Kanji = souN3Lessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
 
         const n3Books: CurriculumBook[] = [
           {
@@ -222,6 +228,21 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             totalKanji: mimiN3Kanji,
             lessons: mimiN3Lessons,
             status: mimiN3Lessons.length > 0 ? "completed" : "updating"
+          },
+          {
+            id: "n3-soumatome-bunpou",
+            name: "Nihongo Soumatome N3 (Ngữ pháp Bunpou)",
+            level: "N3",
+            publisher: "ASK Publishing",
+            tag: "Ngữ pháp 6 tuần",
+            icon: "📙",
+            description: "Trọn bộ 6 tuần (36 bài học) giáo trình Nihongo Soumatome N3 Bunpou gồm 127 mẫu ngữ pháp trọng tâm JLPT N3 kèm giải thích, ví dụ và 221 câu bài tập.",
+            totalLessons: souN3Lessons.length,
+            totalVocab: souN3Vocab,
+            totalGrammar: souN3Grammar,
+            totalKanji: souN3Kanji,
+            lessons: souN3Lessons,
+            status: souN3Lessons.length > 0 ? "completed" : "updating"
           },
           {
             id: "n3-shinkanzen",
@@ -255,16 +276,17 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
           }
         ];
 
+        const allN3Lessons = [...mimiN3Lessons, ...souN3Lessons];
         groups.push({
           level: "N3",
-          title: "N3 - Trung cấp (Mimi Kara Oboeru N3)",
+          title: "N3 - Trung cấp (Mimi Kara & Soumatome N3)",
           description: "Chinh phục từ vựng và ngữ pháp trung cấp JLPT N3 theo giáo trình chuẩn Nhật Bản.",
-          totalLessons: mimiN3Lessons.length,
-          totalVocab: mimiN3Vocab,
-          totalGrammar: mimiN3Grammar,
-          totalKanji: mimiN3Kanji,
+          totalLessons: allN3Lessons.length,
+          totalVocab: mimiN3Vocab + souN3Vocab,
+          totalGrammar: mimiN3Grammar + souN3Grammar,
+          totalKanji: mimiN3Kanji + souN3Kanji,
           books: n3Books,
-          lessons: mimiN3Lessons
+          lessons: allN3Lessons
         });
         continue;
       }
