@@ -6,11 +6,13 @@ const AUTH_TOKEN_KEY = 'flashcash-auth-token';
 const USER_KEY = 'flashcash-user';
 const LAST_SYNC_KEY = 'flashcash-last-sync-at';
 const DATA_OWNER_KEY = 'flashcash-data-owner';
+const DEVICE_ID_KEY = 'learnd-device-id';
 
 // Global device/admin cache keys that must NOT be synced as per-user data or wiped on account switch
 const GLOBAL_CACHE_KEYS = new Set<string>([
   'dland_language_status_overrides',
   'dland_admin_hidden_curriculums',
+  DEVICE_ID_KEY,
 ]);
 
 function isExcludedFromUserSync(key: string): boolean {
@@ -19,6 +21,7 @@ function isExcludedFromUserSync(key: string): boolean {
     key === USER_KEY ||
     key === LAST_SYNC_KEY ||
     key === DATA_OWNER_KEY ||
+    key === DEVICE_ID_KEY ||
     key === StorageKeys.LESSONS ||
     GLOBAL_CACHE_KEYS.has(key) ||
     key.startsWith('dland_exam_progress_')
@@ -157,9 +160,28 @@ interface User {
   isAdmin?: boolean;
 }
 
+export interface ActiveDeviceSession {
+  id: string;
+  sessionId: string;
+  deviceId: string | null;
+  deviceName: string;
+  deviceType: string;
+  browser: string;
+  os: string;
+  userAgent: string | null;
+  ipAddress: string | null;
+  createdAt: string;
+  lastActiveAt: string;
+  expiresAt: string;
+  isCurrent?: boolean;
+}
+
 interface AuthResponse {
   success: boolean;
   token: string;
+  session?: ActiveDeviceSession;
+  evictedPreviousDevice?: boolean;
+  maxDevices?: number;
   user: User;
 }
 
@@ -328,13 +350,92 @@ export function checkAuthStatus(): boolean {
   return !!getAuthToken();
 }
 
+// Persistent browser-scoped device identifier (kept across logouts)
+function getOrCreateDeviceId(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    let deviceId = localStorage.getItem(DEVICE_ID_KEY);
+    if (!deviceId) {
+      deviceId =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+      localStorage.setItem(DEVICE_ID_KEY, deviceId);
+    }
+    return deviceId;
+  } catch {
+    return '';
+  }
+}
+
+export function collectDeviceInfo(): {
+  deviceId: string;
+  deviceName: string;
+  deviceType: 'desktop' | 'mobile' | 'tablet';
+  browser: string;
+  os: string;
+} {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return {
+      deviceId: '',
+      deviceName: 'Trình duyệt Web',
+      deviceType: 'desktop',
+      browser: 'Unknown',
+      os: 'Unknown',
+    };
+  }
+
+  const ua = navigator.userAgent || '';
+  let browser = 'Unknown';
+  if (/Edg\//i.test(ua)) browser = 'Edge';
+  else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
+  else if (/coc_coc_browser/i.test(ua)) browser = 'Cốc Cốc';
+  else if (/Firefox\/|FxiOS/i.test(ua)) browser = 'Firefox';
+  else if (/SamsungBrowser/i.test(ua)) browser = 'Samsung Internet';
+  else if (/Chrome\/|CriOS/i.test(ua)) browser = 'Chrome';
+  else if (/Safari\//i.test(ua)) browser = 'Safari';
+
+  let os = 'Unknown';
+  if (/Windows/i.test(ua)) os = 'Windows';
+  else if (/iPhone/i.test(ua)) os = 'iOS (iPhone)';
+  else if (/iPad/i.test(ua)) os = 'iPadOS';
+  else if (/Android/i.test(ua)) os = 'Android';
+  else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+  else if (/CrOS/i.test(ua)) os = 'ChromeOS';
+  else if (/Linux/i.test(ua)) os = 'Linux';
+
+  let deviceType: 'desktop' | 'mobile' | 'tablet' = 'desktop';
+  if (/iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua)) {
+    deviceType = 'tablet';
+  } else if (/Mobile|iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua)) {
+    deviceType = 'mobile';
+  }
+
+  const deviceName =
+    browser !== 'Unknown' && os !== 'Unknown'
+      ? `${browser} trên ${os}`
+      : browser !== 'Unknown'
+      ? browser
+      : os !== 'Unknown'
+      ? os
+      : 'Trình duyệt Web';
+
+  return {
+    deviceId: getOrCreateDeviceId(),
+    deviceName,
+    deviceType,
+    browser,
+    os,
+  };
+}
+
 // Register new user
 export async function register(username: string, password: string): Promise<{ success: boolean; error?: string }> {
   try {
     const response = await trackedFetch(`${API_URL}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ username, password, deviceInfo: collectDeviceInfo() }),
     });
 
     const data = await response.json();
@@ -367,7 +468,7 @@ export async function login(username: string, password: string): Promise<{ succe
     const response = await trackedFetch(`${API_URL}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ username, password, deviceInfo: collectDeviceInfo() }),
     });
 
     const data = await response.json();
@@ -389,6 +490,73 @@ export async function login(username: string, password: string): Promise<{ succe
   } catch (error) {
     console.error('Login error:', error);
     return { success: false, error: 'Network error' };
+  }
+}
+
+// Fetch active device sessions for the currently authenticated user (max 2 devices)
+export async function getActiveSessions(): Promise<{
+  success: boolean;
+  maxDevices: number;
+  sessions: ActiveDeviceSession[];
+  error?: string;
+}> {
+  const token = getAuthToken();
+  if (!token) {
+    return { success: false, maxDevices: 2, sessions: [], error: 'Not authenticated' };
+  }
+
+  try {
+    const response = await trackedFetch(`${API_URL}/api/auth/sessions`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      return {
+        success: false,
+        maxDevices: 2,
+        sessions: [],
+        error: data.error || 'Không thể tải danh sách thiết bị.',
+      };
+    }
+    return {
+      success: true,
+      maxDevices: Number(data.maxDevices) || 2,
+      sessions: Array.isArray(data.sessions) ? data.sessions : [],
+    };
+  } catch (error) {
+    console.error('Get active sessions error:', error);
+    return { success: false, maxDevices: 2, sessions: [], error: 'Lỗi kết nối máy chủ.' };
+  }
+}
+
+// Revoke a specific active device session for the currently authenticated user
+export async function revokeDeviceSession(sessionId: string): Promise<{
+  success: boolean;
+  revokedCurrent?: boolean;
+  error?: string;
+}> {
+  const token = getAuthToken();
+  if (!token) return { success: false, error: 'Not authenticated' };
+
+  try {
+    const response = await trackedFetch(
+      `${API_URL}/api/auth/sessions/${encodeURIComponent(sessionId)}`,
+      {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      return { success: false, error: data.error || 'Không thể đăng xuất thiết bị.' };
+    }
+    return {
+      success: true,
+      revokedCurrent: !!data.revokedCurrent,
+    };
+  } catch (error) {
+    console.error('Revoke session error:', error);
+    return { success: false, error: 'Lỗi kết nối máy chủ.' };
   }
 }
 

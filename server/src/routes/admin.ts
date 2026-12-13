@@ -2,6 +2,7 @@ import express, { Response } from 'express';
 import pool from '../db';
 import { authenticate, AuthRequest } from '../middleware/auth';
 import { requireAdmin } from '../middleware/adminAuth';
+import { getUserActiveSessions, MAX_CONCURRENT_DEVICES } from '../utils/deviceSession';
 
 const router = express.Router();
 
@@ -16,6 +17,7 @@ router.get('/users', authenticate, requireAdmin, async (req: AuthRequest, res: R
         u.last_sync_at, 
         u.is_admin,
         u.is_locked,
+        (SELECT COUNT(*)::int FROM user_sessions s WHERE s.user_id = u.id AND s.expires_at > NOW()) as active_device_count,
         (SELECT data_value FROM user_data WHERE user_id = u.id AND data_key = 'flashcash-settings') as settings,
         (SELECT data_value FROM user_data WHERE user_id = u.id AND data_key = 'flashcash-progress') as progress,
         (SELECT data_value FROM user_data WHERE user_id = u.id AND data_key = 'flashcash-grammar-progress') as grammar_progress,
@@ -46,6 +48,7 @@ router.get('/users', authenticate, requireAdmin, async (req: AuthRequest, res: R
         lastSyncAt: row.last_sync_at,
         isAdmin: !!row.is_admin,
         isLocked: !!row.is_locked,
+        activeDeviceCount: Number(row.active_device_count) || 0,
         activeLanguage: settings.activeLangCode || 'ja',
         vocabLearnedCount,
         grammarLearnedCount,
@@ -81,11 +84,11 @@ router.get('/users/:userId', authenticate, requireAdmin, async (req: AuthRequest
 
     const user = userCheck.rows[0];
 
-    // Fetch all user data keys
-    const result = await pool.query(
-      'SELECT data_key, data_value FROM user_data WHERE user_id = $1',
-      [userId]
-    );
+    // Fetch all user data keys and active device sessions in parallel
+    const [result, sessions] = await Promise.all([
+      pool.query('SELECT data_key, data_value FROM user_data WHERE user_id = $1', [userId]),
+      getUserActiveSessions(userId),
+    ]);
 
     const data: Record<string, any> = {};
     result.rows.forEach((row) => {
@@ -94,6 +97,8 @@ router.get('/users/:userId', authenticate, requireAdmin, async (req: AuthRequest
 
     res.json({
       success: true,
+      maxDevices: MAX_CONCURRENT_DEVICES,
+      sessions,
       user: {
         id: user.id,
         username: user.username,
@@ -150,6 +155,11 @@ router.patch('/users/:userId/lock', authenticate, requireAdmin, async (req: Auth
       [isLocked, userId]
     );
 
+    // Immediately terminate all active device sessions when locking an account
+    if (isLocked) {
+      await pool.query('DELETE FROM user_sessions WHERE user_id = $1', [userId]);
+    }
+
     const row = updated.rows[0];
     res.json({
       success: true,
@@ -164,6 +174,37 @@ router.patch('/users/:userId/lock', authenticate, requireAdmin, async (req: Auth
     res.status(500).json({ error: 'Không thể cập nhật trạng thái khóa người dùng' });
   }
 });
+
+// DELETE /api/admin/users/:userId/sessions/:sessionId - Admin only: Revoke a specific device session
+router.delete(
+  '/users/:userId/sessions/:sessionId',
+  authenticate,
+  requireAdmin,
+  async (req: AuthRequest, res: Response) => {
+    const { userId } = req.params;
+    const sessionId = typeof req.params.sessionId === 'string' ? req.params.sessionId.trim() : '';
+
+    if (!sessionId || sessionId.length > 128) {
+      return res.status(400).json({ error: 'Mã phiên thiết bị không hợp lệ.' });
+    }
+
+    try {
+      const deleted = await pool.query(
+        'DELETE FROM user_sessions WHERE user_id = $1 AND session_id = $2 RETURNING session_id',
+        [userId, sessionId]
+      );
+
+      if (deleted.rows.length === 0) {
+        return res.status(404).json({ error: 'Không tìm thấy phiên đăng nhập của thiết bị này.' });
+      }
+
+      res.json({ success: true, revokedSessionId: sessionId });
+    } catch (error) {
+      console.error('Admin revoke user session error:', error);
+      res.status(500).json({ error: 'Không thể đăng xuất thiết bị này.' });
+    }
+  }
+);
 
 // DELETE /api/admin/users/:userId - Admin only: Permanently delete a non-admin user account
 router.delete('/users/:userId', authenticate, requireAdmin, async (req: AuthRequest, res: Response) => {

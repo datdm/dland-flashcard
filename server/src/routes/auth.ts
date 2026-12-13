@@ -1,9 +1,13 @@
 import express, { Request, Response } from 'express';
-import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import pool from '../db';
 import { authenticate, AuthRequest } from '../middleware/auth';
+import {
+  createUserSession,
+  getUserActiveSessions,
+  MAX_CONCURRENT_DEVICES,
+} from '../utils/deviceSession';
 
 const router = express.Router();
 
@@ -36,17 +40,19 @@ router.post('/register', async (req: Request, res: Response) => {
 
     // Hash password
     const passwordHash = await bcrypt.hash(password, 10);
-    const sessionId = crypto.randomUUID();
 
-    // Create user with initial single-device active session
+    // Create user
     const result = await pool.query(
-      'INSERT INTO users (username, password_hash, active_session_id) VALUES ($1, $2, $3) RETURNING id, username, created_at',
-      [username, passwordHash, sessionId]
+      'INSERT INTO users (username, password_hash) VALUES ($1, $2) RETURNING id, username, created_at',
+      [username, passwordHash]
     );
 
     const user = result.rows[0];
 
-    // Generate JWT bound to this single-device session
+    // Create device session (max 2 concurrent devices)
+    const { sessionId, session } = await createUserSession(user.id, req);
+
+    // Generate JWT bound to this device session
     const token = jwt.sign(
       { userId: user.id, sessionId },
       process.env.JWT_SECRET!,
@@ -56,6 +62,7 @@ router.post('/register', async (req: Request, res: Response) => {
     res.status(201).json({
       success: true,
       token,
+      session,
       user: {
         id: user.id,
         username: user.username,
@@ -103,14 +110,10 @@ router.post('/login', async (req: Request, res: Response) => {
       });
     }
 
-    // Generate new single-device session ID (invalidates any previous device session)
-    const sessionId = crypto.randomUUID();
-    await pool.query(
-      'UPDATE users SET active_session_id = $1 WHERE id = $2',
-      [sessionId, user.id]
-    );
+    // Create new device session and enforce max 2 concurrent devices (evicting oldest if exceeded)
+    const { sessionId, session, evictedCount } = await createUserSession(user.id, req);
 
-    // Generate JWT bound to this single-device session
+    // Generate JWT bound to this device session
     const token = jwt.sign(
       { userId: user.id, sessionId },
       process.env.JWT_SECRET!,
@@ -120,6 +123,9 @@ router.post('/login', async (req: Request, res: Response) => {
     res.json({
       success: true,
       token,
+      session,
+      evictedPreviousDevice: evictedCount > 0,
+      maxDevices: MAX_CONCURRENT_DEVICES,
       user: {
         id: user.id,
         username: user.username,
@@ -133,17 +139,60 @@ router.post('/login', async (req: Request, res: Response) => {
   }
 });
 
-// Logout (clear active session if it matches current device)
+// Logout (revoke only the current device session so the other device stays logged in)
 router.post('/logout', authenticate, async (req: AuthRequest, res: Response) => {
   try {
     await pool.query(
-      'UPDATE users SET active_session_id = NULL WHERE id = $1 AND active_session_id = $2',
+      'DELETE FROM user_sessions WHERE user_id = $1 AND session_id = $2',
       [req.userId, req.sessionId]
     );
     res.json({ success: true });
   } catch (error) {
     console.error('Logout error:', error);
     res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// List active device sessions for the authenticated user
+router.get('/sessions', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const sessions = await getUserActiveSessions(req.userId!, req.sessionId);
+    res.json({
+      success: true,
+      maxDevices: MAX_CONCURRENT_DEVICES,
+      sessions,
+    });
+  } catch (error) {
+    console.error('Get sessions error:', error);
+    res.status(500).json({ error: 'Failed to retrieve active devices' });
+  }
+});
+
+// Revoke a specific device session owned by the authenticated user
+router.delete('/sessions/:sessionId', authenticate, async (req: AuthRequest, res: Response) => {
+  const targetSessionId = typeof req.params.sessionId === 'string' ? req.params.sessionId.trim() : '';
+  if (!targetSessionId || targetSessionId.length > 128) {
+    return res.status(400).json({ error: 'Invalid session ID' });
+  }
+
+  try {
+    const result = await pool.query(
+      'DELETE FROM user_sessions WHERE user_id = $1 AND session_id = $2 RETURNING session_id',
+      [req.userId, targetSessionId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Không tìm thấy phiên đăng nhập của thiết bị này.' });
+    }
+
+    res.json({
+      success: true,
+      revokedSessionId: targetSessionId,
+      revokedCurrent: targetSessionId === req.sessionId,
+    });
+  } catch (error) {
+    console.error('Revoke session error:', error);
+    res.status(500).json({ error: 'Failed to revoke device session' });
   }
 });
 
@@ -223,6 +272,14 @@ router.post('/change-password', authenticate, async (req: AuthRequest, res: Resp
       'UPDATE users SET password_hash = $1 WHERE id = $2',
       [newPasswordHash, req.userId]
     );
+
+    // Revoke other device sessions after password change while keeping the current device signed in
+    if (req.sessionId) {
+      await pool.query(
+        'DELETE FROM user_sessions WHERE user_id = $1 AND session_id <> $2',
+        [req.userId, req.sessionId]
+      );
+    }
 
     res.json({
       success: true,

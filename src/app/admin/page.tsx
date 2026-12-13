@@ -8,6 +8,7 @@ import {
   fetchAdminUserDetail,
   toggleAdminUserLock,
   deleteAdminUser,
+  revokeAdminUserSession,
   AdminUser,
   AdminUserDetail,
 } from "@/lib/adminService";
@@ -78,6 +79,7 @@ export default function AdminDashboardPage() {
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [lockingUserId, setLockingUserId] = useState<string | null>(null);
   const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
+  const [revokingSessionId, setRevokingSessionId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [userLangFilter, setUserLangFilter] = useState<string>("all");
 
@@ -250,6 +252,36 @@ export default function AdminDashboardPage() {
       setError(msg);
     } finally {
       setDeletingUserId(null);
+    }
+  };
+
+  const handleRevokeUserSession = async (userId: string, sessionId: string, deviceName: string) => {
+    setRevokingSessionId(sessionId);
+    setError(null);
+    setActionNotice(null);
+    try {
+      await revokeAdminUserSession(userId, sessionId);
+      setUserDetail((prev) =>
+        prev && prev.user.id === userId
+          ? {
+              ...prev,
+              sessions: (prev.sessions || []).filter((s) => s.sessionId !== sessionId),
+            }
+          : prev
+      );
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === userId
+            ? { ...u, activeDeviceCount: Math.max(0, (u.activeDeviceCount || 0) - 1) }
+            : u
+        )
+      );
+      setActionNotice(`Đã đăng xuất thiết bị "${deviceName}".`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Không thể đăng xuất thiết bị này.";
+      setError(msg);
+    } finally {
+      setRevokingSessionId(null);
     }
   };
 
@@ -838,6 +870,9 @@ export default function AdminDashboardPage() {
                             <span className="text-[11px] font-bold text-[#C81E45]">
                               📚 {u.vocabLearnedCount} từ
                             </span>
+                            <span className="text-[11px] font-semibold text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded-md tabular-nums">
+                              💻 {u.activeDeviceCount ?? 0}/2 thiết bị
+                            </span>
                           </div>
                           <p className="text-[11px] text-gray-400 mt-1">
                             {u.lastSyncAt
@@ -971,6 +1006,82 @@ export default function AdminDashboardPage() {
                           ? "Đang xóa..."
                           : "🗑️ Xóa tài khoản"}
                       </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Active Logged-in Devices Card (stored in user_sessions) */}
+                <div className="bg-white rounded-2xl p-5 border border-[#EAECEF] space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-gray-900">
+                        Thiết bị đang đăng nhập
+                      </h3>
+                      <p className="text-[11px] text-gray-500 mt-0.5">
+                        Thông tin thiết bị được lưu trong database (giới hạn tối đa {userDetail.maxDevices || 2} thiết bị).
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-1 bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-extrabold rounded-xl tabular-nums">
+                      {(userDetail.sessions || []).length} / {userDetail.maxDevices || 2} thiết bị
+                    </span>
+                  </div>
+
+                  {!userDetail.sessions || userDetail.sessions.length === 0 ? (
+                    <div className="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EAECEF] text-xs text-gray-400">
+                      Hiện không có thiết bị nào đang đăng nhập.
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {userDetail.sessions.map((session) => (
+                        <div
+                          key={session.sessionId}
+                          className="p-3 rounded-xl bg-[#FAFAFB] border border-[#EAECEF] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-xs font-bold text-gray-900">
+                                {session.deviceType === "mobile"
+                                  ? "📱"
+                                  : session.deviceType === "tablet"
+                                  ? "📲"
+                                  : session.deviceType === "extension"
+                                  ? "🧩"
+                                  : "💻"}{" "}
+                                {session.deviceName}
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 text-[10px] font-semibold">
+                                {session.browser} · {session.os}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-gray-500 flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1">
+                              {session.ipAddress && <span>IP: {session.ipAddress}</span>}
+                              <span>
+                                Đăng nhập: {new Date(session.createdAt).toLocaleString("vi-VN")}
+                              </span>
+                              <span>
+                                Hoạt động: {new Date(session.lastActiveAt).toLocaleString("vi-VN")}
+                              </span>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={revokingSessionId === session.sessionId}
+                            onClick={() =>
+                              handleRevokeUserSession(
+                                userDetail.user.id,
+                                session.sessionId,
+                                session.deviceName
+                              )
+                            }
+                            className="self-start sm:self-auto px-3 py-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-700 text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                          >
+                            {revokingSessionId === session.sessionId
+                              ? "Đang đăng xuất..."
+                              : "Đăng xuất thiết bị"}
+                          </button>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>

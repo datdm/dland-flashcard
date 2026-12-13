@@ -21,26 +21,41 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
       userId: string;
       sessionId?: string;
     };
-    const lockCheck = await pool.query(
-      'SELECT is_locked, active_session_id FROM users WHERE id = $1',
-      [decoded.userId]
+    const sessionCheck = await pool.query(
+      `SELECT u.is_locked, s.id AS session_row_id, s.last_active_at
+       FROM users u
+       LEFT JOIN user_sessions s
+         ON s.user_id = u.id
+        AND s.session_id = $2
+        AND s.expires_at > NOW()
+       WHERE u.id = $1`,
+      [decoded.userId, decoded.sessionId || '']
     );
-    if (lockCheck.rows.length === 0) {
+    if (sessionCheck.rows.length === 0) {
       return res.status(401).json({ error: 'User not found' });
     }
-    const row = lockCheck.rows[0];
+    const row = sessionCheck.rows[0];
     if (row.is_locked) {
       return res.status(403).json({
         error: 'Tài khoản của bạn đã bị khóa bởi quản trị viên.',
         code: 'ACCOUNT_LOCKED',
       });
     }
-    if (!row.active_session_id || !decoded.sessionId || decoded.sessionId !== row.active_session_id) {
+    if (!decoded.sessionId || !row.session_row_id) {
       return res.status(401).json({
-        error: 'Tài khoản đã được đăng nhập trên thiết bị khác. Phiên hiện tại đã bị đăng xuất.',
+        error: 'Phiên đăng nhập này đã bị đăng xuất (tài khoản hỗ trợ tối đa 2 thiết bị đăng nhập cùng lúc).',
         code: 'SESSION_REVOKED',
       });
     }
+
+    // Throttle last_active_at updates (at most once per minute per session)
+    const lastActiveMs = row.last_active_at ? new Date(row.last_active_at).getTime() : 0;
+    if (Date.now() - lastActiveMs > 60_000) {
+      pool
+        .query('UPDATE user_sessions SET last_active_at = NOW() WHERE id = $1', [row.session_row_id])
+        .catch(() => {});
+    }
+
     req.userId = decoded.userId;
     req.sessionId = decoded.sessionId;
     next();

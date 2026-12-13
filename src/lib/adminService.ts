@@ -2,6 +2,21 @@ import { getAuthToken } from "@/lib/syncService";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
+export interface AdminDeviceSession {
+  id: string;
+  sessionId: string;
+  deviceId: string | null;
+  deviceName: string;
+  deviceType: string;
+  browser: string;
+  os: string;
+  userAgent: string | null;
+  ipAddress: string | null;
+  createdAt: string;
+  lastActiveAt: string;
+  expiresAt: string;
+}
+
 export interface AdminUser {
   id: string;
   username: string;
@@ -9,6 +24,7 @@ export interface AdminUser {
   lastSyncAt: string | null;
   isAdmin: boolean;
   isLocked: boolean;
+  activeDeviceCount?: number;
   activeLanguage: string;
   vocabLearnedCount: number;
   grammarLearnedCount: number;
@@ -17,6 +33,8 @@ export interface AdminUser {
 }
 
 export interface AdminUserDetail {
+  maxDevices?: number;
+  sessions?: AdminDeviceSession[];
   user: {
     id: string;
     username: string;
@@ -116,6 +134,31 @@ export async function deleteAdminUser(
   }
 
   return data.deletedUser;
+}
+
+export async function revokeAdminUserSession(
+  userId: string,
+  sessionId: string
+): Promise<{ revokedSessionId: string }> {
+  const token = getAuthToken();
+  if (!token) throw new Error("Chưa đăng nhập.");
+
+  const response = await fetch(
+    `${API_URL}/api/admin/users/${encodeURIComponent(userId)}/sessions/${encodeURIComponent(sessionId)}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || "Không thể đăng xuất thiết bị này.");
+  }
+
+  return { revokedSessionId: data.revokedSessionId };
 }
 
 export async function exportSystemFullDatabase(): Promise<{ success: boolean; data?: any; error?: string }> {

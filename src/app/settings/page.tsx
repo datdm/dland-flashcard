@@ -16,6 +16,7 @@ import CurriculumDisplaySettings from "@/components/CurriculumDisplaySettings";
 import NavMenuSettingsPanel from "@/components/NavMenuSettingsPanel";
 import LanguageStatusSettingsPanel from "@/components/LanguageStatusSettingsPanel";
 import PrimaryLanguageSettingsPanel from "@/components/PrimaryLanguageSettingsPanel";
+import ActiveDevicesPanel from "@/components/ActiveDevicesPanel";
 
 function NotebookProgressSettingsPanel() {
   const { notebooks } = useNotebooks();
@@ -240,6 +241,7 @@ export default function SettingsPage() {
                     Đổi mật khẩu
                   </button>
                 </div>
+                <ActiveDevicesPanel />
                 {user.isAdmin && (
                   <div className="p-3.5 rounded-xl bg-[#FFF6F8] border border-[#FBD5DC] flex items-center justify-between gap-3">
                     <div>
