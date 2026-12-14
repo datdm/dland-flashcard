@@ -1860,7 +1860,7 @@ export async function exportFullDatabase(): Promise<{ success: boolean; data?: a
     let remoteBackups: any[] = [];
     if (token) {
       try {
-        const res = await trackedFetch(`${API_URL}/api/backup/all`, {
+        const res = await trackedFetch(`${API_URL}/api/backup/history`, {
           headers: { 'Authorization': `Bearer ${token}` },
         });
         if (res.ok) {

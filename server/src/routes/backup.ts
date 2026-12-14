@@ -26,6 +26,50 @@ router.get('/history', authenticate, async (req: AuthRequest, res: Response) => 
   }
 });
 
+// Get all backups for current user (alias of /history for compatibility)
+router.get('/all', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.userId;
+
+    const result = await pool.query(
+      `SELECT id, backup_data, created_at, backup_type, data_keys, note
+       FROM backup_history
+       WHERE user_id = $1
+       ORDER BY created_at DESC
+       LIMIT 50`,
+      [userId]
+    );
+
+    res.json({ backups: result.rows });
+  } catch (error) {
+    console.error('Error fetching all backups:', error);
+    res.status(500).json({ error: 'Lỗi khi lấy danh sách backup' });
+  }
+});
+
+// Delete all backups for current user (must be registered BEFORE DELETE /:id)
+router.delete('/all', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.userId;
+
+    const result = await pool.query(
+      `DELETE FROM backup_history
+       WHERE user_id = $1
+       RETURNING id`,
+      [userId]
+    );
+
+    res.json({
+      success: true,
+      deletedCount: result.rows.length,
+      message: `Đã xóa ${result.rows.length} backup`
+    });
+  } catch (error) {
+    console.error('Error deleting all backups:', error);
+    res.status(500).json({ error: 'Lỗi khi xóa tất cả backup' });
+  }
+});
+
 // Get specific backup data
 router.get('/:id', authenticate, async (req: AuthRequest, res: Response) => {
   try {
@@ -156,29 +200,6 @@ router.post('/:id/restore', authenticate, async (req: AuthRequest, res: Response
     res.status(500).json({ error: 'Lỗi khi khôi phục backup' });
   } finally {
     client.release();
-  }
-});
-
-// Delete all backups for current user
-router.delete('/all', authenticate, async (req: AuthRequest, res: Response) => {
-  try {
-    const userId = req.userId;
-    
-    const result = await pool.query(
-      `DELETE FROM backup_history 
-       WHERE user_id = $1
-       RETURNING id`,
-      [userId]
-    );
-
-    res.json({ 
-      success: true, 
-      deletedCount: result.rows.length,
-      message: `Đã xóa ${result.rows.length} backup` 
-    });
-  } catch (error) {
-    console.error('Error deleting all backups:', error);
-    res.status(500).json({ error: 'Lỗi khi xóa tất cả backup' });
   }
 });
 
