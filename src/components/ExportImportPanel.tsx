@@ -191,66 +191,6 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
     e.target.value = "";
   };
 
-  const handleFullSyncNow = async () => {
-    if (!syncService.checkAuthStatus()) {
-      alert("Vui lòng đăng nhập tài khoản để sử dụng tính năng Đồng bộ Cloud!");
-      return;
-    }
-
-    setIsProcessing(true);
-    setFullDbMsg(null);
-    try {
-      const upRes = await syncService.uploadToServer();
-      if (!upRes.success) {
-        throw new Error(upRes.error || "Tải dữ liệu lên máy chủ thất bại");
-      }
-
-      const downRes = await syncService.downloadFromServer();
-      if (!downRes.success) {
-        throw new Error(downRes.error || "Tải dữ liệu từ máy chủ về máy thất bại");
-      }
-
-      setFullDbMsg({
-        type: "success",
-        text: "Đồng bộ 2 chiều toàn bộ Database với Cloud Server thành công 100%!",
-      });
-      onImportSuccess?.();
-    } catch (err: any) {
-      setFullDbMsg({ type: "error", text: err?.message || "Lỗi đồng bộ dữ liệu" });
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  const handleMigrateLocalStorage = async () => {
-    if (!syncService.checkAuthStatus()) {
-      alert("Vui lòng đăng nhập tài khoản để chuyển dữ liệu lên Database!");
-      return;
-    }
-
-    if (!confirm("Hệ thống sẽ quét toàn bộ dữ liệu đang lưu trên trình duyệt (LocalStorage) và đẩy lên Database máy chủ PostgreSQL. Bạn có muốn tiếp tục?")) {
-      return;
-    }
-
-    setIsProcessing(true);
-    setFullDbMsg(null);
-    try {
-      const res = await syncService.migrateAllLocalStorageToDatabase();
-      if (!res.success) {
-        throw new Error(res.error || "Lỗi khi chuyển dữ liệu lên Database");
-      }
-      setFullDbMsg({
-        type: "success",
-        text: res.message || `Đã chuyển toàn bộ ${res.totalKeys} nhóm dữ liệu LocalStorage lên Database thành công!`,
-      });
-      onImportSuccess?.();
-    } catch (err: any) {
-      setFullDbMsg({ type: "error", text: err?.message || "Lỗi khi chuyển dữ liệu" });
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     setImportError(null);
     setImportResult(null);
@@ -449,20 +389,9 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
-                onClick={handleMigrateLocalStorage}
-                disabled={isProcessing}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-[#A61738] hover:from-blue-700 hover:to-[#A61738] text-white text-xs font-black shadow-md shadow-blue-200 transition-all cursor-pointer disabled:opacity-50"
-                title="Quét và tải toàn bộ mọi dữ liệu trong LocalStorage lên máy chủ PostgreSQL"
-              >
-                <span>🚀</span>
-                <span>Chuyển LocalStorage Lên Database</span>
-              </button>
-
-              <button
-                type="button"
                 onClick={handleExportFullDatabase}
                 disabled={isProcessing}
-                className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#C81E45] to-[#A61738] hover:from-indigo-800 hover:to-purple-800 text-white text-xs font-extrabold shadow-md shadow-[#FBD5DC]/50 transition-all cursor-pointer disabled:opacity-50"
+                className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#C81E45] to-[#A61738] hover:opacity-95 text-white text-xs font-extrabold shadow-md shadow-[#FBD5DC]/50 transition-all cursor-pointer disabled:opacity-50"
               >
                 <span>📥</span>
                 <span>Xuất File Database (.json)</span>
@@ -503,16 +432,6 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
                 </button>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={handleFullSyncNow}
-              disabled={isProcessing}
-              className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-all shadow-md shadow-emerald-200 cursor-pointer disabled:opacity-50 shrink-0"
-            >
-              <span>🔄</span>
-              <span>Đồng Bộ 2 Chiều Cloud</span>
-            </button>
           </div>
 
           {/* Full DB Notification Card */}
