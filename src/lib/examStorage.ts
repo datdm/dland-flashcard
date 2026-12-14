@@ -92,6 +92,55 @@ export function saveCustomExam(examData: ExamData): StoredExam {
   return stored;
 }
 
+// Save a generated end-of-curriculum final exam (stored in custom exams and synced to DB)
+export function saveCurriculumFinalExam(examData: ExamData, bookId: string): StoredExam {
+  const safeBookId = bookId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32) || "book";
+  const id = `curriculum-final-${safeBookId}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+  const stored: StoredExam = {
+    id,
+    uploadedAt: new Date().toISOString(),
+    data: examData,
+    isBuiltin: false,
+  };
+
+  if (typeof window !== "undefined") {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_EXAMS);
+      const custom: StoredExam[] = raw ? JSON.parse(raw) : [];
+      custom.unshift(stored);
+      localStorage.setItem(STORAGE_KEYS.CUSTOM_EXAMS, JSON.stringify(custom));
+      window.dispatchEvent(new CustomEvent("exams-updated"));
+      autoSync(STORAGE_KEYS.CUSTOM_EXAMS);
+    } catch (e) {
+      console.error("Save curriculum final exam error:", e);
+    }
+  }
+
+  return stored;
+}
+
+// Get all generated final exams belonging to a specific curriculum book (newest first)
+export function getCurriculumFinalExams(bookId: string): StoredExam[] {
+  const all = getAllExams();
+  return all
+    .filter(
+      (e) =>
+        e.data?.meta?.sourceType === "curriculum_final" &&
+        e.data?.meta?.sourceBookId === bookId
+    )
+    .sort((a, b) => Date.parse(b.uploadedAt || "0") - Date.parse(a.uploadedAt || "0"));
+}
+
+// Get all exam results across all final exams generated for a specific curriculum book
+export function getCurriculumFinalResults(bookId: string): ExamResult[] {
+  const finalExams = getCurriculumFinalExams(bookId);
+  if (finalExams.length === 0) return [];
+  const examIdSet = new Set(finalExams.map((e) => e.id));
+  return getAllResults()
+    .filter((r) => examIdSet.has(r.examId))
+    .sort((a, b) => Date.parse(b.finishedAt || "0") - Date.parse(a.finishedAt || "0"));
+}
+
 // Delete custom exam
 export function deleteCustomExam(id: string): boolean {
   if (typeof window === "undefined") return false;

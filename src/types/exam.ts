@@ -37,6 +37,9 @@ export interface ExamMeta {
   description?: string;
   year?: string;
   category?: "real" | "mock";
+  sourceType?: "curriculum_final" | "upload" | "builtin";
+  sourceBookId?: string;
+  sourceBookName?: string;
 }
 
 export interface ExamQuestion {

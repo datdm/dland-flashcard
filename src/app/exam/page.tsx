@@ -240,7 +240,11 @@ function ExamHubContent() {
                     : "bg-[#FAFAFB] text-[#4B5563] border-[#EAECEF]"
                 }`}
               >
-                {isReal ? "Đề thi thật" : "Đề thi thử"}
+                {isReal
+                  ? "Đề thi thật"
+                  : meta.sourceType === "curriculum_final"
+                  ? "Đề cuối khóa"
+                  : "Đề thi thử"}
               </span>
               {meta.year && (
                 <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#FAFAFB] text-[#6B7280] border border-[#EAECEF]">

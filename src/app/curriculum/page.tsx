@@ -12,6 +12,7 @@ import { useExerciseProgress } from "@/hooks/useExerciseProgress";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import { SearchIcon } from "@/components/NavIcons";
 import { computeLessonProgress, computeLessonsCollectionStats } from "@/lib/curriculumProgress";
+import CurriculumFinalTestCard from "@/components/curriculum/CurriculumFinalTestCard";
 
 type LessonStatusFilter = "all" | "in_progress" | "completed" | "not_started";
 
@@ -775,6 +776,20 @@ function CurriculumContent() {
                 </section>
               ))}
             </div>
+          )}
+
+          {/* End-of-Curriculum JLPT Final Test (Locked until 100% completion) */}
+          {!isMultilingual && currentBook && activeLessonsRaw.length > 0 && (
+            <CurriculumFinalTestCard
+              book={currentBook}
+              bookPercentage={currentBookStats.percentage}
+              completedLessonsCount={currentBookStats.completedLessons}
+              totalLessonsCount={activeLessonsRaw.length}
+              nextLessonHref={
+                nextLessonItem ? `/curriculum/${nextLessonItem.lesson.id}` : undefined
+              }
+              nextLessonName={nextLessonItem?.lesson.name}
+            />
           )}
         </div>
       )}
