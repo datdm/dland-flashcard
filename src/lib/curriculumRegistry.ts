@@ -1,5 +1,5 @@
 import type { Curriculum } from "@/types";
-import { JsonCurriculumRepository } from "@/lib/repositories/jsonProvider";
+import { JsonCurriculumRepository, fetchStaticJson } from "@/lib/repositories/jsonProvider";
 
 export interface RegistryBook {
   id: string;
@@ -32,6 +32,7 @@ export interface CurriculumRegistryData {
 
 let cachedRegistry: CurriculumRegistryData | null = null;
 let cachedSystemCurriculums: Curriculum[] | null = null;
+let inFlightSystemCurriculums: Promise<Curriculum[]> | null = null;
 let cachedVocabToBookMap: Map<string, Set<string>> | null = null;
 let cachedVocabSignatureMap: Map<string, Set<string>> | null = null;
 let cachedIdToSignatureMap: Map<string, string> | null = null;
@@ -71,25 +72,11 @@ export function getEquivalentVocabIds(id: string): string[] {
 export async function fetchCurriculumRegistry(): Promise<CurriculumRegistryData | null> {
   if (cachedRegistry) return cachedRegistry;
 
-  try {
-    if (typeof window !== "undefined") {
-      const res = await fetch("/data/curriculum-registry.json");
-      if (!res.ok) return null;
-      cachedRegistry = (await res.json()) as CurriculumRegistryData;
-      return cachedRegistry;
-    } else {
-      const fs = require("fs");
-      const path = require("path");
-      const filePath = path.join(process.cwd(), "public", "data", "curriculum-registry.json");
-      if (!fs.existsSync(filePath)) return null;
-      const fileData = fs.readFileSync(filePath, "utf-8");
-      cachedRegistry = JSON.parse(fileData) as CurriculumRegistryData;
-      return cachedRegistry;
-    }
-  } catch (err) {
-    console.error("Failed to load curriculum registry:", err);
-    return null;
+  const data = await fetchStaticJson<CurriculumRegistryData>("/data/curriculum-registry.json");
+  if (data) {
+    cachedRegistry = data;
   }
+  return data;
 }
 
 export function getAllBooksFromRegistry(registry: CurriculumRegistryData): RegistryBook[] {
@@ -181,54 +168,61 @@ export function inferStudiedBooksFromVocabIds(
  */
 export async function loadAllSystemCurriculums(): Promise<Curriculum[]> {
   if (cachedSystemCurriculums) return cachedSystemCurriculums;
+  if (inFlightSystemCurriculums) return inFlightSystemCurriculums;
 
-  try {
-    const repo = new JsonCurriculumRepository();
-    const groups = await repo.getAllCurriculums();
+  inFlightSystemCurriculums = (async () => {
+    try {
+      const repo = new JsonCurriculumRepository();
+      const groups = await repo.getAllCurriculums();
 
-    const list: Curriculum[] = [];
-    const vocabMap = new Map<string, Set<string>>();
+      const list: Curriculum[] = [];
+      const vocabMap = new Map<string, Set<string>>();
 
-    for (const group of groups) {
-      for (const book of group.books || []) {
-        let bookLang = "ja";
-        if (book.id.startsWith("de-")) bookLang = "de";
-        else if (book.id.startsWith("en-")) bookLang = "en";
+      for (const group of groups) {
+        for (const book of group.books || []) {
+          let bookLang = "ja";
+          if (book.id.startsWith("de-")) bookLang = "de";
+          else if (book.id.startsWith("en-")) bookLang = "en";
 
-        const formattedLessons = (book.lessons || []).map((l: any) => {
-          (l.vocabulary || []).forEach((v: any) => {
-            if (!vocabMap.has(v.id)) {
-              vocabMap.set(v.id, new Set<string>());
-            }
-            vocabMap.get(v.id)!.add(book.id);
+          const formattedLessons = (book.lessons || []).map((l: any) => {
+            (l.vocabulary || []).forEach((v: any) => {
+              if (!vocabMap.has(v.id)) {
+                vocabMap.set(v.id, new Set<string>());
+              }
+              vocabMap.get(v.id)!.add(book.id);
+            });
+
+            return {
+              id: l.id,
+              name: l.name,
+              vocabulary: l.vocabulary || []
+            };
           });
 
-          return {
-            id: l.id,
-            name: l.name,
-            vocabulary: l.vocabulary || []
-          };
-        });
-
-        list.push({
-          id: book.id,
-          name: book.name,
-          lang: bookLang,
-          level: book.level,
-          createdAt: new Date().toISOString(),
-          lessons: formattedLessons
-        });
+          list.push({
+            id: book.id,
+            name: book.name,
+            lang: bookLang,
+            level: book.level,
+            createdAt: new Date().toISOString(),
+            lessons: formattedLessons
+          });
+        }
       }
-    }
 
-    cachedVocabToBookMap = vocabMap;
-    buildVocabSignatureMaps(list);
-    cachedSystemCurriculums = list;
-    return list;
-  } catch (err) {
-    console.error("Error loading system curriculums:", err);
-    return [];
-  }
+      cachedVocabToBookMap = vocabMap;
+      buildVocabSignatureMaps(list);
+      cachedSystemCurriculums = list;
+      return list;
+    } catch (err) {
+      console.error("Error loading system curriculums:", err);
+      return [];
+    } finally {
+      inFlightSystemCurriculums = null;
+    }
+  })();
+
+  return inFlightSystemCurriculums;
 }
 
 

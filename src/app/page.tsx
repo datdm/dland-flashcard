@@ -53,7 +53,6 @@ export default function HomePage() {
   const { user, isAuthenticated, openAuthModal } = useAuth();
   const { activeLanguage, isLanguageChosen } = useLanguageSetting();
   const [curriculumGroups, setCurriculumGroups] = useState<CurriculumLevelGroup[]>([]);
-  const [inProgressLesson, setInProgressLesson] = useState<ActiveLessonSummary | null>(null);
   const [dailyWordIndex, setDailyWordIndex] = useState<number>(0);
 
   // Load real curriculum repository data for the active language
@@ -94,98 +93,77 @@ export default function HomePage() {
     return { learnedToday: count, dailyPercent: pct };
   }, [progress, isAuthenticated]);
 
-  // Resolve current in-progress lesson strictly for the logged-in account
-  useEffect(() => {
-    if (!isLanguageChosen || !isAuthenticated || !user) {
-      setInProgressLesson(null);
-      return;
+  // Resolve current in-progress lesson directly from loaded curriculumGroups (no duplicate JSON fetch)
+  const inProgressLesson = useMemo<ActiveLessonSummary | null>(() => {
+    if (!isLanguageChosen || !isAuthenticated || !user || curriculumGroups.length === 0) {
+      return null;
     }
 
-    let mounted = true;
-    async function resolveContinueLesson() {
-      try {
-        const repo = getCurriculumRepository();
-        const groups = await repo.getCurriculums(activeLanguage.code);
+    let bestMatch: (ActiveLessonSummary & { latestLearnedAt: number }) | null = null;
 
-        let bestMatch: (ActiveLessonSummary & { latestLearnedAt: number }) | null = null;
+    for (const group of curriculumGroups) {
+      for (const book of group.books || []) {
+        for (const lesson of book.lessons || []) {
+          const summary = computeLessonProgress(
+            lesson,
+            progress,
+            grammarProgress,
+            kanjiProgress,
+            exerciseProgress
+          );
+          if (summary.status !== "in_progress") continue;
 
-        for (const group of groups || []) {
-          for (const book of group.books || []) {
-            for (const lesson of book.lessons || []) {
-              const summary = computeLessonProgress(
-                lesson,
-                progress,
-                grammarProgress,
-                kanjiProgress,
-                exerciseProgress
-              );
-              if (summary.status !== "in_progress") continue;
-
-              let latestLearnedAt = 0;
-              for (const v of lesson.vocabulary || []) {
-                const p = progress[v.id];
-                if (p?.learned && p.learnedAt) {
-                  const ts = Date.parse(p.learnedAt);
-                  if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
-                }
-              }
-              for (const g of lesson.grammarPoints || []) {
-                const p = grammarProgress[g.id];
-                if (p?.learned && p.learnedAt) {
-                  const ts = Date.parse(p.learnedAt);
-                  if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
-                }
-              }
-              for (const k of lesson.kanjiItems || []) {
-                const p = kanjiProgress[k.id];
-                if (p?.learned && p.learnedAt) {
-                  const ts = Date.parse(p.learnedAt);
-                  if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
-                }
-              }
-              const exProg = exerciseProgress[lesson.id];
-              if (exProg?.passed && exProg.passedAt) {
-                const ts = Date.parse(exProg.passedAt);
-                if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
-              }
-
-              if (!bestMatch || latestLearnedAt > bestMatch.latestLearnedAt) {
-                bestMatch = {
-                  title: `${lesson.name} · ${book.name}`,
-                  href: `/curriculum/${lesson.id}`,
-                  percent: summary.percentage,
-                  learned: summary.totalLearned,
-                  total: summary.totalItems,
-                  latestLearnedAt,
-                };
-              }
+          let latestLearnedAt = 0;
+          for (const v of lesson.vocabulary || []) {
+            const p = progress[v.id];
+            if (p?.learned && p.learnedAt) {
+              const ts = Date.parse(p.learnedAt);
+              if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
             }
           }
-        }
+          for (const g of lesson.grammarPoints || []) {
+            const p = grammarProgress[g.id];
+            if (p?.learned && p.learnedAt) {
+              const ts = Date.parse(p.learnedAt);
+              if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
+            }
+          }
+          for (const k of lesson.kanjiItems || []) {
+            const p = kanjiProgress[k.id];
+            if (p?.learned && p.learnedAt) {
+              const ts = Date.parse(p.learnedAt);
+              if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
+            }
+          }
+          const exProg = exerciseProgress[lesson.id];
+          if (exProg?.passed && exProg.passedAt) {
+            const ts = Date.parse(exProg.passedAt);
+            if (!Number.isNaN(ts) && ts > latestLearnedAt) latestLearnedAt = ts;
+          }
 
-        if (mounted) {
-          if (bestMatch) {
-            setInProgressLesson({
-              title: bestMatch.title,
-              href: bestMatch.href,
-              percent: bestMatch.percent,
-              learned: bestMatch.learned,
-              total: bestMatch.total,
-            });
-          } else {
-            setInProgressLesson(null);
+          if (!bestMatch || latestLearnedAt > bestMatch.latestLearnedAt) {
+            bestMatch = {
+              title: `${lesson.name} · ${book.name}`,
+              href: `/curriculum/${lesson.id}`,
+              percent: summary.percentage,
+              learned: summary.totalLearned,
+              total: summary.totalItems,
+              latestLearnedAt,
+            };
           }
         }
-      } catch {
-        if (mounted) setInProgressLesson(null);
       }
     }
 
-    resolveContinueLesson();
-    return () => {
-      mounted = false;
+    if (!bestMatch) return null;
+    return {
+      title: bestMatch.title,
+      href: bestMatch.href,
+      percent: bestMatch.percent,
+      learned: bestMatch.learned,
+      total: bestMatch.total,
     };
-  }, [activeLanguage.code, isLanguageChosen, isAuthenticated, user, progress, grammarProgress, kanjiProgress, exerciseProgress]);
+  }, [curriculumGroups, isLanguageChosen, isAuthenticated, user, progress, grammarProgress, kanjiProgress, exerciseProgress]);
 
   const resolveTtsLang = (langCode?: string) => {
     if (langCode === "en") return "en-US";

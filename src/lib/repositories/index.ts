@@ -47,4 +47,5 @@ export function getKanjiRepository(): IKanjiRepository {
   return new JsonKanjiRepository();
 }
 
+export { fetchStaticJson } from "./jsonProvider";
 export * from "./types";

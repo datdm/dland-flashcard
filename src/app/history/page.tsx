@@ -42,7 +42,7 @@ interface CompletedLesson {
   completedAt: string;
 }
 
-import { getCurriculumRepository } from "@/lib/repositories";
+import { getCurriculumRepository, fetchStaticJson } from "@/lib/repositories";
 import { computeLessonProgress, computeLessonsCollectionStats } from "@/lib/curriculumProgress";
 import { 
   loadPracticeHistoryFromServer, 
@@ -193,9 +193,8 @@ export default function HistoryPage() {
 
         await Promise.all(
           urls.map(async ({ url, name, lang }) => {
-            const res = await fetch(url);
-            if (!res.ok) return;
-            const data = await res.json();
+            const data = await fetchStaticJson<any>(url);
+            if (!data) return;
             const lessons = data.lessons || data.curriculums?.[0]?.lessons || [];
             const titleLabel = data.title || data.curriculums?.[0]?.name || name;
 

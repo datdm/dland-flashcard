@@ -7,7 +7,7 @@ import { useProgress } from "@/hooks/useProgress";
 import FlashCardViewer from "@/components/FlashCardViewer";
 import Link from "next/link";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
-import { getCurriculumRepository } from "@/lib/repositories";
+import { getCurriculumRepository, fetchStaticJson } from "@/lib/repositories";
 import { Vocabulary } from "@/types";
 
 export default function FlashCardLearnedPage() {
@@ -47,9 +47,8 @@ export default function FlashCardLearnedPage() {
 
         await Promise.all(
           urls.map(async (url) => {
-            const res = await fetch(url);
-            if (!res.ok) return;
-            const data = await res.json();
+            const data = await fetchStaticJson<any>(url);
+            if (!data) return;
             const lessons = data.lessons || [];
             
             lessons.forEach((lesson: any) => {

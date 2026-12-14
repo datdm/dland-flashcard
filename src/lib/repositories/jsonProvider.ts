@@ -24,24 +24,56 @@ function getActiveLanguageCode(): string {
   return "ja";
 }
 
-async function fetchJsonData<T>(url: string): Promise<T | null> {
-  try {
-    if (typeof window !== "undefined") {
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      return (await res.json()) as T;
-    } else {
-      const fs = require("fs");
-      const path = require("path");
-      const filePath = path.join(process.cwd(), "public", url);
-      if (!fs.existsSync(filePath)) return null;
-      const fileData = fs.readFileSync(filePath, "utf-8");
-      return JSON.parse(fileData) as T;
+// Client-side in-memory cache + in-flight deduplication for static /data/*.json files
+const jsonDataCache = new Map<string, unknown>();
+const jsonInFlightRequests = new Map<string, Promise<unknown>>();
+const curriculumsCache = new Map<string, CurriculumLevelGroup[]>();
+const curriculumsInFlight = new Map<string, Promise<CurriculumLevelGroup[]>>();
+
+export async function fetchStaticJson<T>(url: string): Promise<T | null> {
+  if (typeof window !== "undefined") {
+    if (jsonDataCache.has(url)) {
+      return jsonDataCache.get(url) as T;
     }
+    const existing = jsonInFlightRequests.get(url);
+    if (existing) {
+      return existing as Promise<T | null>;
+    }
+
+    const request = (async (): Promise<T | null> => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const parsed = (await res.json()) as T;
+        jsonDataCache.set(url, parsed);
+        return parsed;
+      } catch (error) {
+        console.error(`Error loading JSON data from ${url}:`, error);
+        return null;
+      } finally {
+        jsonInFlightRequests.delete(url);
+      }
+    })();
+
+    jsonInFlightRequests.set(url, request);
+    return request;
+  }
+
+  try {
+    const fs = require("fs");
+    const path = require("path");
+    const filePath = path.join(process.cwd(), "public", url);
+    if (!fs.existsSync(filePath)) return null;
+    const fileData = fs.readFileSync(filePath, "utf-8");
+    return JSON.parse(fileData) as T;
   } catch (error) {
     console.error(`Error loading JSON data from ${url}:`, error);
     return null;
   }
+}
+
+async function fetchJsonData<T>(url: string): Promise<T | null> {
+  return fetchStaticJson<T>(url);
 }
 
 export class JsonCurriculumRepository implements ICurriculumRepository {
@@ -50,7 +82,29 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
     if (requestedLang !== "ja" && requestedLang !== "en" && requestedLang !== "de") {
       return [];
     }
-    const langCode = requestedLang;
+
+    if (typeof window !== "undefined") {
+      const cached = curriculumsCache.get(requestedLang);
+      if (cached) return cached;
+      const inFlight = curriculumsInFlight.get(requestedLang);
+      if (inFlight) return inFlight;
+
+      const promise = this.loadCurriculumsByLang(requestedLang)
+        .then((result) => {
+          curriculumsCache.set(requestedLang, result);
+          return result;
+        })
+        .finally(() => {
+          curriculumsInFlight.delete(requestedLang);
+        });
+      curriculumsInFlight.set(requestedLang, promise);
+      return promise;
+    }
+
+    return this.loadCurriculumsByLang(requestedLang);
+  }
+
+  private async loadCurriculumsByLang(langCode: string): Promise<CurriculumLevelGroup[]> {
     const groups: CurriculumLevelGroup[] = [];
 
     if (langCode === "en") {
@@ -595,9 +649,11 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
   }
 
   async getAllCurriculums(): Promise<CurriculumLevelGroup[]> {
-    const jaGroups = await this.getCurriculums("ja");
-    const enGroups = await this.getCurriculums("en");
-    const deGroups = await this.getCurriculums("de");
+    const [jaGroups, enGroups, deGroups] = await Promise.all([
+      this.getCurriculums("ja"),
+      this.getCurriculums("en"),
+      this.getCurriculums("de"),
+    ]);
     return [...jaGroups, ...enGroups, ...deGroups];
   }
 

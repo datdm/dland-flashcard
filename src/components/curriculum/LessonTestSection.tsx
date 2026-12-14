@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { DetailedLesson } from "@/lib/repositories/types";
+import { fetchStaticJson } from "@/lib/repositories";
 import { getSpeechLangCode } from "@/types";
 
 export interface LessonTestQuestion {
@@ -153,9 +154,9 @@ export default function LessonTestSection({ lesson, langCode = "ja", onPassTest,
       if (fileUrl) {
         try {
           if (!testCache[fileUrl]) {
-            const res = await fetch(fileUrl);
-            if (res.ok) {
-              testCache[fileUrl] = await res.json();
+            const loaded = await fetchStaticJson<Record<string, LessonTestData>>(fileUrl);
+            if (loaded) {
+              testCache[fileUrl] = loaded;
             }
           }
           const found = testCache[fileUrl]?.[lesson.id];
