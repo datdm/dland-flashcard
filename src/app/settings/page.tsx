@@ -2,19 +2,14 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import ExportImportPanel from "@/components/ExportImportPanel";
-import BackupHistoryPanel from "@/components/BackupHistoryPanel";
 import PasswordChangeDialog from "@/components/PasswordChangeDialog";
 import UploadPanel from "@/components/UploadPanel";
 import * as syncService from "@/lib/syncService";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
-import { useFlashCardSettings } from "@/hooks/useFlashCardSettings";
 import { useAuth } from "@/context/AuthContext";
 import { useNotebooks } from "@/hooks/useNotebooks";
 import { useProgress } from "@/hooks/useProgress";
-import CurriculumDisplaySettings from "@/components/CurriculumDisplaySettings";
 import NavMenuSettingsPanel from "@/components/NavMenuSettingsPanel";
-import LanguageStatusSettingsPanel from "@/components/LanguageStatusSettingsPanel";
 import PrimaryLanguageSettingsPanel from "@/components/PrimaryLanguageSettingsPanel";
 import ActiveDevicesPanel from "@/components/ActiveDevicesPanel";
 
@@ -213,11 +208,8 @@ export default function SettingsPage() {
         {/* Display additional settings ONLY when authenticated */}
         {isAuthenticated ? (
           <>
-            {/* Language Status Settings (Active / Coming Soon) - Admin only */}
-            {user?.isAdmin && <LanguageStatusSettingsPanel />}
-
-            {/* Nav Menu Visibility Settings */}
-            <NavMenuSettingsPanel />
+            {/* Nav Menu Visibility Settings (non-admin only; admins manage this in /admin Dashboard) */}
+            {!user?.isAdmin && <NavMenuSettingsPanel />}
 
             {/* Reset History & Progress Section */}
             <ResetHistorySettingsPanel />
@@ -296,9 +288,6 @@ export default function SettingsPage() {
                 </details>
               </div>
             </div>
-
-            {/* Sample Curriculum Display Settings Section - Admin only */}
-            {user?.isAdmin && <CurriculumDisplaySettings />}
           </>
         ) : (
           <div className="bg-[#FFF1F3]/60 rounded-2xl p-4 border border-[#FBD5DC] flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
