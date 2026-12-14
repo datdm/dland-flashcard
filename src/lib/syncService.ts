@@ -1455,10 +1455,10 @@ export async function loadCurriculumHistoryFromServer(): Promise<any[] | null> {
 }
 
 
-// Delta-patch a single vocab's progress on server (learned / favorite)
-export async function patchProgressOnServer(
-  vocabId: string,
-  patch: { learned?: boolean; learnedAt?: string; favorite?: boolean }
+async function sendProgressDeltaPatch(
+  endpointPath: string,
+  itemId: string,
+  patch: Record<string, unknown>
 ): Promise<{ success: boolean; error?: string }> {
   const token = getAuthToken();
   if (!token) return { success: true }; // Not logged in → local-only
@@ -1466,27 +1466,69 @@ export async function patchProgressOnServer(
   pendingDeltaWrites++;
   clearServerReadCache();
   try {
-    const response = await fetch(`${API_URL}/api/data/progress/${vocabId}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
-      body: JSON.stringify(patch),
-    });
+    const response = await fetch(
+      `${API_URL}${endpointPath}/${encodeURIComponent(itemId)}`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify(patch),
+      }
+    );
 
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
+      if (response.status === 401) {
+        if (data?.code === 'SESSION_REVOKED') {
+          handleSessionExpired(data.error);
+        } else {
+          handleSessionExpired();
+        }
+      } else if (response.status === 403 && data?.code === 'ACCOUNT_LOCKED') {
+        handleSessionExpired(data.error);
+      }
       return { success: false, error: data.error || `Lỗi máy chủ (${response.status})` };
     }
     markLocalInSyncWithServer();
     return { success: true };
   } catch (error) {
-    console.error('Patch progress on server error:', error);
+    console.error(`Patch ${endpointPath} error:`, error);
     return { success: false, error: 'Không thể kết nối máy chủ' };
   } finally {
     pendingDeltaWrites = Math.max(0, pendingDeltaWrites - 1);
   }
+}
+
+// Delta-patch a single vocab's progress on server (learned / favorite)
+export async function patchProgressOnServer(
+  vocabId: string,
+  patch: { learned?: boolean; learnedAt?: string | null; favorite?: boolean }
+): Promise<{ success: boolean; error?: string }> {
+  return sendProgressDeltaPatch('/api/data/progress', vocabId, patch);
+}
+
+// Delta-patch a single grammar point's progress on server
+export async function patchGrammarProgressOnServer(
+  grammarId: string,
+  patch: {
+    learned?: boolean;
+    learnedAt?: string | null;
+    favorite?: boolean;
+    masteryLevel?: number;
+    lastPracticedAt?: string | null;
+  }
+): Promise<{ success: boolean; error?: string }> {
+  return sendProgressDeltaPatch('/api/data/grammar-progress', grammarId, patch);
+}
+
+// Delta-patch a single kanji's progress on server
+export async function patchKanjiProgressOnServer(
+  kanjiId: string,
+  patch: { learned?: boolean; learnedAt?: string | null; favorite?: boolean }
+): Promise<{ success: boolean; error?: string }> {
+  return sendProgressDeltaPatch('/api/data/kanji-progress', kanjiId, patch);
 }
 
 

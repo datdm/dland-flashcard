@@ -3,7 +3,12 @@
 import { useState, useEffect, useCallback } from "react";
 import { GrammarProgress, GrammarProgressMap } from "@/types";
 import { getItem, setItem, StorageKeys, updateStreak } from "@/lib/storage";
-import { autoSync, checkAuthStatus, loadProgressFromServer } from "@/lib/syncService";
+import {
+  autoSync,
+  checkAuthStatus,
+  loadProgressFromServer,
+  patchGrammarProgressOnServer,
+} from "@/lib/syncService";
 
 const defaultGrammarProgress = (): GrammarProgress => ({
   learned: false,
@@ -64,112 +69,158 @@ export function useGrammarProgress() {
   }, [reloadProgress, syncGrammarProgress]);
 
   const updateProgress = useCallback(
-    (grammarId: string, patch: Partial<GrammarProgress>) => {
-      setProgress((prev) => {
-        const current = prev[grammarId] ?? defaultGrammarProgress();
-        const updated: GrammarProgressMap = {
-          ...prev,
-          [grammarId]: { ...current, ...patch },
-        };
-        setItem(StorageKeys.GRAMMAR_PROGRESS, updated);
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("progress-updated"));
-        }
-        autoSync(); // Auto-sync after save
-        return updated;
-      });
+    async (grammarId: string, patch: Partial<GrammarProgress>) => {
+      const currentMap = getItem<GrammarProgressMap>(StorageKeys.GRAMMAR_PROGRESS) || progress;
+      const current = currentMap[grammarId] ?? defaultGrammarProgress();
+      const isLearned = patch.learned !== undefined ? patch.learned : current.learned;
+      const learnedAt = isLearned
+        ? (patch.learnedAt || current.learnedAt || new Date().toISOString())
+        : undefined;
+
+      const updated: GrammarProgressMap = {
+        ...currentMap,
+        [grammarId]: { ...current, ...patch, learned: isLearned, learnedAt },
+      };
+
+      setItem(StorageKeys.GRAMMAR_PROGRESS, updated);
+      setProgress(updated);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("progress-updated"));
+      }
+
+      if (checkAuthStatus()) {
+        await patchGrammarProgressOnServer(grammarId, {
+          ...patch,
+          learned: isLearned,
+          learnedAt: isLearned ? learnedAt : null,
+        });
+      } else {
+        autoSync();
+      }
     },
-    []
+    [progress]
   );
 
   const toggleLearned = useCallback(
-    (grammarId: string) => {
-      setProgress((prev) => {
-        const current = prev[grammarId] ?? defaultGrammarProgress();
-        const learned = !current.learned;
-        const updated: GrammarProgressMap = {
-          ...prev,
-          [grammarId]: {
-            ...current,
-            learned,
-            learnedAt: learned ? new Date().toISOString() : undefined,
-          },
-        };
-        if (learned) {
-          updateStreak();
-        }
-        setItem(StorageKeys.GRAMMAR_PROGRESS, updated);
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("progress-updated"));
-        }
-        autoSync(); // Auto-sync after save
-        return updated;
-      });
+    async (grammarId: string) => {
+      const currentMap = getItem<GrammarProgressMap>(StorageKeys.GRAMMAR_PROGRESS) || progress;
+      const current = currentMap[grammarId] ?? defaultGrammarProgress();
+      const learned = !current.learned;
+      const learnedAt = learned ? new Date().toISOString() : undefined;
+
+      const updated: GrammarProgressMap = {
+        ...currentMap,
+        [grammarId]: {
+          ...current,
+          learned,
+          learnedAt,
+        },
+      };
+
+      setItem(StorageKeys.GRAMMAR_PROGRESS, updated);
+      setProgress(updated);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("progress-updated"));
+      }
+
+      if (learned) {
+        updateStreak();
+      }
+
+      if (checkAuthStatus()) {
+        await patchGrammarProgressOnServer(grammarId, {
+          learned,
+          learnedAt: learned ? learnedAt : null,
+        });
+      } else {
+        autoSync();
+      }
     },
-    []
+    [progress]
   );
 
   const toggleFavorite = useCallback(
-    (grammarId: string) => {
-      setProgress((prev) => {
-        const current = prev[grammarId] ?? defaultGrammarProgress();
-        const updated: GrammarProgressMap = {
-          ...prev,
-          [grammarId]: { ...current, favorite: !current.favorite },
-        };
-        setItem(StorageKeys.GRAMMAR_PROGRESS, updated);
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("progress-updated"));
-        }
-        autoSync(); // Auto-sync after save
-        return updated;
-      });
+    async (grammarId: string) => {
+      const currentMap = getItem<GrammarProgressMap>(StorageKeys.GRAMMAR_PROGRESS) || progress;
+      const current = currentMap[grammarId] ?? defaultGrammarProgress();
+      const favorite = !current.favorite;
+
+      const updated: GrammarProgressMap = {
+        ...currentMap,
+        [grammarId]: { ...current, favorite },
+      };
+
+      setItem(StorageKeys.GRAMMAR_PROGRESS, updated);
+      setProgress(updated);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("progress-updated"));
+      }
+
+      if (checkAuthStatus()) {
+        await patchGrammarProgressOnServer(grammarId, { favorite });
+      } else {
+        autoSync();
+      }
     },
-    []
+    [progress]
   );
 
   const updateMastery = useCallback(
-    (grammarId: string, level: number) => {
-      setProgress((prev) => {
-        const current = prev[grammarId] ?? defaultGrammarProgress();
-        const updated: GrammarProgressMap = {
-          ...prev,
-          [grammarId]: {
-            ...current,
-            masteryLevel: Math.max(0, Math.min(5, level)), // Clamp to 0-5
-          },
-        };
-        setItem(StorageKeys.GRAMMAR_PROGRESS, updated);
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("progress-updated"));
-        }
-        autoSync(); // Auto-sync after save
-        return updated;
-      });
+    async (grammarId: string, level: number) => {
+      const currentMap = getItem<GrammarProgressMap>(StorageKeys.GRAMMAR_PROGRESS) || progress;
+      const current = currentMap[grammarId] ?? defaultGrammarProgress();
+      const masteryLevel = Math.max(0, Math.min(5, level));
+
+      const updated: GrammarProgressMap = {
+        ...currentMap,
+        [grammarId]: {
+          ...current,
+          masteryLevel,
+        },
+      };
+
+      setItem(StorageKeys.GRAMMAR_PROGRESS, updated);
+      setProgress(updated);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("progress-updated"));
+      }
+
+      if (checkAuthStatus()) {
+        await patchGrammarProgressOnServer(grammarId, { masteryLevel });
+      } else {
+        autoSync();
+      }
     },
-    []
+    [progress]
   );
 
   const markPracticed = useCallback(
-    (grammarId: string) => {
-      setProgress((prev) => {
-        const current = prev[grammarId] ?? defaultGrammarProgress();
-        const updated: GrammarProgressMap = {
-          ...prev,
-          [grammarId]: {
-            ...current,
-            lastPracticedAt: new Date().toISOString(),
-          },
-        };
-        setItem(StorageKeys.GRAMMAR_PROGRESS, updated);
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("progress-updated"));
-        }
-        autoSync(); // Auto-sync after save
-        return updated;
-      });
+    async (grammarId: string) => {
+      const currentMap = getItem<GrammarProgressMap>(StorageKeys.GRAMMAR_PROGRESS) || progress;
+      const current = currentMap[grammarId] ?? defaultGrammarProgress();
+      const lastPracticedAt = new Date().toISOString();
+
+      const updated: GrammarProgressMap = {
+        ...currentMap,
+        [grammarId]: {
+          ...current,
+          lastPracticedAt,
+        },
+      };
+
+      setItem(StorageKeys.GRAMMAR_PROGRESS, updated);
+      setProgress(updated);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("progress-updated"));
+      }
+
+      if (checkAuthStatus()) {
+        await patchGrammarProgressOnServer(grammarId, { lastPracticedAt });
+      } else {
+        autoSync();
+      }
     },
-    []
+    [progress]
   );
 
   const getGrammarProgress = useCallback(

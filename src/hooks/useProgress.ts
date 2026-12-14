@@ -53,41 +53,50 @@ export function useProgress() {
     };
   }, [reloadProgress, syncProgressFromServer]);
 
-  const updateProgress = useCallback((id: string, patch: Partial<VocabProgress>) => {
-    const currentMap = getItem<ProgressMap>(StorageKeys.PROGRESS) || progress;
-    const current = currentMap[id] ?? defaultProgress();
-    const isLearned = patch.learned !== undefined ? patch.learned : current.learned;
-    const learnedAt = isLearned
-      ? (patch.learnedAt || current.learnedAt || new Date().toISOString())
-      : undefined;
+  const updateProgress = useCallback(
+    async (id: string, patch: Partial<VocabProgress>) => {
+      const currentMap = getItem<ProgressMap>(StorageKeys.PROGRESS) || progress;
+      const current = currentMap[id] ?? defaultProgress();
+      const isLearned = patch.learned !== undefined ? patch.learned : current.learned;
+      const learnedAt = isLearned
+        ? (patch.learnedAt || current.learnedAt || new Date().toISOString())
+        : undefined;
 
-    const updated: ProgressMap = {
-      ...currentMap,
-      [id]: { ...current, ...patch, learned: isLearned, learnedAt },
-    };
+      const updated: ProgressMap = {
+        ...currentMap,
+        [id]: { ...current, ...patch, learned: isLearned, learnedAt },
+      };
 
-    setItem(StorageKeys.PROGRESS, updated);
-    setProgress(updated);
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("progress-updated"));
-    }
-    autoSync(); // Auto-sync after save
-  }, [progress]);
+      setItem(StorageKeys.PROGRESS, updated);
+      setProgress(updated);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("progress-updated"));
+      }
+
+      if (checkAuthStatus()) {
+        await patchProgressOnServer(id, {
+          ...patch,
+          learned: isLearned,
+          learnedAt: isLearned ? learnedAt : null,
+        });
+      } else {
+        autoSync();
+      }
+    },
+    [progress]
+  );
 
   const toggleLearned = useCallback(
     async (id: string) => {
       const currentMap = getItem<ProgressMap>(StorageKeys.PROGRESS) || progress;
       const current = currentMap[id] ?? defaultProgress();
       const learned = !current.learned;
-      const newPatch = {
-        learned,
-        learnedAt: learned ? new Date().toISOString() : undefined,
-      };
+      const learnedAt = learned ? new Date().toISOString() : undefined;
 
       // Update strictly for this exact vocabulary ID (independent per curriculum)
       const updated: ProgressMap = {
         ...currentMap,
-        [id]: { ...current, ...newPatch },
+        [id]: { ...current, learned, learnedAt },
       };
 
       setItem(StorageKeys.PROGRESS, updated);
@@ -101,7 +110,10 @@ export function useProgress() {
       }
 
       if (checkAuthStatus()) {
-        await patchProgressOnServer(id, newPatch);
+        await patchProgressOnServer(id, {
+          learned,
+          learnedAt: learned ? learnedAt : null,
+        });
       } else {
         autoSync();
       }

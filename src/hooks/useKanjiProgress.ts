@@ -2,7 +2,12 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { getItem, setItem, StorageKeys, updateStreak } from "@/lib/storage";
-import { autoSync, checkAuthStatus, loadProgressFromServer } from "@/lib/syncService";
+import {
+  autoSync,
+  checkAuthStatus,
+  loadProgressFromServer,
+  patchKanjiProgressOnServer,
+} from "@/lib/syncService";
 
 export interface KanjiProgress {
   learned: boolean;
@@ -70,68 +75,100 @@ export function useKanjiProgress() {
   }, [reloadProgress, syncKanjiProgress]);
 
   const updateProgress = useCallback(
-    (kanjiId: string, patch: Partial<KanjiProgress>) => {
-      setProgress((prev) => {
-        const current = prev[kanjiId] ?? defaultKanjiProgress();
-        const updated: KanjiProgressMap = {
-          ...prev,
-          [kanjiId]: { ...current, ...patch },
-        };
-        setItem(StorageKeys.KANJI_PROGRESS, updated);
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("progress-updated"));
-        }
-        autoSync(); // Auto-sync after save
-        return updated;
-      });
+    async (kanjiId: string, patch: Partial<KanjiProgress>) => {
+      const currentMap = getItem<KanjiProgressMap>(StorageKeys.KANJI_PROGRESS) || progress;
+      const current = currentMap[kanjiId] ?? defaultKanjiProgress();
+      const isLearned = patch.learned !== undefined ? patch.learned : current.learned;
+      const learnedAt = isLearned
+        ? (patch.learnedAt || current.learnedAt || new Date().toISOString())
+        : undefined;
+
+      const updated: KanjiProgressMap = {
+        ...currentMap,
+        [kanjiId]: { ...current, ...patch, learned: isLearned, learnedAt },
+      };
+
+      setItem(StorageKeys.KANJI_PROGRESS, updated);
+      setProgress(updated);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("progress-updated"));
+      }
+
+      if (checkAuthStatus()) {
+        await patchKanjiProgressOnServer(kanjiId, {
+          ...patch,
+          learned: isLearned,
+          learnedAt: isLearned ? learnedAt : null,
+        });
+      } else {
+        autoSync();
+      }
     },
-    []
+    [progress]
   );
 
   const toggleLearned = useCallback(
-    (kanjiId: string) => {
-      setProgress((prev) => {
-        const current = prev[kanjiId] ?? defaultKanjiProgress();
-        const learned = !current.learned;
-        const updated: KanjiProgressMap = {
-          ...prev,
-          [kanjiId]: {
-            ...current,
-            learned,
-            learnedAt: learned ? new Date().toISOString() : undefined,
-          },
-        };
-        if (learned) {
-          updateStreak();
-        }
-        setItem(StorageKeys.KANJI_PROGRESS, updated);
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("progress-updated"));
-        }
-        autoSync(); // Auto-sync after save
-        return updated;
-      });
+    async (kanjiId: string) => {
+      const currentMap = getItem<KanjiProgressMap>(StorageKeys.KANJI_PROGRESS) || progress;
+      const current = currentMap[kanjiId] ?? defaultKanjiProgress();
+      const learned = !current.learned;
+      const learnedAt = learned ? new Date().toISOString() : undefined;
+
+      const updated: KanjiProgressMap = {
+        ...currentMap,
+        [kanjiId]: {
+          ...current,
+          learned,
+          learnedAt,
+        },
+      };
+
+      setItem(StorageKeys.KANJI_PROGRESS, updated);
+      setProgress(updated);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("progress-updated"));
+      }
+
+      if (learned) {
+        updateStreak();
+      }
+
+      if (checkAuthStatus()) {
+        await patchKanjiProgressOnServer(kanjiId, {
+          learned,
+          learnedAt: learned ? learnedAt : null,
+        });
+      } else {
+        autoSync();
+      }
     },
-    []
+    [progress]
   );
 
   const toggleFavorite = useCallback(
-    (kanjiId: string) => {
-      setProgress((prev) => {
-        const current = prev[kanjiId] ?? defaultKanjiProgress();
-        const updated: KanjiProgressMap = {
-          ...prev,
-          [kanjiId]: { ...current, favorite: !current.favorite },
-        };
-        setItem(StorageKeys.KANJI_PROGRESS, updated);
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("progress-updated"));
-        }
-        autoSync(); // Auto-sync after save
-        return updated;
-      });
+    async (kanjiId: string) => {
+      const currentMap = getItem<KanjiProgressMap>(StorageKeys.KANJI_PROGRESS) || progress;
+      const current = currentMap[kanjiId] ?? defaultKanjiProgress();
+      const favorite = !current.favorite;
+
+      const updated: KanjiProgressMap = {
+        ...currentMap,
+        [kanjiId]: { ...current, favorite },
+      };
+
+      setItem(StorageKeys.KANJI_PROGRESS, updated);
+      setProgress(updated);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("progress-updated"));
+      }
+
+      if (checkAuthStatus()) {
+        await patchKanjiProgressOnServer(kanjiId, { favorite });
+      } else {
+        autoSync();
+      }
     },
-    []
+    [progress]
   );
 
   const getKanjiProgress = useCallback(
