@@ -65,9 +65,10 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
       let systemDump: any = null;
       if (user?.isAdmin) {
         const sysRes = await exportSystemFullDatabase();
-        if (sysRes.success) {
-          systemDump = sysRes.data;
+        if (!sysRes.success || !sysRes.data) {
+          throw new Error(sysRes.error || "Không thể xuất toàn bộ System Database từ máy chủ.");
         }
+        systemDump = sysRes.data;
       }
 
       // 2. Fetch local storage dump
@@ -75,7 +76,7 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
       const localData = localRes.data || {};
 
       const fullDump = {
-        version: "2.0.0",
+        version: "2.1.0",
         type: "FULL_SYSTEM_DATABASE_DUMP",
         exportedAt: new Date().toISOString(),
         metadata: {
@@ -84,6 +85,7 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
           totalSystemUsers: systemDump?.users?.length || 0,
           totalSystemRecords: systemDump?.userData?.length || 0,
           totalSystemBackups: systemDump?.backupHistory?.length || 0,
+          totalAppSettings: systemDump?.appSettings?.length || 0,
         },
         systemDatabase: systemDump,
         localDatabase: localData,
@@ -98,10 +100,12 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
       a.click();
       URL.revokeObjectURL(url);
 
-      const userCountText = systemDump?.users?.length ? ` (${systemDump.users.length} tài khoản người dùng)` : "";
+      const summaryText = systemDump
+        ? ` (${systemDump.users?.length || 0} tài khoản, ${systemDump.userData?.length || 0} bản ghi dữ liệu, ${systemDump.backupHistory?.length || 0} backup, ${systemDump.appSettings?.length || 0} cấu hình)`
+        : "";
       setFullDbMsg({
         type: "success",
-        text: `Đã xuất file Full System Database thành công${userCountText}!`,
+        text: `Đã xuất file Full System Database thành công${summaryText}!`,
       });
     } catch (err: any) {
       setFullDbMsg({ type: "error", text: err?.message || "Lỗi khi xuất toàn bộ database" });
@@ -115,6 +119,16 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (
+      importMode === "replace" &&
+      !confirm(
+        "CẢNH BÁO: Chế độ GHI ĐÈ (Replace) sẽ xóa toàn bộ người dùng thường, dữ liệu học tập và lịch sử backup hiện có trên Database đích rồi nạp lại từ file này. Bạn có chắc muốn tiếp tục?"
+      )
+    ) {
+      e.target.value = "";
+      return;
+    }
+
     setIsProcessing(true);
     const reader = new FileReader();
     reader.onload = async (ev) => {
@@ -122,17 +136,34 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
         const text = ev.target?.result as string;
         const parsed = JSON.parse(text);
 
-        let sysResultMsg = "";
-        if (parsed?.systemDatabase && user?.isAdmin) {
-          const sysRes = await importSystemFullDatabase(parsed.systemDatabase, importMode);
-          if (sysRes.success && sysRes.message) {
-            sysResultMsg = sysRes.message;
+        const hasSystemDump = Boolean(
+          parsed?.systemDatabase || (Array.isArray(parsed?.users) && Array.isArray(parsed?.userData))
+        );
+
+        if (hasSystemDump && user?.isAdmin) {
+          const systemPayload = parsed?.systemDatabase || parsed;
+          const sysRes = await importSystemFullDatabase(systemPayload, importMode);
+          if (!sysRes.success) {
+            setFullDbMsg({
+              type: "error",
+              text: sysRes.error || "Lỗi khi nạp System Database lên máy chủ (đã rollback an toàn).",
+            });
+            return;
           }
-        } else if (user?.isAdmin && (parsed?.users || parsed?.userData)) {
-          const sysRes = await importSystemFullDatabase(parsed, importMode);
-          if (sysRes.success && sysRes.message) {
-            sysResultMsg = sysRes.message;
+
+          // Pull fresh restored data for current admin session (without overwriting server DB with stale localStorage)
+          try {
+            await syncService.downloadFromServer();
+          } catch {
+            // Non-fatal: server DB is already restored
           }
+
+          setFullDbMsg({
+            type: "success",
+            text: sysRes.message || "Đã khôi phục toàn bộ System Database thành công!",
+          });
+          onImportSuccess?.();
+          return;
         }
 
         const localRes = await syncService.importFullDatabase(
@@ -140,14 +171,14 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
           importMode
         );
 
-        if (!localRes.success && !sysResultMsg) {
+        if (!localRes.success) {
           setFullDbMsg({ type: "error", text: localRes.error || "File database không hợp lệ" });
           return;
         }
 
         setFullDbMsg({
           type: "success",
-          text: sysResultMsg || localRes.message || "Đã phục hồi toàn bộ Database thành công!",
+          text: localRes.message || "Đã phục hồi toàn bộ Database thành công!",
         });
         onImportSuccess?.();
       } catch (err: any) {
@@ -448,6 +479,29 @@ export default function ExportImportPanel({ onImportSuccess }: ExportImportPanel
                   disabled={isProcessing}
                 />
               </label>
+
+              {/* Import Mode Toggle for Full DB */}
+              <div className="flex items-center gap-1.5 text-xs bg-gray-50 p-1.5 rounded-xl border border-gray-200">
+                <span className="text-[10px] text-gray-500 font-bold uppercase pl-1">Chế độ nạp:</span>
+                <button
+                  type="button"
+                  onClick={() => setImportMode("merge")}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    importMode === "merge" ? "bg-[#C81E45] text-white shadow-3xs" : "text-gray-600 hover:text-gray-900"
+                  }`}
+                >
+                  Gộp (Merge)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImportMode("replace")}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    importMode === "replace" ? "bg-amber-600 text-white shadow-3xs" : "text-gray-600 hover:text-gray-900"
+                  }`}
+                >
+                  Ghi đè (Replace)
+                </button>
+              </div>
             </div>
 
             <button

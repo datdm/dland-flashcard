@@ -324,7 +324,9 @@ router.put('/language-status-overrides', authenticate, requireAdmin, async (req:
 router.get('/export-full-db', authenticate, requireAdmin, async (req: AuthRequest, res: Response) => {
   try {
     const usersResult = await pool.query(
-      `SELECT id, username, password_hash, created_at, last_sync_at, is_admin FROM users ORDER BY created_at DESC`
+      `SELECT id, username, password_hash, created_at, last_sync_at, is_admin, COALESCE(is_locked, FALSE) AS is_locked
+       FROM users
+       ORDER BY created_at DESC`
     );
     const userDataResult = await pool.query(
       `SELECT id, user_id, data_key, data_value, updated_at FROM user_data`
@@ -338,7 +340,7 @@ router.get('/export-full-db', authenticate, requireAdmin, async (req: AuthReques
 
     res.json({
       success: true,
-      version: '2.0.0',
+      version: '2.1.0',
       type: 'FULL_SYSTEM_DATABASE_DUMP',
       exportedAt: new Date().toISOString(),
       metadata: {
@@ -377,38 +379,100 @@ router.post('/import-full-db', authenticate, requireAdmin, async (req: AuthReque
     }
 
     let usersImported = 0;
+    let usersMappedByUsername = 0;
     let userDataImported = 0;
     let backupsImported = 0;
     let settingsImported = 0;
+    let skippedOrphans = 0;
+
+    // Map old user IDs from dump -> actual user IDs in target DB (handles fresh DB where default admins have new UUIDs)
+    const userIdMap = new Map<string, string>();
 
     // Restore users
     if (Array.isArray(dump.users)) {
       for (const u of dump.users) {
         if (!u.id || !u.username) continue;
-        await client.query(
-          `INSERT INTO users (id, username, password_hash, created_at, last_sync_at, is_admin)
-           VALUES ($1, $2, $3, $4, $5, $6)
-           ON CONFLICT (id) DO UPDATE SET
-             username = EXCLUDED.username,
-             last_sync_at = EXCLUDED.last_sync_at,
-             is_admin = EXCLUDED.is_admin`,
-          [
-            u.id,
-            u.username,
-            u.password_hash || '$2b$10$dummyhashforrestoreduser',
-            u.created_at || new Date(),
-            u.last_sync_at || null,
-            !!u.is_admin,
-          ]
+
+        const existingByUsername = await client.query(
+          'SELECT id, is_admin FROM users WHERE username = $1',
+          [u.username]
         );
-        usersImported++;
+
+        if (existingByUsername.rows.length > 0) {
+          const existing = existingByUsername.rows[0];
+          userIdMap.set(u.id, existing.id);
+          if (existing.id !== u.id) {
+            usersMappedByUsername++;
+          }
+
+          // Preserve current admin password on target DB if already admin; otherwise restore password_hash too
+          if (existing.is_admin) {
+            await client.query(
+              `UPDATE users
+               SET last_sync_at = COALESCE($2, last_sync_at),
+                   is_admin = TRUE,
+                   is_locked = FALSE
+               WHERE id = $1`,
+              [existing.id, u.last_sync_at || null]
+            );
+          } else {
+            await client.query(
+              `UPDATE users
+               SET password_hash = COALESCE(NULLIF($2, ''), password_hash),
+                   last_sync_at = COALESCE($3, last_sync_at),
+                   is_admin = $4,
+                   is_locked = $5
+               WHERE id = $1`,
+              [
+                existing.id,
+                u.password_hash || '',
+                u.last_sync_at || null,
+                !!u.is_admin,
+                !!u.is_locked,
+              ]
+            );
+          }
+          usersImported++;
+        } else {
+          const inserted = await client.query(
+            `INSERT INTO users (id, username, password_hash, created_at, last_sync_at, is_admin, is_locked)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)
+             ON CONFLICT (id) DO UPDATE SET
+               username = EXCLUDED.username,
+               password_hash = COALESCE(NULLIF(EXCLUDED.password_hash, ''), users.password_hash),
+               last_sync_at = EXCLUDED.last_sync_at,
+               is_admin = EXCLUDED.is_admin,
+               is_locked = EXCLUDED.is_locked
+             RETURNING id`,
+            [
+              u.id,
+              u.username,
+              u.password_hash || '$2b$10$dummyhashforrestoreduser',
+              u.created_at || new Date(),
+              u.last_sync_at || null,
+              !!u.is_admin,
+              !!u.is_locked,
+            ]
+          );
+          userIdMap.set(u.id, inserted.rows[0].id);
+          usersImported++;
+        }
       }
     }
+
+    // Collect all valid user IDs currently in target DB to prevent FK violations on orphan records
+    const allUsersNow = await client.query('SELECT id FROM users');
+    const validUserIds = new Set<string>(allUsersNow.rows.map((r) => r.id));
 
     // Restore user_data
     if (Array.isArray(dump.userData)) {
       for (const ud of dump.userData) {
         if (!ud.user_id || !ud.data_key) continue;
+        const targetUserId = userIdMap.get(ud.user_id) || ud.user_id;
+        if (!validUserIds.has(targetUserId)) {
+          skippedOrphans++;
+          continue;
+        }
         await client.query(
           `INSERT INTO user_data (user_id, data_key, data_value, updated_at)
            VALUES ($1, $2, $3, $4)
@@ -416,7 +480,7 @@ router.post('/import-full-db', authenticate, requireAdmin, async (req: AuthReque
              data_value = EXCLUDED.data_value,
              updated_at = EXCLUDED.updated_at`,
           [
-            ud.user_id,
+            targetUserId,
             ud.data_key,
             typeof ud.data_value === 'string' ? ud.data_value : JSON.stringify(ud.data_value),
             ud.updated_at || new Date(),
@@ -430,19 +494,25 @@ router.post('/import-full-db', authenticate, requireAdmin, async (req: AuthReque
     if (Array.isArray(dump.backupHistory)) {
       for (const bh of dump.backupHistory) {
         if (!bh.user_id || !bh.backup_data) continue;
+        const targetUserId = userIdMap.get(bh.user_id) || bh.user_id;
+        if (!validUserIds.has(targetUserId)) {
+          skippedOrphans++;
+          continue;
+        }
         await client.query(
           `INSERT INTO backup_history (id, user_id, backup_data, created_at, backup_type, data_keys, note)
            VALUES (COALESCE($1, gen_random_uuid()), $2, $3, $4, $5, $6, $7)
            ON CONFLICT (id) DO UPDATE SET
+             user_id = EXCLUDED.user_id,
              backup_data = EXCLUDED.backup_data,
              note = EXCLUDED.note`,
           [
             bh.id || null,
-            bh.user_id,
+            targetUserId,
             typeof bh.backup_data === 'string' ? bh.backup_data : JSON.stringify(bh.backup_data),
             bh.created_at || new Date(),
             bh.backup_type || 'auto',
-            bh.data_keys || [],
+            Array.isArray(bh.data_keys) ? bh.data_keys : [],
             bh.note || null,
           ]
         );
@@ -474,8 +544,15 @@ router.post('/import-full-db', authenticate, requireAdmin, async (req: AuthReque
 
     res.json({
       success: true,
-      message: `Đã nhập thành công toàn bộ System Database (${usersImported} người dùng, ${userDataImported} bản ghi dữ liệu, ${backupsImported} bản backup, ${settingsImported} cấu hình)!`,
-      stats: { usersImported, userDataImported, backupsImported, settingsImported },
+      message: `Đã nhập thành công toàn bộ System Database (${usersImported} người dùng, ${userDataImported} bản ghi dữ liệu, ${backupsImported} bản backup, ${settingsImported} cấu hình${skippedOrphans > 0 ? `, bỏ qua ${skippedOrphans} bản ghi mồ côi` : ''})!`,
+      stats: {
+        usersImported,
+        usersMappedByUsername,
+        userDataImported,
+        backupsImported,
+        settingsImported,
+        skippedOrphans,
+      },
     });
   } catch (error: any) {
     await client.query('ROLLBACK');
