@@ -15,7 +15,6 @@ const TARGET_LANGUAGE_KEY = "dland_target_language";
 const PRIMARY_LANGUAGE_KEY = "dland_primary_language";
 const KAIWA_PROGRESS_KEY = "dland_kaiwa_completed";
 export const STREAK_KEY = "flashcash-streak";
-const DAILY_50_KEY = "flashcash-is-daily-50";
 const NAV_MENU_SETTINGS_KEY = "dland_nav_menu_settings";
 const CUSTOM_EXAMS_KEY = "dland_custom_exams";
 const EXAM_RESULTS_KEY = "dland_exam_results";
@@ -37,7 +36,6 @@ export const StorageKeys = {
   PRIMARY_LANGUAGE: PRIMARY_LANGUAGE_KEY,
   KAIWA_PROGRESS: KAIWA_PROGRESS_KEY,
   STREAK: STREAK_KEY,
-  DAILY_50: DAILY_50_KEY,
   NAV_MENU_SETTINGS: NAV_MENU_SETTINGS_KEY,
   CUSTOM_EXAMS: CUSTOM_EXAMS_KEY,
   EXAM_RESULTS: EXAM_RESULTS_KEY,
@@ -61,7 +59,6 @@ export const ALL_STORAGE_KEYS = [
   PRIMARY_LANGUAGE_KEY,
   KAIWA_PROGRESS_KEY,
   STREAK_KEY,
-  DAILY_50_KEY,
   NAV_MENU_SETTINGS_KEY,
   CUSTOM_EXAMS_KEY,
   EXAM_RESULTS_KEY,
