@@ -84,7 +84,7 @@ export function useGrammarCollections() {
   const save = useCallback((updated: GrammarCollection[]) => {
     setCollections(updated);
     setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: updated });
-    autoSync(); // Auto-sync after save
+    autoSync(StorageKeys.GRAMMAR_COLLECTIONS); // Auto-sync after save
   }, []);
 
   // --- Collection CRUD ---
@@ -102,7 +102,7 @@ export function useGrammarCollections() {
       setCollections((prev) => {
         const updated = [...prev, collection];
         setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: updated });
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_COLLECTIONS);
         return updated;
       });
       return collection;
@@ -123,7 +123,7 @@ export function useGrammarCollections() {
             : c
         );
         setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: updated });
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_COLLECTIONS);
         return updated;
       });
     },
@@ -135,7 +135,7 @@ export function useGrammarCollections() {
       setCollections((prev) => {
         const updated = prev.filter((c) => c.id !== id);
         setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: updated });
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_COLLECTIONS);
         return updated;
       });
     },
@@ -181,7 +181,7 @@ export function useGrammarCollections() {
             : c
         );
         setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: updated });
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_COLLECTIONS);
         return updated;
       });
 
@@ -208,7 +208,7 @@ export function useGrammarCollections() {
             : c
         );
         setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: updated });
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_COLLECTIONS);
         return updated;
       });
     },
@@ -227,7 +227,7 @@ export function useGrammarCollections() {
             : c
         );
         setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: updated });
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_COLLECTIONS);
         return updated;
       });
     },
@@ -277,7 +277,7 @@ export function useGrammarCollections() {
             : c
         );
         setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: updated });
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_COLLECTIONS);
         return updated;
       });
 
@@ -312,7 +312,7 @@ export function useGrammarCollections() {
             : c
         );
         setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: updated });
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_COLLECTIONS);
         return updated;
       });
     },
@@ -338,7 +338,7 @@ export function useGrammarCollections() {
             : c
         );
         setItem<GrammarCollectionsData>(StorageKeys.GRAMMAR_COLLECTIONS, { collections: updated });
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_COLLECTIONS);
         return updated;
       });
     },

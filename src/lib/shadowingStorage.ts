@@ -37,7 +37,7 @@ export function saveCustomShadowingVideo(video: ShadowingVideo): ShadowingVideo 
       }
       localStorage.setItem(STORAGE_KEYS.CUSTOM_VIDEOS, JSON.stringify(custom));
       window.dispatchEvent(new CustomEvent("shadowing-updated"));
-      autoSync();
+      autoSync(STORAGE_KEYS.CUSTOM_VIDEOS);
     } catch (e) {
       console.error("Failed to save custom shadowing video:", e);
     }
@@ -53,7 +53,7 @@ export function deleteCustomShadowingVideo(id: string): boolean {
     const filtered = custom.filter((v) => v.id !== id && v.youtubeId !== id);
     localStorage.setItem(STORAGE_KEYS.CUSTOM_VIDEOS, JSON.stringify(filtered));
     window.dispatchEvent(new CustomEvent("shadowing-updated"));
-    autoSync();
+    autoSync(STORAGE_KEYS.CUSTOM_VIDEOS);
     return true;
   } catch {
     return false;
@@ -67,7 +67,7 @@ export function saveShadowingResult(result: ShadowingSessionResult): void {
     const list: ShadowingSessionResult[] = raw ? JSON.parse(raw) : [];
     list.unshift(result);
     localStorage.setItem(STORAGE_KEYS.RESULTS, JSON.stringify(list.slice(0, 100)));
-    autoSync();
+    autoSync(STORAGE_KEYS.RESULTS);
   } catch (e) {
     console.error("Failed to save shadowing result:", e);
   }

@@ -80,7 +80,7 @@ export function useProgress() {
           learnedAt: isLearned ? learnedAt : null,
         });
       } else {
-        autoSync();
+        autoSync(StorageKeys.PROGRESS);
       }
     },
     [progress]
@@ -115,7 +115,7 @@ export function useProgress() {
           learnedAt: learned ? learnedAt : null,
         });
       } else {
-        autoSync();
+        autoSync(StorageKeys.PROGRESS);
       }
     },
     [progress]
@@ -141,7 +141,7 @@ export function useProgress() {
       if (checkAuthStatus()) {
         await patchProgressOnServer(id, newPatch);
       } else {
-        autoSync();
+        autoSync(StorageKeys.PROGRESS);
       }
     },
     [progress]

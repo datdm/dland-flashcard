@@ -127,7 +127,7 @@ export function useExerciseProgress() {
         window.dispatchEvent(new Event("progress-updated"));
       }
       updateStreak();
-      autoSync();
+      autoSync(StorageKeys.EXERCISE_PROGRESS);
       return updated;
     });
   }, []);
@@ -155,7 +155,7 @@ export function useExerciseProgress() {
         window.dispatchEvent(new Event("progress-updated"));
       }
       updateStreak();
-      autoSync();
+      autoSync(StorageKeys.EXERCISE_PROGRESS);
       return updated;
     });
   }, []);
@@ -194,7 +194,7 @@ export function useExerciseProgress() {
           window.dispatchEvent(new Event("progress-updated"));
         }
         if (passed) updateStreak();
-        autoSync();
+        autoSync(StorageKeys.EXERCISE_PROGRESS);
         return updated;
       });
     },
@@ -232,7 +232,7 @@ export function useExerciseProgress() {
           window.dispatchEvent(new Event("progress-updated"));
         }
         if (passed) updateStreak();
-        autoSync();
+        autoSync(StorageKeys.EXERCISE_PROGRESS);
         return updated;
       });
     },

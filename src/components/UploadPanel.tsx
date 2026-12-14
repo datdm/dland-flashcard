@@ -5,6 +5,7 @@ import { useCurriculums } from "@/hooks/useCurriculums";
 import { useNotebooks } from "@/hooks/useNotebooks";
 import { useGrammarCollections } from "@/hooks/useGrammarCollections";
 import * as syncService from "@/lib/syncService";
+import { StorageKeys } from "@/lib/storage";
 import { Vocabulary } from "@/types";
 
 interface ParseResult {
@@ -302,7 +303,7 @@ export default function UploadPanel() {
         }
         
         // Auto sync once after notebook import
-        syncService.autoSync();
+        syncService.autoSync(StorageKeys.NOTEBOOKS);
         
       } else if (result.type === "notebooks") {
         const notebooksData = data.notebooks as Record<string, unknown>[];
@@ -347,7 +348,7 @@ export default function UploadPanel() {
         }
         
         // Auto sync once after notebooks import
-        syncService.autoSync();
+        syncService.autoSync(StorageKeys.NOTEBOOKS);
         
         let message = '';
         if (created > 0) {
@@ -667,7 +668,13 @@ export default function UploadPanel() {
       }
 
       if (syncService.checkAuthStatus()) {
-        syncService.autoSync().catch(err => {
+        const syncedKey =
+          result.type === "curriculum" || result.type === "curriculums"
+            ? StorageKeys.CURRICULUMS
+            : result.type === "notebook" || result.type === "notebooks"
+            ? StorageKeys.NOTEBOOKS
+            : StorageKeys.GRAMMAR_COLLECTIONS;
+        syncService.autoSync(syncedKey).catch(err => {
           console.error('Auto-sync failed:', err);
         });
       }

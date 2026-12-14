@@ -43,16 +43,20 @@ export function clearDataOwner(): void {
   localStorage.removeItem(DATA_OWNER_KEY);
 }
 
-// Debounce timer for auto-sync to avoid spamming the database
-let autoSyncTimeout: any = null;
+// Debounce timer & dirty-key queue for auto-sync to avoid uploading unchanged data
+let autoSyncTimeout: ReturnType<typeof setTimeout> | null = null;
 let autoSyncInFlight = false;
 let pendingDeltaWrites = 0;
+const pendingDirtyKeys = new Set<string>();
+let pendingFullDiffSync = false;
 
 export function cancelPendingAutoSync(): void {
   if (autoSyncTimeout) {
     clearTimeout(autoSyncTimeout);
     autoSyncTimeout = null;
   }
+  pendingDirtyKeys.clear();
+  pendingFullDiffSync = false;
 }
 
 // ===== Server read cache & request de-duplication =====
@@ -89,7 +93,13 @@ function markLocalInSyncWithServer(): void {
 }
 
 function hasUnsyncedLocalChanges(): boolean {
-  return autoSyncTimeout !== null || autoSyncInFlight || pendingDeltaWrites > 0;
+  return (
+    autoSyncTimeout !== null ||
+    autoSyncInFlight ||
+    pendingDirtyKeys.size > 0 ||
+    pendingFullDiffSync ||
+    pendingDeltaWrites > 0
+  );
 }
 
 async function cachedServerRead<T>(path: string, parse: (json: any) => T): Promise<T | null> {
@@ -663,11 +673,54 @@ export async function hasServerData(): Promise<{ hasData: boolean; lastSyncAt: s
   }
 }
 
-// Hash tracking for deduplicating redundant auto-sync uploads
+// Per-key hash tracking for deduplicating redundant sync uploads
+const DELETED_KEY_SENTINEL = '__DELETED__';
 let lastUploadedDataHash: string | null = null;
+const lastSyncedKeyHashes = new Map<string, string>();
+
+function collectAllSyncableKeys(): Set<string> {
+  const keySet = new Set<string>(Object.values(StorageKeys));
+  keySet.delete(StorageKeys.LESSONS);
+  keySet.delete(StorageKeys.EXAM_PROGRESS_PREFIX);
+
+  if (typeof window !== 'undefined') {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith('flashcash-') || k.startsWith('dland_') || k.startsWith('dland'))) {
+        if (!isExcludedFromUserSync(k)) {
+          keySet.add(k);
+        }
+      }
+    }
+  }
+  return keySet;
+}
+
+function parseStorageValue(raw: string): any {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return raw;
+  }
+}
+
+function seedSyncedKeyHashesFromLocalStorage(): void {
+  if (typeof window === 'undefined') return;
+  lastSyncedKeyHashes.clear();
+  const keySet = collectAllSyncableKeys();
+  for (const key of keySet) {
+    if (isExcludedFromUserSync(key)) continue;
+    const raw = localStorage.getItem(key);
+    if (raw !== null) {
+      const parsed = parseStorageValue(raw);
+      lastSyncedKeyHashes.set(key, JSON.stringify(parsed));
+    }
+  }
+}
 
 export function invalidateSyncHash(): void {
   lastUploadedDataHash = null;
+  lastSyncedKeyHashes.clear();
 }
 
 // Upload local data to server
@@ -727,6 +780,7 @@ export async function uploadToServer(skipBackup: boolean = false): Promise<{ suc
 
     const result = await response.json();
     lastUploadedDataHash = currentDataHash;
+    seedSyncedKeyHashesFromLocalStorage();
     markLocalInSyncWithServer();
     localStorage.setItem(LAST_SYNC_KEY, result.timestamp || new Date().toISOString());
 
@@ -793,6 +847,7 @@ export async function migrateAllLocalStorageToDatabase(): Promise<{
     }
 
     const result = await response.json();
+    seedSyncedKeyHashesFromLocalStorage();
     markLocalInSyncWithServer();
     localStorage.setItem(LAST_SYNC_KEY, result.timestamp || new Date().toISOString());
 
@@ -836,6 +891,10 @@ export async function downloadFromServer(): Promise<{ success: boolean; error?: 
         }
         continue;
       }
+      if (value === null || value === undefined) {
+        localStorage.removeItem(key);
+        continue;
+      }
       if (typeof value === 'string') {
         localStorage.setItem(key, value);
       } else {
@@ -868,6 +927,9 @@ export async function downloadFromServer(): Promise<{ success: boolean; error?: 
     if (currentUser?.id) {
       localStorage.setItem(DATA_OWNER_KEY, currentUser.id);
     }
+
+    // Seed per-key sync hashes so subsequent autoSync calls only upload keys that actually changed
+    seedSyncedKeyHashesFromLocalStorage();
 
     // localStorage now mirrors the server: section hooks can skip their own reloads
     markLocalInSyncWithServer();
@@ -978,39 +1040,73 @@ export async function changePassword(currentPassword: string, newPassword: strin
   }
 }
 
+function normalizeSyncKeys(keys?: string | string[]): string[] {
+  if (!keys) return [];
+  const list = Array.isArray(keys) ? keys : [keys];
+  return list.filter((k) => Boolean(k) && !isExcludedFromUserSync(k));
+}
+
+function buildDirtyAutoSyncPayload(
+  specificKeys?: string[],
+  includeFullDiff: boolean = false
+): { data: Record<string, any>; nextHashes: Map<string, string>; hasChanges: boolean } {
+  const data: Record<string, any> = {};
+  const nextHashes = new Map<string, string>();
+  if (typeof window === 'undefined') {
+    return { data, nextHashes, hasChanges: false };
+  }
+
+  const explicitSet = new Set<string>(specificKeys || []);
+  const candidateKeys = includeFullDiff ? collectAllSyncableKeys() : explicitSet;
+
+  for (const key of candidateKeys) {
+    if (isExcludedFromUserSync(key)) continue;
+
+    const raw = localStorage.getItem(key);
+    if (raw === null) {
+      // Only propagate explicit key removal (e.g., clearing primary language)
+      if (explicitSet.has(key) && lastSyncedKeyHashes.get(key) !== DELETED_KEY_SENTINEL) {
+        data[key] = null;
+        nextHashes.set(key, DELETED_KEY_SENTINEL);
+      }
+      continue;
+    }
+
+    const parsed = parseStorageValue(raw);
+    const serialized = JSON.stringify(parsed);
+    if (lastSyncedKeyHashes.get(key) === serialized) {
+      continue;
+    }
+
+    data[key] = parsed;
+    nextHashes.set(key, serialized);
+  }
+
+  return { data, nextHashes, hasChanges: Object.keys(data).length > 0 };
+}
+
 // Dedicated auto-sync to server endpoint (/api/sync/auto)
-export async function autoSyncToServer(): Promise<{ success: boolean; error?: string }> {
+// When `keys` is provided, only those changed keys are sent.
+// When `keys` is omitted, only keys whose value changed since the last sync are sent.
+export async function autoSyncToServer(
+  keys?: string | string[]
+): Promise<{ success: boolean; error?: string }> {
   const token = getAuthToken();
   if (!token) return { success: false, error: 'Not authenticated' };
 
   try {
-    const data: Record<string, any> = {};
-    const keySet = new Set<string>(Object.values(StorageKeys));
-
-    if (typeof window !== 'undefined') {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && (k.startsWith('flashcash-') || k.startsWith('dland_') || k.startsWith('dland'))) {
-          if (!isExcludedFromUserSync(k)) {
-            keySet.add(k);
-          }
-        }
-      }
+    const normalizedKeys = normalizeSyncKeys(keys);
+    const includeFullDiff = keys === undefined;
+    if (!includeFullDiff && normalizedKeys.length === 0) {
+      return { success: true };
     }
 
-    for (const key of keySet) {
-      const value = localStorage.getItem(key);
-      if (value !== null) {
-        try {
-          data[key] = JSON.parse(value);
-        } catch {
-          data[key] = value;
-        }
-      }
-    }
+    const { data, nextHashes, hasChanges } = buildDirtyAutoSyncPayload(
+      normalizedKeys,
+      includeFullDiff
+    );
 
-    const currentDataHash = JSON.stringify(data);
-    if (lastUploadedDataHash === currentDataHash) {
+    if (!hasChanges) {
       markLocalInSyncWithServer();
       return { success: true };
     }
@@ -1030,7 +1126,10 @@ export async function autoSyncToServer(): Promise<{ success: boolean; error?: st
     }
 
     const result = await response.json();
-    lastUploadedDataHash = currentDataHash;
+    for (const [k, hash] of nextHashes.entries()) {
+      lastSyncedKeyHashes.set(k, hash);
+    }
+    lastUploadedDataHash = null;
     markLocalInSyncWithServer();
     localStorage.setItem(LAST_SYNC_KEY, result.timestamp || new Date().toISOString());
 
@@ -1041,26 +1140,166 @@ export async function autoSyncToServer(): Promise<{ success: boolean; error?: st
   }
 }
 
-// Auto-sync helper - silently sync data to server via dedicated /api/sync/auto endpoint
-export async function autoSync(): Promise<void> {
-  if (!checkAuthStatus()) return;
-  
+function scheduleDebouncedAutoSync(): void {
   if (autoSyncTimeout) {
     clearTimeout(autoSyncTimeout);
   }
 
   autoSyncTimeout = setTimeout(async () => {
     autoSyncTimeout = null;
+    if (!checkAuthStatus()) {
+      pendingDirtyKeys.clear();
+      pendingFullDiffSync = false;
+      return;
+    }
+
+    const shouldFullDiff = pendingFullDiffSync;
+    const keysSnapshot = Array.from(pendingDirtyKeys);
+    pendingDirtyKeys.clear();
+    pendingFullDiffSync = false;
+
+    if (!shouldFullDiff && keysSnapshot.length === 0) return;
+
     autoSyncInFlight = true;
     try {
-      await autoSyncToServer();
+      const result = await autoSyncToServer(shouldFullDiff ? undefined : keysSnapshot);
+      if (!result.success && checkAuthStatus()) {
+        // Re-queue failed keys so the next sync attempt retries them
+        if (shouldFullDiff) {
+          pendingFullDiffSync = true;
+        } else {
+          for (const k of keysSnapshot) pendingDirtyKeys.add(k);
+        }
+      }
     } catch (error) {
       console.error('Auto-sync error:', error);
-      // Silently fail - don't disrupt user experience
+      if (checkAuthStatus()) {
+        if (shouldFullDiff) {
+          pendingFullDiffSync = true;
+        } else {
+          for (const k of keysSnapshot) pendingDirtyKeys.add(k);
+        }
+      }
     } finally {
       autoSyncInFlight = false;
+      // If new dirty keys arrived while the request was in flight, schedule another pass
+      if ((pendingDirtyKeys.size > 0 || pendingFullDiffSync) && !autoSyncTimeout && checkAuthStatus()) {
+        scheduleDebouncedAutoSync();
+      }
     }
   }, 5000);
+}
+
+// Auto-sync helper - silently sync only the changed key(s) to server via /api/sync/auto
+export async function autoSync(keys?: string | string[]): Promise<void> {
+  if (!checkAuthStatus()) return;
+
+  if (keys !== undefined) {
+    const validKeys = normalizeSyncKeys(keys);
+    if (validKeys.length === 0) return;
+    for (const k of validKeys) {
+      pendingDirtyKeys.add(k);
+    }
+  } else {
+    pendingFullDiffSync = true;
+  }
+
+  scheduleDebouncedAutoSync();
+}
+
+// Immediately flush any pending dirty keys + optional extra keys (e.g. before window.location.reload)
+export async function flushAutoSyncNow(
+  extraKeys?: string | string[]
+): Promise<{ success: boolean; error?: string }> {
+  if (!checkAuthStatus()) return { success: false, error: 'Not authenticated' };
+
+  if (extraKeys !== undefined) {
+    for (const k of normalizeSyncKeys(extraKeys)) {
+      pendingDirtyKeys.add(k);
+    }
+  }
+
+  if (autoSyncTimeout) {
+    clearTimeout(autoSyncTimeout);
+    autoSyncTimeout = null;
+  }
+
+  const shouldFullDiff = pendingFullDiffSync;
+  const keysSnapshot = Array.from(pendingDirtyKeys);
+  pendingDirtyKeys.clear();
+  pendingFullDiffSync = false;
+
+  if (!shouldFullDiff && keysSnapshot.length === 0) {
+    return { success: true };
+  }
+
+  autoSyncInFlight = true;
+  try {
+    return await autoSyncToServer(shouldFullDiff ? undefined : keysSnapshot);
+  } finally {
+    autoSyncInFlight = false;
+  }
+}
+
+// Flush pending dirty keys with keepalive on page hide / tab close so 5s debounce changes are not lost
+function flushPendingAutoSyncOnExit(): void {
+  if (typeof window === 'undefined') return;
+  if (!pendingFullDiffSync && pendingDirtyKeys.size === 0) return;
+
+  const token = getAuthToken();
+  if (!token) {
+    cancelPendingAutoSync();
+    return;
+  }
+
+  if (autoSyncTimeout) {
+    clearTimeout(autoSyncTimeout);
+    autoSyncTimeout = null;
+  }
+
+  const shouldFullDiff = pendingFullDiffSync;
+  const keysSnapshot = Array.from(pendingDirtyKeys);
+  pendingDirtyKeys.clear();
+  pendingFullDiffSync = false;
+
+  const { data, nextHashes, hasChanges } = buildDirtyAutoSyncPayload(
+    keysSnapshot,
+    shouldFullDiff
+  );
+  if (!hasChanges) return;
+
+  // Optimistically record hashes to avoid duplicate flush between visibilitychange and pagehide
+  for (const [k, hash] of nextHashes.entries()) {
+    lastSyncedKeyHashes.set(k, hash);
+  }
+
+  try {
+    fetch(`${API_URL}/api/sync/auto`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ data }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Ignore errors during page teardown
+  }
+}
+
+let autoSyncLifecycleBound = false;
+if (typeof window !== 'undefined' && !autoSyncLifecycleBound) {
+  autoSyncLifecycleBound = true;
+  window.addEventListener('pagehide', flushPendingAutoSyncOnExit);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      flushPendingAutoSyncOnExit();
+    }
+  });
+  window.addEventListener('streak-updated', () => {
+    autoSync(StorageKeys.STREAK);
+  });
 }
 
 

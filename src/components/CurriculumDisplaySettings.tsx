@@ -5,6 +5,7 @@ import { useFlashCardSettings } from "@/hooks/useFlashCardSettings";
 import { useLanguageSetting, SUPPORTED_LANGUAGES } from "@/hooks/useLanguageSetting";
 import { getCurriculumRepository } from "@/lib/repositories";
 import { autoSync } from "@/lib/syncService";
+import { StorageKeys } from "@/lib/storage";
 
 export const ADMIN_HIDDEN_CURRICULUMS_KEY = "dland_admin_hidden_curriculums";
 
@@ -111,7 +112,7 @@ export default function CurriculumDisplaySettings() {
       window.dispatchEvent(new Event("settings-updated"));
       window.dispatchEvent(new Event("storage"));
     }
-    autoSync();
+    autoSync(StorageKeys.SETTINGS);
   };
 
   const currentLangObj = SUPPORTED_LANGUAGES.find((l) => l.code === selectedLang) || activeLanguage;

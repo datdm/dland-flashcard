@@ -137,7 +137,7 @@ export function useNavMenuSettings() {
         };
         saveSettingsToStorage(updated);
         window.dispatchEvent(new CustomEvent("nav-menu-settings-changed"));
-        autoSync();
+        autoSync(STORAGE_KEY);
         return updated;
       });
     },
@@ -171,7 +171,7 @@ export function useNavMenuSettings() {
       delete updated[langCode];
       saveSettingsToStorage(updated);
       window.dispatchEvent(new CustomEvent("nav-menu-settings-changed"));
-      autoSync();
+      autoSync(STORAGE_KEY);
       return updated;
     });
   }, []);

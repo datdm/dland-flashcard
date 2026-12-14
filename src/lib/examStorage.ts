@@ -83,7 +83,7 @@ export function saveCustomExam(examData: ExamData): StoredExam {
       custom.unshift(stored);
       localStorage.setItem(STORAGE_KEYS.CUSTOM_EXAMS, JSON.stringify(custom));
       window.dispatchEvent(new CustomEvent("exams-updated"));
-      autoSync();
+      autoSync(STORAGE_KEYS.CUSTOM_EXAMS);
     } catch (e) {
       console.error("Save custom exam error:", e);
     }
@@ -101,7 +101,7 @@ export function deleteCustomExam(id: string): boolean {
     const filtered = custom.filter((e) => e.id !== id);
     localStorage.setItem(STORAGE_KEYS.CUSTOM_EXAMS, JSON.stringify(filtered));
     window.dispatchEvent(new CustomEvent("exams-updated"));
-    autoSync();
+    autoSync(STORAGE_KEYS.CUSTOM_EXAMS);
     return true;
   } catch {
     return false;
@@ -142,7 +142,6 @@ export function clearExamProgress(examId: string): void {
   try {
     localStorage.removeItem(`${STORAGE_KEYS.PROGRESS_PREFIX}${examId}`);
     window.dispatchEvent(new CustomEvent("exam-progress-updated", { detail: { examId } }));
-    autoSync();
   } catch {}
 }
 
@@ -190,7 +189,7 @@ export function saveExamResult(result: ExamResult): void {
 
     window.dispatchEvent(new CustomEvent("practice-history-updated"));
     window.dispatchEvent(new CustomEvent("exam-results-updated"));
-    autoSync();
+    autoSync([STORAGE_KEYS.RESULTS, STORAGE_KEYS.PRACTICE_HISTORY]);
   } catch (e) {
     console.error("Failed to save exam result:", e);
   }
@@ -208,7 +207,7 @@ export function deleteExamResult(id: string): void {
     const updated = list.filter((r) => r.id !== id);
     localStorage.setItem(STORAGE_KEYS.RESULTS, JSON.stringify(updated));
     window.dispatchEvent(new CustomEvent("exam-results-updated"));
-    autoSync();
+    autoSync(STORAGE_KEYS.RESULTS);
   } catch (e) {
     console.error("Failed to delete exam result:", e);
   }

@@ -51,7 +51,7 @@ export default function KaiwaRoadmapPage() {
     }
     setCompletedWeeks(newCompletedList);
     localStorage.setItem("dland_kaiwa_completed", JSON.stringify(newCompletedList));
-    autoSync();
+    autoSync("dland_kaiwa_completed");
   };
 
   const filteredWeeks = KAIWA_ROADMAP.filter((w) => w.month === selectedMonth);

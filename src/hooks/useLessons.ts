@@ -18,7 +18,7 @@ export function useLessons() {
   const saveLessons = useCallback((newLessons: Lesson[]) => {
     setLessons(newLessons);
     setItem<LessonsData>(StorageKeys.LESSONS, { lessons: newLessons });
-    autoSync();
+    autoSync(StorageKeys.LESSONS);
   }, []);
 
   const addLessons = useCallback(
@@ -34,7 +34,7 @@ export function useLessons() {
           }
         }
         setItem<LessonsData>(StorageKeys.LESSONS, { lessons: merged });
-        autoSync();
+        autoSync(StorageKeys.LESSONS);
         return merged;
       });
     },
@@ -45,7 +45,7 @@ export function useLessons() {
     setLessons((prev) => {
       const next = prev.filter((l) => l.id !== id);
       setItem<LessonsData>(StorageKeys.LESSONS, { lessons: next });
-      autoSync();
+      autoSync(StorageKeys.LESSONS);
       return next;
     });
   }, []);

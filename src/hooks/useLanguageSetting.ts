@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { uploadToServer, autoSync, getAuthToken } from "@/lib/syncService";
+import { flushAutoSyncNow, autoSync, getAuthToken } from "@/lib/syncService";
 
 export type LanguageStatus = "active" | "coming_soon";
 export type LanguageStatusOverrides = Record<string, LanguageStatus>;
@@ -382,7 +382,7 @@ export function useLanguageSetting() {
 
       // Sync immediately to server before reload so DB holds new target language
       try {
-        await uploadToServer(true);
+        await flushAutoSyncNow(LANGUAGE_STORAGE_KEY);
       } catch (err) {
         console.error("Failed to sync language setting to server:", err);
       }
@@ -399,7 +399,7 @@ export function useLanguageSetting() {
         localStorage.removeItem(PRIMARY_LANGUAGE_STORAGE_KEY);
         setPrimaryLangCode(null);
         window.dispatchEvent(new Event("language-changed"));
-        autoSync();
+        autoSync(PRIMARY_LANGUAGE_STORAGE_KEY);
         return;
       }
 
@@ -416,7 +416,7 @@ export function useLanguageSetting() {
         document.cookie = `${LANGUAGE_STORAGE_KEY}=${encodeURIComponent(code)}; path=/; max-age=31536000; SameSite=Lax`;
         window.dispatchEvent(new Event("language-changed"));
         try {
-          await uploadToServer(true);
+          await flushAutoSyncNow([PRIMARY_LANGUAGE_STORAGE_KEY, LANGUAGE_STORAGE_KEY]);
         } catch (err) {
           console.error("Failed to sync primary language to server:", err);
         }
@@ -425,7 +425,7 @@ export function useLanguageSetting() {
       }
 
       window.dispatchEvent(new Event("language-changed"));
-      autoSync();
+      autoSync(PRIMARY_LANGUAGE_STORAGE_KEY);
     },
     [supportedLanguages, activeLangCode]
   );

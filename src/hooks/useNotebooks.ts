@@ -117,7 +117,7 @@ export function useNotebooks() {
       const updatedWithLang = updated.map(nb => ({ ...nb, lang: nb.lang || activeLang }));
       const merged = [...others, ...updatedWithLang];
       setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: merged });
-      setTimeout(() => autoSync(), 0);
+      setTimeout(() => autoSync(StorageKeys.NOTEBOOKS), 0);
       notifyChange();
       return merged;
     });
@@ -138,7 +138,7 @@ export function useNotebooks() {
       setAllNotebooks((prev) => {
         const updated = [...prev, notebook];
         setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: updated });
-        setTimeout(() => autoSync(), 0);
+        setTimeout(() => autoSync(StorageKeys.NOTEBOOKS), 0);
         return updated;
       });
       return notebook;
@@ -151,7 +151,7 @@ export function useNotebooks() {
       setAllNotebooks((prev) => {
         const updated = prev.filter((nb) => nb.id !== id);
         setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: updated });
-        setTimeout(() => autoSync(), 0);
+        setTimeout(() => autoSync(StorageKeys.NOTEBOOKS), 0);
         return updated;
       });
     },
@@ -165,7 +165,7 @@ export function useNotebooks() {
           nb.id === id ? { ...nb, name: name.trim() } : nb
         );
         setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: updated });
-        setTimeout(() => autoSync(), 0);
+        setTimeout(() => autoSync(StorageKeys.NOTEBOOKS), 0);
         return updated;
       });
     },
@@ -182,7 +182,7 @@ export function useNotebooks() {
         if (reorderedActive === activeList) return prev;
         const updated = [...otherList, ...reorderedActive];
         setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: updated });
-        setTimeout(() => autoSync(), 0);
+        setTimeout(() => autoSync(StorageKeys.NOTEBOOKS), 0);
         return updated;
       });
     },
@@ -218,7 +218,7 @@ export function useNotebooks() {
           );
           setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: updated });
           setTimeout(() => {
-            autoSync();
+            autoSync(StorageKeys.NOTEBOOKS);
           }, 0);
           return updated;
         });
@@ -285,7 +285,7 @@ export function useNotebooks() {
             : nb
         );
         setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: updated });
-        setTimeout(() => autoSync(), 0);
+        setTimeout(() => autoSync(StorageKeys.NOTEBOOKS), 0);
         return updated;
       });
 
@@ -323,10 +323,10 @@ export function useNotebooks() {
         const result = await patchVocabOnServer(notebookId, vocabId, patch);
         if (!result.success) {
           console.error('Patch vocab on server failed:', result.error);
-          autoSync();
+          autoSync(StorageKeys.NOTEBOOKS);
         }
       } else {
-        autoSync();
+        autoSync(StorageKeys.NOTEBOOKS);
       }
     },
     []
@@ -350,10 +350,10 @@ export function useNotebooks() {
         const result = await deleteVocabOnServer(notebookId, vocabId);
         if (!result.success) {
           console.error('Delete vocab on server failed:', result.error);
-          autoSync();
+          autoSync(StorageKeys.NOTEBOOKS);
         }
       } else {
-        autoSync();
+        autoSync(StorageKeys.NOTEBOOKS);
       }
     },
     []
@@ -386,10 +386,10 @@ export function useNotebooks() {
         const result = await moveVocabOnServer([vocabId], toNotebookId);
         if (!result.success) {
           console.error('Move vocab on server failed:', result.error);
-          autoSync();
+          autoSync(StorageKeys.NOTEBOOKS);
         }
       } else {
-        autoSync();
+        autoSync(StorageKeys.NOTEBOOKS);
       }
     },
     []
@@ -425,10 +425,10 @@ export function useNotebooks() {
         const result = await moveVocabOnServer(vocabIds, toNotebookId);
         if (!result.success) {
           console.error('Move multiple vocab on server failed:', result.error);
-          autoSync();
+          autoSync(StorageKeys.NOTEBOOKS);
         }
       } else {
-        autoSync();
+        autoSync(StorageKeys.NOTEBOOKS);
       }
     },
     []
@@ -443,7 +443,7 @@ export function useNotebooks() {
             : nb
         );
         setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: updated });
-        setTimeout(() => autoSync(), 0);
+        setTimeout(() => autoSync(StorageKeys.NOTEBOOKS), 0);
         return updated;
       });
     },
@@ -543,7 +543,7 @@ export function useNotebooks() {
         );
         
         setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: updated });
-        setTimeout(() => autoSync(), 0);
+        setTimeout(() => autoSync(StorageKeys.NOTEBOOKS), 0);
         return updated;
       });
       
@@ -592,7 +592,7 @@ export function useNotebooks() {
             : n
         );
         setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: updated });
-        setTimeout(() => autoSync(), 0);
+        setTimeout(() => autoSync(StorageKeys.NOTEBOOKS), 0);
         return updated;
       });
       return { imported: count };
@@ -628,7 +628,7 @@ export function useNotebooks() {
             ? prev.map((n, i) => (i === existingIdx ? imported : n))
             : [...prev, imported];
         setItem<NotebooksData>(StorageKeys.NOTEBOOKS, { notebooks: updated });
-        setTimeout(() => autoSync(), 0);
+        setTimeout(() => autoSync(StorageKeys.NOTEBOOKS), 0);
         return updated;
       });
       return { name: nb.name };

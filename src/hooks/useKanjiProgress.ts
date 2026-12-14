@@ -101,7 +101,7 @@ export function useKanjiProgress() {
           learnedAt: isLearned ? learnedAt : null,
         });
       } else {
-        autoSync();
+        autoSync(StorageKeys.KANJI_PROGRESS);
       }
     },
     [progress]
@@ -139,7 +139,7 @@ export function useKanjiProgress() {
           learnedAt: learned ? learnedAt : null,
         });
       } else {
-        autoSync();
+        autoSync(StorageKeys.KANJI_PROGRESS);
       }
     },
     [progress]
@@ -165,7 +165,7 @@ export function useKanjiProgress() {
       if (checkAuthStatus()) {
         await patchKanjiProgressOnServer(kanjiId, { favorite });
       } else {
-        autoSync();
+        autoSync(StorageKeys.KANJI_PROGRESS);
       }
     },
     [progress]

@@ -139,7 +139,7 @@ export function useCurriculums() {
           setCurriculums(sanitized);
           setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: sanitized });
           if (hadLegacySample) {
-            autoSync();
+            autoSync(StorageKeys.CURRICULUMS);
           }
         } else {
           const defaults = DEFAULT_VOCABULARY?.curriculums
@@ -250,7 +250,7 @@ export function useCurriculums() {
   const save = useCallback((updated: Curriculum[]) => {
     setCurriculums(updated);
     setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: updated });
-    autoSync(); // Auto-sync after save
+    autoSync(StorageKeys.CURRICULUMS); // Auto-sync after save
   }, []);
 
   // --- Curriculum CRUD ---
@@ -267,7 +267,7 @@ export function useCurriculums() {
       setCurriculums((prev) => {
         const updated = [...prev, curriculum];
         setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: updated });
-        autoSync();
+        autoSync(StorageKeys.CURRICULUMS);
         return updated;
       });
       return curriculum;
@@ -282,7 +282,7 @@ export function useCurriculums() {
           c.id === id ? { ...c, name: name.trim() } : c
         );
         setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: updated });
-        autoSync();
+        autoSync(StorageKeys.CURRICULUMS);
         return updated;
       });
     },
@@ -294,7 +294,7 @@ export function useCurriculums() {
       setCurriculums((prev) => {
         const updated = prev.filter((c) => c.id !== id);
         setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: updated });
-        autoSync();
+        autoSync(StorageKeys.CURRICULUMS);
         return updated;
       });
     },
@@ -322,7 +322,7 @@ export function useCurriculums() {
             : c
         );
         setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: updated });
-        autoSync();
+        autoSync(StorageKeys.CURRICULUMS);
         return updated;
       });
       return lesson;
@@ -369,7 +369,7 @@ export function useCurriculums() {
           return c;
         });
         setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: updated });
-        autoSync();
+        autoSync(StorageKeys.CURRICULUMS);
         return updated;
       });
 
@@ -392,7 +392,7 @@ export function useCurriculums() {
             : c
         );
         setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: updated });
-        autoSync();
+        autoSync(StorageKeys.CURRICULUMS);
         return updated;
       });
     },
@@ -411,7 +411,7 @@ export function useCurriculums() {
             : c
         );
         setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: updated });
-        autoSync();
+        autoSync(StorageKeys.CURRICULUMS);
         return updated;
       });
     },
@@ -445,7 +445,7 @@ export function useCurriculums() {
             : c
         );
         setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: updated });
-        autoSync();
+        autoSync(StorageKeys.CURRICULUMS);
         return updated;
       });
       return vocab;
@@ -474,7 +474,7 @@ export function useCurriculums() {
             : c
         );
         setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: updated });
-        autoSync();
+        autoSync(StorageKeys.CURRICULUMS);
         return updated;
       });
     },
@@ -500,7 +500,7 @@ export function useCurriculums() {
             : c
         );
         setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: updated });
-        autoSync();
+        autoSync(StorageKeys.CURRICULUMS);
         return updated;
       });
     },
@@ -596,7 +596,7 @@ export function useCurriculums() {
             : c
         );
         setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: updated });
-        autoSync();
+        autoSync(StorageKeys.CURRICULUMS);
         return updated;
       });
       return { imported: count };
@@ -678,7 +678,7 @@ export function useCurriculums() {
 
         const updated = [...prev, newCurriculum];
         setItem<CurriculumsData>(StorageKeys.CURRICULUMS, { curriculums: updated });
-        autoSync();
+        autoSync(StorageKeys.CURRICULUMS);
         return updated;
       });
 

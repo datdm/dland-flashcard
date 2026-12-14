@@ -821,7 +821,7 @@ ${item.audioScript}。
       if (typeof window !== "undefined") {
         localStorage.setItem("flashcash-practice-history", JSON.stringify(updated));
         window.dispatchEvent(new Event("practice-history-updated"));
-        autoSync();
+        autoSync("flashcash-practice-history");
       }
       return updated;
     });

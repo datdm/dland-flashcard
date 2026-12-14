@@ -95,7 +95,7 @@ export function useGrammarProgress() {
           learnedAt: isLearned ? learnedAt : null,
         });
       } else {
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_PROGRESS);
       }
     },
     [progress]
@@ -133,7 +133,7 @@ export function useGrammarProgress() {
           learnedAt: learned ? learnedAt : null,
         });
       } else {
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_PROGRESS);
       }
     },
     [progress]
@@ -159,7 +159,7 @@ export function useGrammarProgress() {
       if (checkAuthStatus()) {
         await patchGrammarProgressOnServer(grammarId, { favorite });
       } else {
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_PROGRESS);
       }
     },
     [progress]
@@ -188,7 +188,7 @@ export function useGrammarProgress() {
       if (checkAuthStatus()) {
         await patchGrammarProgressOnServer(grammarId, { masteryLevel });
       } else {
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_PROGRESS);
       }
     },
     [progress]
@@ -217,7 +217,7 @@ export function useGrammarProgress() {
       if (checkAuthStatus()) {
         await patchGrammarProgressOnServer(grammarId, { lastPracticedAt });
       } else {
-        autoSync();
+        autoSync(StorageKeys.GRAMMAR_PROGRESS);
       }
     },
     [progress]

@@ -37,7 +37,7 @@ export function useFlashCardSettings() {
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event("settings-updated"));
     }
-    autoSync(); // Auto-sync after save
+    autoSync(StorageKeys.SETTINGS); // Auto-sync after save
   }, []);
 
   return { settings, saveSettings };

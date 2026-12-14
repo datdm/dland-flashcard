@@ -121,12 +121,12 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
         });
         localStorage.setItem("flashcash-curriculum-history", JSON.stringify(list));
         window.dispatchEvent(new CustomEvent("curriculum-history-updated"));
-        autoSync();
+        autoSync("flashcash-curriculum-history");
       } else if (!isAllComplete && exists) {
         list = list.filter((item: any) => item.lessonId !== lesson.id);
         localStorage.setItem("flashcash-curriculum-history", JSON.stringify(list));
         window.dispatchEvent(new CustomEvent("curriculum-history-updated"));
-        autoSync();
+        autoSync("flashcash-curriculum-history");
       }
     }
   }, [isAllComplete, lesson]);

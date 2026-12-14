@@ -36,7 +36,7 @@ export default function IpaPracticePage() {
       const updated = [newEntry, ...currentList].slice(0, 100);
       localStorage.setItem("flashcash-practice-history", JSON.stringify(updated));
       window.dispatchEvent(new Event("practice-history-updated"));
-      autoSync();
+      autoSync("flashcash-practice-history");
     } catch (e) {
       console.error("Failed to save IPA practice history:", e);
     }

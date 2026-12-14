@@ -473,4 +473,5 @@ export function updateStreak(): void {
   }
   streak.lastStreakDate = today;
   localStorage.setItem(STREAK_KEY, JSON.stringify(streak));
+  window.dispatchEvent(new Event('streak-updated'));
 }
