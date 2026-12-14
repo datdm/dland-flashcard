@@ -588,7 +588,7 @@ export default function AdminDashboardPage() {
         <span className="text-5xl mb-4">⛔</span>
         <h1 className="text-xl font-extrabold text-gray-900">Truy Cập Bị Từ Chối</h1>
         <p className="text-sm text-gray-500 mt-2 leading-relaxed">
-          Tài khoản của bạn không được phân quyền Quản trị viên (is_admin = false).
+          Tài khoản của bạn không được phân quyền Quản trị viên.
           Vui lòng đăng nhập tài khoản admin để truy cập khu vực này.
         </p>
         <Link
