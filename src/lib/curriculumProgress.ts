@@ -78,7 +78,8 @@ export function computeLessonProgress(
 
   const exProg = lesson?.id ? exerciseProgress[lesson.id] : undefined;
 
-  const hasExerciseSection = vocabCount > 0 || grammarCount > 0;
+  const hasExplicitExercises = Boolean(lesson?.exercises && lesson.exercises.length > 0);
+  const hasExerciseSection = vocabCount > 0 || grammarCount > 0 || hasExplicitExercises;
   const exerciseQuestionCount = hasExerciseSection
     ? lesson?.exercises && lesson.exercises.length > 0
       ? lesson.exercises.length

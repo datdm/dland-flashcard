@@ -290,7 +290,7 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             publisher: "ASK Publishing",
             tag: "Ngữ pháp 6 tuần",
             icon: "📙",
-            description: "Trọn bộ 6 tuần (36 bài học) giáo trình Nihongo Soumatome N3 Bunpou gồm 127 mẫu ngữ pháp trọng tâm JLPT N3 kèm giải thích, ví dụ và 221 câu bài tập.",
+            description: "Trọn bộ 6 tuần (42 ngày: 36 bài ngữ pháp + 6 bài 実戦問題 tổng kết tuần) giáo trình Nihongo Soumatome N3 Bunpou gồm 132 mẫu ngữ pháp trọng tâm JLPT N3, 324 ví dụ và 398 câu bài tập.",
             totalLessons: souN3Lessons.length,
             totalVocab: souN3Vocab,
             totalGrammar: souN3Grammar,

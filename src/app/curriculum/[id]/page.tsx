@@ -183,9 +183,11 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
         const hasV = (data.vocabulary?.length || 0) > 0;
         const hasG = (data.grammarPoints?.length || 0) > 0;
         const hasK = (data.kanjiItems?.length || 0) > 0;
+        const hasE = (data.exercises?.length || 0) > 0;
         if (hasV) setActiveTab("vocab");
         else if (hasG) setActiveTab("grammar");
         else if (hasK) setActiveTab("kanji");
+        else if (hasE) setActiveTab("exercise");
       }
 
       setLesson(data);

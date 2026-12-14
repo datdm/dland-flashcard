@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updatedAt": "2026-12-12T05:24:20.868Z",
+  "updatedAt": "2026-12-14T14:31:28.545Z",
   "languages": {
     "ja": {
       "code": "ja",
@@ -203,10 +203,10 @@
           "publisher": "ASK Publishing",
           "tag": "Ngữ pháp 6 tuần",
           "icon": "📙",
-          "totalLessons": 36,
+          "totalLessons": 42,
           "totalVocab": 0,
-          "totalGrammar": 127,
-          "description": "Trọn bộ 6 tuần (36 bài học) giáo trình Nihongo Soumatome N3 Bunpou gồm 127 mẫu ngữ pháp trọng tâm JLPT N3 kèm giải thích, ví dụ và 221 câu bài tập."
+          "totalGrammar": 132,
+          "description": "Trọn bộ 6 tuần (42 ngày) Nihongo Soumatome N3 Ngữ pháp Bunpou: 132 mẫu ngữ pháp, 324 ví dụ và 398 câu bài tập (gồm 6 đề 実戦問題 cuối tuần)."
         },
         {
           "id": "n2-mimikara",
