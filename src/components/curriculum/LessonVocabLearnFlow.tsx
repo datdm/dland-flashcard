@@ -51,7 +51,7 @@ type QuizSlot =
   | { kind: "random" };
 
 const MAX_WORDS_PER_SESSION = 3;
-const QUIZ_TARGET_WORD_SLOTS = 12;
+const QUIZ_TARGET_WORD_SLOTS = 30;
 const QUIZ_RANDOM_ALL_SLOTS = 8;
 const QUIZ_TARGET_CORRECT = QUIZ_TARGET_WORD_SLOTS + QUIZ_RANDOM_ALL_SLOTS;
 const AUTO_ADVANCE_CORRECT_MS = 2000;
@@ -418,7 +418,7 @@ export default function LessonVocabLearnFlow({
   const [stage, setStage] = useState<Stage>("select");
   const [sessionWords, setSessionWords] = useState<Vocabulary[]>([]);
 
-  // Phase 1 (Quiz: 20 correct turns = 12 target words + 8 random all vocabulary) states
+  // Phase 1 (Quiz: 38 correct turns = 30 target words + 8 random all vocabulary) states
   const [quizSlotQueue, setQuizSlotQueue] = useState<QuizSlot[]>([]);
   const [quizCorrect, setQuizCorrect] = useState(0);
   const [quizAttempts, setQuizAttempts] = useState(0);
@@ -814,7 +814,7 @@ export default function LessonVocabLearnFlow({
   }
 
   // =========================================================================
-  // STAGE 1: RANDOM 4-CHOICE QUIZ UNTIL 10 CORRECT ANSWERS
+  // STAGE 1: RANDOM 4-CHOICE QUIZ UNTIL 38 CORRECT ANSWERS (30 TARGET + 8 RANDOM)
   // =========================================================================
   if (stage === "quiz" && currentQuiz) {
     const isAnswered = selectedQuizOption !== null;
