@@ -142,13 +142,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    // Periodically and on tab focus verify single-device session is still active
+    // Verify session when user returns to the tab (throttled to avoid redundant calls on rapid focus switches)
     let lastCheckAt = Date.now();
     const checkActiveSession = () => {
       if (!syncService.checkAuthStatus()) return;
       if (document.visibilityState !== "visible") return;
       const now = Date.now();
-      if (now - lastCheckAt < 10_000) return;
+      if (now - lastCheckAt < 30_000) return;
       lastCheckAt = now;
       void syncService.validateSession();
     };
@@ -159,13 +159,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    const sessionHeartbeat = window.setInterval(() => {
-      if (syncService.checkAuthStatus() && document.visibilityState === "visible") {
-        lastCheckAt = Date.now();
-        void syncService.validateSession();
-      }
-    }, 30_000);
-
     window.addEventListener("storage", handleStorageChange);
     window.addEventListener("auth-state-changed", handleStorageChange);
     window.addEventListener("auth-session-expired", handleSessionExpired);
@@ -173,7 +166,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      window.clearInterval(sessionHeartbeat);
       window.removeEventListener("storage", handleStorageChange);
       window.removeEventListener("auth-state-changed", handleStorageChange);
       window.removeEventListener("auth-session-expired", handleSessionExpired);
