@@ -376,7 +376,7 @@ router.post('/import-full', authenticate, async (req: AuthRequest, res: Response
     for (const [key, value] of Object.entries(userData)) {
       if (!validKeys.includes(key)) continue;
 
-      const jsonString = JSON.stringify(value);
+      const jsonString = JSON.stringify(value === undefined ? null : value);
       await client.query(
         `INSERT INTO user_data (user_id, data_key, data_value, updated_at)
          VALUES ($1, $2, $3::jsonb, NOW())
@@ -389,15 +389,38 @@ router.post('/import-full', authenticate, async (req: AuthRequest, res: Response
 
     if (Array.isArray(backupHistory) && backupHistory.length > 0) {
       for (const b of backupHistory) {
-        if (b.backup_data) {
+        if (b.backup_data !== undefined && b.backup_data !== null) {
+          let backupJson = '{}';
+          if (typeof b.backup_data === 'string') {
+            const trimmed = b.backup_data.trim();
+            if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+              try {
+                JSON.parse(trimmed);
+                backupJson = trimmed;
+              } catch {
+                backupJson = JSON.stringify(b.backup_data);
+              }
+            } else {
+              backupJson = JSON.stringify(b.backup_data);
+            }
+          } else {
+            backupJson = JSON.stringify(b.backup_data);
+          }
+
+          const safeDataKeys = Array.isArray(b.data_keys)
+            ? b.data_keys
+            : b.backup_data && typeof b.backup_data === 'object' && !Array.isArray(b.backup_data)
+            ? Object.keys(b.backup_data)
+            : [];
+
           await client.query(
             `INSERT INTO backup_history (user_id, backup_data, backup_type, data_keys, note, created_at)
-             VALUES ($1, $2, $3, $4, $5, COALESCE($6, NOW()))`,
+             VALUES ($1, $2::jsonb, $3, $4, $5, COALESCE($6, NOW()))`,
             [
               req.userId,
-              typeof b.backup_data === 'string' ? b.backup_data : JSON.stringify(b.backup_data),
+              backupJson,
               b.backup_type || 'manual',
-              b.data_keys || Object.keys(b.backup_data),
+              safeDataKeys,
               b.note || 'Imported from full DB backup',
               b.created_at || null,
             ]

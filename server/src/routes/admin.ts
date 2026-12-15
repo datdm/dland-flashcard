@@ -361,6 +361,27 @@ router.get('/export-full-db', authenticate, requireAdmin, async (req: AuthReques
   }
 });
 
+function toPgJsonbParam(value: unknown): string {
+  if (value === undefined) return 'null';
+  return JSON.stringify(value);
+}
+
+function toPgJsonbObjectParam(value: unknown): string {
+  if (value === undefined || value === null) return '{}';
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      try {
+        JSON.parse(trimmed);
+        return trimmed;
+      } catch {
+        // Fall through to JSON.stringify
+      }
+    }
+  }
+  return JSON.stringify(value);
+}
+
 // POST /api/admin/import-full-db - Admin only: Import/Restore full system database (All users, user data, backup history, settings)
 router.post('/import-full-db', authenticate, requireAdmin, async (req: AuthRequest, res: Response) => {
   const { dump, mode = 'merge' } = req.body;
@@ -475,14 +496,14 @@ router.post('/import-full-db', authenticate, requireAdmin, async (req: AuthReque
         }
         await client.query(
           `INSERT INTO user_data (user_id, data_key, data_value, updated_at)
-           VALUES ($1, $2, $3, $4)
+           VALUES ($1, $2, $3::jsonb, $4)
            ON CONFLICT (user_id, data_key) DO UPDATE SET
              data_value = EXCLUDED.data_value,
              updated_at = EXCLUDED.updated_at`,
           [
             targetUserId,
             ud.data_key,
-            typeof ud.data_value === 'string' ? ud.data_value : JSON.stringify(ud.data_value),
+            toPgJsonbParam(ud.data_value),
             ud.updated_at || new Date(),
           ]
         );
@@ -501,7 +522,7 @@ router.post('/import-full-db', authenticate, requireAdmin, async (req: AuthReque
         }
         await client.query(
           `INSERT INTO backup_history (id, user_id, backup_data, created_at, backup_type, data_keys, note)
-           VALUES (COALESCE($1, gen_random_uuid()), $2, $3, $4, $5, $6, $7)
+           VALUES (COALESCE($1, gen_random_uuid()), $2, $3::jsonb, $4, $5, $6, $7)
            ON CONFLICT (id) DO UPDATE SET
              user_id = EXCLUDED.user_id,
              backup_data = EXCLUDED.backup_data,
@@ -509,7 +530,7 @@ router.post('/import-full-db', authenticate, requireAdmin, async (req: AuthReque
           [
             bh.id || null,
             targetUserId,
-            typeof bh.backup_data === 'string' ? bh.backup_data : JSON.stringify(bh.backup_data),
+            toPgJsonbObjectParam(bh.backup_data),
             bh.created_at || new Date(),
             bh.backup_type || 'auto',
             Array.isArray(bh.data_keys) ? bh.data_keys : [],
@@ -526,13 +547,13 @@ router.post('/import-full-db', authenticate, requireAdmin, async (req: AuthReque
         if (!s.key) continue;
         await client.query(
           `INSERT INTO app_settings (key, value, updated_at)
-           VALUES ($1, $2, $3)
+           VALUES ($1, $2::jsonb, $3)
            ON CONFLICT (key) DO UPDATE SET
              value = EXCLUDED.value,
              updated_at = EXCLUDED.updated_at`,
           [
             s.key,
-            typeof s.value === 'string' ? s.value : JSON.stringify(s.value),
+            toPgJsonbParam(s.value),
             s.updated_at || new Date(),
           ]
         );
