@@ -92,9 +92,6 @@ function getLaneGeometry(
     topSafe + laneSpacing * 2.5,
   ];
   const laneMarginX = isCompact ? 6 : 12;
-  const laneBadgeX = isCompact ? 10 : 18;
-  const laneBadgeW = isCompact ? 22 : 28;
-  const laneBadgeH = isCompact ? 18 : 22;
   const playerScale = isCompact ? 0.54 : 0.86;
   const playerX = isCompact ? 48 : Math.max(66, Math.min(115, width * 0.1));
   const defenseX = isCompact ? playerX + 34 : playerX + 68;
@@ -104,9 +101,6 @@ function getLaneGeometry(
     laneYs,
     laneSpacing,
     laneMarginX,
-    laneBadgeX,
-    laneBadgeW,
-    laneBadgeH,
     playerScale,
     playerX,
     defenseX,
@@ -286,6 +280,7 @@ function drawPlayerTurret(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
+  angle: number,
   scale: number,
   time: number,
   recoil: number,
@@ -293,8 +288,10 @@ function drawPlayerTurret(
   playerHitFlash: number
 ) {
   ctx.save();
-  const hover = Math.sin(time * 3.8) * 3.5;
-  ctx.translate(x - recoil * 11 * scale, y + hover);
+  const hover = Math.sin(time * 3.8) * 3;
+  ctx.translate(x, y + hover);
+  ctx.rotate(angle);
+  ctx.translate(-recoil * 11 * scale, 0);
   ctx.scale(scale, scale);
 
   // Energy shield arc
@@ -392,7 +389,7 @@ export default function MonsterShooterCanvas({
     hitFlashMap: new Map<string, number>(),
     breachedSet: new Set<string>(),
     lastPositions: new Map<string, { x: number; y: number; lane: ShooterLane }>(),
-    playerY: 0,
+    playerAngle: 0,
     recoil: 0,
     playerHitFlash: 0,
     shake: 0,
@@ -470,15 +467,17 @@ export default function MonsterShooterCanvas({
     const targetLane: ShooterLane = actionEvent.lane ?? lastPos?.lane ?? 1;
     const targetY = lastPos?.y ?? geo.laneYs[targetLane];
     const targetX = lastPos?.x ?? width * 0.55;
-    const playerStartY = stateRef.current.playerY || targetY;
+    const playerStartY = geo.laneYs[1];
+    const aimAngle = Math.atan2(targetY - playerStartY, targetX - geo.playerX);
 
     if (actionEvent.type === "shoot_hit") {
       stateRef.current.recoil = 1;
       stateRef.current.shake = actionEvent.isCrit ? 11 : 6;
+      stateRef.current.playerAngle = aimAngle;
 
       stateRef.current.projectiles.push({
-        x: geo.playerX + 38 * geo.playerScale,
-        y: playerStartY,
+        x: geo.playerX + Math.cos(aimAngle) * (38 * geo.playerScale),
+        y: playerStartY + Math.sin(aimAngle) * (38 * geo.playerScale),
         targetX,
         targetY,
         progress: 0,
@@ -656,14 +655,17 @@ export default function MonsterShooterCanvas({
         }
       }
 
-      // Smoothly move starfighter vertically to match locked target's lane
+      // Keep starfighter stationary in the center and smoothly rotate toward the locked monster
       const lockedMonster = p.monsters.find((m) => m.uid === p.lockedMonsterUid) || p.monsters[0];
-      const desiredPlayerY = lockedMonster ? geo.laneYs[lockedMonster.lane] : geo.laneYs[1];
-      if (!st.playerY) {
-        st.playerY = desiredPlayerY;
-      } else {
-        st.playerY += (desiredPlayerY - st.playerY) * Math.min(1, dt * 11);
+      const playerCenterY = geo.laneYs[1];
+      let desiredAngle = 0;
+      if (lockedMonster) {
+        const targetProg = st.progressMap.get(lockedMonster.uid) ?? lockedMonster.progress ?? 0;
+        const targetMx = geo.spawnX - (geo.spawnX - geo.defenseX) * targetProg;
+        const targetMy = geo.laneYs[lockedMonster.lane];
+        desiredAngle = Math.atan2(targetMy - playerCenterY, targetMx - geo.playerX);
       }
+      st.playerAngle += (desiredAngle - st.playerAngle) * Math.min(1, dt * 14);
 
       st.recoil = Math.max(0, st.recoil - dt * 5.2);
       st.playerHitFlash = Math.max(0, st.playerHitFlash - dt * 3.8);
@@ -767,30 +769,6 @@ export default function MonsterShooterCanvas({
         ctx.moveTo(geo.defenseX, ly);
         ctx.lineTo(width - geo.laneMarginX - 8, ly);
         ctx.stroke();
-        ctx.restore();
-
-        // Lane number pill (H1, H2, H3) on far left
-        ctx.save();
-        ctx.fillStyle = isLockedLane ? "rgba(200, 30, 69, 0.9)" : "rgba(15, 23, 42, 0.78)";
-        ctx.strokeStyle = isLockedLane ? "#FF8FA3" : "rgba(71, 85, 105, 0.6)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(
-          geo.laneBadgeX,
-          ly - geo.laneBadgeH / 2,
-          geo.laneBadgeW,
-          geo.laneBadgeH,
-          5
-        );
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isLockedLane ? "#FFFFFF" : "#94A3B8";
-        ctx.font = geo.isCompact
-          ? "800 9px system-ui, -apple-system, sans-serif"
-          : "800 10px system-ui, -apple-system, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(`H${laneIdx + 1}`, geo.laneBadgeX + geo.laneBadgeW / 2, ly);
         ctx.restore();
       }
 
@@ -927,11 +905,12 @@ export default function MonsterShooterCanvas({
         ctx.restore();
       }
 
-      // Player Starfighter Turret
+      // Player Starfighter Turret (stationary center, rotates to shoot across lanes)
       drawPlayerTurret(
         ctx,
         geo.playerX,
-        st.playerY,
+        playerCenterY,
+        st.playerAngle,
         geo.playerScale,
         timeSec,
         st.recoil,
