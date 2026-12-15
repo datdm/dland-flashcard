@@ -22,6 +22,9 @@ interface Question {
   id: number;
   type: "vocab" | "grammar" | "particle" | "conjugation" | "reading";
   title: string;
+  passageTitle?: string;
+  passage?: string;
+  passageTranslation?: string;
   prompt: string;
   dialogue?: DialogueLine[];
   options: string[];
@@ -539,6 +542,9 @@ export default function LessonExerciseSection({
           id: idx + 1,
           type: ex.type,
           title: ex.title,
+          passageTitle: ex.passageTitle,
+          passage: ex.passage,
+          passageTranslation: ex.passageTranslation,
           prompt: ex.prompt,
           options: shuffled.map((o) => o.text),
           correctIndex: newCorrectIdx >= 0 ? newCorrectIdx : 0,
@@ -745,15 +751,70 @@ export default function LessonExerciseSection({
         {questions.map((q, idx) => {
           const selectedOpt = selectedAnswers[q.id];
           const isAnswered = selectedOpt !== undefined;
+          const prevPassage = idx > 0 ? questions[idx - 1].passage : undefined;
+          const showFullPassage = Boolean(q.passage && q.passage !== prevPassage);
+          const isSharedPassage = Boolean(q.passage && q.passage === prevPassage);
 
           return (
-            <div key={q.id} className="bg-white rounded-3xl p-6 border border-gray-100 shadow-2xs space-y-4">
+            <div key={q.id} className="space-y-3">
+              {/* Reading Comprehension Passage Card (shown once per shared passage) */}
+              {showFullPassage && q.passage && (
+                <div className="bg-emerald-50/50 border border-emerald-200/80 rounded-3xl p-5 sm:p-6 space-y-3 shadow-2xs">
+                  <div className="flex items-center justify-between gap-2 flex-wrap border-b border-emerald-200/60 pb-2.5">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-base">📄</span>
+                      <span className="text-xs font-black text-emerald-900 tracking-wide truncate">
+                        {q.passageTitle || "Bài đọc hiểu"}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => playSpeech(q.passage!)}
+                        className="px-2.5 py-1 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                        title="Nghe bài đọc"
+                      >
+                        <span>🔊</span>
+                        <span>Nghe</span>
+                      </button>
+                      {q.passageTranslation && (
+                        <button
+                          type="button"
+                          onClick={() => toggleTranslation(q.id)}
+                          className={`px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
+                            showTranslation[q.id]
+                              ? "bg-emerald-700 text-white border-emerald-700 hover:bg-emerald-800"
+                              : "bg-white text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+                          }`}
+                        >
+                          <span>{showTranslation[q.id] ? "🇯🇵" : "🌐"}</span>
+                          <span>{showTranslation[q.id] ? "Xem bản gốc" : "Dịch tiếng Việt"}</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="text-sm sm:text-[15px] text-gray-900 leading-relaxed whitespace-pre-line font-medium bg-white/80 rounded-2xl p-4 border border-emerald-100">
+                    {showTranslation[q.id] && q.passageTranslation ? q.passageTranslation : q.passage}
+                  </div>
+                </div>
+              )}
+
+              <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-                <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase ${
-                  q.type === "vocab" ? "bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]" : "bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]"
-                }`}>
-                  Câu {idx + 1} • {q.title}
-                </span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase ${
+                    q.type === "reading"
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      : "bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]"
+                  }`}>
+                    Câu {idx + 1} • {q.title}
+                  </span>
+                  {isSharedPassage && (
+                    <span className="text-[11px] font-semibold text-emerald-700">
+                      ↑ Dựa vào bài đọc phía trên
+                    </span>
+                  )}
+                </div>
 
                 {submitted && (
                   <span className={`text-xs font-black ${
@@ -873,7 +934,7 @@ export default function LessonExerciseSection({
                         <span className="w-6 h-6 rounded-lg bg-black/5 flex items-center justify-center font-bold text-[10px] shrink-0">
                           {["A", "B", "C", "D"][optIdx]}
                         </span>
-                        <span className="font-semibold truncate">{opt}</span>
+                        <span className={q.type === "reading" ? "font-semibold leading-relaxed" : "font-semibold truncate"}>{opt}</span>
                       </div>
                       {submitted && isCorrect && <span className="text-emerald-600 font-black shrink-0">✓</span>}
                       {submitted && isSelected && !isCorrect && <span className="text-rose-600 font-black shrink-0">✕</span>}
@@ -884,10 +945,11 @@ export default function LessonExerciseSection({
 
               {/* Explanation on submit */}
               {submitted && (
-                <div className="pt-2 text-xs text-gray-600 bg-gray-50 p-3 rounded-2xl border border-gray-100">
+                <div className="pt-2 text-xs text-gray-600 bg-gray-50 p-3 rounded-2xl border border-gray-100 leading-relaxed">
                   <span className="font-bold text-[#C81E45]">💡 Giải thích:</span> {q.explanation}
                 </div>
               )}
+              </div>
             </div>
           );
         })}

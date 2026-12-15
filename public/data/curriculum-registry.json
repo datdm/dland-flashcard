@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updatedAt": "2026-12-14T14:31:28.545Z",
+  "updatedAt": "2026-12-15T14:11:37.318Z",
   "languages": {
     "ja": {
       "code": "ja",
@@ -207,6 +207,20 @@
           "totalVocab": 0,
           "totalGrammar": 132,
           "description": "Trọn bộ 6 tuần (42 ngày) Nihongo Soumatome N3 Ngữ pháp Bunpou: 132 mẫu ngữ pháp, 324 ví dụ và 398 câu bài tập (gồm 6 đề 実戦問題 cuối tuần)."
+        },
+        {
+          "id": "n3-soumatome-dokkai",
+          "name": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
+          "level": "N3",
+          "file": "/data/n3-soumatome-dokkai.json",
+          "format": "level",
+          "publisher": "ASK Publishing",
+          "tag": "Đọc hiểu 6 tuần",
+          "icon": "📖",
+          "totalLessons": 42,
+          "totalVocab": 452,
+          "totalGrammar": 0,
+          "description": "Trọn bộ 6 tuần (42 ngày) Nihongo Soumatome N3 Đọc hiểu Dokkai: 84 bài đọc có bản dịch tiếng Việt, 452 từ vựng đọc hiểu và 150 câu hỏi chuẩn JLPT."
         },
         {
           "id": "n2-mimikara",

@@ -20,6 +20,9 @@ export interface LessonExercise {
   id: string;
   type: "vocab" | "grammar" | "particle" | "conjugation" | "reading";
   title: string;
+  passageTitle?: string;
+  passage?: string;
+  passageTranslation?: string;
   prompt: string;
   options: string[];
   correctIndex: number;
