@@ -89,7 +89,15 @@ function MonsterShooterContent() {
     text: string;
   } | null>(null);
 
+  const [hudInsets, setHudInsets] = useState<{ top: number; bottom: number }>({
+    top: 0,
+    bottom: 0,
+  });
+  const [mobileVisualHeight, setMobileVisualHeight] = useState<number | null>(null);
+
   const arenaContainerRef = useRef<HTMLDivElement | null>(null);
+  const topHudRef = useRef<HTMLDivElement | null>(null);
+  const bottomPanelRef = useRef<HTMLDivElement | null>(null);
   const usedWordKeysRef = useRef<Set<string>>(new Set());
   const prefetchedNextWordsRef = useRef<{ stage: number; words: BattleWord[] } | null>(null);
   const prefetchInFlightRef = useRef<number | null>(null);
@@ -144,6 +152,65 @@ function MonsterShooterContent() {
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [phase]);
+
+  // Lock background page scrolling on mobile while inside the immersive active arena
+  useEffect(() => {
+    if (phase === "lobby" || !config) return;
+    const prevOverflow = document.body.style.overflow;
+    const syncBodyLock = () => {
+      if (window.innerWidth < 768) {
+        document.body.style.overflow = "hidden";
+      } else {
+        document.body.style.overflow = prevOverflow;
+      }
+    };
+    syncBodyLock();
+    window.addEventListener("resize", syncBodyLock);
+
+    const vv = window.visualViewport;
+    const syncVisualViewport = () => {
+      if (!vv || window.innerWidth >= 768) {
+        setMobileVisualHeight(null);
+        return;
+      }
+      // Shrink arena cleanly above the mobile virtual keyboard when open (iOS Safari / Android Chrome)
+      if (vv.height > 260 && vv.height < window.innerHeight - 60) {
+        setMobileVisualHeight(Math.floor(vv.height));
+      } else {
+        setMobileVisualHeight(null);
+      }
+    };
+    syncVisualViewport();
+    vv?.addEventListener("resize", syncVisualViewport);
+
+    return () => {
+      window.removeEventListener("resize", syncBodyLock);
+      vv?.removeEventListener("resize", syncVisualViewport);
+      setMobileVisualHeight(null);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [phase, config]);
+
+  // Dynamically measure top HUD & bottom input panel heights so canvas lanes never overlap UI on mobile or desktop
+  useEffect(() => {
+    if (phase === "lobby" || !config) return;
+    const updateInsets = () => {
+      const topH = Math.ceil(topHudRef.current?.getBoundingClientRect().height || 0);
+      const bottomH = Math.ceil(bottomPanelRef.current?.getBoundingClientRect().height || 0);
+      setHudInsets((prev) =>
+        prev.top === topH && prev.bottom === bottomH ? prev : { top: topH, bottom: bottomH }
+      );
+    };
+    updateInsets();
+    const ro = new ResizeObserver(updateInsets);
+    if (topHudRef.current) ro.observe(topHudRef.current);
+    if (bottomPanelRef.current) ro.observe(bottomPanelRef.current);
+    window.addEventListener("resize", updateInsets);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", updateInsets);
+    };
+  }, [phase, config, lockedMonsterUid, combo]);
 
   const currentStageConfig = SHOOTER_STAGES[stageIndex] || SHOOTER_STAGES[0];
 
@@ -1038,11 +1105,14 @@ function MonsterShooterContent() {
   const missedOrSkippedWords = wordReviews.filter((w) => w.status !== "correct");
 
   return (
-    <div className="min-h-screen bg-[#0B0F1A] text-white">
+    <div className="bg-[#0B0F1A] text-white md:min-h-screen">
       <div
         ref={arenaContainerRef}
-        className={`relative w-full overflow-hidden flex flex-col justify-between select-none ${
-          isFullscreen ? "h-screen" : "h-[calc(100dvh-64px)] min-h-[650px]"
+        style={mobileVisualHeight ? { height: `${mobileVisualHeight}px` } : undefined}
+        className={`overflow-hidden flex flex-col justify-between select-none bg-[#0B0F1A] ${
+          isFullscreen
+            ? "fixed inset-0 z-[115] h-[100dvh] w-full"
+            : "fixed inset-0 z-[115] h-[100dvh] w-full md:relative md:inset-auto md:z-auto md:h-[calc(100dvh-64px)] md:min-h-[620px]"
         }`}
       >
         {/* Background 3-Lane Continuous Canvas */}
@@ -1054,21 +1124,26 @@ function MonsterShooterContent() {
           isPaused={isPaused || showExitConfirm}
           playerHpPercent={hpPercent}
           actionEvent={actionEvent}
+          topInset={hudInsets.top}
+          bottomInset={hudInsets.bottom}
           onMonsterBreach={handleMonsterBreach}
           onSelectMonster={(uid) => setLockedMonsterUid(uid)}
         />
 
         {/* TOP HUD OVERLAY */}
-        <div className="relative z-20 px-3 sm:px-5 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2.5 bg-gradient-to-b from-[#090D18]/92 via-[#090D18]/65 to-transparent">
-          {/* Left: Player HP Bar */}
-          <div className="flex items-center gap-3 min-w-[210px] flex-1 max-w-md">
-            <div className="flex-1 space-y-1">
-              <div className="flex items-center justify-between text-[11px] font-bold">
-                <span className="text-slate-200 truncate max-w-[180px]">
+        <div
+          ref={topHudRef}
+          className="relative z-20 px-2.5 sm:px-5 pt-[max(0.5rem,env(safe-area-inset-top))] sm:pt-3 pb-1.5 sm:pb-2 bg-gradient-to-b from-[#090D18]/95 via-[#090D18]/75 to-transparent space-y-1.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2.5"
+        >
+          {/* Row 1 on mobile / Left on desktop: Player HP Bar + Mobile Quick Controls */}
+          <div className="flex items-center justify-between gap-2 sm:flex-1 sm:min-w-[210px] sm:max-w-md">
+            <div className="flex-1 min-w-0 space-y-0.5 sm:space-y-1">
+              <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-bold">
+                <span className="text-slate-200 truncate max-w-[130px] sm:max-w-[180px]">
                   🛡️ {config.roomName}
                 </span>
                 <span
-                  className={`tabular-nums font-extrabold ${
+                  className={`tabular-nums font-extrabold shrink-0 ${
                     hpPercent > 45
                       ? "text-emerald-400"
                       : hpPercent > 20
@@ -1076,10 +1151,10 @@ function MonsterShooterContent() {
                       : "text-red-400"
                   }`}
                 >
-                  HP {hp} / {config.maxHp}
+                  HP {hp}/{config.maxHp}
                 </span>
               </div>
-              <div className="w-full h-3 rounded-full bg-slate-800/90 border border-slate-700 overflow-hidden">
+              <div className="w-full h-2 sm:h-3 rounded-full bg-slate-800/90 border border-slate-700 overflow-hidden">
                 <div
                   className={`h-full transition-all duration-300 ${
                     hpPercent > 45
@@ -1092,33 +1167,83 @@ function MonsterShooterContent() {
                 />
               </div>
             </div>
+
+            {/* Mobile-only compact action controls on Row 1 */}
+            <div className="flex sm:hidden items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsPaused((p) => !p)}
+                disabled={phase !== "playing"}
+                className="w-7 h-7 rounded-lg bg-[#0D111C]/90 border border-[#343E57] text-[11px] font-bold text-slate-200 flex items-center justify-center cursor-pointer touch-manipulation disabled:opacity-40"
+                title={isPaused ? "Tiếp tục" : "Tạm dừng"}
+              >
+                {isPaused ? "▶" : "⏸"}
+              </button>
+              <button
+                type="button"
+                onClick={toggleMute}
+                className="w-7 h-7 rounded-lg bg-[#0D111C]/90 border border-[#343E57] text-[11px] font-bold text-slate-200 flex items-center justify-center cursor-pointer touch-manipulation"
+                title={muted ? "Bật âm thanh" : "Tắt âm thanh"}
+              >
+                {muted ? "🔇" : "🔊"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (phase === "playing" || phase === "stage_clear") {
+                    setShowExitConfirm(true);
+                  } else {
+                    exitToLobby();
+                  }
+                }}
+                className="px-2 h-7 rounded-lg bg-red-500/20 border border-red-400/40 text-red-200 text-[11px] font-bold cursor-pointer touch-manipulation"
+              >
+                Thoát
+              </button>
+            </div>
           </div>
 
-          {/* Center: Stage, Progress & Active Lane Target */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0D111C]/85 border border-[#343E57]">
-            <span
-              className="w-2.5 h-2.5 rounded-full shrink-0"
-              style={{ backgroundColor: currentStageConfig.primaryColor }}
-            />
-            <span className="text-xs font-extrabold text-white">
-              Màn {currentStageConfig.stage}/{TOTAL_SHOOTER_STAGES}
-            </span>
-            <span className="text-slate-500">·</span>
-            <span className="text-xs font-bold text-[#FF6B81] tabular-nums">
-              Đã xử lý {resolvedCount}/{stageWords.length}
-            </span>
-            {lockedMonster && (
-              <>
-                <span className="text-slate-500 hidden sm:inline">·</span>
-                <span className="hidden sm:inline text-[11px] font-bold text-amber-300">
-                  Mục tiêu: Hàng {lockedMonster.lane + 1}
-                </span>
-              </>
-            )}
+          {/* Row 2 on mobile / Center on desktop: Stage, Progress, Target & Mobile Score */}
+          <div className="flex items-center justify-between gap-1.5 sm:justify-center">
+            <div className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-[#0D111C]/85 border border-[#343E57] min-w-0">
+              <span
+                className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: currentStageConfig.primaryColor }}
+              />
+              <span className="text-[11px] sm:text-xs font-extrabold text-white whitespace-nowrap">
+                Màn {currentStageConfig.stage}/{TOTAL_SHOOTER_STAGES}
+              </span>
+              <span className="text-slate-500">·</span>
+              <span className="text-[11px] sm:text-xs font-bold text-[#FF6B81] tabular-nums whitespace-nowrap">
+                <span className="hidden sm:inline">Đã xử lý </span>
+                {resolvedCount}/{stageWords.length}
+              </span>
+              {lockedMonster && (
+                <>
+                  <span className="text-slate-500">·</span>
+                  <span className="text-[10px] sm:text-[11px] font-bold text-amber-300 whitespace-nowrap">
+                    <span className="sm:hidden">🎯 H{lockedMonster.lane + 1}</span>
+                    <span className="hidden sm:inline">Mục tiêu: Hàng {lockedMonster.lane + 1}</span>
+                  </span>
+                </>
+              )}
+            </div>
+
+            {/* Mobile-only Score & Combo on Row 2 */}
+            <div className="flex sm:hidden items-center gap-1 shrink-0">
+              {combo >= 2 && (
+                <div className="px-1.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black tabular-nums animate-pulse">
+                  x{combo}
+                </div>
+              )}
+              <div className="px-2 py-1 rounded-lg bg-[#0D111C]/85 border border-[#343E57] text-[11px] font-extrabold text-white tabular-nums">
+                {score.toLocaleString()} đ
+              </div>
+            </div>
           </div>
 
-          {/* Right: Score, Combo & Action Buttons */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Desktop Right: Score, Combo & Action Buttons */}
+          <div className="hidden sm:flex items-center gap-2 shrink-0">
             {combo >= 2 && (
               <div className="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black tabular-nums animate-pulse">
                 COMBO x{combo}
@@ -1168,11 +1293,14 @@ function MonsterShooterContent() {
           </div>
         </div>
 
-        {/* FLOATING FEEDBACK TOAST */}
+        {/* FLOATING FEEDBACK TOAST (absolute so it never shifts arena layout) */}
         {feedbackBanner && phase === "playing" && (
-          <div className="relative z-20 flex justify-center px-4 pointer-events-none">
+          <div
+            className="absolute inset-x-0 z-20 flex justify-center px-3 pointer-events-none"
+            style={{ top: `${Math.max(64, hudInsets.top + 4)}px` }}
+          >
             <div
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold border backdrop-blur-md shadow-lg ${
+              className={`max-w-[94%] truncate px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold border backdrop-blur-md shadow-lg ${
                 feedbackBanner.type === "hit"
                   ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-200"
                   : feedbackBanner.type === "miss"
@@ -1186,7 +1314,10 @@ function MonsterShooterContent() {
         )}
 
         {/* BOTTOM EMBEDDED INPUT PANEL */}
-        <div className="relative z-20 mt-auto px-3 sm:px-5 pb-3 sm:pb-4 max-w-4xl w-full mx-auto">
+        <div
+          ref={bottomPanelRef}
+          className="relative z-20 mt-auto px-2 sm:px-5 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pb-4 max-w-4xl w-full mx-auto"
+        >
           {phase === "playing" && currentWordPrompt && (
             <JapaneseSlotInput
               word={currentWordPrompt}

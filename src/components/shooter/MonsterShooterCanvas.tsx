@@ -20,6 +20,8 @@ interface MonsterShooterCanvasProps {
   isPaused: boolean;
   playerHpPercent: number;
   actionEvent: ShooterActionEvent | null;
+  topInset?: number;
+  bottomInset?: number;
   onMonsterBreach: (monsterUid: string) => void;
   onSelectMonster: (monsterUid: string) => void;
 }
@@ -66,21 +68,52 @@ interface Star {
   twinkle: number;
 }
 
-function getLaneGeometry(width: number, height: number) {
-  const topSafe = 74;
+function getLaneGeometry(
+  width: number,
+  height: number,
+  topInset?: number,
+  bottomInset?: number
+) {
+  const isCompact = width < 560;
+  const topSafe =
+    topInset && topInset > 0 ? topInset + (isCompact ? 6 : 10) : isCompact ? 86 : 74;
   // Reserve space for embedded JapaneseSlotInput at bottom
-  const bottomSafe = height < 620 ? 195 : 220;
-  const playableH = Math.max(180, height - topSafe - bottomSafe);
+  const bottomSafe =
+    bottomInset && bottomInset > 0
+      ? bottomInset + (isCompact ? 8 : 12)
+      : height < 620
+      ? 185
+      : 220;
+  const playableH = Math.max(isCompact ? 150 : 180, height - topSafe - bottomSafe);
   const laneSpacing = playableH / 3;
   const laneYs: [number, number, number] = [
     topSafe + laneSpacing * 0.5,
     topSafe + laneSpacing * 1.5,
     topSafe + laneSpacing * 2.5,
   ];
-  const playerX = Math.max(66, Math.min(115, width * 0.1));
-  const defenseX = playerX + 68;
-  const spawnX = width - Math.max(58, width * 0.08);
-  return { laneYs, laneSpacing, playerX, defenseX, spawnX, topSafe, bottomSafe };
+  const laneMarginX = isCompact ? 6 : 12;
+  const laneBadgeX = isCompact ? 10 : 18;
+  const laneBadgeW = isCompact ? 22 : 28;
+  const laneBadgeH = isCompact ? 18 : 22;
+  const playerScale = isCompact ? 0.54 : 0.86;
+  const playerX = isCompact ? 48 : Math.max(66, Math.min(115, width * 0.1));
+  const defenseX = isCompact ? playerX + 34 : playerX + 68;
+  const spawnX = width - (isCompact ? 30 : Math.max(58, width * 0.08));
+  return {
+    isCompact,
+    laneYs,
+    laneSpacing,
+    laneMarginX,
+    laneBadgeX,
+    laneBadgeW,
+    laneBadgeH,
+    playerScale,
+    playerX,
+    defenseX,
+    spawnX,
+    topSafe,
+    bottomSafe,
+  };
 }
 
 function drawMonsterSprite(
@@ -253,6 +286,7 @@ function drawPlayerTurret(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
+  scale: number,
   time: number,
   recoil: number,
   hpPercent: number,
@@ -260,8 +294,8 @@ function drawPlayerTurret(
 ) {
   ctx.save();
   const hover = Math.sin(time * 3.8) * 3.5;
-  ctx.translate(x - recoil * 11, y + hover);
-  ctx.scale(0.86, 0.86);
+  ctx.translate(x - recoil * 11 * scale, y + hover);
+  ctx.scale(scale, scale);
 
   // Energy shield arc
   const shieldColor =
@@ -345,6 +379,8 @@ export default function MonsterShooterCanvas({
   isPaused,
   playerHpPercent,
   actionEvent,
+  topInset,
+  bottomInset,
   onMonsterBreach,
   onSelectMonster,
 }: MonsterShooterCanvasProps) {
@@ -374,6 +410,8 @@ export default function MonsterShooterCanvas({
     isPlaying,
     isPaused,
     playerHpPercent,
+    topInset,
+    bottomInset,
     onMonsterBreach,
     onSelectMonster,
   });
@@ -385,6 +423,8 @@ export default function MonsterShooterCanvas({
     isPlaying,
     isPaused,
     playerHpPercent,
+    topInset,
+    bottomInset,
     onMonsterBreach,
     onSelectMonster,
   };
@@ -421,7 +461,7 @@ export default function MonsterShooterCanvas({
     const canvas = canvasRef.current;
     const width = canvas ? canvas.clientWidth : 900;
     const height = canvas ? canvas.clientHeight : 520;
-    const geo = getLaneGeometry(width, height);
+    const geo = getLaneGeometry(width, height, propsRef.current.topInset, propsRef.current.bottomInset);
 
     const lastPos = actionEvent.targetUid
       ? stateRef.current.lastPositions.get(actionEvent.targetUid)
@@ -437,7 +477,7 @@ export default function MonsterShooterCanvas({
       stateRef.current.shake = actionEvent.isCrit ? 11 : 6;
 
       stateRef.current.projectiles.push({
-        x: geo.playerX + 38,
+        x: geo.playerX + 38 * geo.playerScale,
         y: playerStartY,
         targetX,
         targetY,
@@ -575,8 +615,8 @@ export default function MonsterShooterCanvas({
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = container.getBoundingClientRect();
-      const w = Math.max(300, Math.floor(rect.width));
-      const h = Math.max(340, Math.floor(rect.height));
+      const w = Math.max(260, Math.floor(rect.width));
+      const h = Math.max(240, Math.floor(rect.height));
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       canvas.style.width = `${w}px`;
@@ -600,7 +640,7 @@ export default function MonsterShooterCanvas({
       const height = canvas.clientHeight || 520;
       const p = propsRef.current;
       const st = stateRef.current;
-      const geo = getLaneGeometry(width, height);
+      const geo = getLaneGeometry(width, height, p.topInset, p.bottomInset);
 
       // Advance all active monsters simultaneously across the 3 lanes
       if (p.isPlaying && !p.isPaused) {
@@ -702,7 +742,13 @@ export default function MonsterShooterCanvas({
           ? "rgba(200, 30, 69, 0.085)"
           : "rgba(30, 41, 59, 0.22)";
         ctx.beginPath();
-        ctx.roundRect(12, laneTop, width - 24, laneHeight, 12);
+        ctx.roundRect(
+          geo.laneMarginX,
+          laneTop,
+          width - geo.laneMarginX * 2,
+          laneHeight,
+          geo.isCompact ? 9 : 12
+        );
         ctx.fill();
 
         // Lane border & center guide line
@@ -719,7 +765,7 @@ export default function MonsterShooterCanvas({
           : "rgba(148, 163, 184, 0.08)";
         ctx.beginPath();
         ctx.moveTo(geo.defenseX, ly);
-        ctx.lineTo(width - 24, ly);
+        ctx.lineTo(width - geo.laneMarginX - 8, ly);
         ctx.stroke();
         ctx.restore();
 
@@ -729,14 +775,22 @@ export default function MonsterShooterCanvas({
         ctx.strokeStyle = isLockedLane ? "#FF8FA3" : "rgba(71, 85, 105, 0.6)";
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect(18, ly - 11, 28, 22, 6);
+        ctx.roundRect(
+          geo.laneBadgeX,
+          ly - geo.laneBadgeH / 2,
+          geo.laneBadgeW,
+          geo.laneBadgeH,
+          5
+        );
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = isLockedLane ? "#FFFFFF" : "#94A3B8";
-        ctx.font = "800 10px system-ui, -apple-system, sans-serif";
+        ctx.font = geo.isCompact
+          ? "800 9px system-ui, -apple-system, sans-serif"
+          : "800 10px system-ui, -apple-system, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(`H${laneIdx + 1}`, 32, ly);
+        ctx.fillText(`H${laneIdx + 1}`, geo.laneBadgeX + geo.laneBadgeW / 2, ly);
         ctx.restore();
       }
 
@@ -753,17 +807,22 @@ export default function MonsterShooterCanvas({
           : "rgba(56, 189, 248, 0.38)";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(geo.defenseX - 10, geo.laneYs[0] - geo.laneSpacing * 0.42);
-      ctx.lineTo(geo.defenseX - 10, geo.laneYs[2] + geo.laneSpacing * 0.42);
+      ctx.moveTo(geo.defenseX - (geo.isCompact ? 6 : 10), geo.laneYs[0] - geo.laneSpacing * 0.42);
+      ctx.lineTo(geo.defenseX - (geo.isCompact ? 6 : 10), geo.laneYs[2] + geo.laneSpacing * 0.42);
       ctx.stroke();
       ctx.restore();
 
       // Draw all active monsters across the 3 lanes
-      const spriteScale = Math.max(0.68, Math.min(0.95, geo.laneSpacing / 105));
+      const spriteScale = Math.max(
+        geo.isCompact ? 0.42 : 0.68,
+        Math.min(geo.isCompact ? 0.68 : 0.95, geo.laneSpacing / (geo.isCompact ? 116 : 105))
+      );
       for (const m of p.monsters) {
         const prog = st.progressMap.get(m.uid) ?? m.progress ?? 0;
         const mx = geo.spawnX - (geo.spawnX - geo.defenseX) * prog;
         const my = geo.laneYs[m.lane];
+        const laneTop = my - geo.laneSpacing * 0.44;
+        const laneBottom = my + geo.laneSpacing * 0.44;
         const isLocked = m.uid === p.lockedMonsterUid;
         const mScale = spriteScale * (p.stageConfig.isBossStage ? 1.08 : 1.0) * (isLocked ? 1.06 : 0.94);
 
@@ -772,7 +831,7 @@ export default function MonsterShooterCanvas({
         // Shadow
         ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
         ctx.beginPath();
-        ctx.ellipse(mx, my + 32 * mScale, 28 * mScale, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(mx, my + 30 * mScale, 26 * mScale, geo.isCompact ? 5 : 7, 0, 0, Math.PI * 2);
         ctx.fill();
 
         // Targeting reticle for locked target
@@ -782,10 +841,10 @@ export default function MonsterShooterCanvas({
           ctx.rotate(timeSec * 1.4);
           ctx.strokeStyle =
             prog > 0.75 ? "rgba(248, 113, 113, 0.95)" : "rgba(255, 90, 121, 0.85)";
-          ctx.lineWidth = 2;
-          ctx.setLineDash([10, 8]);
+          ctx.lineWidth = geo.isCompact ? 1.6 : 2;
+          ctx.setLineDash([8, 6]);
           ctx.beginPath();
-          ctx.arc(0, 0, 42 * mScale, 0, Math.PI * 2);
+          ctx.arc(0, 0, 40 * mScale, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
@@ -803,11 +862,14 @@ export default function MonsterShooterCanvas({
           st.hitFlashMap.get(m.uid) ?? 0
         );
 
-        // Approach progress bar beneath monster
-        const barW = isLocked ? 68 : 54;
-        const barH = 4.5;
-        const barX = mx - barW / 2;
-        const barY = my + 34 * mScale;
+        // Approach progress bar beneath monster (clamped inside lane)
+        const barW = geo.isCompact ? (isLocked ? 46 : 36) : isLocked ? 68 : 54;
+        const barH = geo.isCompact ? 3.5 : 4.5;
+        const barX = Math.max(
+          geo.laneMarginX + 4,
+          Math.min(width - geo.laneMarginX - barW - 4, mx - barW / 2)
+        );
+        const barY = Math.min(laneBottom - barH - 2, my + 32 * mScale);
         const remainRatio = Math.max(0, 1 - prog);
         ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
         ctx.beginPath();
@@ -824,32 +886,44 @@ export default function MonsterShooterCanvas({
         ctx.roundRect(barX, barY, Math.max(0, barW * remainRatio), barH, 2.5);
         ctx.fill();
 
-        // Compact meaning badge above monster
+        // Compact meaning badge above monster (clamped within screen & lane bounds)
         ctx.save();
+        const maxChars = geo.isCompact ? 13 : 18;
         const shortMeaning =
-          m.word.meaning.length > 18
-            ? `${m.word.meaning.slice(0, 17)}…`
+          m.word.meaning.length > maxChars
+            ? `${m.word.meaning.slice(0, maxChars - 1)}…`
             : m.word.meaning;
         const labelText = isLocked
           ? `🎯 ${shortMeaning}`
           : shortMeaning;
-        ctx.font = isLocked
+        ctx.font = geo.isCompact
+          ? isLocked
+            ? "800 10px system-ui, -apple-system, sans-serif"
+            : "600 9.5px system-ui, -apple-system, sans-serif"
+          : isLocked
           ? "800 11px system-ui, -apple-system, sans-serif"
           : "600 10px system-ui, -apple-system, sans-serif";
-        const tw = Math.min(156, ctx.measureText(labelText).width + 16);
-        const tagY = my - 46 * mScale;
-        ctx.fillStyle = isLocked ? "rgba(200, 30, 69, 0.92)" : "rgba(13, 17, 28, 0.8)";
+        const maxTagW = geo.isCompact ? Math.min(118, width * 0.36) : 156;
+        const tagH = geo.isCompact ? 17 : 20;
+        const tw = Math.min(maxTagW, ctx.measureText(labelText).width + (geo.isCompact ? 12 : 16));
+        const tagX = Math.max(
+          geo.laneMarginX + 4,
+          Math.min(width - geo.laneMarginX - tw - 4, mx - tw / 2)
+        );
+        const rawTagY = my - (geo.isCompact ? 34 : 46) * mScale;
+        const tagY = Math.max(laneTop + 2, rawTagY);
+        ctx.fillStyle = isLocked ? "rgba(200, 30, 69, 0.92)" : "rgba(13, 17, 28, 0.84)";
         ctx.strokeStyle = isLocked ? "#FFE4E6" : "rgba(148, 163, 184, 0.35)";
-        ctx.lineWidth = isLocked ? 1.4 : 1;
+        ctx.lineWidth = isLocked ? 1.3 : 1;
         ctx.beginPath();
-        ctx.roundRect(mx - tw / 2, tagY, tw, 20, 10);
+        ctx.roundRect(tagX, tagY, tw, tagH, tagH / 2);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = "#FFFFFF";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(labelText, mx, tagY + 10, tw - 10);
+        ctx.fillText(labelText, tagX + tw / 2, tagY + tagH / 2, tw - 8);
         ctx.restore();
       }
 
@@ -858,6 +932,7 @@ export default function MonsterShooterCanvas({
         ctx,
         geo.playerX,
         st.playerY,
+        geo.playerScale,
         timeSec,
         st.recoil,
         p.playerHpPercent,
@@ -905,10 +980,11 @@ export default function MonsterShooterCanvas({
       }
 
       // Floating Texts
+      const baseFloatFont = geo.isCompact ? 13 : 17;
       for (const ft of st.floatingTexts) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, ft.alpha);
-        ctx.font = `900 ${Math.round(17 * ft.scale)}px system-ui, -apple-system, sans-serif`;
+        ctx.font = `900 ${Math.round(baseFloatFont * ft.scale)}px system-ui, -apple-system, sans-serif`;
         ctx.textAlign = "center";
         ctx.fillStyle = "#0F172A";
         ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
@@ -934,7 +1010,7 @@ export default function MonsterShooterCanvas({
       <canvas
         ref={canvasRef}
         onClick={handleCanvasClick}
-        className="block w-full h-full cursor-crosshair"
+        className="block w-full h-full cursor-crosshair touch-manipulation"
         title="Nhấn vào quái vật bất kỳ trên Hàng 1, 2, 3 để khóa mục tiêu"
       />
     </div>

@@ -190,30 +190,30 @@ export default function JapaneseSlotInput({
       : `Hiragana · ${word.kanaLength} ô`;
 
   const containerCls = embedded
-    ? "rounded-2xl bg-[#0D111C]/88 backdrop-blur-md border border-[#343E57]/90 px-3.5 py-3 sm:px-4 sm:py-3.5 text-white shadow-2xl space-y-2.5"
+    ? "rounded-xl sm:rounded-2xl bg-[#0D111C]/90 backdrop-blur-md border border-[#343E57]/90 px-2.5 py-2 sm:px-4 sm:py-3.5 text-white shadow-2xl space-y-1.5 sm:space-y-2.5"
     : "rounded-2xl bg-white border border-[#EAECEF] p-4 sm:p-5 text-[#111827] space-y-3.5";
 
   return (
     <div className={containerCls}>
       {/* Compact Header Row: Word Meaning + Mode Controls + Skip */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 text-[10px] font-bold uppercase tracking-wider">
             <span className={embedded ? "text-[#FF6B81]" : "text-[#C81E45]"}>
               Từ {word.index + 1}/{word.total}
             </span>
             <span className={embedded ? "text-slate-500" : "text-[#9CA3AF]"}>·</span>
             <span className={embedded ? "text-slate-300" : "text-[#6B7280]"}>
-              {isQuizMode ? "Trắc nghiệm (1–4)" : scriptHintLabel}
+              {isQuizMode ? "Trắc nghiệm" : scriptHintLabel}
             </span>
             {wrongFlash && (
               <span className="ml-1 px-1.5 py-0.5 rounded bg-red-500/20 border border-red-400/50 text-red-300 normal-case font-bold">
-                Chưa chính xác! Thử lại
+                Sai! Thử lại
               </span>
             )}
           </div>
           <h2
-            className={`text-base sm:text-xl font-extrabold tracking-tight leading-snug line-clamp-2 sm:truncate ${
+            className={`text-sm sm:text-xl font-extrabold tracking-tight leading-snug line-clamp-2 sm:truncate ${
               embedded ? "text-white" : "text-[#111827]"
             }`}
             title={word.meaning}
@@ -308,7 +308,7 @@ export default function JapaneseSlotInput({
 
       {/* BODY: Quiz 4-Choice Grid OR Tile-Only Character Slots */}
       {isQuizMode ? (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
           {(word.choices || []).map((choice, idx) => {
             const isWrong = wrongChoiceId === choice.id;
             return (
@@ -317,7 +317,7 @@ export default function JapaneseSlotInput({
                 type="button"
                 disabled={disabled || submitting}
                 onClick={() => handleQuizSelect(choice)}
-                className={`group relative flex items-center gap-2.5 px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-xl border text-left transition-all cursor-pointer disabled:opacity-60 ${
+                className={`group relative flex items-center gap-2 sm:gap-2.5 min-h-[44px] px-2.5 py-2 sm:px-3.5 sm:py-3 rounded-xl border text-left transition-all cursor-pointer touch-manipulation active:scale-[0.98] disabled:opacity-60 ${
                   isWrong
                     ? "bg-red-500/25 border-red-400 text-white"
                     : embedded
@@ -326,7 +326,7 @@ export default function JapaneseSlotInput({
                 }`}
               >
                 <span
-                  className={`w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black shrink-0 ${
+                  className={`w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg flex items-center justify-center text-[10px] sm:text-[11px] font-black shrink-0 ${
                     isWrong
                       ? "bg-red-500 text-white"
                       : embedded
@@ -337,12 +337,12 @@ export default function JapaneseSlotInput({
                   {CHOICE_LABELS[idx] || idx + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm sm:text-base font-extrabold leading-tight truncate">
+                  <div className="text-xs sm:text-base font-extrabold leading-tight truncate">
                     {choice.displayMain}
                   </div>
                   {choice.displaySub && (
                     <div
-                      className={`text-[11px] truncate mt-0.5 ${
+                      className={`text-[10px] sm:text-[11px] truncate mt-0.5 ${
                         embedded ? "text-slate-300" : "text-[#6B7280]"
                       }`}
                     >
@@ -363,10 +363,10 @@ export default function JapaneseSlotInput({
         </div>
       ) : (
         /* Tile-Only Interactive Input — NO visible text box below */
-        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-center gap-2.5">
+        <form onSubmit={handleSubmit} className="flex flex-row items-center gap-1.5 sm:gap-2.5">
           <div
             onClick={() => inputRef.current?.focus({ preventScroll: true })}
-            className={`relative flex-1 w-full rounded-xl border px-3 py-2.5 cursor-text transition-colors ${
+            className={`relative flex-1 min-w-0 rounded-xl border px-2 py-1.5 sm:px-3 sm:py-2.5 cursor-text transition-colors ${
               wrongFlash
                 ? "border-red-400 bg-red-500/15"
                 : isFocused
@@ -394,11 +394,11 @@ export default function JapaneseSlotInput({
               autoCapitalize="off"
               spellCheck={false}
               aria-label={`Nhập đáp án tiếng Nhật (${scriptHintLabel})`}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-text"
+              className="absolute inset-0 w-full h-full opacity-0 text-base cursor-text"
             />
 
             {/* Pure 1-box-per-character tiles */}
-            <div className="pointer-events-none flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+            <div className="pointer-events-none flex flex-wrap items-center justify-center gap-1 sm:gap-2">
               {Array.from({ length: slotTotal }).map((_, idx) => {
                 const ch = chars[idx] || "";
                 const isActive = idx === chars.length;
@@ -406,7 +406,7 @@ export default function JapaneseSlotInput({
                 return (
                   <div
                     key={idx}
-                    className={`w-9 h-10 sm:w-12 sm:h-13 rounded-xl border-2 flex items-center justify-center text-base sm:text-2xl font-extrabold transition-all select-none ${
+                    className={`w-8 h-9 sm:w-12 sm:h-13 rounded-lg sm:rounded-xl border-2 flex items-center justify-center text-sm sm:text-2xl font-extrabold transition-all select-none ${
                       wrongFlash
                         ? "border-red-400 bg-red-500/20 text-red-200"
                         : ch
@@ -427,9 +427,9 @@ export default function JapaneseSlotInput({
                     {ch ? (
                       <span>{ch}</span>
                     ) : isActive && isFocused ? (
-                      <span className="w-0.5 h-5 bg-[#FF5A79] animate-pulse" />
+                      <span className="w-0.5 h-4 sm:h-5 bg-[#FF5A79] animate-pulse" />
                     ) : (
-                      <span className="text-[11px] font-mono opacity-45">{idx + 1}</span>
+                      <span className="text-[10px] sm:text-[11px] font-mono opacity-45">{idx + 1}</span>
                     )}
                   </div>
                 );
@@ -440,9 +440,14 @@ export default function JapaneseSlotInput({
           <button
             type="submit"
             disabled={disabled || submitting || !value.trim()}
-            className="w-full sm:w-auto px-4 sm:px-5 py-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-45 text-white text-xs sm:text-sm font-extrabold shrink-0 cursor-pointer transition-colors shadow-md"
+            className="px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-45 text-white text-xs sm:text-sm font-extrabold shrink-0 whitespace-nowrap cursor-pointer touch-manipulation transition-colors shadow-md"
           >
-            {submitting ? "Đang đánh..." : "Tung đòn ↵"}
+            {submitting ? "..." : (
+              <>
+                <span className="sm:hidden">Bắn ↵</span>
+                <span className="hidden sm:inline">Tung đòn ↵</span>
+              </>
+            )}
           </button>
         </form>
       )}
