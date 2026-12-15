@@ -9,6 +9,10 @@ export interface ExerciseProgress {
   passedAt?: string;
   correctCount?: number;
   totalCount?: number;
+  readingPassed?: boolean;
+  readingPassedAt?: string;
+  readingCorrectCount?: number;
+  readingTotalCount?: number;
   testPassed?: boolean;
   testPassedAt?: string;
   testBestScore?: number;
@@ -239,6 +243,40 @@ export function useExerciseProgress() {
     []
   );
 
+  const recordReadingResult = useCallback(
+    (lessonId: string, correct: number, total: number) => {
+      if (!lessonId || total <= 0) return;
+      const now = new Date().toISOString();
+      const passed = correct === total;
+      setProgress((prev) => {
+        const base = readExerciseProgressFromStorage();
+        const existing = base[lessonId] || prev[lessonId];
+        const nextReadingPassed = Boolean(existing?.readingPassed) || passed;
+        const nextReadingCorrect = Math.max(correct, existing?.readingCorrectCount || 0);
+        const updated: ExerciseProgressMap = {
+          ...prev,
+          ...base,
+          [lessonId]: {
+            ...existing,
+            passed: Boolean(existing?.passed),
+            readingPassed: nextReadingPassed,
+            readingPassedAt: passed ? now : existing?.readingPassedAt,
+            readingCorrectCount: Math.min(nextReadingCorrect, total),
+            readingTotalCount: total,
+          },
+        };
+        setItem(StorageKeys.EXERCISE_PROGRESS, updated);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("progress-updated"));
+        }
+        if (passed) updateStreak();
+        autoSync(StorageKeys.EXERCISE_PROGRESS);
+        return updated;
+      });
+    },
+    []
+  );
+
   const isExercisePassed = useCallback(
     (lessonId: string): boolean => {
       const rec = progress[lessonId];
@@ -260,6 +298,7 @@ export function useExerciseProgress() {
     progress,
     markExercisePassed,
     recordExerciseResult,
+    recordReadingResult,
     isExercisePassed,
     markTestPassed,
     recordTestResult,

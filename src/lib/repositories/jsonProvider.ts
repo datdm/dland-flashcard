@@ -290,7 +290,7 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             publisher: "ASK Publishing",
             tag: "Ngữ pháp & Đọc hiểu",
             icon: "📙",
-            description: "Trọn bộ 6 tuần (42 ngày) giáo trình Nihongo Soumatome N3 kết hợp Ngữ pháp (Bunpou) và Đọc hiểu (Dokkai): 132 mẫu ngữ pháp (324 ví dụ), 84 bài đọc có bản dịch, 452 từ vựng và 548 câu bài tập.",
+            description: "Trọn bộ 6 tuần (42 ngày) giáo trình Nihongo Soumatome N3 kết hợp Ngữ pháp (Bunpou) và Đọc hiểu (Dokkai): 132 mẫu ngữ pháp (324 ví dụ), 84 bài đọc có bản dịch tiếng Việt và 548 câu bài tập.",
             totalLessons: souN3Lessons.length,
             totalVocab: souN3Vocab,
             totalGrammar: souN3Grammar,

@@ -10,6 +10,7 @@ interface Props {
   onPass: () => void;
   onResult?: (correct: number, total: number, passed: boolean) => void;
   langCode?: string;
+  exerciseFilter?: "all" | "non-reading" | "reading";
 }
 
 export interface DialogueLine {
@@ -504,6 +505,7 @@ export default function LessonExerciseSection({
   onPass,
   onResult,
   langCode = "ja",
+  exerciseFilter = "all",
 }: Props) {
   const langMeta = useMemo(() => getLanguageMetadata(langCode), [langCode]);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -531,8 +533,14 @@ export default function LessonExerciseSection({
 
   // Generate interactive exercise questions from official Mondai exercises (if available) or lesson vocab & grammar
   const generateQuestions = useCallback(() => {
-    const officialExercises = lesson.exercises || [];
-    if (officialExercises.length > 0) {
+    const rawOfficial = lesson.exercises || [];
+    const officialExercises =
+      exerciseFilter === "reading"
+        ? rawOfficial.filter((ex) => ex.type === "reading")
+        : exerciseFilter === "non-reading"
+        ? rawOfficial.filter((ex) => ex.type !== "reading")
+        : rawOfficial;
+    if (officialExercises.length > 0 || exerciseFilter === "reading") {
       const mapped: Question[] = officialExercises.map((ex, idx) => {
         // Shuffle options while preserving correctIndex
         const tagged = ex.options.map((text, i) => ({ text, isCorrect: i === ex.correctIndex }));
@@ -645,7 +653,7 @@ export default function LessonExerciseSection({
     setShowTranslation({});
     setSubmitted(false);
     setScore(0);
-  }, [lesson, langCode]);
+  }, [lesson, langCode, exerciseFilter]);
 
   useEffect(() => {
     generateQuestions();
@@ -695,21 +703,41 @@ export default function LessonExerciseSection({
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       {/* Exercise Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 text-white shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className={`rounded-3xl p-6 text-white shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+        exerciseFilter === "reading"
+          ? "bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900"
+          : "bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900"
+      }`}>
         <div>
-          <span className="px-3 py-1 bg-[#C81E45]/20 border border-[#FBD5DC] rounded-full text-[10px] font-bold uppercase tracking-wider text-[#FFE4E8]">
-            ✏️ BÀI TẬP BẮT BUỘC HOÀN THÀNH BÀI HỌC
+          <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+            exerciseFilter === "reading"
+              ? "bg-emerald-500/20 border border-emerald-300/60 text-emerald-100"
+              : "bg-[#C81E45]/20 border border-[#FBD5DC] text-[#FFE4E8]"
+          }`}>
+            {exerciseFilter === "reading"
+              ? "📖 LUYỆN ĐỌC HIỂU (DOKKAI)"
+              : "✏️ BÀI TẬP BẮT BUỘC HOÀN THÀNH BÀI HỌC"}
           </span>
-          <h2 className="text-xl font-black mt-2">Bài Tập Tổng Hợp Bài Học</h2>
+          <h2 className="text-xl font-black mt-2">
+            {exerciseFilter === "reading" ? "Bài Đọc Hiểu & Câu Hỏi" : "Bài Tập Tổng Hợp Bài Học"}
+          </h2>
           <p className="text-xs text-gray-300 mt-1 max-w-xl">
-            Hoàn thành chính xác <strong>100%</strong> ({questions.length}/{questions.length} câu) các câu hỏi kiểm tra từ vựng & ngữ pháp bên dưới để đạt điều kiện Bài tập.
+            {exerciseFilter === "reading" ? (
+              <>
+                Đọc kỹ từng đoạn văn (có thể bấm <strong>Nghe</strong> hoặc <strong>Dịch tiếng Việt</strong>) và trả lời đúng <strong>100%</strong> ({questions.length}/{questions.length} câu) để hoàn thành phần Đọc hiểu.
+              </>
+            ) : (
+              <>
+                Hoàn thành chính xác <strong>100%</strong> ({questions.length}/{questions.length} câu) các câu hỏi kiểm tra từ vựng & ngữ pháp bên dưới để đạt điều kiện Bài tập.
+              </>
+            )}
           </p>
         </div>
 
         <div className="shrink-0 text-right">
           {isPassed ? (
             <span className="px-4 py-2 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 rounded-2xl font-black text-xs inline-flex items-center gap-1.5 shadow-md">
-              ✓ ĐÃ PASS BÀI TẬP
+              {exerciseFilter === "reading" ? "✓ ĐÃ ĐẠT ĐỌC HIỂU" : "✓ ĐÃ PASS BÀI TẬP"}
             </span>
           ) : (
             <span className="px-4 py-2 bg-amber-500/20 border border-amber-400/40 text-amber-300 rounded-2xl font-black text-xs inline-flex items-center gap-1.5">

@@ -16,6 +16,10 @@ export interface LessonProgressSummary {
   isExercisePassed: boolean;
   exerciseQuestionCount: number;
   exerciseCorrectCount: number;
+  hasReadingSection: boolean;
+  isReadingPassed: boolean;
+  readingQuestionCount: number;
+  readingCorrectCount: number;
   hasTestSection: boolean;
   isTestPassed: boolean;
   testQuestionCount: number;
@@ -78,11 +82,15 @@ export function computeLessonProgress(
 
   const exProg = lesson?.id ? exerciseProgress[lesson.id] : undefined;
 
-  const hasExplicitExercises = Boolean(lesson?.exercises && lesson.exercises.length > 0);
-  const hasExerciseSection = vocabCount > 0 || grammarCount > 0 || hasExplicitExercises;
+  const allExplicitExercises = lesson?.exercises || [];
+  const readingExercises = allExplicitExercises.filter((e) => e.type === "reading");
+  const nonReadingExercises = allExplicitExercises.filter((e) => e.type !== "reading");
+
+  const hasExplicitNonReading = nonReadingExercises.length > 0;
+  const hasExerciseSection = vocabCount > 0 || grammarCount > 0 || hasExplicitNonReading;
   const exerciseQuestionCount = hasExerciseSection
-    ? lesson?.exercises && lesson.exercises.length > 0
-      ? lesson.exercises.length
+    ? hasExplicitNonReading
+      ? nonReadingExercises.length
       : exProg?.totalCount || Math.min(5, vocabCount) + Math.min(4, grammarCount)
     : 0;
   // Require 100% accuracy to count exercise as passed
@@ -96,6 +104,23 @@ export function computeLessonProgress(
       ? Math.min(exProg.correctCount, exerciseQuestionCount)
       : isExercisePassed
       ? exerciseQuestionCount
+      : 0
+    : 0;
+
+  const hasReadingSection = readingExercises.length > 0;
+  const readingQuestionCount = readingExercises.length;
+  const isReadingPassed = hasReadingSection
+    ? exProg?.readingCorrectCount !== undefined &&
+      exProg?.readingTotalCount !== undefined &&
+      exProg.readingTotalCount > 0
+      ? exProg.readingCorrectCount >= exProg.readingTotalCount
+      : Boolean(exProg?.readingPassed)
+    : false;
+  const readingCorrectCount = hasReadingSection
+    ? exProg?.readingCorrectCount !== undefined
+      ? Math.min(exProg.readingCorrectCount, readingQuestionCount)
+      : isReadingPassed
+      ? readingQuestionCount
       : 0
     : 0;
 
@@ -117,11 +142,17 @@ export function computeLessonProgress(
     : 0;
 
   const totalItems =
-    vocabCount + grammarCount + kanjiCount + exerciseQuestionCount + testQuestionCount;
+    vocabCount +
+    grammarCount +
+    kanjiCount +
+    readingQuestionCount +
+    exerciseQuestionCount +
+    testQuestionCount;
   const totalLearned =
     learnedVocabCount +
     learnedGrammarCount +
     learnedKanjiCount +
+    readingCorrectCount +
     exerciseCorrectCount +
     testCorrectCount;
 
@@ -133,6 +164,7 @@ export function computeLessonProgress(
     isVocabComplete &&
     isGrammarComplete &&
     isKanjiComplete &&
+    (!hasReadingSection || isReadingPassed) &&
     (!hasExerciseSection || isExercisePassed) &&
     (!hasTestSection || isTestPassed);
 
@@ -162,6 +194,10 @@ export function computeLessonProgress(
     isExercisePassed,
     exerciseQuestionCount,
     exerciseCorrectCount,
+    hasReadingSection,
+    isReadingPassed,
+    readingQuestionCount,
+    readingCorrectCount,
     hasTestSection,
     isTestPassed,
     testQuestionCount,

@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updatedAt": "2026-12-15T14:32:27.996Z",
+  "updatedAt": "2026-12-15T15:37:39.138Z",
   "languages": {
     "ja": {
       "code": "ja",
@@ -204,9 +204,9 @@
           "tag": "Ngữ pháp & Đọc hiểu",
           "icon": "📙",
           "totalLessons": 42,
-          "totalVocab": 452,
+          "totalVocab": 0,
           "totalGrammar": 132,
-          "description": "Trọn bộ 6 tuần (42 ngày) Nihongo Soumatome N3 Ngữ pháp & Đọc hiểu: 132 mẫu ngữ pháp (324 ví dụ), 84 bài đọc có bản dịch, 452 từ vựng và 548 câu bài tập."
+          "description": "Trọn bộ 6 tuần (42 ngày) Nihongo Soumatome N3 Ngữ pháp & Đọc hiểu: 132 mẫu ngữ pháp (324 ví dụ), 84 bài đọc có bản dịch và 548 câu bài tập."
         },
         {
           "id": "n2-mimikara",
