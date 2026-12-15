@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BATTLE_API_BASE } from "@/lib/battleApi";
 import { BattleRoomSummary } from "@/types/battle";
-import { SwordsIcon, ChevronRightIcon } from "@/components/NavIcons";
+import { SwordsIcon, TargetIcon, ChevronRightIcon } from "@/components/NavIcons";
 
 export default function EntertainmentPage() {
   const [rooms, setRooms] = useState<BattleRoomSummary[]>([]);
@@ -120,6 +120,65 @@ export default function EntertainmentPage() {
               <div className="text-xs font-bold text-[#111827]">Phòng riêng &amp; Khán giả</div>
               <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
                 Chia sẻ mã phòng 6 ký tự cho bạn bè hoặc vào xem trực tiếp các trận đấu đang diễn ra.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Featured Activity 2: Bắn Quái Vật (Solo 10 Stages) */}
+        <section className="bg-white rounded-2xl border border-[#EAECEF] overflow-hidden">
+          <div className="p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-3 max-w-2xl">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#6B7280]">
+                <span className="font-semibold text-[#C81E45]">Chơi đơn · 10 màn chiến dịch</span>
+                <span aria-hidden="true">·</span>
+                <span>Màn 1: 10 từ → Màn 10: 28 từ</span>
+                <span aria-hidden="true">·</span>
+                <span>Trắc nghiệm &amp; Nhập ô ký tự</span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] flex items-center justify-center shrink-0">
+                  <TargetIcon className="w-5 h-5" />
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111827]">
+                  Bắn Quái Vật
+                </h2>
+              </div>
+
+              <p className="text-sm text-[#4B5563] leading-relaxed">
+                Tự tạo phòng chọn chủ đề từ AI, Giáo trình hoặc Sổ tay cá nhân để chiến đấu 1 mình qua 10 màn quái vật tăng dần độ khó. Trả lời đúng bằng trắc nghiệm hoặc gõ từng ô ký tự để bắn hạ quái trước khi chúng áp sát chiến tuyến!
+              </p>
+            </div>
+
+            <div className="shrink-0 flex items-center">
+              <Link
+                href="/monster-shooter"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm font-bold transition-colors whitespace-nowrap"
+              >
+                <span>Chơi Bắn Quái Vật</span>
+                <ChevronRightIcon className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#EAECEF] border-t border-[#EAECEF] bg-[#FAFAFB]">
+            <div className="px-6 py-4">
+              <div className="text-xs font-bold text-[#111827]">10 màn tăng dần độ khó</div>
+              <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                Màn 1 có 10 từ, Màn 2 có 12 từ và tăng +2 từ mỗi màn cho tới Boss cuối Màn 10 (28 từ).
+              </p>
+            </div>
+            <div className="px-6 py-4">
+              <div className="text-xs font-bold text-[#111827]">Tạo phòng linh hoạt</div>
+              <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                Chọn nguồn từ vựng AI ngẫu nhiên, Giáo trình JLPT hoặc Sổ tay cá nhân giống Đấu trường online.
+              </p>
+            </div>
+            <div className="px-6 py-4">
+              <div className="text-xs font-bold text-[#111827]">2 chế độ bắn quái</div>
+              <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                Hỗ trợ chọn nhanh trắc nghiệm 4 đáp án (phím 1–4) hoặc gõ trực tiếp vào từng ô Kanji/Kana.
               </p>
             </div>
           </div>

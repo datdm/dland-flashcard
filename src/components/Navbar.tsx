@@ -120,6 +120,13 @@ const JA_ENTERTAINMENT_CHILDREN: NavItem[] = [
     icon: "⚔️",
     shortTag: "1v1",
   },
+  {
+    id: "entertainment-monster-shooter",
+    href: "/monster-shooter",
+    label: "Bắn Quái Vật",
+    icon: "🎯",
+    shortTag: "10 màn",
+  },
 ];
 
 function SearchParamsSync({ onChange }: { onChange: (search: string) => void }) {
@@ -205,6 +212,7 @@ function inferNavGroup(item: NavItem): NavGroupKey {
     href.startsWith("/practice") ||
     href.startsWith("/entertainment") ||
     href.startsWith("/battle") ||
+    href.startsWith("/monster-shooter") ||
     href === "/conjugation" ||
     href === "/translate" ||
     href.startsWith("/flashcard") ||
