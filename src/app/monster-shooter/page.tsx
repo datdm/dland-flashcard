@@ -3,9 +3,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AuthGuard from "@/components/AuthGuard";
 import { useAuth } from "@/context/AuthContext";
-import { BattleWord } from "@/types/battle";
+import { BattleWord, BattleWordPrompt } from "@/types/battle";
 import {
+  ActiveMonster,
   SHOOTER_STAGES,
+  ShooterLane,
   ShooterRoomConfig,
   ShooterRunRecord,
   ShooterWordReview,
@@ -31,9 +33,19 @@ import JapaneseSlotInput from "@/components/battle/JapaneseSlotInput";
 type GamePhase = "lobby" | "playing" | "stage_clear" | "victory" | "gameover";
 
 const WRONG_DAMAGE = 10;
-const BREACH_DAMAGE = 20;
+const BREACH_DAMAGE = 15;
 const SKIP_DAMAGE = 10;
-const STAGE_CLEAR_HEAL = 20;
+const STAGE_CLEAR_HEAL = 25;
+
+function pickRandomLane(lastLane: ShooterLane | null): ShooterLane {
+  const lanes: ShooterLane[] = [0, 1, 2];
+  // 80% chance to pick a different lane than the immediately previous spawn so monsters spread nicely
+  if (lastLane !== null && Math.random() < 0.8) {
+    const others = lanes.filter((l) => l !== lastLane);
+    return others[Math.floor(Math.random() * others.length)];
+  }
+  return lanes[Math.floor(Math.random() * lanes.length)];
+}
 
 function MonsterShooterContent() {
   const { user } = useAuth();
@@ -44,11 +56,13 @@ function MonsterShooterContent() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [history, setHistory] = useState<ShooterRunRecord[]>([]);
 
-  // Active campaign config & word pools
+  // Active campaign config & continuous wave states
   const [config, setConfig] = useState<ShooterRoomConfig | null>(null);
   const [stageIndex, setStageIndex] = useState(0); // 0..9
   const [stageWords, setStageWords] = useState<BattleWord[]>([]);
-  const [wordIndex, setWordIndex] = useState(0);
+  const [activeMonsters, setActiveMonsters] = useState<ActiveMonster[]>([]);
+  const [lockedMonsterUid, setLockedMonsterUid] = useState<string | null>(null);
+  const [resolvedCount, setResolvedCount] = useState(0);
   const [loadingNextStage, setLoadingNextStage] = useState(false);
   const [nextStageError, setNextStageError] = useState<string | null>(null);
 
@@ -84,6 +98,28 @@ function MonsterShooterContent() {
   const savedRunRef = useRef<boolean>(false);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Wave spawner refs (avoid stale closures in interval & breach callbacks)
+  const stageWordsRef = useRef<BattleWord[]>([]);
+  const nextSpawnIdxRef = useRef<number>(0);
+  const lastSpawnAtRef = useRef<number>(0);
+  const lastLaneRef = useRef<ShooterLane | null>(null);
+  const activeMonstersRef = useRef<ActiveMonster[]>([]);
+  const resolvedCountRef = useRef<number>(0);
+  const hpRef = useRef<number>(150);
+  const scoreRef = useRef<number>(0);
+  const killsRef = useRef<number>(0);
+  const wrongCountRef = useRef<number>(0);
+  const maxComboRef = useRef<number>(0);
+  const promptCacheRef = useRef<Map<string, BattleWordPrompt>>(new Map());
+
+  activeMonstersRef.current = activeMonsters;
+  stageWordsRef.current = stageWords;
+  hpRef.current = hp;
+  scoreRef.current = score;
+  killsRef.current = kills;
+  wrongCountRef.current = wrongCount;
+  maxComboRef.current = maxCombo;
+
   // Load history for current user
   useEffect(() => {
     setHistory(loadShooterHistory(userKey));
@@ -110,9 +146,27 @@ function MonsterShooterContent() {
   }, [phase]);
 
   const currentStageConfig = SHOOTER_STAGES[stageIndex] || SHOOTER_STAGES[0];
-  const currentWord = stageWords[wordIndex] || null;
 
-  // Build distractor pool from config.initialPool + current stageWords
+  // Resolve currently locked monster (auto-fallback to oldest/closest active monster)
+  const lockedMonster = useMemo(() => {
+    if (activeMonsters.length === 0) return null;
+    if (lockedMonsterUid) {
+      const found = activeMonsters.find((m) => m.uid === lockedMonsterUid);
+      if (found) return found;
+    }
+    return activeMonsters[0];
+  }, [activeMonsters, lockedMonsterUid]);
+
+  // Keep lockedMonsterUid synced when auto-fallback happens
+  useEffect(() => {
+    if (lockedMonster && lockedMonster.uid !== lockedMonsterUid) {
+      setLockedMonsterUid(lockedMonster.uid);
+    } else if (!lockedMonster && lockedMonsterUid !== null) {
+      setLockedMonsterUid(null);
+    }
+  }, [lockedMonster, lockedMonsterUid]);
+
+  // Build distractor pool from current stage + config pool
   const distractorPool = useMemo(() => {
     const combined: BattleWord[] = [];
     if (stageWords.length > 0) combined.push(...stageWords);
@@ -120,17 +174,21 @@ function MonsterShooterContent() {
     return combined;
   }, [stageWords, config]);
 
-  // Build prompt for JapaneseSlotInput
+  // Stable prompt cached per monster UID so spawning new monsters in other lanes NEVER resets user's typing!
   const currentWordPrompt = useMemo(() => {
-    if (!currentWord || !config) return null;
-    return buildShooterWordPrompt(
-      currentWord,
-      wordIndex,
+    if (!lockedMonster || !config) return null;
+    const cached = promptCacheRef.current.get(lockedMonster.uid);
+    if (cached) return cached;
+    const built = buildShooterWordPrompt(
+      lockedMonster.word,
+      lockedMonster.wordNumber - 1,
       stageWords.length,
       config.answerMode,
       distractorPool
     );
-  }, [currentWord, config, wordIndex, stageWords.length, distractorPool]);
+    promptCacheRef.current.set(lockedMonster.uid, built);
+    return built;
+  }, [lockedMonster, config, stageWords.length, distractorPool]);
 
   const showBanner = useCallback(
     (type: "hit" | "miss" | "breach" | "skip", text: string) => {
@@ -148,7 +206,31 @@ function MonsterShooterContent() {
     setActionEvent({ ...ev, seq: actionSeqRef.current });
   }, []);
 
-  // Prefetch next stage AI words in background so stage transitions feel instant
+  // Spawn 1 monster on a random lane (Hàng 1, 2, or 3)
+  const spawnNextMonster = useCallback((stageNum: number): ActiveMonster | null => {
+    const words = stageWordsRef.current;
+    const idx = nextSpawnIdxRef.current;
+    if (idx >= words.length) return null;
+
+    const lane = pickRandomLane(lastLaneRef.current);
+    lastLaneRef.current = lane;
+    nextSpawnIdxRef.current = idx + 1;
+    lastSpawnAtRef.current = Date.now();
+
+    const monster: ActiveMonster = {
+      uid: `m-s${stageNum}-${idx}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      word: words[idx],
+      wordNumber: idx + 1,
+      lane,
+      progress: 0,
+      spawnedAt: Date.now(),
+    };
+
+    setActiveMonsters((prev) => [...prev, monster]);
+    return monster;
+  }, []);
+
+  // Prefetch next stage AI words in background
   const prefetchNextAiStage = useCallback(
     (activeConfig: ShooterRoomConfig, targetStageIdx: number) => {
       if (activeConfig.sourceMode !== "ai") return;
@@ -168,7 +250,7 @@ function MonsterShooterContent() {
         level: activeConfig.level,
         topicId: activeConfig.topicId,
         topicName: activeConfig.topicName,
-        wordCount: needed + 2,
+        wordCount: Math.min(100, needed + 2),
         scriptMode: "auto",
       })
         .then((res) => {
@@ -188,6 +270,30 @@ function MonsterShooterContent() {
     },
     []
   );
+
+  // Continuous wave spawner loop (spawns monsters across Hàng 1, 2, 3 continuously!)
+  useEffect(() => {
+    if (phase !== "playing" || isPaused || showExitConfirm) return;
+
+    const intervalMs = currentStageConfig.spawnIntervalSec * 1000;
+    const maxConcurrent = currentStageConfig.maxConcurrent;
+    const stageNum = currentStageConfig.stage;
+
+    const timer = setInterval(() => {
+      const words = stageWordsRef.current;
+      if (nextSpawnIdxRef.current >= words.length) return;
+
+      const currentCount = activeMonstersRef.current.length;
+      const elapsed = Date.now() - lastSpawnAtRef.current;
+
+      // Spawn immediately if field is empty, otherwise spawn continuously every spawnIntervalSec up to maxConcurrent
+      if (currentCount === 0 || (currentCount < maxConcurrent && elapsed >= intervalMs)) {
+        spawnNextMonster(stageNum);
+      }
+    }, 320);
+
+    return () => clearInterval(timer);
+  }, [phase, isPaused, showExitConfirm, currentStageConfig, spawnNextMonster]);
 
   // Persist finished run record once
   const finalizeRun = useCallback(
@@ -226,6 +332,39 @@ function MonsterShooterContent() {
     [config, userKey]
   );
 
+  // Initialize a stage's wave with first 2 monsters staggered across random lanes
+  const beginStageWave = useCallback((words: BattleWord[], stageIdx: number) => {
+    promptCacheRef.current.clear();
+    stageWordsRef.current = words;
+    nextSpawnIdxRef.current = 0;
+    resolvedCountRef.current = 0;
+    lastLaneRef.current = null;
+    lastSpawnAtRef.current = Date.now();
+
+    const firstLane = pickRandomLane(null);
+    lastLaneRef.current = firstLane;
+    const firstMonster: ActiveMonster = {
+      uid: `m-s${stageIdx + 1}-0-${Date.now()}`,
+      word: words[0],
+      wordNumber: 1,
+      lane: firstLane,
+      progress: 0,
+      spawnedAt: Date.now(),
+    };
+    nextSpawnIdxRef.current = 1;
+
+    setStageIndex(stageIdx);
+    setStageWords(words);
+    setResolvedCount(0);
+    setActiveMonsters([firstMonster]);
+    setLockedMonsterUid(firstMonster.uid);
+    setStageKills(0);
+    setStageWrong(0);
+    setStageReviews([]);
+    setIsPaused(false);
+    setPhase("playing");
+  }, []);
+
   // Start a fresh campaign from Stage 1
   const startCampaign = useCallback(
     (newConfig: ShooterRoomConfig) => {
@@ -243,35 +382,36 @@ function MonsterShooterContent() {
       );
 
       setConfig(newConfig);
-      setStageIndex(0);
-      setStageWords(firstWords);
-      setWordIndex(0);
       setHp(newConfig.maxHp);
       setScore(0);
       setCombo(0);
       setMaxCombo(0);
       setKills(0);
       setWrongCount(0);
-      setStageKills(0);
-      setStageWrong(0);
       setWordReviews([]);
-      setStageReviews([]);
-      setIsPaused(false);
       setNextStageError(null);
       setShowCreateModal(false);
-      setPhase("playing");
 
-      // Kick off background prefetch for Stage 2 if AI mode
+      beginStageWave(firstWords, 0);
       prefetchNextAiStage(newConfig, 1);
     },
-    [prefetchNextAiStage]
+    [beginStageWave, prefetchNextAiStage]
   );
 
-  // Advance to next monster OR clear current stage
-  const advanceAfterWord = useCallback(
-    (nextHp: number, nextScore: number, nextKills: number, nextWrong: number, nextMaxCombo: number) => {
+  // Check if stage is cleared or player died after resolving a monster
+  const checkPostResolution = useCallback(
+    (
+      nextHp: number,
+      nextResolved: number,
+      nextScore: number,
+      nextKills: number,
+      nextWrong: number,
+      nextMaxCombo: number,
+      remainingCountOnField: number
+    ) => {
       if (nextHp <= 0) {
         shooterAudio.playGameOver();
+        setActiveMonsters([]);
         setPhase("gameover");
         finalizeRun("gameover", {
           stageReached: stageIndex + 1,
@@ -283,60 +423,69 @@ function MonsterShooterContent() {
         return;
       }
 
-      const nextIdx = wordIndex + 1;
-      if (nextIdx < stageWords.length) {
-        setWordIndex(nextIdx);
+      if (nextResolved >= stageWordsRef.current.length) {
+        shooterAudio.playStageClear();
+        setActiveMonsters([]);
+        if (stageIndex + 1 >= TOTAL_SHOOTER_STAGES) {
+          setPhase("victory");
+          finalizeRun("victory", {
+            stageReached: TOTAL_SHOOTER_STAGES,
+            scoreVal: nextScore,
+            killsVal: nextKills,
+            wrongVal: nextWrong,
+            maxComboVal: nextMaxCombo,
+          });
+        } else {
+          if (config) {
+            setHp(Math.min(config.maxHp, nextHp + STAGE_CLEAR_HEAL));
+            prefetchNextAiStage(config, stageIndex + 1);
+          }
+          setPhase("stage_clear");
+        }
         return;
       }
 
-      // Finished all words in current stage!
-      shooterAudio.playStageClear();
-      if (stageIndex + 1 >= TOTAL_SHOOTER_STAGES) {
-        setPhase("victory");
-        finalizeRun("victory", {
-          stageReached: TOTAL_SHOOTER_STAGES,
-          scoreVal: nextScore,
-          killsVal: nextKills,
-          wrongVal: nextWrong,
-          maxComboVal: nextMaxCombo,
-        });
-      } else {
-        // Heal bonus HP between stages
-        if (config) {
-          setHp(Math.min(config.maxHp, nextHp + STAGE_CLEAR_HEAL));
-          prefetchNextAiStage(config, stageIndex + 1);
+      // If no monsters remain on screen, spawn next one immediately so action never stalls
+      if (remainingCountOnField === 0 && nextSpawnIdxRef.current < stageWordsRef.current.length) {
+        const spawned = spawnNextMonster(stageIndex + 1);
+        if (spawned) {
+          setLockedMonsterUid(spawned.uid);
         }
-        setPhase("stage_clear");
       }
     },
-    [stageIndex, wordIndex, stageWords.length, config, finalizeRun, prefetchNextAiStage]
+    [stageIndex, config, finalizeRun, prefetchNextAiStage, spawnNextMonster]
   );
 
-  // Handle player submitting an answer (either quiz click or typed slot input)
+  // Handle player submitting an answer for the locked monster
   const handleSubmitAnswer = useCallback(
     async (answer: string): Promise<boolean> => {
-      if (phase !== "playing" || isPaused || !currentWord || !config) return false;
+      if (phase !== "playing" || isPaused || !lockedMonster || !config) return false;
 
-      const correct = isShooterAnswerCorrect(answer, currentWord);
+      const target = lockedMonster;
+      const correct = isShooterAnswerCorrect(answer, target.word);
+
       if (correct) {
         const nextCombo = combo + 1;
-        const nextMaxCombo = Math.max(maxCombo, nextCombo);
+        const nextMaxCombo = Math.max(maxComboRef.current, nextCombo);
         const isCrit = nextCombo >= 3;
         const points = 100 + Math.min(nextCombo, 10) * 20 + stageIndex * 15;
-        const nextScore = score + points;
-        const nextKills = kills + 1;
+        const nextScore = scoreRef.current + points;
+        const nextKills = killsRef.current + 1;
+        const nextResolved = resolvedCountRef.current + 1;
+        resolvedCountRef.current = nextResolved;
 
         shooterAudio.playLaserShoot(isCrit);
         setCombo(nextCombo);
         setMaxCombo(nextMaxCombo);
         setScore(nextScore);
         setKills(nextKills);
+        setResolvedCount(nextResolved);
         setStageKills((k) => k + 1);
 
         const reviewItem: ShooterWordReview = {
-          kanji: currentWord.kanji,
-          hiragana: currentWord.hiragana,
-          meaning: currentWord.meaning,
+          kanji: target.word.kanji,
+          hiragana: target.word.hiragana,
+          meaning: target.word.meaning,
           status: "correct",
           stage: stageIndex + 1,
         };
@@ -345,24 +494,40 @@ function MonsterShooterContent() {
 
         emitAction({
           type: "shoot_hit",
+          targetUid: target.uid,
+          lane: target.lane,
           isCrit,
           damageText: isCrit ? `CRIT +${points}!` : `+${points}`,
         });
 
-        const jpLabel =
-          currentWord.kanji && currentWord.kanji !== currentWord.hiragana
-            ? `${currentWord.kanji} (${currentWord.hiragana})`
-            : currentWord.hiragana;
-        showBanner("hit", `Tiêu diệt! ${jpLabel} — ${currentWord.meaning}`);
+        // Remove killed monster & auto-lock next oldest monster
+        const remaining = activeMonstersRef.current.filter((m) => m.uid !== target.uid);
+        promptCacheRef.current.delete(target.uid);
+        setActiveMonsters(remaining);
+        setLockedMonsterUid(remaining[0]?.uid ?? null);
 
-        advanceAfterWord(hp, nextScore, nextKills, wrongCount, nextMaxCombo);
+        const jpLabel =
+          target.word.kanji && target.word.kanji !== target.word.hiragana
+            ? `${target.word.kanji} (${target.word.hiragana})`
+            : target.word.hiragana;
+        showBanner("hit", `Hàng ${target.lane + 1} · Tiêu diệt ${jpLabel} — ${target.word.meaning}`);
+
+        checkPostResolution(
+          hpRef.current,
+          nextResolved,
+          nextScore,
+          nextKills,
+          wrongCountRef.current,
+          nextMaxCombo,
+          remaining.length
+        );
         return true;
       }
 
-      // Wrong answer -> player takes counter-hit damage, combo resets
+      // Wrong answer -> monster counter-attacks
       shooterAudio.playPlayerHit();
-      const nextHp = Math.max(0, hp - WRONG_DAMAGE);
-      const nextWrong = wrongCount + 1;
+      const nextHp = Math.max(0, hpRef.current - WRONG_DAMAGE);
+      const nextWrong = wrongCountRef.current + 1;
       setHp(nextHp);
       setCombo(0);
       setWrongCount(nextWrong);
@@ -370,19 +535,22 @@ function MonsterShooterContent() {
 
       emitAction({
         type: "shoot_miss",
+        targetUid: target.uid,
+        lane: target.lane,
         damageText: `-${WRONG_DAMAGE} HP`,
       });
-      showBanner("miss", `Bắn trượt! Quái phản đòn -${WRONG_DAMAGE} HP`);
+      showBanner("miss", `Bắn trượt! Quái Hàng ${target.lane + 1} phản đòn -${WRONG_DAMAGE} HP`);
 
       if (nextHp <= 0) {
         shooterAudio.playGameOver();
+        setActiveMonsters([]);
         setPhase("gameover");
         finalizeRun("gameover", {
           stageReached: stageIndex + 1,
-          scoreVal: score,
-          killsVal: kills,
+          scoreVal: scoreRef.current,
+          killsVal: killsRef.current,
           wrongVal: nextWrong,
-          maxComboVal: maxCombo,
+          maxComboVal: maxComboRef.current,
         });
       }
       return false;
@@ -390,87 +558,111 @@ function MonsterShooterContent() {
     [
       phase,
       isPaused,
-      currentWord,
+      lockedMonster,
       config,
       combo,
-      maxCombo,
       stageIndex,
-      score,
-      kills,
-      hp,
-      wrongCount,
       emitAction,
       showBanner,
-      advanceAfterWord,
+      checkPostResolution,
       finalizeRun,
     ]
   );
 
-  // Handle monster reaching the player defense line
-  const handleMonsterBreach = useCallback(() => {
-    if (phase !== "playing" || isPaused || !currentWord) return;
+  // Handle ANY monster reaching the defense line on Hàng 1, 2, or 3
+  const handleMonsterBreach = useCallback(
+    (monsterUid: string) => {
+      if (phase !== "playing" || isPaused) return;
+      const target = activeMonstersRef.current.find((m) => m.uid === monsterUid);
+      if (!target) return;
 
-    shooterAudio.playPlayerHit();
-    const nextHp = Math.max(0, hp - BREACH_DAMAGE);
-    const nextWrong = wrongCount + 1;
-    setHp(nextHp);
-    setCombo(0);
-    setWrongCount(nextWrong);
-    setStageWrong((w) => w + 1);
+      shooterAudio.playPlayerHit();
+      const nextHp = Math.max(0, hpRef.current - BREACH_DAMAGE);
+      const nextWrong = wrongCountRef.current + 1;
+      const nextResolved = resolvedCountRef.current + 1;
+      resolvedCountRef.current = nextResolved;
 
-    const reviewItem: ShooterWordReview = {
-      kanji: currentWord.kanji,
-      hiragana: currentWord.hiragana,
-      meaning: currentWord.meaning,
-      status: "missed",
-      stage: stageIndex + 1,
-    };
-    setWordReviews((prev) => [...prev, reviewItem]);
-    setStageReviews((prev) => [...prev, reviewItem]);
+      setHp(nextHp);
+      setCombo(0);
+      setWrongCount(nextWrong);
+      setResolvedCount(nextResolved);
+      setStageWrong((w) => w + 1);
 
-    emitAction({
-      type: "monster_breach",
-      damageText: `-${BREACH_DAMAGE} HP`,
-    });
+      const reviewItem: ShooterWordReview = {
+        kanji: target.word.kanji,
+        hiragana: target.word.hiragana,
+        meaning: target.word.meaning,
+        status: "missed",
+        stage: stageIndex + 1,
+      };
+      setWordReviews((prev) => [...prev, reviewItem]);
+      setStageReviews((prev) => [...prev, reviewItem]);
 
-    const jpLabel =
-      currentWord.kanji && currentWord.kanji !== currentWord.hiragana
-        ? `${currentWord.kanji} (${currentWord.hiragana})`
-        : currentWord.hiragana;
-    showBanner("breach", `Quái áp sát (-${BREACH_DAMAGE} HP)! Đáp án: ${jpLabel}`);
+      emitAction({
+        type: "monster_breach",
+        targetUid: target.uid,
+        lane: target.lane,
+        damageText: `-${BREACH_DAMAGE} HP`,
+      });
 
-    advanceAfterWord(nextHp, score, kills, nextWrong, maxCombo);
-  }, [
-    phase,
-    isPaused,
-    currentWord,
-    hp,
-    wrongCount,
-    stageIndex,
-    score,
-    kills,
-    maxCombo,
-    emitAction,
-    showBanner,
-    advanceAfterWord,
-  ]);
+      const remaining = activeMonstersRef.current.filter((m) => m.uid !== target.uid);
+      promptCacheRef.current.delete(target.uid);
+      setActiveMonsters(remaining);
+      if (lockedMonsterUid === target.uid) {
+        setLockedMonsterUid(remaining[0]?.uid ?? null);
+      }
 
-  // Handle skipping current monster
+      const jpLabel =
+        target.word.kanji && target.word.kanji !== target.word.hiragana
+          ? `${target.word.kanji} (${target.word.hiragana})`
+          : target.word.hiragana;
+      showBanner(
+        "breach",
+        `Quái Hàng ${target.lane + 1} lọt chiến tuyến (-${BREACH_DAMAGE} HP)! Đáp án: ${jpLabel}`
+      );
+
+      checkPostResolution(
+        nextHp,
+        nextResolved,
+        scoreRef.current,
+        killsRef.current,
+        nextWrong,
+        maxComboRef.current,
+        remaining.length
+      );
+    },
+    [
+      phase,
+      isPaused,
+      stageIndex,
+      lockedMonsterUid,
+      emitAction,
+      showBanner,
+      checkPostResolution,
+    ]
+  );
+
+  // Handle skipping the currently locked monster
   const handleSkipWord = useCallback(() => {
-    if (phase !== "playing" || isPaused || !currentWord) return;
+    if (phase !== "playing" || isPaused || !lockedMonster) return;
+    const target = lockedMonster;
 
     shooterAudio.playPlayerHit();
-    const nextHp = Math.max(0, hp - SKIP_DAMAGE);
-    const nextWrong = wrongCount + 1;
+    const nextHp = Math.max(0, hpRef.current - SKIP_DAMAGE);
+    const nextWrong = wrongCountRef.current + 1;
+    const nextResolved = resolvedCountRef.current + 1;
+    resolvedCountRef.current = nextResolved;
+
     setHp(nextHp);
     setCombo(0);
     setWrongCount(nextWrong);
+    setResolvedCount(nextResolved);
     setStageWrong((w) => w + 1);
 
     const reviewItem: ShooterWordReview = {
-      kanji: currentWord.kanji,
-      hiragana: currentWord.hiragana,
-      meaning: currentWord.meaning,
+      kanji: target.word.kanji,
+      hiragana: target.word.hiragana,
+      meaning: target.word.meaning,
       status: "skipped",
       stage: stageIndex + 1,
     };
@@ -479,29 +671,39 @@ function MonsterShooterContent() {
 
     emitAction({
       type: "skip",
+      targetUid: target.uid,
+      lane: target.lane,
       damageText: `-${SKIP_DAMAGE} HP`,
     });
 
-    const jpLabel =
-      currentWord.kanji && currentWord.kanji !== currentWord.hiragana
-        ? `${currentWord.kanji} (${currentWord.hiragana})`
-        : currentWord.hiragana;
-    showBanner("skip", `Đã bỏ qua (-${SKIP_DAMAGE} HP) · Đáp án: ${jpLabel}`);
+    const remaining = activeMonstersRef.current.filter((m) => m.uid !== target.uid);
+    promptCacheRef.current.delete(target.uid);
+    setActiveMonsters(remaining);
+    setLockedMonsterUid(remaining[0]?.uid ?? null);
 
-    advanceAfterWord(nextHp, score, kills, nextWrong, maxCombo);
+    const jpLabel =
+      target.word.kanji && target.word.kanji !== target.word.hiragana
+        ? `${target.word.kanji} (${target.word.hiragana})`
+        : target.word.hiragana;
+    showBanner("skip", `Bỏ qua Hàng ${target.lane + 1} (-${SKIP_DAMAGE} HP) · Đáp án: ${jpLabel}`);
+
+    checkPostResolution(
+      nextHp,
+      nextResolved,
+      scoreRef.current,
+      killsRef.current,
+      nextWrong,
+      maxComboRef.current,
+      remaining.length
+    );
   }, [
     phase,
     isPaused,
-    currentWord,
-    hp,
-    wrongCount,
+    lockedMonster,
     stageIndex,
-    score,
-    kills,
-    maxCombo,
     emitAction,
     showBanner,
-    advanceAfterWord,
+    checkPostResolution,
   ]);
 
   // Proceed to next stage (Stage 2..10)
@@ -535,7 +737,7 @@ function MonsterShooterContent() {
             level: config.level,
             topicId: config.topicId,
             topicName: config.topicName,
-            wordCount: neededCount + 2,
+            wordCount: Math.min(100, neededCount + 2),
             scriptMode: "auto",
           });
           if (generated.words && generated.words.length >= 4) {
@@ -545,7 +747,6 @@ function MonsterShooterContent() {
               usedWordKeysRef.current
             );
           } else {
-            // Fallback to existing pool if AI hiccups
             nextWords = sampleStageWords(
               config.initialPool,
               neededCount,
@@ -575,16 +776,7 @@ function MonsterShooterContent() {
       return;
     }
 
-    setStageIndex(nextStageIdx);
-    setStageWords(nextWords);
-    setWordIndex(0);
-    setStageKills(0);
-    setStageWrong(0);
-    setStageReviews([]);
-    setIsPaused(false);
-    setPhase("playing");
-
-    // Start prefetching stage after next
+    beginStageWave(nextWords, nextStageIdx);
     prefetchNextAiStage(config, nextStageIdx + 1);
   };
 
@@ -596,7 +788,7 @@ function MonsterShooterContent() {
         await document.exitFullscreen();
       }
     } catch {
-      // ignore unsupported fullscreen errors
+      // ignore
     }
   };
 
@@ -612,10 +804,10 @@ function MonsterShooterContent() {
     }
     setShowExitConfirm(false);
     setIsPaused(false);
+    setActiveMonsters([]);
     setPhase("lobby");
   };
 
-  // Aggregate lobby stats
   const lobbyStats = useMemo(() => {
     const bestScore = history.reduce((m, r) => Math.max(m, r.score), 0);
     const bestStage = history.reduce((m, r) => Math.max(m, r.maxStageReached), 0);
@@ -630,17 +822,16 @@ function MonsterShooterContent() {
     return (
       <div className="min-h-screen bg-[#F8F9FA] text-[#111827] pb-20">
         <div className="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
-          {/* Header */}
           <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#C81E45]">
-                Chế độ chơi đơn · 10 màn chiến dịch
+                Chế độ chơi đơn · 3 hàng quái vật liên tục
               </p>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827] mt-1">
                 Bắn Quái Vật
               </h1>
               <p className="text-sm text-[#4B5563] mt-1 max-w-2xl">
-                Chinh phục 10 màn quái vật liên tiếp (Màn 1: 10 từ, Màn 2: 12 từ ... Màn 10: 28 từ). Trả lời đúng bằng trắc nghiệm hoặc gõ từng ô ký tự để bắn hạ quái trước khi chúng áp sát chiến tuyến!
+                Quái vật xuất hiện liên tục ngẫu nhiên trên 3 hàng (Hàng 1, 2, 3) qua 10 màn chiến dịch (Màn 1: 20 từ, Màn 2: 25 từ ... Màn 10: 65 từ). Trả lời trắc nghiệm hoặc gõ ô ký tự để bắn hạ trước khi chúng vượt chiến tuyến!
               </p>
             </div>
 
@@ -656,7 +847,7 @@ function MonsterShooterContent() {
             </div>
           </header>
 
-          {/* Compact Stats Strip */}
+          {/* Stats Strip */}
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="bg-white rounded-2xl border border-[#EAECEF] p-4">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
@@ -697,10 +888,10 @@ function MonsterShooterContent() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-extrabold text-[#111827]">
-                  Lộ trình 10 màn Bắn Quái Vật
+                  Lộ trình 10 màn Bắn Quái Vật (3 hàng ngẫu nhiên)
                 </h2>
                 <p className="text-xs text-[#6B7280] mt-0.5">
-                  Độ khó tăng dần qua mỗi màn · Tổng {TOTAL_CAMPAIGN_WORDS} từ vựng · Hồi +{STAGE_CLEAR_HEAL} HP sau mỗi màn vượt qua
+                  Quái vật ra liên tục · Tổng {TOTAL_CAMPAIGN_WORDS} từ vựng · Hồi +{STAGE_CLEAR_HEAL} HP sau mỗi màn vượt qua
                 </p>
               </div>
               <button
@@ -836,7 +1027,7 @@ function MonsterShooterContent() {
   }
 
   // =========================================================================
-  // ACTIVE ARENA VIEW (Playing / Stage Clear / Victory / Game Over)
+  // ACTIVE ARENA VIEW
   // =========================================================================
   const hpPercent = Math.max(0, Math.min(100, Math.round((hp / config.maxHp) * 100)));
   const totalAttempts = kills + wrongCount;
@@ -851,28 +1042,26 @@ function MonsterShooterContent() {
       <div
         ref={arenaContainerRef}
         className={`relative w-full overflow-hidden flex flex-col justify-between select-none ${
-          isFullscreen
-            ? "h-screen"
-            : "h-[calc(100dvh-64px)] min-h-[620px]"
+          isFullscreen ? "h-screen" : "h-[calc(100dvh-64px)] min-h-[650px]"
         }`}
       >
-        {/* Background Interactive Canvas */}
+        {/* Background 3-Lane Continuous Canvas */}
         <MonsterShooterCanvas
           stageConfig={currentStageConfig}
-          monsterIndex={wordIndex}
-          totalMonsters={stageWords.length}
-          monsterLabel={currentStageConfig.monsterName}
+          monsters={activeMonsters}
+          lockedMonsterUid={lockedMonster?.uid ?? null}
           isPlaying={phase === "playing"}
           isPaused={isPaused || showExitConfirm}
           playerHpPercent={hpPercent}
           actionEvent={actionEvent}
           onMonsterBreach={handleMonsterBreach}
+          onSelectMonster={(uid) => setLockedMonsterUid(uid)}
         />
 
         {/* TOP HUD OVERLAY */}
         <div className="relative z-20 px-3 sm:px-5 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2.5 bg-gradient-to-b from-[#090D18]/92 via-[#090D18]/65 to-transparent">
-          {/* Left: Player HP Bar + Campaign Info */}
-          <div className="flex items-center gap-3 min-w-[220px] flex-1 max-w-md">
+          {/* Left: Player HP Bar */}
+          <div className="flex items-center gap-3 min-w-[210px] flex-1 max-w-md">
             <div className="flex-1 space-y-1">
               <div className="flex items-center justify-between text-[11px] font-bold">
                 <span className="text-slate-200 truncate max-w-[180px]">
@@ -905,7 +1094,7 @@ function MonsterShooterContent() {
             </div>
           </div>
 
-          {/* Center: Stage & Monster Counter */}
+          {/* Center: Stage, Progress & Active Lane Target */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0D111C]/85 border border-[#343E57]">
             <span
               className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -916,8 +1105,16 @@ function MonsterShooterContent() {
             </span>
             <span className="text-slate-500">·</span>
             <span className="text-xs font-bold text-[#FF6B81] tabular-nums">
-              Quái {Math.min(wordIndex + 1, stageWords.length)}/{stageWords.length}
+              Đã xử lý {resolvedCount}/{stageWords.length}
             </span>
+            {lockedMonster && (
+              <>
+                <span className="text-slate-500 hidden sm:inline">·</span>
+                <span className="hidden sm:inline text-[11px] font-bold text-amber-300">
+                  Mục tiêu: Hàng {lockedMonster.lane + 1}
+                </span>
+              </>
+            )}
           </div>
 
           {/* Right: Score, Combo & Action Buttons */}
@@ -988,7 +1185,7 @@ function MonsterShooterContent() {
           </div>
         )}
 
-        {/* BOTTOM EMBEDDED INPUT PANEL (inside arena) */}
+        {/* BOTTOM EMBEDDED INPUT PANEL */}
         <div className="relative z-20 mt-auto px-3 sm:px-5 pb-3 sm:pb-4 max-w-4xl w-full mx-auto">
           {phase === "playing" && currentWordPrompt && (
             <JapaneseSlotInput
@@ -1011,7 +1208,8 @@ function MonsterShooterContent() {
               <div className="text-2xl">⏸️</div>
               <h3 className="text-lg font-extrabold text-white">Đã tạm dừng</h3>
               <p className="text-xs text-slate-300">
-                Màn {currentStageConfig.stage} · Quái {wordIndex + 1}/{stageWords.length} · Điểm {score.toLocaleString()}
+                Màn {currentStageConfig.stage} · Đã xử lý {resolvedCount}/{stageWords.length} · Điểm{" "}
+                {score.toLocaleString()}
               </p>
               <div className="flex items-center justify-center gap-2.5 pt-1">
                 <button
@@ -1072,7 +1270,6 @@ function MonsterShooterContent() {
                   </div>
                 </div>
 
-                {/* Compact Stage Words Review */}
                 {stageReviews.length > 0 && (
                   <div className="space-y-1.5">
                     <div className="text-xs font-bold text-slate-300">

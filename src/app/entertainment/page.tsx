@@ -132,7 +132,7 @@ export default function EntertainmentPage() {
               <div className="flex items-center gap-2 text-xs font-medium text-[#6B7280]">
                 <span className="font-semibold text-[#C81E45]">Chơi đơn · 10 màn chiến dịch</span>
                 <span aria-hidden="true">·</span>
-                <span>Màn 1: 10 từ → Màn 10: 28 từ</span>
+                <span>Màn 1: 20 từ → Màn 10: 65 từ</span>
                 <span aria-hidden="true">·</span>
                 <span>Trắc nghiệm &amp; Nhập ô ký tự</span>
               </div>
@@ -166,7 +166,7 @@ export default function EntertainmentPage() {
             <div className="px-6 py-4">
               <div className="text-xs font-bold text-[#111827]">10 màn tăng dần độ khó</div>
               <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
-                Màn 1 có 10 từ, Màn 2 có 12 từ và tăng +2 từ mỗi màn cho tới Boss cuối Màn 10 (28 từ).
+                Màn 1 có 20 từ, Màn 2 có 25 từ và tăng +5 từ mỗi màn cho tới Boss cuối Màn 10 (65 từ), quái ra liên tục 3 hàng.
               </p>
             </div>
             <div className="px-6 py-4">

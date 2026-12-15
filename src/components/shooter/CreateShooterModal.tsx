@@ -313,7 +313,7 @@ export default function CreateShooterModal({
               Tạo phòng Bắn Quái Vật (Chơi đơn)
             </h2>
             <p className="text-[11px] sm:text-xs text-[#6B7280] mt-0.5 truncate">
-              10 màn liên tiếp · Màn 1: 10 từ → Màn 10: 28 từ ({TOTAL_CAMPAIGN_WORDS} từ)
+              10 màn · 3 hàng liên tục · Màn 1: 20 từ → Màn 10: 65 từ ({TOTAL_CAMPAIGN_WORDS} từ)
             </p>
           </div>
           <button
@@ -697,7 +697,7 @@ export default function CreateShooterModal({
                   ? sourceMode === "ai"
                     ? "AI đang sinh Màn 1..."
                     : "Đang khởi tạo..."
-                  : "Bắt đầu Màn 1 (10 từ)"}
+                  : `Bắt đầu Màn 1 (${SHOOTER_STAGES[0].wordCount} từ)`}
               </span>
             </button>
           </div>

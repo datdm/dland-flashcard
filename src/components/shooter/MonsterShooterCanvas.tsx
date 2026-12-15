@@ -1,26 +1,27 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { ShooterStageConfig } from "@/types/monsterShooter";
+import { ActiveMonster, ShooterLane, ShooterStageConfig } from "@/types/monsterShooter";
 
 export interface ShooterActionEvent {
   seq: number;
   type: "shoot_hit" | "shoot_miss" | "monster_breach" | "skip";
+  targetUid?: string;
+  lane?: ShooterLane;
   isCrit?: boolean;
   damageText?: string;
-  wordReveal?: string;
 }
 
 interface MonsterShooterCanvasProps {
   stageConfig: ShooterStageConfig;
-  monsterIndex: number;
-  totalMonsters: number;
-  monsterLabel: string;
+  monsters: ActiveMonster[];
+  lockedMonsterUid: string | null;
   isPlaying: boolean;
   isPaused: boolean;
   playerHpPercent: number;
   actionEvent: ShooterActionEvent | null;
-  onMonsterBreach: () => void;
+  onMonsterBreach: (monsterUid: string) => void;
+  onSelectMonster: (monsterUid: string) => void;
 }
 
 interface Particle {
@@ -65,34 +66,61 @@ interface Star {
   twinkle: number;
 }
 
+function getLaneGeometry(width: number, height: number) {
+  const topSafe = 74;
+  // Reserve space for embedded JapaneseSlotInput at bottom
+  const bottomSafe = height < 620 ? 195 : 220;
+  const playableH = Math.max(180, height - topSafe - bottomSafe);
+  const laneSpacing = playableH / 3;
+  const laneYs: [number, number, number] = [
+    topSafe + laneSpacing * 0.5,
+    topSafe + laneSpacing * 1.5,
+    topSafe + laneSpacing * 2.5,
+  ];
+  const playerX = Math.max(66, Math.min(115, width * 0.1));
+  const defenseX = playerX + 68;
+  const spawnX = width - Math.max(58, width * 0.08);
+  return { laneYs, laneSpacing, playerX, defenseX, spawnX, topSafe, bottomSafe };
+}
+
 function drawMonsterSprite(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   scale: number,
   time: number,
+  phaseOffset: number,
   stage: ShooterStageConfig,
+  isLocked: boolean,
   hitFlash: number
 ) {
   ctx.save();
   ctx.translate(x, y);
-  const bob = Math.sin(time * 4.2) * 6;
+  const bob = Math.sin(time * 4.4 + phaseOffset) * 4.5;
   ctx.translate(0, bob);
   ctx.scale(scale, scale);
 
   // Ambient aura glow
-  const auraGrad = ctx.createRadialGradient(0, 0, 12, 0, 0, 68);
-  auraGrad.addColorStop(0, hitFlash > 0 ? "rgba(255,255,255,0.85)" : stage.glowColor);
+  const auraRadius = isLocked ? 54 : 44;
+  const auraGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, auraRadius);
+  auraGrad.addColorStop(
+    0,
+    hitFlash > 0
+      ? "rgba(255,255,255,0.9)"
+      : isLocked
+      ? stage.glowColor
+      : stage.glowColor.replace(/[\d.]+\)$/, "0.24)")
+  );
   auraGrad.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = auraGrad;
   ctx.beginPath();
-  ctx.arc(0, 0, 68, 0, Math.PI * 2);
+  ctx.arc(0, 0, auraRadius, 0, Math.PI * 2);
   ctx.fill();
 
   const bodyFill = hitFlash > 0 ? "#FFFFFF" : stage.primaryColor;
   const darkFill = hitFlash > 0 ? "#FFE4E6" : stage.accentColor;
 
-  // Wings for flying types (bat, wyrm, tengu, dragon, overlord)
+  // Wings for flying species
   if (
     stage.monsterType === "bat" ||
     stage.monsterType === "wyrm" ||
@@ -100,127 +128,122 @@ function drawMonsterSprite(
     stage.monsterType === "dragon" ||
     stage.monsterType === "overlord"
   ) {
-    const flap = Math.sin(time * 9.5) * 14;
+    const flap = Math.sin(time * 10 + phaseOffset) * 12;
     ctx.fillStyle = darkFill;
-    // Left wing
     ctx.beginPath();
-    ctx.moveTo(-22, -4);
-    ctx.quadraticCurveTo(-56, -34 + flap, -64, -2 + flap * 0.5);
-    ctx.quadraticCurveTo(-44, 10, -24, 12);
+    ctx.moveTo(-18, -4);
+    ctx.quadraticCurveTo(-48, -28 + flap, -54, -2 + flap * 0.5);
+    ctx.quadraticCurveTo(-36, 9, -20, 10);
     ctx.closePath();
     ctx.fill();
-    // Right wing
+
     ctx.beginPath();
-    ctx.moveTo(22, -4);
-    ctx.quadraticCurveTo(56, -34 + flap, 64, -2 + flap * 0.5);
-    ctx.quadraticCurveTo(44, 10, 24, 12);
+    ctx.moveTo(18, -4);
+    ctx.quadraticCurveTo(48, -28 + flap, 54, -2 + flap * 0.5);
+    ctx.quadraticCurveTo(36, 9, 20, 10);
     ctx.closePath();
     ctx.fill();
   }
 
-  // Body silhouette per species
   ctx.fillStyle = bodyFill;
   ctx.strokeStyle = darkFill;
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 2.6;
 
   if (stage.monsterType === "slime") {
-    const squish = 1 + Math.sin(time * 5) * 0.06;
+    const squish = 1 + Math.sin(time * 5 + phaseOffset) * 0.06;
     ctx.save();
     ctx.scale(squish, 1 / squish);
     ctx.beginPath();
-    ctx.moveTo(-34, 24);
-    ctx.bezierCurveTo(-38, -28, 38, -28, 34, 24);
-    ctx.quadraticCurveTo(0, 32, -34, 24);
+    ctx.moveTo(-28, 20);
+    ctx.bezierCurveTo(-32, -24, 32, -24, 28, 20);
+    ctx.quadraticCurveTo(0, 27, -28, 20);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.restore();
   } else if (stage.monsterType === "golem" || stage.monsterType === "knight") {
-    // Armored hexagonal torso + shoulder pauldrons
     ctx.beginPath();
-    ctx.moveTo(-28, -28);
-    ctx.lineTo(28, -28);
-    ctx.lineTo(38, 0);
-    ctx.lineTo(24, 30);
-    ctx.lineTo(-24, 30);
-    ctx.lineTo(-38, 0);
+    ctx.moveTo(-24, -24);
+    ctx.lineTo(24, -24);
+    ctx.lineTo(32, 0);
+    ctx.lineTo(20, 25);
+    ctx.lineTo(-20, 25);
+    ctx.lineTo(-32, 0);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Shoulder spikes
     ctx.fillStyle = darkFill;
-    ctx.fillRect(-44, -22, 14, 20);
-    ctx.fillRect(30, -22, 14, 20);
+    ctx.fillRect(-38, -18, 12, 16);
+    ctx.fillRect(26, -18, 12, 16);
   } else {
-    // Fierce horned monster torso
     ctx.beginPath();
-    ctx.arc(0, 2, 32, 0, Math.PI * 2);
+    ctx.arc(0, 2, 26, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     // Horns
     ctx.fillStyle = darkFill;
     ctx.beginPath();
-    ctx.moveTo(-22, -18);
-    ctx.lineTo(-34, -44);
-    ctx.lineTo(-8, -26);
+    ctx.moveTo(-18, -15);
+    ctx.lineTo(-29, -36);
+    ctx.lineTo(-7, -22);
     ctx.closePath();
     ctx.fill();
 
     ctx.beginPath();
-    ctx.moveTo(22, -18);
-    ctx.lineTo(34, -44);
-    ctx.lineTo(8, -26);
+    ctx.moveTo(18, -15);
+    ctx.lineTo(29, -36);
+    ctx.lineTo(7, -22);
     ctx.closePath();
     ctx.fill();
   }
 
-  // Boss crown for Stage 5 & Stage 10
+  // Boss crown
   if (stage.isBossStage) {
     ctx.fillStyle = "#FACC15";
     ctx.strokeStyle = "#B45309";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(-18, -32);
-    ctx.lineTo(-22, -52);
-    ctx.lineTo(-7, -40);
-    ctx.lineTo(0, -56);
-    ctx.lineTo(7, -40);
-    ctx.lineTo(22, -52);
-    ctx.lineTo(18, -32);
+    ctx.moveTo(-15, -26);
+    ctx.lineTo(-18, -42);
+    ctx.lineTo(-6, -33);
+    ctx.lineTo(0, -45);
+    ctx.lineTo(6, -33);
+    ctx.lineTo(18, -42);
+    ctx.lineTo(15, -26);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
   }
 
-  // Glowing fierce eyes (facing left toward player)
+  // Eyes facing left
   ctx.fillStyle = "#0F172A";
   ctx.beginPath();
-  ctx.ellipse(-13, -4, 8, 6, -0.2, 0, Math.PI * 2);
-  ctx.ellipse(9, -4, 8, 6, 0.2, 0, Math.PI * 2);
+  ctx.ellipse(-11, -3, 6.5, 5, -0.2, 0, Math.PI * 2);
+  ctx.ellipse(7, -3, 6.5, 5, 0.2, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = hitFlash > 0 ? "#EF4444" : "#FEF08A";
   ctx.beginPath();
-  ctx.arc(-15, -4, 3.2, 0, Math.PI * 2);
-  ctx.arc(7, -4, 3.2, 0, Math.PI * 2);
+  ctx.arc(-13, -3, 2.7, 0, Math.PI * 2);
+  ctx.arc(5, -3, 2.7, 0, Math.PI * 2);
   ctx.fill();
 
   // Fanged mouth
   ctx.fillStyle = "#0F172A";
   ctx.beginPath();
-  ctx.roundRect(-14, 10, 24, 9, 4);
+  ctx.roundRect(-12, 8, 20, 7.5, 3.5);
   ctx.fill();
 
   ctx.fillStyle = "#FFFFFF";
   ctx.beginPath();
-  ctx.moveTo(-10, 10);
-  ctx.lineTo(-7, 16);
-  ctx.lineTo(-4, 10);
-  ctx.moveTo(2, 10);
-  ctx.lineTo(5, 16);
-  ctx.lineTo(8, 10);
+  ctx.moveTo(-8, 8);
+  ctx.lineTo(-5.5, 13);
+  ctx.lineTo(-3, 8);
+  ctx.moveTo(1, 8);
+  ctx.lineTo(3.5, 13);
+  ctx.lineTo(6, 8);
   ctx.fill();
 
   ctx.restore();
@@ -236,78 +259,78 @@ function drawPlayerTurret(
   playerHitFlash: number
 ) {
   ctx.save();
-  const hover = Math.sin(time * 3.4) * 4;
-  ctx.translate(x - recoil * 12, y + hover);
+  const hover = Math.sin(time * 3.8) * 3.5;
+  ctx.translate(x - recoil * 11, y + hover);
+  ctx.scale(0.86, 0.86);
 
-  // Energy shield arc in front of ship
+  // Energy shield arc
   const shieldColor =
     playerHitFlash > 0
-      ? "rgba(239, 68, 68, 0.85)"
+      ? "rgba(239, 68, 68, 0.9)"
       : hpPercent > 40
       ? "rgba(56, 189, 248, 0.45)"
-      : "rgba(248, 113, 113, 0.55)";
+      : "rgba(248, 113, 113, 0.6)";
   ctx.strokeStyle = shieldColor;
   ctx.lineWidth = playerHitFlash > 0 ? 5 : 3;
   ctx.beginPath();
-  ctx.arc(10, 0, 52, -Math.PI * 0.42, Math.PI * 0.42);
+  ctx.arc(10, 0, 48, -Math.PI * 0.42, Math.PI * 0.42);
   ctx.stroke();
 
   // Thruster flame
-  const flameLen = 22 + Math.sin(time * 28) * 7;
-  const flameGrad = ctx.createLinearGradient(-32, 0, -32 - flameLen, 0);
+  const flameLen = 20 + Math.sin(time * 28) * 6;
+  const flameGrad = ctx.createLinearGradient(-30, 0, -30 - flameLen, 0);
   flameGrad.addColorStop(0, "#38BDF8");
   flameGrad.addColorStop(0.5, "#F43F5E");
   flameGrad.addColorStop(1, "rgba(244,63,94,0)");
   ctx.fillStyle = flameGrad;
   ctx.beginPath();
-  ctx.moveTo(-26, -10);
-  ctx.lineTo(-28 - flameLen, 0);
-  ctx.lineTo(-26, 10);
+  ctx.moveTo(-24, -9);
+  ctx.lineTo(-26 - flameLen, 0);
+  ctx.lineTo(-24, 9);
   ctx.closePath();
   ctx.fill();
 
-  // Main starfighter hull
+  // Hull
   ctx.fillStyle = playerHitFlash > 0 ? "#FCA5A5" : "#F8FAFC";
   ctx.strokeStyle = "#C81E45";
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(42, 0);
-  ctx.lineTo(-10, -24);
-  ctx.lineTo(-28, -16);
-  ctx.lineTo(-22, 0);
-  ctx.lineTo(-28, 16);
-  ctx.lineTo(-10, 24);
+  ctx.moveTo(40, 0);
+  ctx.lineTo(-10, -22);
+  ctx.lineTo(-26, -14);
+  ctx.lineTo(-20, 0);
+  ctx.lineTo(-26, 14);
+  ctx.lineTo(-10, 22);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // Crimson wing accents
+  // Crimson wings
   ctx.fillStyle = "#C81E45";
   ctx.beginPath();
-  ctx.moveTo(8, -14);
-  ctx.lineTo(-14, -26);
-  ctx.lineTo(-18, -14);
+  ctx.moveTo(7, -13);
+  ctx.lineTo(-13, -24);
+  ctx.lineTo(-17, -13);
   ctx.closePath();
   ctx.fill();
 
   ctx.beginPath();
-  ctx.moveTo(8, 14);
-  ctx.lineTo(-14, 26);
-  ctx.lineTo(-18, 14);
+  ctx.moveTo(7, 13);
+  ctx.lineTo(-13, 24);
+  ctx.lineTo(-17, 13);
   ctx.closePath();
   ctx.fill();
 
-  // Glowing cockpit canopy
+  // Cockpit
   ctx.fillStyle = "#38BDF8";
   ctx.beginPath();
-  ctx.ellipse(8, 0, 12, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(7, 0, 11, 5.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Cannon muzzle glow when firing
   if (recoil > 0.15) {
-    ctx.fillStyle = "rgba(255, 107, 129, 0.85)";
+    ctx.fillStyle = "rgba(255, 107, 129, 0.9)";
     ctx.beginPath();
-    ctx.arc(46, 0, 12 * recoil, 0, Math.PI * 2);
+    ctx.arc(44, 0, 11 * recoil, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -316,23 +339,25 @@ function drawPlayerTurret(
 
 export default function MonsterShooterCanvas({
   stageConfig,
-  monsterIndex,
-  totalMonsters,
-  monsterLabel,
+  monsters,
+  lockedMonsterUid,
   isPlaying,
   isPaused,
   playerHpPercent,
   actionEvent,
   onMonsterBreach,
+  onSelectMonster,
 }: MonsterShooterCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const stateRef = useRef({
-    monsterProgress: 0, // 0 = spawn right, 1 = reached player defense line
-    breachedForIndex: -1,
+    progressMap: new Map<string, number>(),
+    hitFlashMap: new Map<string, number>(),
+    breachedSet: new Set<string>(),
+    lastPositions: new Map<string, { x: number; y: number; lane: ShooterLane }>(),
+    playerY: 0,
     recoil: 0,
-    monsterHitFlash: 0,
     playerHitFlash: 0,
     shake: 0,
     lastSeq: 0,
@@ -344,74 +369,94 @@ export default function MonsterShooterCanvas({
 
   const propsRef = useRef({
     stageConfig,
-    monsterIndex,
-    totalMonsters,
-    monsterLabel,
+    monsters,
+    lockedMonsterUid,
     isPlaying,
     isPaused,
     playerHpPercent,
     onMonsterBreach,
+    onSelectMonster,
   });
 
   propsRef.current = {
     stageConfig,
-    monsterIndex,
-    totalMonsters,
-    monsterLabel,
+    monsters,
+    lockedMonsterUid,
     isPlaying,
     isPaused,
     playerHpPercent,
     onMonsterBreach,
+    onSelectMonster,
   };
 
-  // Reset monster position whenever monsterIndex or stage changes
+  // Clear maps when stage changes or game restarts
   useEffect(() => {
-    stateRef.current.monsterProgress = 0;
-    stateRef.current.breachedForIndex = -1;
-  }, [monsterIndex, stageConfig.stage]);
+    stateRef.current.progressMap.clear();
+    stateRef.current.hitFlashMap.clear();
+    stateRef.current.breachedSet.clear();
+    stateRef.current.lastPositions.clear();
+  }, [stageConfig.stage]);
 
-  // React to combat action events (shoot hit, miss, breach, skip)
+  // Clean up progress entries for removed monsters
+  useEffect(() => {
+    const activeSet = new Set(monsters.map((m) => m.uid));
+    for (const uid of stateRef.current.progressMap.keys()) {
+      if (!activeSet.has(uid)) {
+        stateRef.current.progressMap.delete(uid);
+        stateRef.current.hitFlashMap.delete(uid);
+      }
+    }
+    for (const m of monsters) {
+      if (!stateRef.current.progressMap.has(m.uid)) {
+        stateRef.current.progressMap.set(m.uid, m.progress || 0);
+      }
+    }
+  }, [monsters]);
+
+  // React to combat action events
   useEffect(() => {
     if (!actionEvent || actionEvent.seq === stateRef.current.lastSeq) return;
     stateRef.current.lastSeq = actionEvent.seq;
 
     const canvas = canvasRef.current;
     const width = canvas ? canvas.clientWidth : 900;
-    const height = canvas ? canvas.clientHeight : 420;
+    const height = canvas ? canvas.clientHeight : 520;
+    const geo = getLaneGeometry(width, height);
 
-    const laneY = Math.max(115, height * 0.42);
-    const playerX = Math.max(76, width * 0.12);
-    const spawnX = width - Math.max(76, width * 0.11);
-    const defenseX = playerX + 86;
-    const monsterX = spawnX - (spawnX - defenseX) * stateRef.current.monsterProgress;
+    const lastPos = actionEvent.targetUid
+      ? stateRef.current.lastPositions.get(actionEvent.targetUid)
+      : undefined;
+
+    const targetLane: ShooterLane = actionEvent.lane ?? lastPos?.lane ?? 1;
+    const targetY = lastPos?.y ?? geo.laneYs[targetLane];
+    const targetX = lastPos?.x ?? width * 0.55;
+    const playerStartY = stateRef.current.playerY || targetY;
 
     if (actionEvent.type === "shoot_hit") {
       stateRef.current.recoil = 1;
-      stateRef.current.monsterHitFlash = 1;
       stateRef.current.shake = actionEvent.isCrit ? 11 : 6;
 
       stateRef.current.projectiles.push({
-        x: playerX + 44,
-        y: laneY,
-        targetX: monsterX,
-        targetY: laneY,
+        x: geo.playerX + 38,
+        y: playerStartY,
+        targetX,
+        targetY,
         progress: 0,
-        speed: 7.5,
+        speed: 8.2,
         color: actionEvent.isCrit ? "#FACC15" : "#FF5A79",
         isCrit: Boolean(actionEvent.isCrit),
       });
 
-      // Spawn explosion particles at monster
       const burstCount = actionEvent.isCrit ? 34 : 22;
       for (let i = 0; i < burstCount; i++) {
         const angle = (Math.PI * 2 * i) / burstCount + Math.random() * 0.3;
-        const speed = 70 + Math.random() * (actionEvent.isCrit ? 220 : 150);
+        const speed = 65 + Math.random() * (actionEvent.isCrit ? 210 : 140);
         stateRef.current.particles.push({
-          x: monsterX,
-          y: laneY,
+          x: targetX,
+          y: targetY,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: 2.5 + Math.random() * (actionEvent.isCrit ? 5 : 3.5),
+          size: 2.2 + Math.random() * (actionEvent.isCrit ? 4.5 : 3.2),
           color:
             i % 3 === 0
               ? "#FFFFFF"
@@ -422,60 +467,89 @@ export default function MonsterShooterCanvas({
               : "#FF5A79",
           alpha: 1,
           life: 0,
-          maxLife: 0.45 + Math.random() * 0.35,
+          maxLife: 0.42 + Math.random() * 0.32,
         });
       }
 
       if (actionEvent.damageText) {
         stateRef.current.floatingTexts.push({
-          x: monsterX,
-          y: laneY - 38,
-          vy: -54,
+          x: targetX,
+          y: targetY - 30,
+          vy: -52,
           text: actionEvent.damageText,
           color: actionEvent.isCrit ? "#FDE047" : "#4ADE80",
           alpha: 1,
-          scale: actionEvent.isCrit ? 1.25 : 1,
+          scale: actionEvent.isCrit ? 1.2 : 0.98,
         });
       }
     } else if (actionEvent.type === "shoot_miss") {
       stateRef.current.playerHitFlash = 0.85;
       stateRef.current.shake = 5;
-      // Monster surges forward slightly and shoots a dark orb back
-      stateRef.current.monsterProgress = Math.min(0.92, stateRef.current.monsterProgress + 0.08);
+      if (actionEvent.targetUid) {
+        const cur = stateRef.current.progressMap.get(actionEvent.targetUid) ?? 0;
+        stateRef.current.progressMap.set(actionEvent.targetUid, Math.min(0.94, cur + 0.06));
+        stateRef.current.hitFlashMap.set(actionEvent.targetUid, 0.6);
+      }
       stateRef.current.projectiles.push({
-        x: monsterX - 24,
-        y: laneY,
-        targetX: playerX + 20,
-        targetY: laneY,
+        x: targetX - 20,
+        y: targetY,
+        targetX: geo.playerX + 18,
+        targetY: playerStartY,
         progress: 0,
-        speed: 5.5,
+        speed: 5.8,
         color: "#EF4444",
         isCrit: false,
         fromMonster: true,
       });
       stateRef.current.floatingTexts.push({
-        x: playerX + 10,
-        y: laneY - 40,
+        x: geo.playerX + 16,
+        y: playerStartY - 34,
         vy: -42,
         text: actionEvent.damageText || "-10 HP",
         color: "#FCA5A5",
         alpha: 1,
-        scale: 1,
+        scale: 0.95,
       });
     } else if (actionEvent.type === "monster_breach" || actionEvent.type === "skip") {
       stateRef.current.playerHitFlash = 1;
       stateRef.current.shake = 9;
       stateRef.current.floatingTexts.push({
-        x: playerX + 20,
-        y: laneY - 46,
+        x: geo.defenseX,
+        y: targetY - 26,
         vy: -40,
-        text: actionEvent.damageText || "-20 HP",
+        text: actionEvent.damageText || "-15 HP",
         color: "#F87171",
         alpha: 1,
-        scale: 1.15,
+        scale: 1.1,
       });
     }
   }, [actionEvent, stageConfig.primaryColor]);
+
+  // Click-to-target any monster across the 3 lanes
+  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas || !propsRef.current.isPlaying || propsRef.current.isPaused) return;
+    const rect = canvas.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const clickY = e.clientY - rect.top;
+
+    let closestUid: string | null = null;
+    let closestDist = 56;
+
+    for (const m of propsRef.current.monsters) {
+      const pos = stateRef.current.lastPositions.get(m.uid);
+      if (!pos) continue;
+      const dist = Math.hypot(clickX - pos.x, clickY - pos.y);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestUid = m.uid;
+      }
+    }
+
+    if (closestUid) {
+      propsRef.current.onSelectMonster(closestUid);
+    }
+  };
 
   // Main 60fps render loop
   useEffect(() => {
@@ -486,13 +560,12 @@ export default function MonsterShooterCanvas({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Seed stars once
     if (stateRef.current.stars.length === 0) {
       for (let i = 0; i < 65; i++) {
         stateRef.current.stars.push({
           x: Math.random(),
-          y: Math.random() * 0.72,
-          r: 0.7 + Math.random() * 1.6,
+          y: Math.random() * 0.78,
+          r: 0.7 + Math.random() * 1.5,
           speed: 0.008 + Math.random() * 0.024,
           twinkle: Math.random() * Math.PI * 2,
         });
@@ -503,7 +576,7 @@ export default function MonsterShooterCanvas({
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = container.getBoundingClientRect();
       const w = Math.max(300, Math.floor(rect.width));
-      const h = Math.max(260, Math.floor(rect.height));
+      const h = Math.max(340, Math.floor(rect.height));
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       canvas.style.width = `${w}px`;
@@ -524,41 +597,57 @@ export default function MonsterShooterCanvas({
       const timeSec = now / 1000;
 
       const width = canvas.clientWidth || 900;
-      const height = canvas.clientHeight || 420;
+      const height = canvas.clientHeight || 520;
       const p = propsRef.current;
       const st = stateRef.current;
+      const geo = getLaneGeometry(width, height);
 
-      // Update timers & monster advance
+      // Advance all active monsters simultaneously across the 3 lanes
       if (p.isPlaying && !p.isPaused) {
-        const step = dt / Math.max(6, p.stageConfig.approachDurationSec);
-        st.monsterProgress = Math.min(1, st.monsterProgress + step);
-        if (st.monsterProgress >= 1 && st.breachedForIndex !== p.monsterIndex) {
-          st.breachedForIndex = p.monsterIndex;
-          p.onMonsterBreach();
+        const step = dt / Math.max(8, p.stageConfig.approachDurationSec);
+        for (const m of p.monsters) {
+          const cur = st.progressMap.get(m.uid) ?? m.progress ?? 0;
+          const next = Math.min(1, cur + step);
+          st.progressMap.set(m.uid, next);
+          if (next >= 1 && !st.breachedSet.has(m.uid)) {
+            st.breachedSet.add(m.uid);
+            p.onMonsterBreach(m.uid);
+          }
         }
       }
 
+      // Smoothly move starfighter vertically to match locked target's lane
+      const lockedMonster = p.monsters.find((m) => m.uid === p.lockedMonsterUid) || p.monsters[0];
+      const desiredPlayerY = lockedMonster ? geo.laneYs[lockedMonster.lane] : geo.laneYs[1];
+      if (!st.playerY) {
+        st.playerY = desiredPlayerY;
+      } else {
+        st.playerY += (desiredPlayerY - st.playerY) * Math.min(1, dt * 11);
+      }
+
       st.recoil = Math.max(0, st.recoil - dt * 5.2);
-      st.monsterHitFlash = Math.max(0, st.monsterHitFlash - dt * 6);
       st.playerHitFlash = Math.max(0, st.playerHitFlash - dt * 3.8);
       st.shake = Math.max(0, st.shake - dt * 28);
 
-      // Update stars
+      for (const [uid, flash] of st.hitFlashMap.entries()) {
+        const nextF = Math.max(0, flash - dt * 5.5);
+        if (nextF <= 0) st.hitFlashMap.delete(uid);
+        else st.hitFlashMap.set(uid, nextF);
+      }
+
       for (const star of st.stars) {
         star.x -= star.speed * dt;
         if (star.x < 0) {
           star.x = 1;
-          star.y = Math.random() * 0.72;
+          star.y = Math.random() * 0.78;
         }
       }
 
-      // Update projectiles
       st.projectiles = st.projectiles.filter((proj) => {
         proj.progress += proj.speed * dt;
         return proj.progress < 1.05;
       });
 
-      // Update particles
       st.particles = st.particles.filter((pt) => {
         pt.life += dt;
         pt.x += pt.vx * dt;
@@ -569,14 +658,13 @@ export default function MonsterShooterCanvas({
         return pt.life < pt.maxLife;
       });
 
-      // Update floating texts
       st.floatingTexts = st.floatingTexts.filter((ft) => {
         ft.y += ft.vy * dt;
         ft.alpha -= dt * 1.15;
         return ft.alpha > 0;
       });
 
-      // Draw frame
+      // Draw scene
       ctx.save();
       if (st.shake > 0.2) {
         ctx.translate(
@@ -585,7 +673,6 @@ export default function MonsterShooterCanvas({
         );
       }
 
-      // Deep space / dojo twilight gradient background
       const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
       bgGrad.addColorStop(0, "#090D18");
       bgGrad.addColorStop(0.55, "#11172A");
@@ -593,104 +680,138 @@ export default function MonsterShooterCanvas({
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Twinkling parallax stars
+      // Stars
       for (const star of st.stars) {
-        const a = 0.35 + 0.55 * Math.abs(Math.sin(timeSec * 2 + star.twinkle));
+        const a = 0.3 + 0.5 * Math.abs(Math.sin(timeSec * 2 + star.twinkle));
         ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(star.x * width, star.y * height, star.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Perspective synth grid floor
-      const horizonY = height * 0.62;
-      ctx.strokeStyle = "rgba(200, 30, 69, 0.14)";
-      ctx.lineWidth = 1;
-      for (let i = 0; i <= 6; i++) {
-        const yLine = horizonY + (height - horizonY) * Math.pow(i / 6, 1.5);
+      // 3 Horizontal Combat Lanes (Hàng 1, Hàng 2, Hàng 3)
+      const activeLane = lockedMonster ? lockedMonster.lane : -1;
+      for (let laneIdx = 0; laneIdx < 3; laneIdx++) {
+        const ly = geo.laneYs[laneIdx];
+        const laneTop = ly - geo.laneSpacing * 0.44;
+        const laneHeight = geo.laneSpacing * 0.88;
+        const isLockedLane = laneIdx === activeLane;
+
+        // Subtle lane track fill
+        ctx.fillStyle = isLockedLane
+          ? "rgba(200, 30, 69, 0.085)"
+          : "rgba(30, 41, 59, 0.22)";
         ctx.beginPath();
-        ctx.moveTo(0, yLine);
-        ctx.lineTo(width, yLine);
-        ctx.stroke();
-      }
-      const gridScroll = (timeSec * 45) % 80;
-      for (let gx = -80; gx < width + 160; gx += 80) {
-        const topX = width * 0.5 + (gx - gridScroll - width * 0.5) * 0.45;
-        ctx.beginPath();
-        ctx.moveTo(topX, horizonY);
-        ctx.lineTo(gx - gridScroll, height);
-        ctx.stroke();
-      }
-
-      // Combat lane geometry (positioned in upper-middle half so bottom HUD never covers fighters)
-      const laneY = Math.max(122, Math.min(height * 0.42, height - 210));
-      const playerX = Math.max(76, width * 0.12);
-      const defenseX = playerX + 86;
-      const spawnX = width - Math.max(82, width * 0.12);
-      const monsterX = spawnX - (spawnX - defenseX) * st.monsterProgress;
-
-      // Defense laser line
-      const dangerRatio = st.monsterProgress;
-      ctx.save();
-      ctx.setLineDash([6, 6]);
-      ctx.strokeStyle =
-        dangerRatio > 0.72
-          ? "rgba(248, 113, 113, 0.75)"
-          : "rgba(56, 189, 248, 0.35)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(defenseX - 18, laneY - 68);
-      ctx.lineTo(defenseX - 18, laneY + 68);
-      ctx.stroke();
-      ctx.restore();
-
-      // Ground shadow ovals
-      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
-      ctx.beginPath();
-      ctx.ellipse(playerX, laneY + 52, 42, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (p.isPlaying) {
-        const mScale = p.stageConfig.isBossStage ? 1.18 : 1.0;
-        ctx.beginPath();
-        ctx.ellipse(monsterX, laneY + 52, 40 * mScale, 10, 0, 0, Math.PI * 2);
+        ctx.roundRect(12, laneTop, width - 24, laneHeight, 12);
         ctx.fill();
 
-        // Targeting reticle around active monster
+        // Lane border & center guide line
+        ctx.strokeStyle = isLockedLane
+          ? "rgba(255, 90, 121, 0.35)"
+          : "rgba(148, 163, 184, 0.12)";
+        ctx.lineWidth = isLockedLane ? 1.5 : 1;
+        ctx.stroke();
+
         ctx.save();
-        ctx.translate(monsterX, laneY);
-        ctx.rotate(timeSec * 1.1);
-        ctx.strokeStyle =
-          dangerRatio > 0.75
-            ? "rgba(248, 113, 113, 0.85)"
-            : "rgba(255, 90, 121, 0.55)";
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([12, 10]);
+        ctx.setLineDash([8, 10]);
+        ctx.strokeStyle = isLockedLane
+          ? "rgba(255, 90, 121, 0.2)"
+          : "rgba(148, 163, 184, 0.08)";
         ctx.beginPath();
-        ctx.arc(0, 0, 52 * mScale, 0, Math.PI * 2);
+        ctx.moveTo(geo.defenseX, ly);
+        ctx.lineTo(width - 24, ly);
         ctx.stroke();
         ctx.restore();
 
-        // Draw Monster
+        // Lane number pill (H1, H2, H3) on far left
+        ctx.save();
+        ctx.fillStyle = isLockedLane ? "rgba(200, 30, 69, 0.9)" : "rgba(15, 23, 42, 0.78)";
+        ctx.strokeStyle = isLockedLane ? "#FF8FA3" : "rgba(71, 85, 105, 0.6)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(18, ly - 11, 28, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isLockedLane ? "#FFFFFF" : "#94A3B8";
+        ctx.font = "800 10px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`H${laneIdx + 1}`, 32, ly);
+        ctx.restore();
+      }
+
+      // Vertical Defense Laser Barrier spanning all 3 lanes
+      const maxProgress = p.monsters.reduce(
+        (max, m) => Math.max(max, st.progressMap.get(m.uid) ?? 0),
+        0
+      );
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle =
+        maxProgress > 0.72
+          ? "rgba(248, 113, 113, 0.8)"
+          : "rgba(56, 189, 248, 0.38)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(geo.defenseX - 10, geo.laneYs[0] - geo.laneSpacing * 0.42);
+      ctx.lineTo(geo.defenseX - 10, geo.laneYs[2] + geo.laneSpacing * 0.42);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw all active monsters across the 3 lanes
+      const spriteScale = Math.max(0.68, Math.min(0.95, geo.laneSpacing / 105));
+      for (const m of p.monsters) {
+        const prog = st.progressMap.get(m.uid) ?? m.progress ?? 0;
+        const mx = geo.spawnX - (geo.spawnX - geo.defenseX) * prog;
+        const my = geo.laneYs[m.lane];
+        const isLocked = m.uid === p.lockedMonsterUid;
+        const mScale = spriteScale * (p.stageConfig.isBossStage ? 1.08 : 1.0) * (isLocked ? 1.06 : 0.94);
+
+        st.lastPositions.set(m.uid, { x: mx, y: my, lane: m.lane });
+
+        // Shadow
+        ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
+        ctx.beginPath();
+        ctx.ellipse(mx, my + 32 * mScale, 28 * mScale, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Targeting reticle for locked target
+        if (isLocked) {
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(timeSec * 1.4);
+          ctx.strokeStyle =
+            prog > 0.75 ? "rgba(248, 113, 113, 0.95)" : "rgba(255, 90, 121, 0.85)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([10, 8]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 42 * mScale, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Monster sprite
         drawMonsterSprite(
           ctx,
-          monsterX,
-          laneY,
+          mx,
+          my,
           mScale,
           timeSec,
+          m.wordNumber * 1.3,
           p.stageConfig,
-          st.monsterHitFlash
+          isLocked,
+          st.hitFlashMap.get(m.uid) ?? 0
         );
 
-        // Monster approach timer bar directly beneath monster
-        const barW = 86;
-        const barH = 6;
-        const barX = monsterX - barW / 2;
-        const barY = laneY + 62;
-        const remainRatio = Math.max(0, 1 - st.monsterProgress);
+        // Approach progress bar beneath monster
+        const barW = isLocked ? 68 : 54;
+        const barH = 4.5;
+        const barX = mx - barW / 2;
+        const barY = my + 34 * mScale;
+        const remainRatio = Math.max(0, 1 - prog);
         ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
         ctx.beginPath();
-        ctx.roundRect(barX, barY, barW, barH, 3);
+        ctx.roundRect(barX, barY, barW, barH, 2.5);
         ctx.fill();
 
         ctx.fillStyle =
@@ -700,64 +821,71 @@ export default function MonsterShooterCanvas({
             ? "#FBBF24"
             : "#EF4444";
         ctx.beginPath();
-        ctx.roundRect(barX, barY, Math.max(0, barW * remainRatio), barH, 3);
+        ctx.roundRect(barX, barY, Math.max(0, barW * remainRatio), barH, 2.5);
         ctx.fill();
 
-        // Monster tag above head
-        if (p.monsterLabel) {
-          ctx.save();
-          ctx.font = "700 11px system-ui, -apple-system, sans-serif";
-          const tagText = `${p.stageConfig.monsterName} #${p.monsterIndex + 1}`;
-          const tw = ctx.measureText(tagText).width + 18;
-          ctx.fillStyle = "rgba(13, 17, 28, 0.82)";
-          ctx.strokeStyle = p.stageConfig.primaryColor;
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.roundRect(monsterX - tw / 2, laneY - 76 * mScale, tw, 22, 11);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "#F8FAFC";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(tagText, monsterX, laneY - 76 * mScale + 11);
-          ctx.restore();
-        }
+        // Compact meaning badge above monster
+        ctx.save();
+        const shortMeaning =
+          m.word.meaning.length > 18
+            ? `${m.word.meaning.slice(0, 17)}…`
+            : m.word.meaning;
+        const labelText = isLocked
+          ? `🎯 ${shortMeaning}`
+          : shortMeaning;
+        ctx.font = isLocked
+          ? "800 11px system-ui, -apple-system, sans-serif"
+          : "600 10px system-ui, -apple-system, sans-serif";
+        const tw = Math.min(156, ctx.measureText(labelText).width + 16);
+        const tagY = my - 46 * mScale;
+        ctx.fillStyle = isLocked ? "rgba(200, 30, 69, 0.92)" : "rgba(13, 17, 28, 0.8)";
+        ctx.strokeStyle = isLocked ? "#FFE4E6" : "rgba(148, 163, 184, 0.35)";
+        ctx.lineWidth = isLocked ? 1.4 : 1;
+        ctx.beginPath();
+        ctx.roundRect(mx - tw / 2, tagY, tw, 20, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(labelText, mx, tagY + 10, tw - 10);
+        ctx.restore();
       }
 
-      // Draw Player Starfighter Turret
+      // Player Starfighter Turret
       drawPlayerTurret(
         ctx,
-        playerX,
-        laneY,
+        geo.playerX,
+        st.playerY,
         timeSec,
         st.recoil,
         p.playerHpPercent,
         st.playerHitFlash
       );
 
-      // Draw Projectiles / Laser Beams
+      // Projectiles
       for (const proj of st.projectiles) {
         const t = Math.min(1, proj.progress);
         const curX = proj.x + (proj.targetX - proj.x) * t;
         const curY = proj.y + (proj.targetY - proj.y) * t;
-        const tailT = Math.max(0, t - 0.28);
+        const tailT = Math.max(0, t - 0.3);
         const tailX = proj.x + (proj.targetX - proj.x) * tailT;
         const tailY = proj.y + (proj.targetY - proj.y) * tailT;
 
         ctx.save();
         ctx.strokeStyle = proj.color;
-        ctx.lineWidth = proj.isCrit ? 9 : proj.fromMonster ? 6 : 5;
+        ctx.lineWidth = proj.isCrit ? 8.5 : proj.fromMonster ? 5.5 : 4.5;
         ctx.lineCap = "round";
         ctx.shadowColor = proj.color;
-        ctx.shadowBlur = proj.isCrit ? 18 : 10;
+        ctx.shadowBlur = proj.isCrit ? 16 : 9;
         ctx.beginPath();
         ctx.moveTo(tailX, tailY);
         ctx.lineTo(curX, curY);
         ctx.stroke();
 
-        // Bright core
         ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = proj.isCrit ? 3.5 : 2;
+        ctx.lineWidth = proj.isCrit ? 3 : 1.8;
         ctx.beginPath();
         ctx.moveTo(tailX, tailY);
         ctx.lineTo(curX, curY);
@@ -765,7 +893,7 @@ export default function MonsterShooterCanvas({
         ctx.restore();
       }
 
-      // Draw Particles
+      // Particles
       for (const pt of st.particles) {
         ctx.save();
         ctx.globalAlpha = pt.alpha;
@@ -776,11 +904,11 @@ export default function MonsterShooterCanvas({
         ctx.restore();
       }
 
-      // Draw Floating Combat Texts
+      // Floating Texts
       for (const ft of st.floatingTexts) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, ft.alpha);
-        ctx.font = `900 ${Math.round(18 * ft.scale)}px system-ui, -apple-system, sans-serif`;
+        ctx.font = `900 ${Math.round(17 * ft.scale)}px system-ui, -apple-system, sans-serif`;
         ctx.textAlign = "center";
         ctx.fillStyle = "#0F172A";
         ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
@@ -803,7 +931,12 @@ export default function MonsterShooterCanvas({
 
   return (
     <div ref={containerRef} className="absolute inset-0 w-full h-full overflow-hidden">
-      <canvas ref={canvasRef} className="block w-full h-full" />
+      <canvas
+        ref={canvasRef}
+        onClick={handleCanvasClick}
+        className="block w-full h-full cursor-crosshair"
+        title="Nhấn vào quái vật bất kỳ trên Hàng 1, 2, 3 để khóa mục tiêu"
+      />
     </div>
   );
 }
