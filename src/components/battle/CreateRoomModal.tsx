@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   BattleAnswerMode,
   BattleLevel,
@@ -122,6 +122,7 @@ export default function CreateRoomModal({
   const [loadingCurriculums, setLoadingCurriculums] = useState(false);
   const [selectedBookId, setSelectedBookId] = useState<string>("");
   const [selectedLessonId, setSelectedLessonId] = useState<string>("all");
+  const loadedCurriculumsRef = useRef(false);
 
   // Notebook source states
   const [selectedNotebookId, setSelectedNotebookId] = useState<string>("all");
@@ -134,7 +135,7 @@ export default function CreateRoomModal({
 
   // Load Japanese curriculum books when modal opens
   useEffect(() => {
-    if (!isOpen || curriculumBooks.length > 0) return;
+    if (!isOpen || loadedCurriculumsRef.current) return;
     let active = true;
     setLoadingCurriculums(true);
     const repo = getCurriculumRepository();
@@ -149,19 +150,20 @@ export default function CreateRoomModal({
               b.status !== "updating" &&
               (b.lessons || []).some((l) => (l.vocabulary?.length || 0) > 0)
           );
+        loadedCurriculumsRef.current = true;
         setCurriculumBooks(books);
-        if (books.length > 0 && !selectedBookId) {
-          setSelectedBookId(books[0].id);
+        if (books.length > 0) {
+          setSelectedBookId((prev) => prev || books[0].id);
         }
+        setLoadingCurriculums(false);
       })
-      .catch(() => {})
-      .finally(() => {
+      .catch(() => {
         if (active) setLoadingCurriculums(false);
       });
     return () => {
       active = false;
     };
-  }, [isOpen, curriculumBooks.length, selectedBookId]);
+  }, [isOpen]);
 
   const jaNotebooks = useMemo(() => {
     return notebooks.filter(
