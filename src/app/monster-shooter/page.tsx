@@ -18,9 +18,15 @@ import {
   buildShooterWordPrompt,
   isShooterAnswerCorrect,
   loadShooterHistory,
+  mergeShooterHistory,
   sampleStageWords,
   saveShooterHistoryRecord,
+  writeShooterHistoryCache,
 } from "@/lib/monsterShooter";
+import {
+  loadMonsterShooterHistoryFromServer,
+  saveMonsterShooterRunToServer,
+} from "@/lib/syncService";
 import { generateBattleWordsForRoom } from "@/lib/battleApi";
 import { shooterAudio } from "@/lib/shooterAudio";
 import { formatDurationSec } from "@/lib/battleClient";
@@ -128,10 +134,30 @@ function MonsterShooterContent() {
   wrongCountRef.current = wrongCount;
   maxComboRef.current = maxCombo;
 
-  // Load history for current user
+  // Load history for current user (local cache first, then sync with PostgreSQL)
   useEffect(() => {
-    setHistory(loadShooterHistory(userKey));
-  }, [userKey]);
+    let active = true;
+    const localList = loadShooterHistory(userKey);
+    setHistory(localList);
+
+    if (user) {
+      loadMonsterShooterHistoryFromServer()
+        .then((serverList) => {
+          if (!active || !serverList) return;
+          const merged = mergeShooterHistory(
+            serverList as ShooterRunRecord[],
+            loadShooterHistory(userKey)
+          );
+          writeShooterHistoryCache(merged);
+          setHistory(merged);
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [user, userKey]);
 
   // Fullscreen listener
   useEffect(() => {
@@ -395,8 +421,24 @@ function MonsterShooterContent() {
       };
       const updated = saveShooterHistoryRecord(record, userKey);
       setHistory(updated);
+
+      // Persist directly to PostgreSQL database for logged-in user
+      if (user) {
+        saveMonsterShooterRunToServer(record as unknown as Record<string, unknown>)
+          .then((res) => {
+            if (res.success && Array.isArray(res.data)) {
+              const merged = mergeShooterHistory(
+                res.data as ShooterRunRecord[],
+                loadShooterHistory(userKey)
+              );
+              writeShooterHistoryCache(merged);
+              setHistory(merged);
+            }
+          })
+          .catch(() => {});
+      }
     },
-    [config, userKey]
+    [config, user, userKey]
   );
 
   // Initialize a stage's wave with first 2 monsters staggered across random lanes

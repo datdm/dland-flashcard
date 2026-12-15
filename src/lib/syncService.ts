@@ -1744,6 +1744,46 @@ export async function loadCurriculumHistoryFromServer(): Promise<any[] | null> {
   return cachedServerRead('/api/data/curriculum-history', (json) => (Array.isArray(json?.data) ? json.data : []));
 }
 
+// Load Monster Shooter game history from server (null = not queried / failed -> keep local)
+export async function loadMonsterShooterHistoryFromServer(): Promise<any[] | null> {
+  return cachedServerRead('/api/data/monster-shooter-history', (json) => (Array.isArray(json?.data) ? json.data : []));
+}
+
+// Save a finished Monster Shooter run directly to PostgreSQL
+export async function saveMonsterShooterRunToServer(
+  record: Record<string, unknown>
+): Promise<{ success: boolean; data?: any[]; error?: string }> {
+  const token = getAuthToken();
+  if (!token) return { success: true };
+
+  pendingDeltaWrites++;
+  clearServerReadCache();
+  try {
+    const response = await fetch(`${API_URL}/api/data/monster-shooter-history`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ record }),
+    });
+    if (response.status === 401) {
+      handleSessionExpired();
+      return { success: false, error: 'Phiên đăng nhập đã hết hạn' };
+    }
+    const json = await response.json().catch(() => ({}));
+    if (!response.ok || !json.success) {
+      return { success: false, error: json.error || 'Không thể lưu lịch sử Bắn Quái Vật' };
+    }
+    return { success: true, data: Array.isArray(json.data) ? json.data : undefined };
+  } catch (error: any) {
+    console.error('Save monster shooter run error:', error);
+    return { success: false, error: error?.message || 'Lỗi kết nối máy chủ' };
+  } finally {
+    pendingDeltaWrites = Math.max(0, pendingDeltaWrites - 1);
+  }
+}
+
 
 async function sendProgressDeltaPatch(
   endpointPath: string,

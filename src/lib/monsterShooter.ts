@@ -157,30 +157,64 @@ export function isShooterAnswerCorrect(userAnswer: string, target: BattleWord): 
   return false;
 }
 
-const HISTORY_STORAGE_PREFIX = "learnd_monster_shooter_history_v1";
+export const SHOOTER_HISTORY_KEY = "dland_monster_shooter_history";
+const LEGACY_HISTORY_PREFIX = "learnd_monster_shooter_history_v1";
+
+export function mergeShooterHistory(
+  primary: ShooterRunRecord[],
+  secondary: ShooterRunRecord[]
+): ShooterRunRecord[] {
+  const map = new Map<string, ShooterRunRecord>();
+  for (const r of [...primary, ...secondary]) {
+    if (!r || typeof r.id !== "string") continue;
+    if (!map.has(r.id)) {
+      map.set(r.id, r);
+    }
+  }
+  return Array.from(map.values())
+    .sort((a, b) => new Date(b.finishedAt).getTime() - new Date(a.finishedAt).getTime())
+    .slice(0, 50);
+}
 
 export function loadShooterHistory(userKey?: string): ShooterRunRecord[] {
   if (typeof window === "undefined") return [];
   try {
-    const key = `${HISTORY_STORAGE_PREFIX}_${userKey || "guest"}`;
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as ShooterRunRecord[]) : [];
+    const rawSynced = window.localStorage.getItem(SHOOTER_HISTORY_KEY);
+    const syncedList: ShooterRunRecord[] = rawSynced ? JSON.parse(rawSynced) : [];
+    const safeSynced = Array.isArray(syncedList) ? syncedList : [];
+
+    // Migrate any legacy per-user local records seamlessly
+    const legacyKey = `${LEGACY_HISTORY_PREFIX}_${userKey || "guest"}`;
+    const rawLegacy = window.localStorage.getItem(legacyKey);
+    if (rawLegacy) {
+      const legacyParsed = JSON.parse(rawLegacy);
+      if (Array.isArray(legacyParsed) && legacyParsed.length > 0) {
+        const merged = mergeShooterHistory(safeSynced, legacyParsed as ShooterRunRecord[]);
+        window.localStorage.setItem(SHOOTER_HISTORY_KEY, JSON.stringify(merged));
+        window.localStorage.removeItem(legacyKey);
+        return merged;
+      }
+    }
+
+    return safeSynced;
   } catch {
     return [];
   }
 }
 
-export function saveShooterHistoryRecord(record: ShooterRunRecord, userKey?: string): ShooterRunRecord[] {
-  if (typeof window === "undefined") return [record];
-  const key = `${HISTORY_STORAGE_PREFIX}_${userKey || "guest"}`;
-  const existing = loadShooterHistory(userKey);
-  const next = [record, ...existing.filter((r) => r.id !== record.id)].slice(0, 30);
+export function writeShooterHistoryCache(records: ShooterRunRecord[]): void {
+  if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(key, JSON.stringify(next));
+    window.localStorage.setItem(SHOOTER_HISTORY_KEY, JSON.stringify(records.slice(0, 50)));
   } catch {
     // ignore quota errors
   }
+}
+
+export function saveShooterHistoryRecord(record: ShooterRunRecord, userKey?: string): ShooterRunRecord[] {
+  if (typeof window === "undefined") return [record];
+  const existing = loadShooterHistory(userKey);
+  const next = mergeShooterHistory([record], existing);
+  writeShooterHistoryCache(next);
   return next;
 }

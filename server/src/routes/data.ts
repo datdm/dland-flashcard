@@ -179,6 +179,98 @@ router.get('/curriculum-history', authenticate, async (req: AuthRequest, res: Re
   }
 });
 
+// Get Monster Shooter game history
+router.get('/monster-shooter-history', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await pool.query(
+      `SELECT data_value FROM user_data 
+       WHERE user_id = $1 AND data_key = $2`,
+      [req.userId, 'dland_monster_shooter_history']
+    );
+
+    const history = Array.isArray(result.rows[0]?.data_value) ? result.rows[0].data_value : [];
+
+    res.json({
+      success: true,
+      data: history,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error('Get monster shooter history error:', error);
+    res.status(500).json({ error: 'Failed to load monster shooter history' });
+  }
+});
+
+// Save a finished Monster Shooter run directly to PostgreSQL
+router.post('/monster-shooter-history', authenticate, async (req: AuthRequest, res: Response) => {
+  const { record } = req.body;
+  if (!record || typeof record !== 'object' || Array.isArray(record) || typeof record.id !== 'string') {
+    return res.status(400).json({ error: 'Dữ liệu lượt chơi không hợp lệ' });
+  }
+
+  const sanitizedRecord = {
+    id: String(record.id).slice(0, 80),
+    roomName: String(record.roomName || 'Bắn Quái Vật').slice(0, 100),
+    sourceMode: ['ai', 'curriculum', 'notebook'].includes(record.sourceMode) ? record.sourceMode : 'ai',
+    level: String(record.level || 'N5').slice(0, 16),
+    topicName: String(record.topicName || '').slice(0, 120),
+    answerMode: record.answerMode === 'input' ? 'input' : 'quiz',
+    maxStageReached: Math.max(1, Math.min(10, Math.round(Number(record.maxStageReached) || 1))),
+    clearedAll: Boolean(record.clearedAll),
+    score: Math.max(0, Math.round(Number(record.score) || 0)),
+    kills: Math.max(0, Math.round(Number(record.kills) || 0)),
+    wrongCount: Math.max(0, Math.round(Number(record.wrongCount) || 0)),
+    maxCombo: Math.max(0, Math.round(Number(record.maxCombo) || 0)),
+    durationSec: Math.max(1, Math.round(Number(record.durationSec) || 1)),
+    finishedAt:
+      typeof record.finishedAt === 'string' && record.finishedAt.length <= 64
+        ? record.finishedAt
+        : new Date().toISOString(),
+  };
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const existingResult = await client.query(
+      `SELECT data_value FROM user_data WHERE user_id = $1 AND data_key = $2 FOR UPDATE`,
+      [req.userId, 'dland_monster_shooter_history']
+    );
+
+    const existingList: any[] = Array.isArray(existingResult.rows[0]?.data_value)
+      ? existingResult.rows[0].data_value
+      : [];
+
+    const nextList = [
+      sanitizedRecord,
+      ...existingList.filter((item) => item && item.id !== sanitizedRecord.id),
+    ].slice(0, 50);
+
+    await client.query(
+      `INSERT INTO user_data (user_id, data_key, data_value, updated_at)
+       VALUES ($1, $2, $3::jsonb, NOW())
+       ON CONFLICT (user_id, data_key)
+       DO UPDATE SET data_value = $3::jsonb, updated_at = NOW()`,
+      [req.userId, 'dland_monster_shooter_history', JSON.stringify(nextList)]
+    );
+
+    await client.query('UPDATE users SET last_sync_at = NOW() WHERE id = $1', [req.userId]);
+    await client.query('COMMIT');
+
+    res.json({
+      success: true,
+      data: nextList,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    await client.query('ROLLBACK');
+    console.error('Save monster shooter history error:', error);
+    res.status(500).json({ error: 'Failed to save monster shooter history' });
+  } finally {
+    client.release();
+  }
+});
+
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 type ProgressCategory = 'vocab' | 'grammar' | 'kanji';
