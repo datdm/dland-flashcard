@@ -186,6 +186,29 @@ export interface ActiveDeviceSession {
   isCurrent?: boolean;
 }
 
+export interface LoginDeviceWarningItem {
+  deviceName: string;
+  deviceType: string;
+  browser: string;
+  os: string;
+  lastActiveAt: string;
+}
+
+export interface LoginDeviceWarning {
+  maxDevices: number;
+  activeCount: number;
+  oldestDevice: LoginDeviceWarningItem | null;
+  activeDevices: LoginDeviceWarningItem[];
+  message: string;
+}
+
+export interface LoginResult {
+  success: boolean;
+  error?: string;
+  requiresDeviceConfirm?: boolean;
+  deviceWarning?: LoginDeviceWarning;
+}
+
 interface AuthResponse {
   success: boolean;
   token: string;
@@ -473,15 +496,43 @@ export async function register(username: string, password: string): Promise<{ su
 }
 
 // Login user
-export async function login(username: string, password: string): Promise<{ success: boolean; error?: string }> {
+export async function login(
+  username: string,
+  password: string,
+  options?: { forceLogin?: boolean }
+): Promise<LoginResult> {
   try {
     const response = await trackedFetch(`${API_URL}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password, deviceInfo: collectDeviceInfo() }),
+      body: JSON.stringify({
+        username,
+        password,
+        deviceInfo: collectDeviceInfo(),
+        checkDeviceLimit: true,
+        forceLogin: Boolean(options?.forceLogin),
+      }),
     });
 
     const data = await response.json();
+
+    if (data?.requiresDeviceConfirm) {
+      const maxDevices = Number(data.maxDevices) || 3;
+      const activeDevices = Array.isArray(data.activeDevices) ? data.activeDevices : [];
+      return {
+        success: false,
+        requiresDeviceConfirm: true,
+        deviceWarning: {
+          maxDevices,
+          activeCount: Number(data.activeCount) || activeDevices.length || maxDevices,
+          oldestDevice: data.oldestDevice || null,
+          activeDevices,
+          message:
+            data.message ||
+            `Tài khoản đã đăng nhập đủ ${maxDevices} thiết bị. Nếu tiếp tục đăng nhập, thiết bị cũ nhất sẽ tự động bị đăng xuất.`,
+        },
+      };
+    }
 
     if (!response.ok) {
       return { success: false, error: data.error || 'Login failed' };
@@ -503,7 +554,7 @@ export async function login(username: string, password: string): Promise<{ succe
   }
 }
 
-// Fetch active device sessions for the currently authenticated user (max 2 devices)
+// Fetch active device sessions for the currently authenticated user (max 3 devices)
 export async function getActiveSessions(): Promise<{
   success: boolean;
   maxDevices: number;
@@ -512,7 +563,7 @@ export async function getActiveSessions(): Promise<{
 }> {
   const token = getAuthToken();
   if (!token) {
-    return { success: false, maxDevices: 2, sessions: [], error: 'Not authenticated' };
+    return { success: false, maxDevices: 3, sessions: [], error: 'Not authenticated' };
   }
 
   try {
@@ -523,19 +574,19 @@ export async function getActiveSessions(): Promise<{
     if (!response.ok || !data.success) {
       return {
         success: false,
-        maxDevices: 2,
+        maxDevices: 3,
         sessions: [],
         error: data.error || 'Không thể tải danh sách thiết bị.',
       };
     }
     return {
       success: true,
-      maxDevices: Number(data.maxDevices) || 2,
+      maxDevices: Number(data.maxDevices) || 3,
       sessions: Array.isArray(data.sessions) ? data.sessions : [],
     };
   } catch (error) {
     console.error('Get active sessions error:', error);
-    return { success: false, maxDevices: 2, sessions: [], error: 'Lỗi kết nối máy chủ.' };
+    return { success: false, maxDevices: 3, sessions: [], error: 'Lỗi kết nối máy chủ.' };
   }
 }
 

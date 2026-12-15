@@ -38,7 +38,7 @@ function getDeviceIcon(deviceType: string): string {
 export default function ActiveDevicesPanel() {
   const { logout } = useAuth();
   const [sessions, setSessions] = useState<ActiveDeviceSession[]>([]);
-  const [maxDevices, setMaxDevices] = useState<number>(2);
+  const [maxDevices, setMaxDevices] = useState<number>(3);
   const [loading, setLoading] = useState<boolean>(true);
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

@@ -18,11 +18,14 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [deviceWarning, setDeviceWarning] = useState<syncService.LoginDeviceWarning | null>(null);
   const [hasLocalData, setHasLocalData] = useState(false);
   const [hasServerData, setHasServerData] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
+      setDeviceWarning(null);
+      setError('');
       const localData = syncService.detectLocalData();
       setHasLocalData(localData);
       
@@ -40,7 +43,7 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
     setHasServerData(hasData);
   };
 
-  const handleLogin = async () => {
+  const handleLogin = async (forceLogin = false) => {
     if (!username.trim() || !password.trim()) {
       setError('Vui lòng nhập tên đăng nhập và mật khẩu');
       return;
@@ -49,12 +52,17 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
     setState('syncing');
     setError('');
 
-    const result = await syncService.login(username, password);
+    const result = await syncService.login(username, password, { forceLogin });
     
     if (result.success) {
+      setDeviceWarning(null);
       await checkServerData();
       setState('choose-direction');
+    } else if (result.requiresDeviceConfirm && result.deviceWarning) {
+      setDeviceWarning(result.deviceWarning);
+      setState('login');
     } else {
+      setDeviceWarning(null);
       setError(result.error || 'Đăng nhập thất bại');
       setState('login');
     }
@@ -161,10 +169,13 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
                 <input
                   type="text"
                   value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  onChange={(e) => {
+                    setUsername(e.target.value);
+                    if (deviceWarning) setDeviceWarning(null);
+                  }}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C81E45]"
                   placeholder="username"
-                  onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
+                  onKeyPress={(e) => e.key === 'Enter' && handleLogin(Boolean(deviceWarning))}
                 />
               </div>
               <div>
@@ -174,34 +185,90 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
                 <input
                   type="password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (deviceWarning) setDeviceWarning(null);
+                  }}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C81E45]"
                   placeholder="••••••"
-                  onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
+                  onKeyPress={(e) => e.key === 'Enter' && handleLogin(Boolean(deviceWarning))}
                 />
               </div>
             </div>
 
-            {error && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-                {error}
+            {deviceWarning ? (
+              <div className="space-y-3">
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-sm">
+                  ⚠️ {deviceWarning.message}
+                </div>
+                {deviceWarning.activeDevices.length > 0 && (
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                    {deviceWarning.activeDevices.map((dev, idx) => {
+                      const isOldest = idx === deviceWarning.activeDevices.length - 1;
+                      return (
+                        <div
+                          key={`${dev.deviceName}-${dev.lastActiveAt}-${idx}`}
+                          className={`px-3 py-2 rounded-lg border flex items-center justify-between gap-2 text-xs ${
+                            isOldest ? 'bg-rose-50 border-rose-200' : 'bg-gray-50 border-gray-200'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="font-semibold text-gray-900 truncate">{dev.deviceName}</div>
+                            <div className="text-[11px] text-gray-500 truncate">
+                              {dev.browser} · {dev.os}
+                            </div>
+                          </div>
+                          {isOldest && (
+                            <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold shrink-0">
+                              Sẽ đăng xuất
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setDeviceWarning(null)}
+                    className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
+                  >
+                    Quay lại
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleLogin(true)}
+                    className="flex-1 px-4 py-2 bg-[#C81E45] text-white rounded-lg hover:bg-[#A61738] transition font-medium"
+                  >
+                    Tiếp tục đăng nhập
+                  </button>
+                </div>
               </div>
-            )}
+            ) : (
+              <>
+                {error && (
+                  <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+                    {error}
+                  </div>
+                )}
 
-            <div className="flex gap-3">
-              <button
-                onClick={handleLogin}
-                className="flex-1 px-4 py-2 bg-[#C81E45] text-white rounded-lg hover:bg-[#A61738] transition font-medium"
-              >
-                Đăng nhập
-              </button>
-              <button
-                onClick={() => setState('register')}
-                className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
-              >
-                Đăng ký
-              </button>
-            </div>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => handleLogin(false)}
+                    className="flex-1 px-4 py-2 bg-[#C81E45] text-white rounded-lg hover:bg-[#A61738] transition font-medium"
+                  >
+                    Đăng nhập
+                  </button>
+                  <button
+                    onClick={() => setState('register')}
+                    className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
+                  >
+                    Đăng ký
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
 

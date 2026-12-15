@@ -23,7 +23,11 @@ interface AuthContextType {
   authModalConfig: AuthModalConfig;
   openAuthModal: (reason?: string, onSuccess?: () => void) => void;
   closeAuthModal: () => void;
-  login: (username: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  login: (
+    username: string,
+    password: string,
+    options?: { forceLogin?: boolean }
+  ) => Promise<syncService.LoginResult>;
   register: (username: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
   syncDataNow: () => Promise<void>;
@@ -195,24 +199,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const login = useCallback(async (username: string, password: string) => {
-    const result = await syncService.login(username, password);
-    if (result.success) {
-      const currentUser = syncService.getUser();
-      setUser(currentUser);
-      setIsAuthenticated(true);
+  const login = useCallback(
+    async (username: string, password: string, options?: { forceLogin?: boolean }) => {
+      const result = await syncService.login(username, password, options);
+      if (result.success) {
+        const currentUser = syncService.getUser();
+        setUser(currentUser);
+        setIsAuthenticated(true);
 
-      // Download strictly this user's data from database (previous user's local data was already cleared)
-      try {
-        await syncService.downloadFromServer();
-      } catch (err) {
-        console.error("Download after login error:", err);
+        // Download strictly this user's data from database (previous user's local data was already cleared)
+        try {
+          await syncService.downloadFromServer();
+        } catch (err) {
+          console.error("Download after login error:", err);
+        }
+
+        window.dispatchEvent(new Event("auth-state-changed"));
       }
-
-      window.dispatchEvent(new Event("auth-state-changed"));
-    }
-    return result;
-  }, []);
+      return result;
+    },
+    []
+  );
 
   const register = useCallback(async (username: string, password: string) => {
     const result = await syncService.register(username, password);

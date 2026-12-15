@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import pool from '../db';
 import { authenticate, AuthRequest } from '../middleware/auth';
 import {
+  checkDeviceLimitBeforeLogin,
   createUserSession,
   getUserActiveSessions,
   MAX_CONCURRENT_DEVICES,
@@ -49,7 +50,7 @@ router.post('/register', async (req: Request, res: Response) => {
 
     const user = result.rows[0];
 
-    // Create device session (max 2 concurrent devices)
+    // Create device session (max 3 concurrent devices)
     const { sessionId, session } = await createUserSession(user.id, req);
 
     // Generate JWT bound to this device session
@@ -77,9 +78,9 @@ router.post('/register', async (req: Request, res: Response) => {
 
 // Login
 router.post('/login', async (req: Request, res: Response) => {
-  const { username, password } = req.body;
+  const { username, password, checkDeviceLimit, forceLogin } = req.body;
 
-  if (!username || !password) {
+  if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password) {
     return res.status(400).json({ error: 'Username and password are required' });
   }
 
@@ -110,7 +111,25 @@ router.post('/login', async (req: Request, res: Response) => {
       });
     }
 
-    // Create new device session and enforce max 2 concurrent devices (evicting oldest if exceeded)
+    // If client supports pre-login warning and user hasn't confirmed eviction yet, warn when already at device limit
+    if (checkDeviceLimit === true && forceLogin !== true) {
+      const limitStatus = await checkDeviceLimitBeforeLogin(user.id, req);
+      if (limitStatus.atLimit) {
+        const oldestName = limitStatus.oldestDevice?.deviceName || 'thiết bị cũ nhất';
+        return res.status(409).json({
+          success: false,
+          requiresDeviceConfirm: true,
+          code: 'MAX_DEVICES_REACHED',
+          maxDevices: limitStatus.maxDevices,
+          activeCount: limitStatus.activeCount,
+          oldestDevice: limitStatus.oldestDevice,
+          activeDevices: limitStatus.activeDevices,
+          message: `Tài khoản đã đăng nhập đủ ${limitStatus.maxDevices} thiết bị. Nếu tiếp tục đăng nhập, thiết bị cũ nhất (${oldestName}) sẽ tự động bị đăng xuất.`,
+        });
+      }
+    }
+
+    // Create new device session and enforce max 3 concurrent devices (evicting oldest if exceeded)
     const { sessionId, session, evictedCount } = await createUserSession(user.id, req);
 
     // Generate JWT bound to this device session

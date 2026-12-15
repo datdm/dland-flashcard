@@ -871,7 +871,7 @@ export default function AdminDashboardPage() {
                               📚 {u.vocabLearnedCount} từ
                             </span>
                             <span className="text-[11px] font-semibold text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded-md tabular-nums">
-                              💻 {u.activeDeviceCount ?? 0}/2 thiết bị
+                              💻 {u.activeDeviceCount ?? 0}/3 thiết bị
                             </span>
                           </div>
                           <p className="text-[11px] text-gray-400 mt-1">
@@ -1018,11 +1018,11 @@ export default function AdminDashboardPage() {
                         Thiết bị đang đăng nhập
                       </h3>
                       <p className="text-[11px] text-gray-500 mt-0.5">
-                        Thông tin thiết bị được lưu trong database (giới hạn tối đa {userDetail.maxDevices || 2} thiết bị).
+                        Thông tin thiết bị được lưu trong database (giới hạn tối đa {userDetail.maxDevices || 3} thiết bị).
                       </p>
                     </div>
                     <span className="px-2.5 py-1 bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-extrabold rounded-xl tabular-nums">
-                      {(userDetail.sessions || []).length} / {userDetail.maxDevices || 2} thiết bị
+                      {(userDetail.sessions || []).length} / {userDetail.maxDevices || 3} thiết bị
                     </span>
                   </div>
 

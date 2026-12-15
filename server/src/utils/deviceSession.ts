@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { Request } from 'express';
 import pool from '../db';
 
-export const MAX_CONCURRENT_DEVICES = 2;
+export const MAX_CONCURRENT_DEVICES = 3;
 export const SESSION_TTL_DAYS = 7;
 
 export interface DeviceSessionInfo {
@@ -157,10 +157,10 @@ export function mapSessionRow(row: any, currentSessionId?: string): DeviceSessio
 }
 
 /**
- * Create a new device session for a user while strictly enforcing MAX_CONCURRENT_DEVICES (2).
+ * Create a new device session for a user while strictly enforcing MAX_CONCURRENT_DEVICES (3).
  * - Cleans expired sessions first.
  * - Replaces any existing session with the same device_id so re-login on the same device
- *   does not evict the user's second device.
+ *   does not evict the user's other devices.
  * - Evicts the oldest session(s) when total active sessions exceed MAX_CONCURRENT_DEVICES.
  */
 export async function createUserSession(
@@ -174,7 +174,7 @@ export async function createUserSession(
   try {
     await client.query('BEGIN');
 
-    // Serialize concurrent logins for the same user to strictly enforce the 2-device limit
+    // Serialize concurrent logins for the same user to strictly enforce the 3-device limit
     await client.query('SELECT id FROM users WHERE id = $1 FOR UPDATE', [userId]);
 
     // Remove expired sessions for this user
@@ -250,6 +250,63 @@ export async function createUserSession(
   } finally {
     client.release();
   }
+}
+
+export interface LoginDeviceWarningInfo {
+  deviceName: string;
+  deviceType: string;
+  browser: string;
+  os: string;
+  lastActiveAt: string;
+}
+
+/**
+ * Check whether logging in from this request would exceed MAX_CONCURRENT_DEVICES
+ * (excluding expired sessions and any existing session on the exact same device_id).
+ * Returns only non-sensitive display metadata for the warning UI.
+ */
+export async function checkDeviceLimitBeforeLogin(
+  userId: string,
+  req: Request
+): Promise<{
+  atLimit: boolean;
+  activeCount: number;
+  maxDevices: number;
+  oldestDevice: LoginDeviceWarningInfo | null;
+  activeDevices: LoginDeviceWarningInfo[];
+}> {
+  const meta = extractDeviceMetadata(req);
+  const result = await pool.query(
+    `SELECT device_id, device_name, device_type, browser, os, last_active_at
+     FROM user_sessions
+     WHERE user_id = $1 AND expires_at > NOW()
+     ORDER BY last_active_at DESC, created_at DESC`,
+    [userId]
+  );
+
+  // Re-logging in on the same device replaces its own session and does not evict other devices
+  const otherSessions = result.rows.filter(
+    (row: any) => !meta.deviceId || !row.device_id || row.device_id !== meta.deviceId
+  );
+
+  const activeDevices: LoginDeviceWarningInfo[] = otherSessions.map((row: any) => ({
+    deviceName: row.device_name || 'Thiết bị không xác định',
+    deviceType: row.device_type || 'desktop',
+    browser: row.browser || 'Unknown',
+    os: row.os || 'Unknown',
+    lastActiveAt: row.last_active_at,
+  }));
+
+  const atLimit = activeDevices.length >= MAX_CONCURRENT_DEVICES;
+  const oldestDevice = activeDevices.length > 0 ? activeDevices[activeDevices.length - 1] : null;
+
+  return {
+    atLimit,
+    activeCount: activeDevices.length,
+    maxDevices: MAX_CONCURRENT_DEVICES,
+    oldestDevice,
+    activeDevices,
+  };
 }
 
 export async function getUserActiveSessions(

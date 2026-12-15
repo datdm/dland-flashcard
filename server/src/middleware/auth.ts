@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import pool from '../db';
+import { MAX_CONCURRENT_DEVICES } from '../utils/deviceSession';
 
 export interface AuthRequest extends Request {
   userId?: string;
@@ -43,7 +44,7 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
     }
     if (!decoded.sessionId || !row.session_row_id) {
       return res.status(401).json({
-        error: 'Phiên đăng nhập này đã bị đăng xuất (tài khoản hỗ trợ tối đa 2 thiết bị đăng nhập cùng lúc).',
+        error: `Phiên đăng nhập này đã bị đăng xuất (tài khoản hỗ trợ tối đa ${MAX_CONCURRENT_DEVICES} thiết bị đăng nhập cùng lúc).`,
         code: 'SESSION_REVOKED',
       });
     }
