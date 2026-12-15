@@ -253,9 +253,10 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
       }
 
       if (level === "N3") {
-        const [mimiN3Data, souN3BunpouData] = await Promise.all([
+        const [mimiN3Data, souN3BunpouData, souN3DokkaiData] = await Promise.all([
           fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-mimi-kara-oboeru.json"),
           fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-soumatome-bunpou.json"),
+          fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-soumatome-dokkai.json"),
         ]);
         const mimiN3Lessons = mimiN3Data?.lessons || [];
         const mimiN3Vocab = mimiN3Lessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
@@ -266,6 +267,11 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
         const souN3Vocab = souN3Lessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
         const souN3Grammar = souN3Lessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
         const souN3Kanji = souN3Lessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
+
+        const souN3DokkaiLessons = souN3DokkaiData?.lessons || [];
+        const souN3DokkaiVocab = souN3DokkaiLessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
+        const souN3DokkaiGrammar = souN3DokkaiLessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
+        const souN3DokkaiKanji = souN3DokkaiLessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
 
         const n3Books: CurriculumBook[] = [
           {
@@ -285,18 +291,33 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
           },
           {
             id: "n3-soumatome-bunpou",
-            name: "Nihongo Soumatome N3 (Ngữ pháp & Đọc hiểu)",
+            name: "Nihongo Soumatome N3 (Ngữ pháp Bunpou)",
             level: "N3",
             publisher: "ASK Publishing",
-            tag: "Ngữ pháp & Đọc hiểu",
+            tag: "Ngữ pháp 6 tuần",
             icon: "📙",
-            description: "Trọn bộ 6 tuần (42 ngày) giáo trình Nihongo Soumatome N3 kết hợp Ngữ pháp (Bunpou) và Đọc hiểu (Dokkai): 132 mẫu ngữ pháp (324 ví dụ), 84 bài đọc có bản dịch tiếng Việt và 548 câu bài tập.",
+            description: "Trọn bộ 6 tuần (42 ngày: 36 bài ngữ pháp + 6 bài 実戦問題 tổng kết tuần) giáo trình Nihongo Soumatome N3 Bunpou gồm 132 mẫu ngữ pháp trọng tâm JLPT N3, 324 ví dụ và 398 câu bài tập.",
             totalLessons: souN3Lessons.length,
             totalVocab: souN3Vocab,
             totalGrammar: souN3Grammar,
             totalKanji: souN3Kanji,
             lessons: souN3Lessons,
             status: souN3Lessons.length > 0 ? "completed" : "updating"
+          },
+          {
+            id: "n3-soumatome-dokkai",
+            name: "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
+            level: "N3",
+            publisher: "ASK Publishing",
+            tag: "Đọc hiểu 6 tuần",
+            icon: "📖",
+            description: "Trọn bộ 6 tuần (42 ngày: 36 bài luyện đọc + 6 bài 実戦問題) giáo trình Nihongo Soumatome N3 Đọc hiểu Dokkai gồm 84 bài đọc kèm bản dịch tiếng Việt và 150 câu hỏi đọc hiểu chuẩn JLPT.",
+            totalLessons: souN3DokkaiLessons.length,
+            totalVocab: souN3DokkaiVocab,
+            totalGrammar: souN3DokkaiGrammar,
+            totalKanji: souN3DokkaiKanji,
+            lessons: souN3DokkaiLessons,
+            status: souN3DokkaiLessons.length > 0 ? "completed" : "updating"
           },
           {
             id: "n3-shinkanzen",
