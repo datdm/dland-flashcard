@@ -533,28 +533,6 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             </button>
           )}
 
-          {hasReadingSection && (
-            <button
-              type="button"
-              onClick={() => setActiveTab("reading")}
-              className={`pb-2.5 text-xs sm:text-[13px] transition-colors border-b-2 -mb-[1px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 ${
-                activeTab === "reading"
-                  ? "border-[#C81E45] text-[#C81E45] font-bold"
-                  : "border-transparent text-[#6B7280] hover:text-[#111827] font-semibold"
-              }`}
-            >
-              <span>Đọc hiểu</span>
-              <span className="text-[11px] tabular-nums opacity-75">
-                ({readingDisplayCorrect}/{readingTotalQuestions})
-              </span>
-              {isReadingPassed && (
-                <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                  Đạt
-                </span>
-              )}
-            </button>
-          )}
-
           {hasExerciseSection && (
             <button
               type="button"
