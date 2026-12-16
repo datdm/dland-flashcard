@@ -1144,7 +1144,7 @@ export default function LessonVocabLearnFlow({
           {/* Assembled Answer Slots */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between text-xs md:text-sm font-semibold text-[#6B7280]">
-              <span>Đáp án của bạn (bấm vào ô để thay ký tự tại đúng vị trí):</span>
+              <span>Đáp án của bạn:</span>
               {hasAnyChosen && tileFeedback === "idle" && (
                 <button
                   type="button"
