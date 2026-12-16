@@ -160,6 +160,13 @@ export default function JapaneseSlotInput({
     }
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && !isComposing && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      void handleSubmit();
+    }
+  };
+
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (disabled || submitting || !value.trim()) return;
@@ -382,8 +389,10 @@ export default function JapaneseSlotInput({
             <input
               ref={inputRef}
               type="text"
+              enterKeyHint="send"
               value={value}
               onChange={handleChange}
+              onKeyDown={handleKeyDown}
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
               onCompositionStart={() => setIsComposing(true)}

@@ -93,6 +93,11 @@ function MonsterShooterContent() {
   const [feedbackBanner, setFeedbackBanner] = useState<{
     type: "hit" | "miss" | "breach" | "skip";
     text: string;
+    answerReveal?: {
+      meaning: string;
+      kanji: string;
+      hiragana: string;
+    };
   } | null>(null);
 
   const [hudInsets, setHudInsets] = useState<{ top: number; bottom: number }>({
@@ -284,12 +289,17 @@ function MonsterShooterContent() {
   }, [lockedMonster, config, stageWords.length, distractorPool]);
 
   const showBanner = useCallback(
-    (type: "hit" | "miss" | "breach" | "skip", text: string) => {
-      setFeedbackBanner({ type, text });
+    (
+      type: "hit" | "miss" | "breach" | "skip",
+      text: string,
+      answerReveal?: { meaning: string; kanji: string; hiragana: string }
+    ) => {
+      setFeedbackBanner({ type, text, answerReveal });
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      const durationMs = answerReveal ? 4500 : 2400;
       feedbackTimerRef.current = setTimeout(() => {
         setFeedbackBanner(null);
-      }, 2400);
+      }, durationMs);
     },
     []
   );
@@ -721,13 +731,14 @@ function MonsterShooterContent() {
         setLockedMonsterUid(remaining[0]?.uid ?? null);
       }
 
-      const jpLabel =
-        target.word.kanji && target.word.kanji !== target.word.hiragana
-          ? `${target.word.kanji} (${target.word.hiragana})`
-          : target.word.hiragana;
       showBanner(
         "breach",
-        `Quái Hàng ${target.lane + 1} lọt chiến tuyến (-${BREACH_DAMAGE} HP)! Đáp án: ${jpLabel}`
+        `Mất lượt (-${BREACH_DAMAGE} HP) · Quái lọt chiến tuyến`,
+        {
+          meaning: target.word.meaning,
+          kanji: target.word.kanji,
+          hiragana: target.word.hiragana,
+        }
       );
 
       checkPostResolution(
@@ -790,11 +801,15 @@ function MonsterShooterContent() {
     setActiveMonsters(remaining);
     setLockedMonsterUid(remaining[0]?.uid ?? null);
 
-    const jpLabel =
-      target.word.kanji && target.word.kanji !== target.word.hiragana
-        ? `${target.word.kanji} (${target.word.hiragana})`
-        : target.word.hiragana;
-    showBanner("skip", `Bỏ qua Hàng ${target.lane + 1} (-${SKIP_DAMAGE} HP) · Đáp án: ${jpLabel}`);
+    showBanner(
+      "skip",
+      `Bỏ qua (-${SKIP_DAMAGE} HP)`,
+      {
+        meaning: target.word.meaning,
+        kanji: target.word.kanji,
+        hiragana: target.word.hiragana,
+      }
+    );
 
     checkPostResolution(
       nextHp,
@@ -1341,17 +1356,41 @@ function MonsterShooterContent() {
             className="absolute inset-x-0 z-20 flex justify-center px-3 pointer-events-none"
             style={{ top: `${Math.max(64, hudInsets.top + 4)}px` }}
           >
-            <div
-              className={`max-w-[94%] truncate px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold border backdrop-blur-md shadow-lg ${
-                feedbackBanner.type === "hit"
-                  ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-200"
-                  : feedbackBanner.type === "miss"
-                  ? "bg-amber-500/20 border-amber-400/50 text-amber-200"
-                  : "bg-red-500/25 border-red-400/50 text-red-200"
-              }`}
-            >
-              {feedbackBanner.text}
-            </div>
+            {feedbackBanner.answerReveal ? (
+              <div className="max-w-[94%] sm:max-w-lg px-3.5 py-2 rounded-2xl bg-[#1C0F16]/95 border border-red-400/60 text-red-100 shadow-xl backdrop-blur-md text-center space-y-0.5">
+                <div className="text-[10px] sm:text-[11px] font-bold text-red-300">
+                  {feedbackBanner.text}
+                </div>
+                <div className="text-xs sm:text-sm font-extrabold text-white flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
+                  <span className="text-amber-300">Đáp án:</span>
+                  <span>
+                    {feedbackBanner.answerReveal.kanji || feedbackBanner.answerReveal.hiragana}
+                  </span>
+                  {feedbackBanner.answerReveal.kanji &&
+                    feedbackBanner.answerReveal.kanji !== feedbackBanner.answerReveal.hiragana && (
+                      <span className="text-slate-300 font-semibold">
+                        ({feedbackBanner.answerReveal.hiragana})
+                      </span>
+                    )}
+                  <span className="text-slate-400">—</span>
+                  <span className="text-slate-200 font-semibold">
+                    {feedbackBanner.answerReveal.meaning}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div
+                className={`max-w-[94%] truncate px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold border backdrop-blur-md shadow-lg ${
+                  feedbackBanner.type === "hit"
+                    ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-200"
+                    : feedbackBanner.type === "miss"
+                    ? "bg-amber-500/20 border-amber-400/50 text-amber-200"
+                    : "bg-red-500/25 border-red-400/50 text-red-200"
+                }`}
+              >
+                {feedbackBanner.text}
+              </div>
+            )}
           </div>
         )}
 
