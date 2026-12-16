@@ -66,6 +66,7 @@ export default function HistoryPage() {
   const [sourceTypeFilter, setSourceTypeFilter] = useState<"all" | "notebook" | "curriculum">("all");
   const [timelineSearch, setTimelineSearch] = useState<string>("");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+  const [groupPages, setGroupPages] = useState<Record<string, number>>({});
   const [specificSourceFilter, setSpecificSourceFilter] = useState<string>("all");
   const [selectedCustomDate, setSelectedCustomDate] = useState<string>("");
   const [curriculumLevelFilter, setCurriculumLevelFilter] = useState<string>("all");
@@ -76,7 +77,8 @@ export default function HistoryPage() {
   const [practiceHistory, setPracticeHistory] = useState<any[]>([]);
   const [repoBooks, setRepoBooks] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const ITEMS_PER_PAGE = 7;
+  const GROUPS_PER_PAGE = 10;
+  const GROUP_ITEMS_PER_PAGE = 10;
 
   const effectiveLang = activeLanguage.code;
 
@@ -98,6 +100,8 @@ export default function HistoryPage() {
 
   useEffect(() => {
     setCurrentPage(1);
+    setExpandedGroups({});
+    setGroupPages({});
   }, [timeFilter, sourceTypeFilter, timelineSearch, specificSourceFilter, selectedCustomDate, effectiveLang]);
 
   useEffect(() => {
@@ -891,11 +895,85 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
     return Object.entries(groups);
   }, [filteredTimelineItems]);
 
-  const totalPages = Math.ceil(groupedTimeline.length / ITEMS_PER_PAGE) || 1;
-  const paginatedTimeline = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return groupedTimeline.slice(start, start + ITEMS_PER_PAGE);
-  }, [groupedTimeline, currentPage]);
+  // Flatten day -> source/curriculum groups so pagination works accurately even when many lessons happen on the same day
+  const flattenedTimelineGroups = useMemo(() => {
+    const result: Array<{
+      date: string;
+      dayTotalCount: number;
+      groupKey: string;
+      source: string;
+      href?: string;
+      items: TimelineItem[];
+    }> = [];
+
+    groupedTimeline.forEach(([date, items]) => {
+      const sourceGroupMap = new Map<string, { source: string; href?: string; items: TimelineItem[] }>();
+      items.forEach((it) => {
+        const key = it.source || "Khác";
+        if (!sourceGroupMap.has(key)) {
+          sourceGroupMap.set(key, { source: key, href: it.href, items: [] });
+        }
+        const g = sourceGroupMap.get(key)!;
+        if (!g.href && it.href) g.href = it.href;
+        g.items.push(it);
+      });
+
+      Array.from(sourceGroupMap.values()).forEach((g) => {
+        result.push({
+          date,
+          dayTotalCount: items.length,
+          groupKey: `${date}::${g.source}`,
+          source: g.source,
+          href: g.href,
+          items: g.items,
+        });
+      });
+    });
+
+    return result;
+  }, [groupedTimeline]);
+
+  const totalPages = Math.max(1, Math.ceil(flattenedTimelineGroups.length / GROUPS_PER_PAGE));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
+  const paginatedTimelineDays = useMemo(() => {
+    const start = (safeCurrentPage - 1) * GROUPS_PER_PAGE;
+    const pageGroups = flattenedTimelineGroups.slice(start, start + GROUPS_PER_PAGE);
+    const dayMap = new Map<string, { date: string; dayTotalCount: number; groups: typeof pageGroups }>();
+
+    pageGroups.forEach((g) => {
+      if (!dayMap.has(g.date)) {
+        dayMap.set(g.date, { date: g.date, dayTotalCount: g.dayTotalCount, groups: [] });
+      }
+      dayMap.get(g.date)!.groups.push(g);
+    });
+
+    return Array.from(dayMap.values());
+  }, [flattenedTimelineGroups, safeCurrentPage, GROUPS_PER_PAGE]);
+
+  const currentPageGroupKeys = useMemo(
+    () => paginatedTimelineDays.flatMap((d) => d.groups.map((g) => g.groupKey)),
+    [paginatedTimelineDays]
+  );
+
+  const areAllCurrentPageExpanded = useMemo(
+    () => currentPageGroupKeys.length > 0 && currentPageGroupKeys.every((k) => Boolean(expandedGroups[k])),
+    [currentPageGroupKeys, expandedGroups]
+  );
+
+  const visiblePageNumbers = useMemo(() => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const pages: Array<number | "ellipsis"> = [1];
+    const start = Math.max(2, safeCurrentPage - 1);
+    const end = Math.min(totalPages - 1, safeCurrentPage + 1);
+    if (start > 2) pages.push("ellipsis");
+    for (let p = start; p <= end; p++) pages.push(p);
+    if (end < totalPages - 1) pages.push("ellipsis");
+    pages.push(totalPages);
+    return pages;
+  }, [totalPages, safeCurrentPage]);
 
   const filteredPracticeHistory = useMemo(() => {
     return practiceHistory.filter((item) => {
@@ -1308,9 +1386,29 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
               Lịch sử từ vựng {activeLanguage.name} đã thuộc gần đây theo ngày, giáo trình và sổ tay
             </p>
           </div>
-          <span className="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold tabular-nums">
-            {filteredTimelineItems.length} từ vựng
-          </span>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {currentPageGroupKeys.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const nextState = !areAllCurrentPageExpanded;
+                  setExpandedGroups((prev) => {
+                    const next = { ...prev };
+                    currentPageGroupKeys.forEach((k) => {
+                      next[k] = nextState;
+                    });
+                    return next;
+                  });
+                }}
+                className="px-3 py-1 rounded-full bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 text-xs font-bold transition-colors cursor-pointer"
+              >
+                {areAllCurrentPageExpanded ? "Thu nhỏ tất cả ▴" : "Mở rộng tất cả ▾"}
+              </button>
+            )}
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold tabular-nums">
+              {filteredTimelineItems.length} từ vựng · {flattenedTimelineGroups.length} mục
+            </span>
+          </div>
         </div>
 
         {/* Clean Single-Row Filter Toolbar */}
@@ -1428,7 +1526,7 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
           )}
         </div>
 
-        {groupedTimeline.length === 0 ? (
+        {flattenedTimelineGroups.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
             <span className="text-4xl mb-3">🌱</span>
             <h3 className="font-bold text-gray-700 text-sm">Chưa ghi nhận hoạt động phù hợp</h3>
@@ -1437,36 +1535,10 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
             </p>
           </div>
         ) : (
-          <div className="space-y-6">
-            {paginatedTimeline.map(([date, items]) => {
-              const dayVocab = items.filter((i) => i.type === "vocab").length;
-              const dayGrammar = items.filter((i) => i.type === "grammar").length;
-              const dayKanji = items.filter((i) => i.type === "kanji").length;
-              const dayQuiz = items.filter((i) => i.type === "exercise" || i.type === "test").length;
-
-              // Group items within the same day by source/lesson so lesson headers don't repeat 100 times
-              const sourceGroupMap = new Map<string, { source: string; href?: string; items: TimelineItem[] }>();
-              items.forEach((it) => {
-                const key = it.source || "Khác";
-                if (!sourceGroupMap.has(key)) {
-                  sourceGroupMap.set(key, { source: key, href: it.href, items: [] });
-                }
-                const g = sourceGroupMap.get(key)!;
-                if (!g.href && it.href) g.href = it.href;
-                g.items.push(it);
-              });
-              const sourceGroups = Array.from(sourceGroupMap.values());
-
-              const typeBadgeMap: Record<TimelineItemType, { label: string; cls: string }> = {
-                vocab: { label: "Từ vựng", cls: "bg-blue-50 text-blue-700 border-blue-200/80" },
-                grammar: { label: "Ngữ pháp", cls: "bg-[#FFF1F3] text-[#C81E45] border-[#FBD5DC]" },
-                kanji: { label: "Kanji", cls: "bg-purple-50 text-purple-700 border-purple-200/80" },
-                exercise: { label: "Bài tập", cls: "bg-amber-50 text-amber-800 border-amber-200/80" },
-                test: { label: "Kiểm tra", cls: "bg-emerald-50 text-emerald-700 border-emerald-200/80" },
-              };
-
+          <div className="space-y-5">
+            {paginatedTimelineDays.map(({ date, dayTotalCount, groups: sourceGroups }) => {
               return (
-                <div key={date} className="space-y-3">
+                <div key={date} className="space-y-2.5">
                   {/* Clean Day Divider Header */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#EAECEF]">
                     <div className="flex flex-wrap items-center gap-2">
@@ -1475,123 +1547,194 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                         {date}
                       </h3>
                       <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] text-[11px] font-bold tabular-nums">
-                        {items.length} từ vựng
+                        {dayTotalCount} từ vựng
                       </span>
                     </div>
                   </div>
 
-                  {/* Lesson/Source Grouped Cards */}
-                  <div className="space-y-3">
+                  {/* Collapsible Lesson/Source Grouped Cards (collapsed by default) */}
+                  <div className="space-y-2">
                     {sourceGroups.map((group) => {
-                      const groupKey = `${date}::${group.source}`;
+                      const groupKey = group.groupKey;
                       const isExpanded = Boolean(expandedGroups[groupKey]);
-                      const INITIAL_SHOW = 8;
-                      const displayedItems = isExpanded ? group.items : group.items.slice(0, INITIAL_SHOW);
-                      const hiddenCount = group.items.length - displayedItems.length;
+                      const groupTotalPages = Math.max(
+                        1,
+                        Math.ceil(group.items.length / GROUP_ITEMS_PER_PAGE)
+                      );
+                      const groupPage = Math.min(groupPages[groupKey] || 1, groupTotalPages);
+                      const groupStart = (groupPage - 1) * GROUP_ITEMS_PER_PAGE;
+                      const displayedItems = isExpanded
+                        ? group.items.slice(groupStart, groupStart + GROUP_ITEMS_PER_PAGE)
+                        : [];
 
                       return (
                         <div
                           key={groupKey}
-                          className="rounded-2xl border border-[#EAECEF] bg-white overflow-hidden"
+                          className="rounded-2xl border border-[#EAECEF] bg-white overflow-hidden transition-colors"
                         >
-                          {/* Source / Lesson Group Header */}
-                          <div className="px-4 py-2.5 bg-[#FAFAFB] border-b border-[#F1F3F5] flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 min-w-0">
+                          {/* Collapsible Source / Curriculum Group Header */}
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            aria-expanded={isExpanded}
+                            onClick={() =>
+                              setExpandedGroups((prev) => ({
+                                ...prev,
+                                [groupKey]: !prev[groupKey],
+                              }))
+                            }
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                setExpandedGroups((prev) => ({
+                                  ...prev,
+                                  [groupKey]: !prev[groupKey],
+                                }));
+                              }
+                            }}
+                            className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none transition-colors ${
+                              isExpanded
+                                ? "bg-[#FFF5F6] border-b border-[#FBD5DC]/70"
+                                : "bg-[#FAFAFB] hover:bg-[#FFF5F6]/60"
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0 flex-1">
+                              <span
+                                className={`w-5 h-5 rounded-md border flex items-center justify-center text-[10px] font-bold shrink-0 transition-transform ${
+                                  isExpanded
+                                    ? "bg-[#C81E45] border-[#C81E45] text-white rotate-90"
+                                    : "bg-white border-[#E5E7EB] text-gray-500"
+                                }`}
+                                aria-hidden="true"
+                              >
+                                ▸
+                              </span>
                               <span className="text-xs font-extrabold text-[#111827] truncate">
                                 {group.source}
                               </span>
                               <span className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] text-[10px] font-bold text-gray-500 tabular-nums shrink-0">
-                                {group.items.length} mục
+                                {group.items.length} từ
                               </span>
                             </div>
 
-                            {group.href && (
-                              <Link
-                                href={group.href}
-                                className="text-[11px] font-bold text-[#C81E45] hover:underline shrink-0"
-                              >
-                                Mở bài học →
-                              </Link>
-                            )}
-                          </div>
-
-                          {/* 2-Column Compact Item Grid */}
-                          <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-2">
-                            {displayedItems.map((item) => {
-                              const timeStr = new Date(item.learnedAt).toLocaleTimeString("vi-VN", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              });
-                              const badge = typeBadgeMap[item.type];
-
-                              return (
-                                <div
-                                  key={item.id + item.type}
-                                  className="rounded-xl p-3 bg-[#F9FAFB]/80 hover:bg-[#FFF8FA] border border-[#F1F3F5] hover:border-[#FBD5DC] transition-colors flex flex-col justify-between gap-1.5"
+                            <div className="flex items-center gap-3 shrink-0">
+                              <span className="text-[11px] font-semibold text-gray-500">
+                                {isExpanded ? "Thu nhỏ" : "Mở rộng"}
+                              </span>
+                              {group.href && (
+                                <Link
+                                  href={group.href}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="text-[11px] font-bold text-[#C81E45] hover:underline shrink-0"
                                 >
-                                  <div className="flex items-start justify-between gap-2">
-                                    <div className="flex items-baseline gap-1.5 flex-wrap min-w-0">
-                                      <span className="font-extrabold text-[#111827] text-sm leading-snug break-words">
-                                        {item.title}
-                                      </span>
-                                      {item.subTitle && (
-                                        <span className="text-xs text-gray-500 font-medium">
-                                          ({item.subTitle})
-                                        </span>
-                                      )}
-                                    </div>
-
-                                    <div className="flex items-center gap-1.5 shrink-0">
-                                      {item.ttsText && (
-                                        <button
-                                          type="button"
-                                          onClick={() => playTts(item.ttsText!, item.lang)}
-                                          className="w-6 h-6 rounded-md bg-white hover:bg-[#FFF1F3] text-gray-400 hover:text-[#C81E45] border border-[#EAECEF] inline-flex items-center justify-center text-[10px] cursor-pointer transition-colors"
-                                          title="Nghe phát âm"
-                                        >
-                                          🔊
-                                        </button>
-                                      )}
-                                      <span className="text-[10px] font-semibold text-gray-400 tabular-nums">
-                                        {timeStr}
-                                      </span>
-                                    </div>
-                                  </div>
-
-                                  {item.meaning && (
-                                    <p className="text-xs text-gray-700 leading-relaxed line-clamp-2">
-                                      {item.meaning}
-                                    </p>
-                                  )}
-
-                                  {item.extraMeta && item.type !== "grammar" && (
-                                    <p className="text-[10px] text-gray-400 truncate">
-                                      {item.extraMeta}
-                                    </p>
-                                  )}
-                                </div>
-                              );
-                            })}
+                                  Mở bài học →
+                                </Link>
+                              )}
+                            </div>
                           </div>
 
-                          {/* Expand / Collapse Footer */}
-                          {(hiddenCount > 0 || (isExpanded && group.items.length > INITIAL_SHOW)) && (
-                            <div className="px-4 py-2 bg-[#FAFAFB] border-t border-[#F1F3F5] text-center">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedGroups((prev) => ({
-                                    ...prev,
-                                    [groupKey]: !prev[groupKey],
-                                  }))
-                                }
-                                className="text-xs font-bold text-[#C81E45] hover:underline cursor-pointer"
-                              >
-                                {isExpanded
-                                  ? "Thu gọn danh sách ↑"
-                                  : `Xem thêm ${hiddenCount} mục khác ↓`}
-                              </button>
-                            </div>
+                          {/* Expanded 2-Column Compact Item Grid + Per-Group Pagination */}
+                          {isExpanded && (
+                            <>
+                              <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+                                {displayedItems.map((item) => {
+                                  const timeStr = new Date(item.learnedAt).toLocaleTimeString("vi-VN", {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  });
+
+                                  return (
+                                    <div
+                                      key={item.id + item.type}
+                                      className="rounded-xl p-3 bg-[#F9FAFB]/80 hover:bg-[#FFF8FA] border border-[#F1F3F5] hover:border-[#FBD5DC] transition-colors flex flex-col justify-between gap-1.5"
+                                    >
+                                      <div className="flex items-start justify-between gap-2">
+                                        <div className="flex items-baseline gap-1.5 flex-wrap min-w-0">
+                                          <span className="font-extrabold text-[#111827] text-sm leading-snug break-words">
+                                            {item.title}
+                                          </span>
+                                          {item.subTitle && (
+                                            <span className="text-xs text-gray-500 font-medium">
+                                              ({item.subTitle})
+                                            </span>
+                                          )}
+                                        </div>
+
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                          {item.ttsText && (
+                                            <button
+                                              type="button"
+                                              onClick={() => playTts(item.ttsText!, item.lang)}
+                                              className="w-6 h-6 rounded-md bg-white hover:bg-[#FFF1F3] text-gray-400 hover:text-[#C81E45] border border-[#EAECEF] inline-flex items-center justify-center text-[10px] cursor-pointer transition-colors"
+                                              title="Nghe phát âm"
+                                            >
+                                              🔊
+                                            </button>
+                                          )}
+                                          <span className="text-[10px] font-semibold text-gray-400 tabular-nums">
+                                            {timeStr}
+                                          </span>
+                                        </div>
+                                      </div>
+
+                                      {item.meaning && (
+                                        <p className="text-xs text-gray-700 leading-relaxed line-clamp-2">
+                                          {item.meaning}
+                                        </p>
+                                      )}
+
+                                      {item.extraMeta && item.type !== "grammar" && (
+                                        <p className="text-[10px] text-gray-400 truncate">
+                                          {item.extraMeta}
+                                        </p>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+
+                              {/* Per-Group Pagination when a curriculum/source has > GROUP_ITEMS_PER_PAGE items */}
+                              {groupTotalPages > 1 && (
+                                <div className="px-4 py-2 bg-[#FAFAFB] border-t border-[#F1F3F5] flex flex-wrap items-center justify-between gap-2">
+                                  <span className="text-[11px] font-medium text-gray-500 tabular-nums">
+                                    Hiển thị {groupStart + 1}–
+                                    {Math.min(groupStart + GROUP_ITEMS_PER_PAGE, group.items.length)} /{" "}
+                                    {group.items.length} từ
+                                  </span>
+                                  <div className="flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      disabled={groupPage <= 1}
+                                      onClick={() =>
+                                        setGroupPages((prev) => ({
+                                          ...prev,
+                                          [groupKey]: Math.max(1, groupPage - 1),
+                                        }))
+                                      }
+                                      className="px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-[11px] font-bold text-gray-600 hover:bg-gray-50 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                                    >
+                                      ← Trước
+                                    </button>
+                                    <span className="text-[11px] font-bold text-gray-700 px-1.5 tabular-nums">
+                                      {groupPage} / {groupTotalPages}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      disabled={groupPage >= groupTotalPages}
+                                      onClick={() =>
+                                        setGroupPages((prev) => ({
+                                          ...prev,
+                                          [groupKey]: Math.min(groupTotalPages, groupPage + 1),
+                                        }))
+                                      }
+                                      className="px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-[11px] font-bold text-gray-600 hover:bg-gray-50 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                                    >
+                                      Sau →
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                            </>
                           )}
                         </div>
                       );
@@ -1601,43 +1744,57 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
               );
             })}
 
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-6 border-t border-gray-100">
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                  className="px-3.5 py-1.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
-                >
-                  ← Trước
-                </button>
-                <div className="flex items-center gap-1 flex-wrap">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                    <button
-                      key={pageNum}
-                      type="button"
-                      onClick={() => setCurrentPage(pageNum)}
-                      className={`w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        currentPage === pageNum
-                          ? "bg-[#C81E45] text-white shadow-3xs"
-                          : "border border-gray-200 text-gray-600 hover:bg-gray-50"
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  ))}
+            {/* Main Activity Timeline Pagination Controls */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-gray-100">
+              <span className="text-xs font-medium text-gray-500 tabular-nums">
+                Hiển thị {(safeCurrentPage - 1) * GROUPS_PER_PAGE + 1}–
+                {Math.min(safeCurrentPage * GROUPS_PER_PAGE, flattenedTimelineGroups.length)} /{" "}
+                {flattenedTimelineGroups.length} mục giáo trình &amp; sổ tay (Trang {safeCurrentPage}/{totalPages})
+              </span>
+
+              {totalPages > 1 && (
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={safeCurrentPage === 1}
+                    className="px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
+                  >
+                    ← Trước
+                  </button>
+                  <div className="flex items-center gap-1 flex-wrap">
+                    {visiblePageNumbers.map((pageItem, idx) =>
+                      pageItem === "ellipsis" ? (
+                        <span key={`e-${idx}`} className="px-1.5 text-xs text-gray-400">
+                          …
+                        </span>
+                      ) : (
+                        <button
+                          key={pageItem}
+                          type="button"
+                          onClick={() => setCurrentPage(pageItem)}
+                          className={`w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer tabular-nums ${
+                            safeCurrentPage === pageItem
+                              ? "bg-[#C81E45] text-white shadow-3xs"
+                              : "border border-gray-200 text-gray-600 hover:bg-gray-50"
+                          }`}
+                        >
+                          {pageItem}
+                        </button>
+                      )
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={safeCurrentPage === totalPages}
+                    className="px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
+                  >
+                    Sau →
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={currentPage === totalPages}
-                  className="px-3.5 py-1.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
-                >
-                  Sau →
-                </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         )}
       </div>
