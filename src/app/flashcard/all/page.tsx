@@ -270,7 +270,9 @@ export default function FlashCardAllPage() {
                 Ôn tập Flashcard tổng hợp
               </h1>
               <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[11px] font-bold">
-                Từ đã học • Không giới hạn ({totalAllLearnedCount} từ)
+                {source === "all"
+                  ? `Từ đã học • Không giới hạn (${totalAllLearnedCount} từ)`
+                  : `Đang lọc: ${learnedVocab.length} / ${totalAllLearnedCount} từ`}
               </span>
             </div>
             <p className="text-xs sm:text-[13px] text-[#6B7280] mt-0.5">

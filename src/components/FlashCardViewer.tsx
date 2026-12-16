@@ -206,16 +206,6 @@ export default function FlashCardViewer({
     [vocabulary]
   );
 
-  useEffect(() => {
-    clearAutoAdvance();
-    const initialDeck = buildDeck(shuffled, filterUnlearned);
-    setDeck(initialDeck);
-    setOriginalSessionWords(initialDeck);
-    setIndex(0);
-    setFlipped(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vocabSignature, sessionOffset, dailyLimit]);
-
   const handleToggleLearned = useCallback((id: string) => {
     const currentProgress = getVocabProgress(id);
     const willBeLearned = !currentProgress.learned;
@@ -240,15 +230,29 @@ export default function FlashCardViewer({
   }, [toggleLearned, getVocabProgress, filterUnlearned, dailyLimit]);
 
   // Generate 4-choice multiple choice questions from session words (same facet style as Học từ)
-  const generateQuiz = useCallback(() => {
-    clearAutoAdvance();
-    const baseList = originalSessionWords.length > 0
-      ? originalSessionWords
-      : deck.length > 0
-      ? deck
-      : vocabulary;
+  const generateQuiz = useCallback(
+    (overrideList?: Vocabulary[]) => {
+      clearAutoAdvance();
+      const baseList =
+        Array.isArray(overrideList) && overrideList.length > 0
+          ? overrideList
+          : originalSessionWords.length > 0
+          ? originalSessionWords
+          : deck.length > 0
+          ? deck
+          : vocabulary;
 
-    if (!baseList || baseList.length === 0) return;
+      if (!baseList || baseList.length === 0) {
+        setQuizQuestions([]);
+        setQuizIndex(0);
+        setSelectedAnswer(null);
+        setIsAnswerChecked(false);
+        setCorrectCount(0);
+        setQuizFinished(false);
+        setNewlyPassedIds([]);
+        setIncorrectItems([]);
+        return;
+      }
 
     const pool = distractorPool && distractorPool.length > 0 ? distractorPool : vocabulary;
     const questions: QuizQuestion[] = [];
@@ -317,15 +321,40 @@ export default function FlashCardViewer({
       });
     }
 
-    setQuizQuestions(questions);
-    setQuizIndex(0);
-    setSelectedAnswer(null);
-    setIsAnswerChecked(false);
-    setCorrectCount(0);
-    setQuizFinished(false);
-    setNewlyPassedIds([]);
-    setIncorrectItems([]);
-  }, [originalSessionWords, deck, vocabulary, distractorPool, isJa, clearAutoAdvance]);
+      setQuizQuestions(questions);
+      setQuizIndex(0);
+      setSelectedAnswer(null);
+      setIsAnswerChecked(false);
+      setCorrectCount(0);
+      setQuizFinished(false);
+      setNewlyPassedIds([]);
+      setIncorrectItems([]);
+    },
+    [originalSessionWords, deck, vocabulary, distractorPool, isJa, clearAutoAdvance]
+  );
+
+  useEffect(() => {
+    clearAutoAdvance();
+    const initialDeck = buildDeck(shuffled, filterUnlearned);
+    setDeck(initialDeck);
+    setOriginalSessionWords(initialDeck);
+    setIndex(0);
+    setFlipped(false);
+
+    if (viewMode === "quiz") {
+      generateQuiz(initialDeck);
+    } else {
+      setQuizQuestions([]);
+      setQuizIndex(0);
+      setSelectedAnswer(null);
+      setIsAnswerChecked(false);
+      setCorrectCount(0);
+      setQuizFinished(false);
+      setNewlyPassedIds([]);
+      setIncorrectItems([]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vocabSignature, title, sessionOffset, dailyLimit]);
 
   const handleStartQuizMode = () => {
     generateQuiz();
