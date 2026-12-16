@@ -1,7 +1,7 @@
 {
   "level": "N3",
   "title": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-  "description": "Trọn bộ 6 tuần (42 ngày: 36 bài luyện đọc + 6 bài 実戦問題 tổng kết tuần) giáo trình Nihongo Soumatome N3 Đọc hiểu Dokkai gồm 84 bài đọc kèm bản dịch tiếng Việt và 150 câu hỏi trắc nghiệm chuẩn JLPT.",
+  "description": "Trọn bộ 6 tuần (42 ngày: 36 bài luyện đọc + 6 bài 実戦問題 tổng kết tuần) giáo trình Nihongo Soumatome N3 Đọc hiểu Dokkai gồm 84 bài đọc kèm bản dịch tiếng Việt, 452 từ vựng/biểu hiện đọc hiểu và 150 câu hỏi trắc nghiệm chuẩn JLPT.",
   "lessons": [
     {
       "id": "sou-dokkai-n3-w1-d1",
@@ -9,7 +9,125 @@
       "description": "Luyện đọc bảng thông báo giờ mở cửa, ngày nghỉ lễ và các biểu hiện ngoại lệ (ただし・なお).",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w1-d1-1",
+          "kanji": "上旬・初旬",
+          "hiragana": "じょうじゅん・しょじゅん",
+          "onyomi": "THƯỢNG TUẦN / SƠ TUẦN",
+          "meaning": "thượng tuần (10 ngày đầu tháng)",
+          "phonetic": "joujun / shojun",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d1-2",
+          "kanji": "中旬",
+          "hiragana": "ちゅうじゅん",
+          "onyomi": "TRUNG TUẦN",
+          "meaning": "trung tuần (10 ngày giữa tháng)",
+          "phonetic": "chuujun",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d1-3",
+          "kanji": "下旬",
+          "hiragana": "げじゅん",
+          "onyomi": "HẠ TUẦN",
+          "meaning": "hạ tuần (10 ngày cuối tháng)",
+          "phonetic": "gejun",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d1-4",
+          "kanji": "第2月曜日",
+          "hiragana": "だいにげつようび",
+          "onyomi": "ĐỆ NHỊ NGUYỆT DIỆU NHẬT",
+          "meaning": "ngày thứ Hai của tuần thứ hai trong tháng",
+          "phonetic": "dainigetsuyoubi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d1-5",
+          "kanji": "年末年始",
+          "hiragana": "ねんまつねんし",
+          "onyomi": "NIÊN MẠT NIÊN THỦY",
+          "meaning": "kỳ nghỉ Tết (cuối năm cũ và đầu năm mới)",
+          "phonetic": "nenmatsunenshi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d1-6",
+          "kanji": "正午",
+          "hiragana": "しょうご",
+          "onyomi": "CHÍNH NGỌ",
+          "meaning": "chính ngọ, 12 giờ trưa",
+          "phonetic": "shougo",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d1-7",
+          "kanji": "19時",
+          "hiragana": "じゅうくじ",
+          "onyomi": "THẬP CỬU THỜI",
+          "meaning": "7 giờ tối (19:00)",
+          "phonetic": "juukuji",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d1-8",
+          "kanji": "祝日",
+          "hiragana": "しゅくじつ",
+          "onyomi": "CHÚC NHẬT",
+          "meaning": "ngày nghỉ lễ quốc gia",
+          "phonetic": "shukujitsu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d1-9",
+          "kanji": "ただし",
+          "hiragana": "ただし",
+          "onyomi": "",
+          "meaning": "chỉ có điều, tuy nhiên (dùng để nêu ngoại lệ)",
+          "phonetic": "tadashi",
+          "wordType": "Liên từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d1-10",
+          "kanji": "なお",
+          "hiragana": "なお",
+          "onyomi": "",
+          "meaning": "hơn nữa, ghi chú thêm là (dùng để thêm giải thích)",
+          "phonetic": "nao",
+          "wordType": "Liên từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d1-11",
+          "kanji": "開館時間",
+          "hiragana": "かいかんじかん",
+          "onyomi": "KHAI QUÁN THỜI GIAN",
+          "meaning": "giờ mở cửa (thư viện, bảo tàng)",
+          "phonetic": "kaikanjikan",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d1-12",
+          "kanji": "児童室",
+          "hiragana": "じどうしつ",
+          "onyomi": "NHI ĐỒNG THẤT",
+          "meaning": "phòng cho trẻ em",
+          "phonetic": "jidoushitsu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d1-13",
+          "kanji": "休館日",
+          "hiragana": "きゅうかんび",
+          "onyomi": "HƯU QUÁN NHẬT",
+          "meaning": "ngày nghỉ (đóng cửa thư viện, bảo tàng)",
+          "phonetic": "kyuukanbi",
+          "wordType": "Danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -89,7 +207,161 @@
       "description": "Luyện đọc bản đồ hướng dẫn đường đi và các từ vựng chỉ phương hướng, vị trí (向かい・手前・左折・一方通行).",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w1-d2-1",
+          "kanji": "向かい",
+          "hiragana": "むかい",
+          "onyomi": "HƯỚNG",
+          "meaning": "phía đối diện",
+          "phonetic": "mukai",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-2",
+          "kanji": "ななめ向かい",
+          "hiragana": "ななめむかい",
+          "onyomi": "HƯỚNG",
+          "meaning": "đối diện xéo, chếch so với phía đối diện",
+          "phonetic": "nanamemukai",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-3",
+          "kanji": "向こう",
+          "hiragana": "むこう",
+          "onyomi": "HƯỚNG",
+          "meaning": "phía bên kia, bên kia",
+          "phonetic": "mukou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-4",
+          "kanji": "手前",
+          "hiragana": "てまえ",
+          "onyomi": "THỦ TIỀN",
+          "meaning": "phía trước của...",
+          "phonetic": "temae",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-5",
+          "kanji": "角",
+          "hiragana": "かど",
+          "onyomi": "GIÁC",
+          "meaning": "góc đường",
+          "phonetic": "kado",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-6",
+          "kanji": "四つ角",
+          "hiragana": "よつかど",
+          "onyomi": "TỨ GIÁC",
+          "meaning": "ngã tư",
+          "phonetic": "yotsukado",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-7",
+          "kanji": "交差点",
+          "hiragana": "こうさてん",
+          "onyomi": "GIAO XOA ĐIỂM",
+          "meaning": "giao lộ",
+          "phonetic": "kousaten",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-8",
+          "kanji": "有料駐車場",
+          "hiragana": "ゆうりょうちゅうしゃじょう",
+          "onyomi": "HỮU LIỆU TRÚ XA TRƯỜNG",
+          "meaning": "bãi đậu xe có thu phí",
+          "phonetic": "yuuryouchuushajou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-9",
+          "kanji": "つきあたり",
+          "hiragana": "つきあたり",
+          "onyomi": "",
+          "meaning": "cuối đường (đường cụt, hẻm cụt)",
+          "phonetic": "tsukiatari",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-10",
+          "kanji": "前方",
+          "hiragana": "ぜんぽう",
+          "onyomi": "TIỀN PHƯƠNG",
+          "meaning": "đằng trước, phía trước",
+          "phonetic": "zenpou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-11",
+          "kanji": "後方",
+          "hiragana": "こうほう",
+          "onyomi": "HẬU PHƯƠNG",
+          "meaning": "đằng sau, phía sau",
+          "phonetic": "kouhou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-12",
+          "kanji": "右折する",
+          "hiragana": "うせつする",
+          "onyomi": "HỮU CHIẾT",
+          "meaning": "quẹo phải, rẽ phải",
+          "phonetic": "usetsusuru",
+          "wordType": "Động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-13",
+          "kanji": "左折する",
+          "hiragana": "させつする",
+          "onyomi": "TẢ CHIẾT",
+          "meaning": "quẹo trái, rẽ trái",
+          "phonetic": "sasetsusuru",
+          "wordType": "Động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-14",
+          "kanji": "徒歩",
+          "hiragana": "とほ",
+          "onyomi": "ĐỒ BỘ",
+          "meaning": "đi bộ",
+          "phonetic": "toho",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-15",
+          "kanji": "面している",
+          "hiragana": "めんしている",
+          "onyomi": "DIỆN",
+          "meaning": "trông ra, quay ra, đối mặt với",
+          "phonetic": "menshiteiru",
+          "wordType": "Cụm động từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-16",
+          "kanji": "一方通行",
+          "hiragana": "いっぽうつうこう",
+          "onyomi": "NHẤT PHƯƠNG THÔNG HÀNH",
+          "meaning": "đường một chiều",
+          "phonetic": "ippoutsuukou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d2-17",
+          "kanji": "ドラッグストア",
+          "hiragana": "ドラッグストア",
+          "onyomi": "",
+          "meaning": "cửa hàng dược và hóa mỹ phẩm",
+          "phonetic": "doraggusutoa",
+          "wordType": "Danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -169,7 +441,98 @@
       "description": "Phân biệt các từ chỉ phạm vi số lượng và thời gian dễ nhầm lẫn (以前・以後・以上・以下・未満・以内) trong tờ rơi quảng cáo.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w1-d3-1",
+          "kanji": "チラシ",
+          "hiragana": "チラシ",
+          "onyomi": "",
+          "meaning": "tờ rơi quảng cáo",
+          "phonetic": "chirashi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d3-2",
+          "kanji": "2000年以前",
+          "hiragana": "にせんねんいぜん",
+          "onyomi": "DĨ TIỀN",
+          "meaning": "từ năm 2000 trở về trước (bao gồm năm 2000)",
+          "phonetic": "nisennenizen",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d3-3",
+          "kanji": "4人以上のグループ",
+          "hiragana": "よにんいじょうのグループ",
+          "onyomi": "DĨ THƯỢNG",
+          "meaning": "một nhóm từ 4 người trở lên (bao gồm 4 người)",
+          "phonetic": "yoninijounoguruupu",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d3-4",
+          "kanji": "14歳未満の少年",
+          "hiragana": "じゅうよんさいみまんのしょうねん",
+          "onyomi": "VỊ MÃN",
+          "meaning": "trẻ em chưa đến / dưới 14 tuổi (không bao gồm 14 tuổi)",
+          "phonetic": "juuyonsaimimannoshounen",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d3-5",
+          "kanji": "5日以内",
+          "hiragana": "いつかいない",
+          "onyomi": "DĨ NỘI",
+          "meaning": "trong vòng 5 ngày (bao gồm ngày thứ 5)",
+          "phonetic": "itsukainai",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d3-6",
+          "kanji": "10時以後・以降",
+          "hiragana": "じゅうじいご・いこう",
+          "onyomi": "DĨ HẬU / DĨ GIÁNG",
+          "meaning": "từ 10 giờ trở đi (bao gồm 10 giờ)",
+          "phonetic": "juujiigo / ikou",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d3-7",
+          "kanji": "30歳以下の女性",
+          "hiragana": "さんじゅっさいいかのじょせい",
+          "onyomi": "DĨ HẠ",
+          "meaning": "phụ nữ từ 30 tuổi trở xuống (bao gồm 30 tuổi)",
+          "phonetic": "sanjussaiikanojosei",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d3-8",
+          "kanji": "10周年記念",
+          "hiragana": "じっしゅうねんきねん",
+          "onyomi": "CHU NIÊN KỶ NIỆM",
+          "meaning": "lễ kỷ niệm 10 năm",
+          "phonetic": "jisshuunenkinen",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d3-9",
+          "kanji": "1グループ",
+          "hiragana": "いちグループ",
+          "onyomi": "",
+          "meaning": "một nhóm",
+          "phonetic": "ichiguruupu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d3-10",
+          "kanji": "お代わり自由",
+          "hiragana": "おかわりじゆう",
+          "onyomi": "ĐẠI TỰ DO",
+          "meaning": "uống thêm miễn phí / uống bao nhiêu cũng được",
+          "phonetic": "okawarijiyuu",
+          "wordType": "Cụm từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -249,7 +612,89 @@
       "description": "Phân biệt các biểu hiện dễ nhầm trong thông báo thi cử và nộp bài (まで vs までに, 今回 vs 今度).",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w1-d4-1",
+          "kanji": "〜まで受け付けます",
+          "hiragana": "までうけつけます",
+          "onyomi": "THỤ PHÓ",
+          "meaning": "sẽ tiếp nhận cho tới ngày/giờ ~",
+          "phonetic": "madeuketsukemasu",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d4-2",
+          "kanji": "〜までに提出してください",
+          "hiragana": "までにていしゅつしてください",
+          "onyomi": "ĐỀ XUẤT",
+          "meaning": "hạn chót phải nộp là ngày/giờ ~",
+          "phonetic": "madeniteishutsushitekudasai",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d4-3",
+          "kanji": "今回",
+          "hiragana": "こんかい",
+          "onyomi": "KIM HỒI",
+          "meaning": "lần này, đợt này (dùng cho việc lặp lại nhiều lần, chỉ lần hiện tại hoặc vừa xong)",
+          "phonetic": "konkai",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d4-4",
+          "kanji": "今度",
+          "hiragana": "こんど",
+          "onyomi": "KIM ĐỘ",
+          "meaning": "kỳ tới, lần tới (cũng dùng cho việc vừa mới xong)",
+          "phonetic": "kondo",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d4-5",
+          "kanji": "提出する",
+          "hiragana": "ていしゅつする",
+          "onyomi": "ĐỀ XUẤT",
+          "meaning": "trình, nộp",
+          "phonetic": "teishutsusuru",
+          "wordType": "Động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w1-d4-6",
+          "kanji": "減点",
+          "hiragana": "げんてん",
+          "onyomi": "GIẢM ĐIỂM",
+          "meaning": "trừ điểm",
+          "phonetic": "genten",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d4-7",
+          "kanji": "単位",
+          "hiragana": "たんい",
+          "onyomi": "ĐƠN VỊ",
+          "meaning": "tín chỉ",
+          "phonetic": "tani",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d4-8",
+          "kanji": "配分",
+          "hiragana": "はいぶん",
+          "onyomi": "PHỐI PHÂN",
+          "meaning": "tỉ lệ phân bổ, phân phối",
+          "phonetic": "haibun",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d4-9",
+          "kanji": "上記の",
+          "hiragana": "じょうきの",
+          "onyomi": "THƯỢNG KÝ",
+          "meaning": "như đã ghi trên, nói trên",
+          "phonetic": "joukino",
+          "wordType": "Định ngữ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -329,7 +774,116 @@
       "description": "Làm quen với các cụm từ Hán tự rút gọn thường gặp trong tờ rơi tuyển dụng làm thêm (要普通免許・高校生不可・時間応相談・交通費全額支給).",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w1-d5-1",
+          "kanji": "要普通免許",
+          "hiragana": "ようふつうめんきょ",
+          "onyomi": "YẾU PHỔ THÔNG MIỄN HỨA",
+          "meaning": "cần thiết phải có bằng lái xe ô tô thông thường",
+          "phonetic": "youfutsuumenkyo",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d5-2",
+          "kanji": "高校生不可",
+          "hiragana": "こうこうせいふか",
+          "onyomi": "CAO HIỆU SINH BẤT KHẢ",
+          "meaning": "học sinh trung học phổ thông không được dự tuyển",
+          "phonetic": "koukouseifuka",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d5-3",
+          "kanji": "時間応相談",
+          "hiragana": "じかんおうそうだん",
+          "onyomi": "THỜI GIAN ỨNG TƯƠNG ĐÀM",
+          "meaning": "giờ giấc làm việc sẽ theo thỏa thuận",
+          "phonetic": "jikanousoudan",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d5-4",
+          "kanji": "バイト",
+          "hiragana": "バイト",
+          "onyomi": "",
+          "meaning": "việc làm thêm (= アルバイト)",
+          "phonetic": "baito",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d5-5",
+          "kanji": "時給",
+          "hiragana": "じきゅう",
+          "onyomi": "THỜI CẤP",
+          "meaning": "lương theo giờ",
+          "phonetic": "jikyuu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d5-6",
+          "kanji": "履歴書",
+          "hiragana": "りれきしょ",
+          "onyomi": "LÝ LỊCH THƯ",
+          "meaning": "bản sơ yếu lý lịch",
+          "phonetic": "rirekisho",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d5-7",
+          "kanji": "資格",
+          "hiragana": "しかく",
+          "onyomi": "TƯ CÁCH",
+          "meaning": "bằng cấp, chứng chỉ, điều kiện dự tuyển",
+          "phonetic": "shikaku",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d5-8",
+          "kanji": "全額支給",
+          "hiragana": "ぜんがくしきゅう",
+          "onyomi": "TOÀN NGẠCH CHI CẤP",
+          "meaning": "chi trả toàn bộ (phí đi lại, lương trọn gói)",
+          "phonetic": "zengakushikyuu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d5-9",
+          "kanji": "応募",
+          "hiragana": "おうぼ",
+          "onyomi": "ỨNG MỘ",
+          "meaning": "ứng tuyển",
+          "phonetic": "oubo",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d5-10",
+          "kanji": "やる気のある方",
+          "hiragana": "やるきのあるかた",
+          "onyomi": "PHƯƠNG",
+          "meaning": "những người muốn làm việc, nhiệt tình với công việc",
+          "phonetic": "yarukinoarukata",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d5-11",
+          "kanji": "経験不問",
+          "hiragana": "けいけんふもん",
+          "onyomi": "KINH NGHIỆM BẤT VẤN",
+          "meaning": "không yêu cầu kinh nghiệm",
+          "phonetic": "keikenfumon",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d5-12",
+          "kanji": "商品の管理",
+          "hiragana": "しょうひんのかんり",
+          "onyomi": "THƯƠNG PHẨM QUẢN LÝ",
+          "meaning": "quản lý hàng hóa",
+          "phonetic": "shouhinnokanri",
+          "wordType": "Cụm từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -409,7 +963,134 @@
       "description": "Học các thuật ngữ chuyên dùng trong quảng cáo nhà đất (間取り・敷金・礼金・管理費・専有面積・築〜年・1K/2LDK).",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w1-d6-1",
+          "kanji": "マンション",
+          "hiragana": "マンション",
+          "onyomi": "",
+          "meaning": "chung cư",
+          "phonetic": "manshon",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d6-2",
+          "kanji": "間取り",
+          "hiragana": "まどり",
+          "onyomi": "GIAN THỦ",
+          "meaning": "sơ đồ bố trí các phòng",
+          "phonetic": "madori",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d6-3",
+          "kanji": "和室",
+          "hiragana": "わしつ",
+          "onyomi": "HÒA THẤT",
+          "meaning": "phòng kiểu Nhật",
+          "phonetic": "washitsu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d6-4",
+          "kanji": "敷金",
+          "hiragana": "しききん",
+          "onyomi": "PHU KIM",
+          "meaning": "tiền ký quỹ (tiền cọc trả lần đầu khi thuê phòng)",
+          "phonetic": "shikikin",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d6-5",
+          "kanji": "礼金",
+          "hiragana": "れいきん",
+          "onyomi": "LỄ KIM",
+          "meaning": "tiền tạ lễ cho chủ nhà (không hoàn lại)",
+          "phonetic": "reikin",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d6-6",
+          "kanji": "管理費",
+          "hiragana": "かんりひ",
+          "onyomi": "QUẢN LÝ PHÍ",
+          "meaning": "phí quản lý hàng tháng",
+          "phonetic": "kanrihi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d6-7",
+          "kanji": "専有面積",
+          "hiragana": "せんゆうめんせき",
+          "onyomi": "CHUYÊN HỮU DIỆN TÍCH",
+          "meaning": "diện tích được dùng riêng",
+          "phonetic": "senyuumenseki",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d6-8",
+          "kanji": "〜㎡",
+          "hiragana": "へいほうメートル・へいべい",
+          "onyomi": "",
+          "meaning": "mét vuông",
+          "phonetic": "heihoumeetoru / heibei",
+          "wordType": "Đơn vị"
+        },
+        {
+          "id": "v-dok-n3-w1-d6-9",
+          "kanji": "一軒家",
+          "hiragana": "いっけんや",
+          "onyomi": "NHẤT HIÊN GIA",
+          "meaning": "nhà nguyên căn",
+          "phonetic": "ikkenya",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d6-10",
+          "kanji": "6畳",
+          "hiragana": "ろくじょう",
+          "onyomi": "LỤC ĐIỆP",
+          "meaning": "phòng rộng 6 chiếu tatami",
+          "phonetic": "rokujou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d6-11",
+          "kanji": "洋室",
+          "hiragana": "ようしつ",
+          "onyomi": "DƯƠNG THẤT",
+          "meaning": "phòng kiểu Tây",
+          "phonetic": "youshitsu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d6-12",
+          "kanji": "エアコン",
+          "hiragana": "エアコン",
+          "onyomi": "",
+          "meaning": "máy điều hòa nhiệt độ",
+          "phonetic": "eakon",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d6-13",
+          "kanji": "築15年",
+          "hiragana": "ちくじゅうごねん",
+          "onyomi": "TRÚC",
+          "meaning": "xây đã được 15 năm",
+          "phonetic": "chikujuugonen",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d6-14",
+          "kanji": "バス・トイレ別",
+          "hiragana": "バス・トイレべつ",
+          "onyomi": "BIỆT",
+          "meaning": "nhà tắm và nhà vệ sinh riêng biệt",
+          "phonetic": "basu / toirebetsu",
+          "wordType": "Cụm từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -489,7 +1170,53 @@
       "description": "Bài luyện tập tổng hợp Tuần 1 gồm 2 bài đọc thực tế: thông báo gói đặt phòng khách sạn (問題1) và thông báo tuyển tình nguyện viên (問題2).",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w1-d7-1",
+          "kanji": "インターネット予約限定",
+          "hiragana": "インターネットよやくげんてい",
+          "onyomi": "DỰ ƯỚC HẠN ĐỊNH",
+          "meaning": "chỉ áp dụng khi đặt trước qua internet",
+          "phonetic": "intaanettoyoyakugentei",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d7-2",
+          "kanji": "インターネット接続無料",
+          "hiragana": "インターネットせつぞくむりょう",
+          "onyomi": "TIẾP TỤC VÔ LIỆU",
+          "meaning": "kết nối internet miễn phí",
+          "phonetic": "intaanettosetsuzokumuryou",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d7-3",
+          "kanji": "ボランティア",
+          "hiragana": "ボランティア",
+          "onyomi": "",
+          "meaning": "tình nguyện viên (làm việc cho hoạt động xã hội không nhận thù lao)",
+          "phonetic": "borantia",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d7-4",
+          "kanji": "特技",
+          "hiragana": "とくぎ",
+          "onyomi": "ĐẶC KỸ",
+          "meaning": "sở trường, kỹ năng đặc biệt",
+          "phonetic": "tokugi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w1-d7-5",
+          "kanji": "体験",
+          "hiragana": "たいけん",
+          "onyomi": "THỂ NGHIỆM",
+          "meaning": "trải nghiệm (tự mình thực tế trải qua)",
+          "phonetic": "taiken",
+          "wordType": "Danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -569,7 +1296,80 @@
       "description": "Đọc hiểu quảng cáo và ca-ta-lô sản phẩm: nắm bắt điểm nổi bật nhất và các đặc trưng chính của sản phẩm.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w2-d1-1",
+          "kanji": "広告",
+          "hiragana": "こうこく",
+          "onyomi": "QUẢNG CÁO",
+          "meaning": "quảng cáo",
+          "phonetic": "koukoku",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d1-2",
+          "kanji": "革製",
+          "hiragana": "かわせい",
+          "onyomi": "CÁCH CHẾ",
+          "meaning": "làm bằng da",
+          "phonetic": "kawasei",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d1-3",
+          "kanji": "本革",
+          "hiragana": "ほんがわ",
+          "onyomi": "BẢN CÁCH",
+          "meaning": "da thật",
+          "phonetic": "hongawa",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d1-4",
+          "kanji": "軽量",
+          "hiragana": "けいりょう",
+          "onyomi": "KHINH LƯỢNG",
+          "meaning": "trọng lượng nhẹ",
+          "phonetic": "keiryou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d1-5",
+          "kanji": "羊の革",
+          "hiragana": "ひつじのかわ",
+          "onyomi": "DƯƠNG CÁCH",
+          "meaning": "da cừu",
+          "phonetic": "hitsujinokawa",
+          "wordType": "Cụm danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d1-6",
+          "kanji": "追求する",
+          "hiragana": "ついきゅうする",
+          "onyomi": "TRUY CẦU",
+          "meaning": "theo đuổi (mục tiêu)",
+          "phonetic": "tsuikyuusuru",
+          "wordType": "Động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w2-d1-7",
+          "kanji": "定価",
+          "hiragana": "ていか",
+          "onyomi": "ĐỊNH GIÁ",
+          "meaning": "giá niêm yết",
+          "phonetic": "teika",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d1-8",
+          "kanji": "特長",
+          "hiragana": "とくちょう",
+          "onyomi": "ĐẶC TRƯỜNG",
+          "meaning": "ưu điểm nổi bật, đặc trưng",
+          "phonetic": "tokuchou",
+          "wordType": "Danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -615,7 +1415,125 @@
       "description": "Chú ý các câu diễn tả sự so sánh (比較を表す文) để chọn lọc thông tin và so sánh thông số trong bảng ca-ta-lô.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w2-d2-1",
+          "kanji": "AはBより大きい",
+          "hiragana": "AはBよりおおきい",
+          "onyomi": "",
+          "meaning": "A lớn hơn so với B",
+          "phonetic": "AhaByoriookii",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d2-2",
+          "kanji": "BよりAのほうが大きい",
+          "hiragana": "BよりAのほうがおおきい",
+          "onyomi": "",
+          "meaning": "So với B, A lớn hơn",
+          "phonetic": "ByoriAnohougaookii",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d2-3",
+          "kanji": "Aが最も（＝いちばん）大きい",
+          "hiragana": "Aがもっともおおきい",
+          "onyomi": "TỐI",
+          "meaning": "A lớn nhất",
+          "phonetic": "Agamottomoookii",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d2-4",
+          "kanji": "BはAほど大きくない",
+          "hiragana": "BはAほどおおきくない",
+          "onyomi": "",
+          "meaning": "B không lớn bằng A",
+          "phonetic": "BhaAhodoookikunai",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d2-5",
+          "kanji": "BはCに比べて大きい",
+          "hiragana": "BはCにくらべておおきい",
+          "onyomi": "TỈ",
+          "meaning": "B so với C thì lớn hơn",
+          "phonetic": "BhaCnikurabeteookii",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d2-6",
+          "kanji": "サイズ",
+          "hiragana": "サイズ",
+          "onyomi": "",
+          "meaning": "kích cỡ",
+          "phonetic": "saizu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d2-7",
+          "kanji": "容量",
+          "hiragana": "ようりょう",
+          "onyomi": "DUNG LƯỢNG",
+          "meaning": "dung lượng, sức chứa",
+          "phonetic": "youryou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d2-8",
+          "kanji": "幅",
+          "hiragana": "はば",
+          "onyomi": "PHÚC",
+          "meaning": "bề rộng, chiều ngang",
+          "phonetic": "haba",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d2-9",
+          "kanji": "奥行き",
+          "hiragana": "おくゆき",
+          "onyomi": "ÁO HÀNH",
+          "meaning": "chiều sâu",
+          "phonetic": "okuyuki",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d2-10",
+          "kanji": "消費電力",
+          "hiragana": "しょうひでんりょく",
+          "onyomi": "TIÊU PHÍ ĐIỆN LỰC",
+          "meaning": "mức điện tiêu thụ",
+          "phonetic": "shouhidenryoku",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d2-11",
+          "kanji": "冷蔵室",
+          "hiragana": "れいぞうしつ",
+          "onyomi": "LÃNH TÀNG THẤT",
+          "meaning": "ngăn lạnh",
+          "phonetic": "reizoushitsu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d2-12",
+          "kanji": "冷凍室",
+          "hiragana": "れいとうしつ",
+          "onyomi": "LÃNH ĐỐNG THẤT",
+          "meaning": "ngăn đông lạnh",
+          "phonetic": "reitoushitsu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d2-13",
+          "kanji": "設置する",
+          "hiragana": "せっちする",
+          "onyomi": "THIẾT TRÍ",
+          "meaning": "lắp đặt",
+          "phonetic": "setchisuru",
+          "wordType": "Động từ nhóm 3"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -678,7 +1596,116 @@
       "description": "Lưu ý những từ diễn tả phạm vi thời gian, đối tượng và không gian (範囲を表す言葉) trong các văn bản thông báo.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w2-d3-1",
+          "kanji": "〜限りで",
+          "hiragana": "〜かぎりで",
+          "onyomi": "HẠN",
+          "meaning": "cho tới (＝〜まで)",
+          "phonetic": "〜kagiride",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d3-2",
+          "kanji": "〜に限り／〜に限って",
+          "hiragana": "〜にかぎり／〜にかぎって",
+          "onyomi": "HẠN",
+          "meaning": "chỉ, đúng vào lúc (＝〜だけ)",
+          "phonetic": "〜nikagiri / 〜nikagitte",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d3-3",
+          "kanji": "〜に限らず",
+          "hiragana": "〜にかぎらず",
+          "onyomi": "HẠN",
+          "meaning": "không chỉ (mà còn) (＝〜だけでなく)",
+          "phonetic": "〜nikagirazu",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d3-4",
+          "kanji": "AからBにかけて",
+          "hiragana": "AからBにかけて",
+          "onyomi": "",
+          "meaning": "từ A tới B (＝AからBまでの範囲で)",
+          "phonetic": "AkaraBnikakete",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d3-5",
+          "kanji": "〜にわたって",
+          "hiragana": "〜にわたって",
+          "onyomi": "",
+          "meaning": "suốt, khắp (trải dài / rộng)",
+          "phonetic": "〜niwatatte",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d3-6",
+          "kanji": "サンプル",
+          "hiragana": "サンプル",
+          "onyomi": "",
+          "meaning": "mẫu, hàng mẫu",
+          "phonetic": "sanpuru",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d3-7",
+          "kanji": "改良する",
+          "hiragana": "かいりょうする",
+          "onyomi": "CẢI LƯƠNG",
+          "meaning": "cải thiện, cải tiến",
+          "phonetic": "kairyousuru",
+          "wordType": "Động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w2-d3-8",
+          "kanji": "長年",
+          "hiragana": "ながねん",
+          "onyomi": "TRƯỜNG NIÊN",
+          "meaning": "nhiều năm, trong khoảng thời gian dài",
+          "phonetic": "naganen",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d3-9",
+          "kanji": "好評",
+          "hiragana": "こうひょう",
+          "onyomi": "HẢO BÌNH",
+          "meaning": "được đánh giá cao, có tiếng",
+          "phonetic": "kouhyou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d3-10",
+          "kanji": "実感する",
+          "hiragana": "じっかんする",
+          "onyomi": "THỰC CẢM",
+          "meaning": "cảm nhận thực tế, thực sự cảm thấy",
+          "phonetic": "jikkansuru",
+          "wordType": "Động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w2-d3-11",
+          "kanji": "〜に伴い",
+          "hiragana": "〜にともない",
+          "onyomi": "BẠN",
+          "meaning": "cùng với..., đi kèm với...",
+          "phonetic": "〜nitomonai",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d3-12",
+          "kanji": "自動的に",
+          "hiragana": "じどうてきに",
+          "onyomi": "TỰ ĐỘNG ĐÍCH",
+          "meaning": "một cách tự động",
+          "phonetic": "jidoutekini",
+          "wordType": "Phó từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -741,7 +1768,107 @@
       "description": "Chú ý cách diễn đạt những điều lưu ý, mệnh lệnh hoặc ngăn cấm (注意や禁止を表す表現) trong sách hướng dẫn sử dụng.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w2-d4-1",
+          "kanji": "〜すること",
+          "hiragana": "〜すること",
+          "onyomi": "",
+          "meaning": "phải làm ~ (mệnh lệnh, lưu ý trong văn bản)",
+          "phonetic": "〜surukoto",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d4-2",
+          "kanji": "〜しないこと",
+          "hiragana": "〜しないこと",
+          "onyomi": "",
+          "meaning": "không được làm ~ (cấm đoán trong văn bản)",
+          "phonetic": "〜shinaikoto",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d4-3",
+          "kanji": "〜するように（してください）",
+          "hiragana": "〜するようにしてください",
+          "onyomi": "",
+          "meaning": "hãy cố gắng làm sao để ~",
+          "phonetic": "〜suruyounishitekudasai",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d4-4",
+          "kanji": "〜しないように（してください）",
+          "hiragana": "〜しないようにしてください",
+          "onyomi": "",
+          "meaning": "hãy cẩn thận để không ~",
+          "phonetic": "〜shinaiyounishitekudasai",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d4-5",
+          "kanji": "異物",
+          "hiragana": "いぶつ",
+          "onyomi": "DỊ VẬT",
+          "meaning": "dị vật, vật lạ",
+          "phonetic": "ibutsu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d4-6",
+          "kanji": "電源プラグ",
+          "hiragana": "でんげんプラグ",
+          "onyomi": "ĐIỆN NGUYÊN",
+          "meaning": "phích cắm điện",
+          "phonetic": "dengenpuragu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d4-7",
+          "kanji": "発生する",
+          "hiragana": "はっせいする",
+          "onyomi": "PHÁT SINH",
+          "meaning": "xảy ra, phát sinh",
+          "phonetic": "hasseisuru",
+          "wordType": "Động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w2-d4-8",
+          "kanji": "室内",
+          "hiragana": "しつない",
+          "onyomi": "THẤT NỘI",
+          "meaning": "trong phòng, bên trong nhà",
+          "phonetic": "shitsunai",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d4-9",
+          "kanji": "内部",
+          "hiragana": "ないぶ",
+          "onyomi": "NỘI BỘ",
+          "meaning": "bên trong, phía trong",
+          "phonetic": "naibu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d4-10",
+          "kanji": "本製品",
+          "hiragana": "ほんせいひん",
+          "onyomi": "BẢN CHẾ PHẨM",
+          "meaning": "sản phẩm này",
+          "phonetic": "honseihin",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d4-11",
+          "kanji": "日本国内専用",
+          "hiragana": "にほんこくないせんよう",
+          "onyomi": "NHẬT BẢN QUỐC NỘI CHUYÊN DỤNG",
+          "meaning": "chỉ dành riêng cho sử dụng trong nước Nhật",
+          "phonetic": "nihonkokunaisenyou",
+          "wordType": "Danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -804,7 +1931,80 @@
       "description": "Chú ý những từ ngữ diễn tả điều kiện (条件を表す言葉) để hiểu chính xác quy định đổi trả hàng hóa và bảo hành.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w2-d5-1",
+          "kanji": "AすればB／AするとB／AしたらB",
+          "hiragana": "AすればB／AするとB／AしたらB",
+          "onyomi": "",
+          "meaning": "với điều kiện A, kết quả sẽ là B",
+          "phonetic": "AsurebaB / AsurutoB / AshitaraB",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d5-2",
+          "kanji": "オペレーター",
+          "hiragana": "オペレーター",
+          "onyomi": "",
+          "meaning": "nhân viên tổng đài, người vận hành máy",
+          "phonetic": "opereetaa",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d5-3",
+          "kanji": "返品",
+          "hiragana": "へんぴん",
+          "onyomi": "PHẢN PHẨM",
+          "meaning": "trả lại hàng, hàng hoàn trả",
+          "phonetic": "henpin",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d5-4",
+          "kanji": "通信販売",
+          "hiragana": "つうしんはんばい",
+          "onyomi": "THÔNG TÍN PHÁN MẠI",
+          "meaning": "mua hàng qua thư tín / đặt hàng từ xa",
+          "phonetic": "tsuushinhanbai",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d5-5",
+          "kanji": "裏面",
+          "hiragana": "うらめん",
+          "onyomi": "LÝ DIỆN",
+          "meaning": "mặt sau",
+          "phonetic": "uramen",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d5-6",
+          "kanji": "使用感",
+          "hiragana": "しようかん",
+          "onyomi": "SỬ DỤNG CẢM",
+          "meaning": "cảm giác khi sử dụng",
+          "phonetic": "shiyoukan",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d5-7",
+          "kanji": "返送する",
+          "hiragana": "へんそうする",
+          "onyomi": "PHẢN TỐNG",
+          "meaning": "gửi trả lại",
+          "phonetic": "hensousuru",
+          "wordType": "Động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w2-d5-8",
+          "kanji": "交換",
+          "hiragana": "こうかん",
+          "onyomi": "GIAO HOÁN",
+          "meaning": "đổi hàng, trao đổi",
+          "phonetic": "koukan",
+          "wordType": "Danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -867,7 +2067,125 @@
       "description": "Kỹ năng chỉ đọc những phần quan trọng (重要な部分だけ読もう！) để nắm bắt nhanh điều kiện bảo hành miễn phí và có phí.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w2-d6-1",
+          "kanji": "保証期間内",
+          "hiragana": "ほしょうきかんない",
+          "onyomi": "BẢO CHỨNG KỲ GIAN NỘI",
+          "meaning": "trong thời hạn bảo hành",
+          "phonetic": "hoshoukikannai",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d6-2",
+          "kanji": "販売店名",
+          "hiragana": "はんばいてんめい",
+          "onyomi": "PHÁN MẠI ĐIẾM DANH",
+          "meaning": "tên cửa hàng bán hàng",
+          "phonetic": "hanbaitenmei",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d6-3",
+          "kanji": "お買い上げ日",
+          "hiragana": "おかいあげび",
+          "onyomi": "MÃI THƯỢNG NHẬT",
+          "meaning": "ngày mua hàng",
+          "phonetic": "okaiagebi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d6-4",
+          "kanji": "はんこ／印",
+          "hiragana": "はんこ／しるし・いん",
+          "onyomi": "ẤN",
+          "meaning": "con dấu",
+          "phonetic": "hanko / shirushi / in",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d6-5",
+          "kanji": "たとえ〜でも",
+          "hiragana": "たとえ〜でも",
+          "onyomi": "",
+          "meaning": "cho dù ~ cũng",
+          "phonetic": "tatoe〜demo",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d6-6",
+          "kanji": "空欄",
+          "hiragana": "くうらん",
+          "onyomi": "KHÔNG LAN",
+          "meaning": "ô trống",
+          "phonetic": "kuuran",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d6-7",
+          "kanji": "記載",
+          "hiragana": "きさい",
+          "onyomi": "KÝ TẢI",
+          "meaning": "viết, ghi chú, nêu trong văn bản",
+          "phonetic": "kisai",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d6-8",
+          "kanji": "サイン",
+          "hiragana": "サイン",
+          "onyomi": "",
+          "meaning": "chữ ký",
+          "phonetic": "sain",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d6-9",
+          "kanji": "万が一〜でも",
+          "hiragana": "まんがいち〜でも",
+          "onyomi": "VẠN NHẤT",
+          "meaning": "lỡ mà ~ thì cũng",
+          "phonetic": "mangaichi〜demo",
+          "wordType": "Mẫu câu"
+        },
+        {
+          "id": "v-dok-n3-w2-d6-10",
+          "kanji": "コーヒーメーカー",
+          "hiragana": "コーヒーメーカー",
+          "onyomi": "",
+          "meaning": "máy pha cà phê",
+          "phonetic": "koohiimeekaa",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d6-11",
+          "kanji": "無料修理",
+          "hiragana": "むりょうしゅうり",
+          "onyomi": "VÔ LIỆU TU LÝ",
+          "meaning": "sửa chữa miễn phí",
+          "phonetic": "muryoushuuri",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d6-12",
+          "kanji": "有料修理",
+          "hiragana": "ゆうりょうしゅうり",
+          "onyomi": "HỮU LIỆU TU LÝ",
+          "meaning": "sửa chữa có tính phí",
+          "phonetic": "yuuryoushuuri",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d6-13",
+          "kanji": "不適切なご使用",
+          "hiragana": "ふてきせつなごしよう",
+          "onyomi": "BẤT THÍCH THIẾT SỬ DỤNG",
+          "meaning": "việc sử dụng không đúng cách",
+          "phonetic": "futekisetsunagoshiyou",
+          "wordType": "Cụm danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -930,7 +2248,134 @@
       "description": "Luyện tập tổng hợp đọc hiểu các văn bản đời sống thực tế: bảng hướng dẫn phân loại rác của thành phố và tờ lưu ý sử dụng thuốc.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w2-d7-1",
+          "kanji": "指定曜日",
+          "hiragana": "していようび",
+          "onyomi": "CHỈ ĐỊNH DIỆU NHẬT",
+          "meaning": "ngày thứ được quy định",
+          "phonetic": "shiteiyoubi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d7-2",
+          "kanji": "使い捨てライター",
+          "hiragana": "つかいすてライター",
+          "onyomi": "SỬ XẢ",
+          "meaning": "bật lửa dùng một lần",
+          "phonetic": "tsukaisuteraitaa",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d7-3",
+          "kanji": "不燃ごみ",
+          "hiragana": "ふねんごみ",
+          "onyomi": "BẤT NHIÊN",
+          "meaning": "rác không cháy được",
+          "phonetic": "funengomi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d7-4",
+          "kanji": "燃やすごみ",
+          "hiragana": "もやすごみ",
+          "onyomi": "NHIÊN",
+          "meaning": "rác cháy được",
+          "phonetic": "moyasugomi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d7-5",
+          "kanji": "容器包装プラスチック",
+          "hiragana": "ようきほうそうプラスチック",
+          "onyomi": "DUNG KHÍ BAO TRANG",
+          "meaning": "nhựa bao bì, vỏ hộp nhựa",
+          "phonetic": "youkihousoupurasuchikku",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d7-6",
+          "kanji": "古紙",
+          "hiragana": "こし",
+          "onyomi": "CỔ CHỈ",
+          "meaning": "giấy cũ, giấy tái chế",
+          "phonetic": "koshi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d7-7",
+          "kanji": "粗大ごみ",
+          "hiragana": "そだいごみ",
+          "onyomi": "THÔ ĐẠI",
+          "meaning": "rác cỡ lớn",
+          "phonetic": "sodaigomi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d7-8",
+          "kanji": "使用上の",
+          "hiragana": "しようじょうの",
+          "onyomi": "SỬ DỤNG THƯỢNG",
+          "meaning": "khi sử dụng, về mặt sử dụng",
+          "phonetic": "shiyoujouno",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d7-9",
+          "kanji": "服用",
+          "hiragana": "ふくよう",
+          "onyomi": "PHỤC DỤNG",
+          "meaning": "uống thuốc",
+          "phonetic": "fukuyou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d7-10",
+          "kanji": "妊婦",
+          "hiragana": "にんぷ",
+          "onyomi": "NHÂM PHỤ",
+          "meaning": "phụ nữ mang thai, thai phụ",
+          "phonetic": "ninpu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d7-11",
+          "kanji": "妊娠",
+          "hiragana": "にんしん",
+          "onyomi": "NHÂM THẦN",
+          "meaning": "việc mang thai, có thai",
+          "phonetic": "ninshin",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d7-12",
+          "kanji": "かゆみ",
+          "hiragana": "かゆみ",
+          "onyomi": "",
+          "meaning": "cảm giác ngứa, chứng ngứa",
+          "phonetic": "kayumi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d7-13",
+          "kanji": "胃腸薬",
+          "hiragana": "いちょうやく",
+          "onyomi": "VỊ TRƯỜNG DƯỢC",
+          "meaning": "thuốc dạ dày và đường ruột",
+          "phonetic": "ichouyaku",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w2-d7-14",
+          "kanji": "使用期限",
+          "hiragana": "しようきげん",
+          "onyomi": "SỬ DỤNG KỲ HẠN",
+          "meaning": "hạn sử dụng",
+          "phonetic": "shiyoukigen",
+          "wordType": "Danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1010,7 +2455,71 @@
       "description": "「あげる」「くれる」「もらう」を表す敬語に注意しよう！ — Chú ý các kính ngữ biểu thị hành động cho và nhận trong email cảm ơn.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w3-d1-1",
+          "kanji": "差し上げる／〜て差し上げる",
+          "hiragana": "さしあげる／〜てさしあげる",
+          "onyomi": "SÁI THƯỢNG",
+          "meaning": "biếu, tặng, làm giúp (khiêm nhường ngữ của あげる／〜てあげる)",
+          "phonetic": "sashiageru / 〜tesashiageru",
+          "wordType": "Động từ (Khiêm nhường ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d1-2",
+          "kanji": "下さる／〜て下さる",
+          "hiragana": "くださる／〜てくださる",
+          "onyomi": "HẠ",
+          "meaning": "cho, ban cho, làm giúp (tôn kính ngữ của くれる／〜てくれる)",
+          "phonetic": "kudasaru / 〜tekudasaru",
+          "wordType": "Động từ (Tôn kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d1-3",
+          "kanji": "頂く／〜て頂く",
+          "hiragana": "いただく／〜ていただく",
+          "onyomi": "ĐÍNH",
+          "meaning": "nhận được; ăn, uống (khiêm nhường ngữ của もらう／〜てもらう và 食べる)",
+          "phonetic": "itadaku / 〜teitadaku",
+          "wordType": "Động từ (Khiêm nhường ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d1-4",
+          "kanji": "ピカピカ",
+          "hiragana": "ぴかぴか",
+          "onyomi": "",
+          "meaning": "bóng loáng, lấp lánh",
+          "phonetic": "pikapika",
+          "wordType": "Phó từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d1-5",
+          "kanji": "召し上がる",
+          "hiragana": "めしあがる",
+          "onyomi": "TRIỆU THƯỢNG",
+          "meaning": "ăn, uống (tôn kính ngữ của 食べる・飲む)",
+          "phonetic": "meshiagaru",
+          "wordType": "Động từ (Tôn kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d1-6",
+          "kanji": "宅配便",
+          "hiragana": "たくはいびん",
+          "onyomi": "TRẠCH PHỐI TIỆN",
+          "meaning": "dịch vụ chuyển phát (thư, hàng) tận nhà",
+          "phonetic": "takuhaibin",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d1-7",
+          "kanji": "上陸する",
+          "hiragana": "じょうりくする",
+          "onyomi": "THƯỢNG LỤC",
+          "meaning": "đổ bộ, vào đất liền",
+          "phonetic": "jourikusuru",
+          "wordType": "Động từ nhóm 3"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1090,7 +2599,134 @@
       "description": "依頼を表す表現に注意しよう！ — Chú ý các cách diễn đạt lịch sự khi nhờ vả trong email.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w3-d2-1",
+          "kanji": "〜てください",
+          "hiragana": "〜てください",
+          "onyomi": "",
+          "meaning": "xin hãy làm ~ (yêu cầu lịch sự)",
+          "phonetic": "〜tekudasai",
+          "wordType": "Cấu trúc"
+        },
+        {
+          "id": "v-dok-n3-w3-d2-2",
+          "kanji": "〜てくれませんか",
+          "hiragana": "〜てくれませんか",
+          "onyomi": "",
+          "meaning": "bạn có thể làm ~ giúp tôi không?",
+          "phonetic": "〜tekuremasenka",
+          "wordType": "Cấu trúc"
+        },
+        {
+          "id": "v-dok-n3-w3-d2-3",
+          "kanji": "〜てもらえませんか",
+          "hiragana": "〜てもらえませんか",
+          "onyomi": "",
+          "meaning": "bạn có thể làm ~ cho tôi được không?",
+          "phonetic": "〜temoraemasenka",
+          "wordType": "Cấu trúc"
+        },
+        {
+          "id": "v-dok-n3-w3-d2-4",
+          "kanji": "〜くださいませんか",
+          "hiragana": "〜くださいませんか",
+          "onyomi": "",
+          "meaning": "ngài có thể vui lòng làm ~ không? (tôn kính)",
+          "phonetic": "〜kudasaimasenka",
+          "wordType": "Cấu trúc"
+        },
+        {
+          "id": "v-dok-n3-w3-d2-5",
+          "kanji": "〜ていただけませんか／〜ていただきませんか",
+          "hiragana": "〜ていただけませんか／〜ていただきませんか",
+          "onyomi": "",
+          "meaning": "xin ngài vui lòng làm ~ giúp tôi được không ạ? (rất lịch sự)",
+          "phonetic": "〜teitadakemasenka / 〜teitadakimasenka",
+          "wordType": "Cấu trúc"
+        },
+        {
+          "id": "v-dok-n3-w3-d2-6",
+          "kanji": "同窓会",
+          "hiragana": "どうそうかい",
+          "onyomi": "ĐỒNG SONG HỘI",
+          "meaning": "hội đồng môn, buổi họp lớp / cựu học sinh",
+          "phonetic": "dousoukai",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d2-7",
+          "kanji": "ホームページ",
+          "hiragana": "ほーむぺーじ",
+          "onyomi": "",
+          "meaning": "trang web",
+          "phonetic": "hoomupeeji",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d2-8",
+          "kanji": "ソフト",
+          "hiragana": "そふと",
+          "onyomi": "",
+          "meaning": "phần mềm",
+          "phonetic": "sofuto",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d2-9",
+          "kanji": "デジカメ",
+          "hiragana": "でじかめ",
+          "onyomi": "",
+          "meaning": "máy ảnh kỹ thuật số",
+          "phonetic": "dejikame",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d2-10",
+          "kanji": "旧姓",
+          "hiragana": "きゅうせい",
+          "onyomi": "CỰU TÍNH",
+          "meaning": "họ cũ (tên họ thời con gái khi chưa lấy chồng)",
+          "phonetic": "kyuusei",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d2-11",
+          "kanji": "15年ぶりに",
+          "hiragana": "じゅうごねんぶりに",
+          "onyomi": "NIÊN",
+          "meaning": "sau 15 năm (mới lại...)",
+          "phonetic": "juugonenburini",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d2-12",
+          "kanji": "先生はちっともお変わりなく",
+          "hiragana": "せんせいはちっともおかわりなく",
+          "onyomi": "TIÊN SINH · BIẾN",
+          "meaning": "thầy vẫn không thay đổi chút nào",
+          "phonetic": "senseihachittomookawarinaku",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d2-13",
+          "kanji": "添付",
+          "hiragana": "てんぷ",
+          "onyomi": "THIÊM PHỤ",
+          "meaning": "đính kèm (tập tin, tài liệu)",
+          "phonetic": "tenpu",
+          "wordType": "Danh từ / Động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w3-d2-14",
+          "kanji": "〜と助かります",
+          "hiragana": "〜とたすかります",
+          "onyomi": "TRỢ",
+          "meaning": "nếu ~ thì thật đỡ quá / rất cảm kích",
+          "phonetic": "〜totasukarimasu",
+          "wordType": "Cụm từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1170,7 +2806,107 @@
       "description": "「します」「です」を表す敬語や手紙の形式に慣れよう！ — Làm quen với hình thức thư từ và kính ngữ của 「します」「です」.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w3-d3-1",
+          "kanji": "拝啓・敬具",
+          "hiragana": "はいけい・けいぐ",
+          "onyomi": "BÁI KHẢI · KÍNH CỤ",
+          "meaning": "Kính gửi ... Trân trọng (cặp từ mở đầu và kết thúc thư trang trọng)",
+          "phonetic": "haikei / keigu",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d3-2",
+          "kanji": "前略・草々",
+          "hiragana": "ぜんりゃく・そうそう",
+          "onyomi": "TIỀN LƯỢC · THẢO THẢO",
+          "meaning": "Xin miễn phần chào hỏi ... Xin dừng bút (cặp từ mở đầu và kết thúc thư giản lược)",
+          "phonetic": "zenryaku / sousou",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d3-3",
+          "kanji": "なさいます／いたします",
+          "hiragana": "なさいます／いたします",
+          "onyomi": "",
+          "meaning": "làm (tôn kính ngữ / khiêm nhường ngữ của します)",
+          "phonetic": "nasaimasu / itashimasu",
+          "wordType": "Động từ (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d3-4",
+          "kanji": "〜ていらっしゃいます／〜ております",
+          "hiragana": "〜ていらっしゃいます／〜ております",
+          "onyomi": "",
+          "meaning": "đang làm ~ (tôn kính ngữ / khiêm nhường ngữ của 〜ています)",
+          "phonetic": "〜teirasshaimasu / 〜teorimasu",
+          "wordType": "Cấu trúc (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d3-5",
+          "kanji": "（お／ご）〜でいらっしゃいます／〜でございます",
+          "hiragana": "〜でいらっしゃいます／〜でございます",
+          "onyomi": "",
+          "meaning": "là ~ (tôn kính ngữ / lịch sự ngữ của 〜です)",
+          "phonetic": "〜deirasshaimasu / 〜degozaimasu",
+          "wordType": "Cấu trúc (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d3-6",
+          "kanji": "ザリガニ",
+          "hiragana": "ざりがに",
+          "onyomi": "",
+          "meaning": "tôm càng nước ngọt",
+          "phonetic": "zarigani",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d3-7",
+          "kanji": "お盆休み",
+          "hiragana": "おぼんやすみ",
+          "onyomi": "BỒN HƯU",
+          "meaning": "kỳ nghỉ lễ Obon (khoảng ngày 12 đến 15 tháng 8)",
+          "phonetic": "obonyasumi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d3-8",
+          "kanji": "ふうふう言う",
+          "hiragana": "ふうふういう",
+          "onyomi": "NGÔN",
+          "meaning": "thở hổn hển, nói hổn hển",
+          "phonetic": "fuufuuiu",
+          "wordType": "Cụm động từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d3-9",
+          "kanji": "早くも",
+          "hiragana": "はやくも",
+          "onyomi": "TẢO",
+          "meaning": "mới đó mà đã, sớm đã",
+          "phonetic": "hayakumo",
+          "wordType": "Phó từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d3-10",
+          "kanji": "実家",
+          "hiragana": "じっか",
+          "onyomi": "THỰC GIA",
+          "meaning": "nhà cha mẹ đẻ, quê nhà",
+          "phonetic": "jikka",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d3-11",
+          "kanji": "夏本番",
+          "hiragana": "なつほんばん",
+          "onyomi": "HẠ BẢN PHIÊN",
+          "meaning": "mùa hè thật sự (giai đoạn nóng đỉnh điểm)",
+          "phonetic": "natsuhonban",
+          "wordType": "Danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1250,7 +2986,116 @@
       "description": "特別な敬語を覚えよう！―「行く」「来る」「いる」 — Ghi nhớ các kính ngữ đặc biệt của 「行く」「来る」「いる」 trong thiệp báo chuyển nhà.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w3-d4-1",
+          "kanji": "いらっしゃいます",
+          "hiragana": "いらっしゃいます",
+          "onyomi": "",
+          "meaning": "đi / đến / ở (tôn kính ngữ của 行きます・来ます・います)",
+          "phonetic": "irasshaimasu",
+          "wordType": "Động từ (Tôn kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d4-2",
+          "kanji": "おいでになります",
+          "hiragana": "おいでになります",
+          "onyomi": "",
+          "meaning": "đi / đến / ở (tôn kính ngữ của 行きます・来ます・います)",
+          "phonetic": "oideninarimasu",
+          "wordType": "Động từ (Tôn kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d4-3",
+          "kanji": "お越しになります",
+          "hiragana": "おこしになります",
+          "onyomi": "VIỆT",
+          "meaning": "đến, ghé thăm (tôn kính ngữ của 来ます)",
+          "phonetic": "okoshininarimasu",
+          "wordType": "Động từ (Tôn kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d4-4",
+          "kanji": "見えます",
+          "hiragana": "みえます",
+          "onyomi": "KIẾN",
+          "meaning": "đến, có mặt (tôn kính ngữ của 来ます)",
+          "phonetic": "miemasu",
+          "wordType": "Động từ (Tôn kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d4-5",
+          "kanji": "参ります",
+          "hiragana": "まいります",
+          "onyomi": "THAM",
+          "meaning": "đi, đến (khiêm nhường ngữ của 行きます・来ます)",
+          "phonetic": "mairimasu",
+          "wordType": "Động từ (Khiêm nhường ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d4-6",
+          "kanji": "おります",
+          "hiragana": "おります",
+          "onyomi": "",
+          "meaning": "ở, có mặt (khiêm nhường ngữ của います)",
+          "phonetic": "orimasu",
+          "wordType": "Động từ (Khiêm nhường ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d4-7",
+          "kanji": "転居通知",
+          "hiragana": "てんきょつうち",
+          "onyomi": "CHUYỂN CƯ THÔNG TRI",
+          "meaning": "thông báo đổi địa chỉ / chuyển nhà",
+          "phonetic": "tenkyotsuuchi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d4-8",
+          "kanji": "新築",
+          "hiragana": "しんちく",
+          "onyomi": "TÂN TRÚC",
+          "meaning": "nhà mới xây, xây mới",
+          "phonetic": "shinchiku",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d4-9",
+          "kanji": "大したことはない",
+          "hiragana": "たいしたことはない",
+          "onyomi": "ĐẠI",
+          "meaning": "không có gì đặc biệt / không nghiêm trọng",
+          "phonetic": "taishitakotohanai",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d4-10",
+          "kanji": "つきましては",
+          "hiragana": "つきましては",
+          "onyomi": "",
+          "meaning": "vì vậy, do đó (văn viết trang trọng)",
+          "phonetic": "tsukimashiteha",
+          "wordType": "Liên từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d4-11",
+          "kanji": "これを機会に",
+          "hiragana": "これをきかいに",
+          "onyomi": "CƠ HỘI",
+          "meaning": "nhân cơ hội này",
+          "phonetic": "koreokikaini",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d4-12",
+          "kanji": "同期生",
+          "hiragana": "どうきせい",
+          "onyomi": "ĐỒNG KỲ SINH",
+          "meaning": "người vào học / vào công ty cùng khóa",
+          "phonetic": "doukisei",
+          "wordType": "Danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1330,7 +3175,143 @@
       "description": "特別な敬語を覚えよう！―「言う」「見る」「食べる」など — Ghi nhớ các kính ngữ đặc biệt của 「言う」「見る」「食べる」「知る」「会う」 trong thư xin lỗi.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w3-d5-1",
+          "kanji": "おっしゃいます／申します",
+          "hiragana": "おっしゃいます／もうします",
+          "onyomi": "THÂN",
+          "meaning": "nói (tôn kính ngữ / khiêm nhường ngữ của 言います)",
+          "phonetic": "osshaimasu / moushimasu",
+          "wordType": "Động từ (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-2",
+          "kanji": "ご覧になります／拝見します",
+          "hiragana": "ごらんになります／はいけんします",
+          "onyomi": "LÃM · BÁI KIẾN",
+          "meaning": "xem, nhìn (tôn kính ngữ / khiêm nhường ngữ của 見ます)",
+          "phonetic": "goranninarimasu / haikenshimasu",
+          "wordType": "Động từ (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-3",
+          "kanji": "召し上がります／いただきます",
+          "hiragana": "めしあがります／いただきます",
+          "onyomi": "TRIỆU THƯỢNG · ĐÍNH",
+          "meaning": "ăn, uống (tôn kính ngữ / khiêm nhường ngữ của 食べます・飲みます)",
+          "phonetic": "meshiagarimasu / itadakimasu",
+          "wordType": "Động từ (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-4",
+          "kanji": "ご存じです／存じております",
+          "hiragana": "ごぞんじです／ぞんじております",
+          "onyomi": "TỒN TRI",
+          "meaning": "biết (tôn kính ngữ / khiêm nhường ngữ của 知っています)",
+          "phonetic": "gozonjidesu / zonjiteorimasu",
+          "wordType": "Động từ (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-5",
+          "kanji": "ご存じではありません／存じません",
+          "hiragana": "ごぞんじではありません／ぞんじません",
+          "onyomi": "TỒN TRI",
+          "meaning": "không biết (tôn kính ngữ / khiêm nhường ngữ của 知りません)",
+          "phonetic": "gozonjidehaarimasen / zonjimasen",
+          "wordType": "Động từ (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-6",
+          "kanji": "ご訪問になります・お聞きになります／伺います",
+          "hiragana": "ごほうもんになります・おききになります／うかがいます",
+          "onyomi": "PHỎNG VẤN · VĂN · TỨ",
+          "meaning": "đến thăm, hỏi (tôn kính ngữ / khiêm nhường ngữ của 訪問します・聞きます)",
+          "phonetic": "gohoumonninarimasu / okikininarimasu / ukagaimasu",
+          "wordType": "Động từ (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-7",
+          "kanji": "お会いになります／お目にかかります",
+          "hiragana": "おあいになります／おめにかかります",
+          "onyomi": "HỘI · MỤC",
+          "meaning": "gặp (tôn kính ngữ / khiêm nhường ngữ của 会います)",
+          "phonetic": "oaininarimasu / omenikakarimasu",
+          "wordType": "Động từ (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-8",
+          "kanji": "すりむく",
+          "hiragana": "すりむく",
+          "onyomi": "",
+          "meaning": "làm trầy, tróc, xước da",
+          "phonetic": "surimuku",
+          "wordType": "Động từ nhóm 1"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-9",
+          "kanji": "ワンワン",
+          "hiragana": "わんわん",
+          "onyomi": "",
+          "meaning": "gâu gâu (tiếng chó sủa / cách trẻ con gọi con chó)",
+          "phonetic": "wanwan",
+          "wordType": "Danh từ / Từ tượng thanh"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-10",
+          "kanji": "どういうわけか",
+          "hiragana": "どういうわけか",
+          "onyomi": "",
+          "meaning": "không hiểu vì lý do gì, chẳng hiểu sao",
+          "phonetic": "douiuwakeka",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-11",
+          "kanji": "興奮する",
+          "hiragana": "こうふんする",
+          "onyomi": "HƯNG PHẤN",
+          "meaning": "kích động, phấn khích",
+          "phonetic": "koufunsuru",
+          "wordType": "Động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-12",
+          "kanji": "当然だ",
+          "hiragana": "とうぜんだ",
+          "onyomi": "ĐƯƠNG NHIÊN",
+          "meaning": "là đương nhiên, tất nhiên",
+          "phonetic": "touzenda",
+          "wordType": "Tính từ đuôi な"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-13",
+          "kanji": "すり傷",
+          "hiragana": "すりきず",
+          "onyomi": "THƯƠNG",
+          "meaning": "vết trầy, vết xước",
+          "phonetic": "surikizu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-14",
+          "kanji": "追伸",
+          "hiragana": "ついしん",
+          "onyomi": "TRUY THÂN",
+          "meaning": "tái bút (P.S.)",
+          "phonetic": "tsuishin",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d5-15",
+          "kanji": "別便で",
+          "hiragana": "べっぴんで",
+          "onyomi": "BIỆT TIỆN",
+          "meaning": "gửi riêng (bằng chuyến/bưu kiện khác)",
+          "phonetic": "beppinde",
+          "wordType": "Cụm từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1410,7 +3391,116 @@
       "description": "「〜したい」「〜してもらいたい」ときの敬語に注意しよう！ — Chú ý kính ngữ khi muốn làm gì và khi nhờ đối phương làm gì trong thư/fax công việc.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w3-d6-1",
+          "kanji": "〜（さ）せていただけませんか",
+          "hiragana": "〜（さ）せていただけませんか",
+          "onyomi": "",
+          "meaning": "xin phép cho tôi làm ~ có được không ạ? (khi muốn làm gì)",
+          "phonetic": "〜(sa)seteitadakemasenka",
+          "wordType": "Cấu trúc (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d6-2",
+          "kanji": "〜（さ）せてください",
+          "hiragana": "〜（さ）せてください",
+          "onyomi": "",
+          "meaning": "xin hãy để tôi làm ~",
+          "phonetic": "〜(sa)setekudasai",
+          "wordType": "Cấu trúc (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d6-3",
+          "kanji": "〜（さ）せていただきます",
+          "hiragana": "〜（さ）せていただきます",
+          "onyomi": "",
+          "meaning": "tôi xin phép được làm ~ (khi không cần chờ đối phương cho phép)",
+          "phonetic": "〜(sa)seteitadakimasu",
+          "wordType": "Cấu trúc (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d6-4",
+          "kanji": "お／ご〜いただけませんか",
+          "hiragana": "お／ご〜いただけませんか",
+          "onyomi": "",
+          "meaning": "ngài có thể vui lòng ~ giúp tôi không ạ? (khi nhờ vả)",
+          "phonetic": "o / go〜itadakemasenka",
+          "wordType": "Cấu trúc (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d6-5",
+          "kanji": "お／ご〜願えませんか",
+          "hiragana": "お／ご〜ねがえませんか",
+          "onyomi": "NGUYỆN",
+          "meaning": "kính mong ngài vui lòng ~ (khi nhờ vả trang trọng)",
+          "phonetic": "o / go〜negaemasenka",
+          "wordType": "Cấu trúc (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d6-6",
+          "kanji": "振り込み",
+          "hiragana": "ふりこみ",
+          "onyomi": "CHẤN NHẬP",
+          "meaning": "chuyển khoản",
+          "phonetic": "furikomi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d6-7",
+          "kanji": "口座番号",
+          "hiragana": "こうざばんごう",
+          "onyomi": "KHẨU TỌA PHIÊN HIỆU",
+          "meaning": "số tài khoản",
+          "phonetic": "kouzabangou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d6-8",
+          "kanji": "発信者",
+          "hiragana": "はっしんしゃ",
+          "onyomi": "PHÁT TÍN GIẢ",
+          "meaning": "người gửi (fax, tin nhắn)",
+          "phonetic": "hasshinsha",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d6-9",
+          "kanji": "〜の件",
+          "hiragana": "〜のけん",
+          "onyomi": "KIỆN",
+          "meaning": "về việc ~ (dùng trong tiêu đề văn bản/fax)",
+          "phonetic": "〜noken",
+          "wordType": "Cụm từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d6-10",
+          "kanji": "本状",
+          "hiragana": "ほんじょう",
+          "onyomi": "BẢN TRẠNG",
+          "meaning": "thư này, bản fax này",
+          "phonetic": "honjou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d6-11",
+          "kanji": "未納",
+          "hiragana": "みのう",
+          "onyomi": "VỊ NẠP",
+          "meaning": "chưa thanh toán, chưa nộp",
+          "phonetic": "minou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d6-12",
+          "kanji": "請求書の控え",
+          "hiragana": "せいきゅうしょのひかえ",
+          "onyomi": "THỈNH CẦU THƯ · KHỐNG",
+          "meaning": "bản lưu của phiếu thanh toán / hóa đơn",
+          "phonetic": "seikyuushonohikae",
+          "wordType": "Cụm danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1490,7 +3580,62 @@
       "description": "Bài kiểm tra tổng hợp Tuần 3 (15 phút · 4 câu) gồm email mời diễn thuyết và thư xin lỗi khách hàng.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w3-d7-1",
+          "kanji": "ご検討くださいますよう",
+          "hiragana": "ごけんとうくださいますよう",
+          "onyomi": "KIỂM THẢO",
+          "meaning": "kính mong ngài vui lòng xem xét, cân nhắc",
+          "phonetic": "gokentoukudasaimasuyou",
+          "wordType": "Cụm từ (Kính ngữ)"
+        },
+        {
+          "id": "v-dok-n3-w3-d7-2",
+          "kanji": "画面",
+          "hiragana": "がめん",
+          "onyomi": "HỌA DIỆN",
+          "meaning": "màn hình (phần hiển thị chữ, hình ảnh)",
+          "phonetic": "gamen",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d7-3",
+          "kanji": "返品",
+          "hiragana": "へんぴん",
+          "onyomi": "PHẢN PHẨM",
+          "meaning": "trả lại hàng đã mua",
+          "phonetic": "henpin",
+          "wordType": "Danh từ / Động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w3-d7-4",
+          "kanji": "作動する",
+          "hiragana": "さどうする",
+          "onyomi": "TÁC ĐỘNG",
+          "meaning": "hoạt động, vận hành (máy móc, thiết bị)",
+          "phonetic": "sadousuru",
+          "wordType": "Động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w3-d7-5",
+          "kanji": "おわびの印",
+          "hiragana": "おわびのしるし",
+          "onyomi": "ẤN",
+          "meaning": "vật/món quà thể hiện tấm lòng xin lỗi",
+          "phonetic": "owabinoshirushi",
+          "wordType": "Cụm danh từ"
+        },
+        {
+          "id": "v-dok-n3-w3-d7-6",
+          "kanji": "同封する",
+          "hiragana": "どうふうする",
+          "onyomi": "ĐỒNG PHONG",
+          "meaning": "bỏ kèm vào chung phong bì thư",
+          "phonetic": "doufuusuru",
+          "wordType": "Động từ nhóm 3"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1570,7 +3715,125 @@
       "description": "Học cách đọc hiểu tiêu đề báo chí tiếng Nhật thường dùng dạng viết tắt (省略形) để nắm nhanh nội dung chính của bài báo.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w4-d1-1",
+          "kanji": "見出し",
+          "hiragana": "みだし",
+          "onyomi": "KIẾN XUẤT",
+          "meaning": "tiêu đề báo, đầu đề",
+          "phonetic": "midashi",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d1-2",
+          "kanji": "省略形",
+          "hiragana": "しょうりゃくけい",
+          "onyomi": "TỈNH LƯỢC HÌNH",
+          "meaning": "dạng viết tắt, dạng lược bỏ",
+          "phonetic": "shouryakukei",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d1-3",
+          "kanji": "今夏",
+          "hiragana": "こんか",
+          "onyomi": "KIM HẠ",
+          "meaning": "mùa hè năm nay (= 今年の夏)",
+          "phonetic": "konka",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d1-4",
+          "kanji": "最多",
+          "hiragana": "さいた",
+          "onyomi": "TỐI ĐA",
+          "meaning": "nhiều nhất",
+          "phonetic": "saita",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d1-5",
+          "kanji": "猛暑日",
+          "hiragana": "もうしょび",
+          "onyomi": "MÃNH THỬ NHẬT",
+          "meaning": "ngày nắng nóng gay gắt (nhiệt độ cao nhất từ 35℃ trở lên)",
+          "phonetic": "moushobi",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d1-6",
+          "kanji": "全英オープン",
+          "hiragana": "ぜんえいオープン",
+          "onyomi": "TOÀN ANH",
+          "meaning": "Giải mở rộng toàn Anh (The Open Championship)",
+          "phonetic": "zeneioopun",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d1-7",
+          "kanji": "無名",
+          "hiragana": "むめい",
+          "onyomi": "VÔ DANH",
+          "meaning": "vô danh, không nổi tiếng",
+          "phonetic": "mumei",
+          "wordType": "tính từ -na"
+        },
+        {
+          "id": "v-dok-n3-w4-d1-8",
+          "kanji": "閉め切る",
+          "hiragana": "しめきる",
+          "onyomi": "BẾ THIẾT",
+          "meaning": "đóng kín (cửa, cửa sổ)",
+          "phonetic": "shimekiru",
+          "wordType": "động từ nhóm 1"
+        },
+        {
+          "id": "v-dok-n3-w4-d1-9",
+          "kanji": "避難所",
+          "hiragana": "ひなんじょ",
+          "onyomi": "TỊ NẠN SỞ",
+          "meaning": "nơi lánh nạn, nơi trú ẩn khẩn cấp",
+          "phonetic": "hinanjo",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d1-10",
+          "kanji": "おさまる",
+          "hiragana": "おさまる",
+          "onyomi": "",
+          "meaning": "dịu xuống, được khống chế, nằm trong tầm kiểm soát (hỏa hoạn)",
+          "phonetic": "osamaru",
+          "wordType": "động từ nhóm 1"
+        },
+        {
+          "id": "v-dok-n3-w4-d1-11",
+          "kanji": "鎮火する",
+          "hiragana": "ちんかする",
+          "onyomi": "TRẤN HỎA",
+          "meaning": "lửa bị dập tắt",
+          "phonetic": "chinkasuru",
+          "wordType": "động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w4-d1-12",
+          "kanji": "避難指示解除",
+          "hiragana": "ひなんしじかいじょ",
+          "onyomi": "TỊ NẠN CHỈ THỊ GIẢI TRỪ",
+          "meaning": "giải tỏa lệnh lánh nạn",
+          "phonetic": "hinanshijikaijo",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d1-13",
+          "kanji": "一様に",
+          "hiragana": "いちように",
+          "onyomi": "NHẤT DẠNG",
+          "meaning": "cùng giống nhau, tất cả đều",
+          "phonetic": "ichiyouni",
+          "wordType": "phó từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1633,7 +3896,125 @@
       "description": "Ghi nhớ các từ ngữ thường dùng để giải thích biểu đồ (tăng, giảm, đột ngột, dần dần, đạt tới...) và đối chiếu văn bản với biểu đồ cột.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w4-d2-1",
+          "kanji": "増える・増加する",
+          "hiragana": "ふえる・ぞうかする",
+          "onyomi": "TĂNG / TĂNG GIA",
+          "meaning": "tăng lên",
+          "phonetic": "fueru / zoukasuru",
+          "wordType": "động từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d2-2",
+          "kanji": "減る・減少する",
+          "hiragana": "へる・げんしょうする",
+          "onyomi": "GIẢM / GIẢM THIỂU",
+          "meaning": "giảm xuống",
+          "phonetic": "heru / genshousuru",
+          "wordType": "động từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d2-3",
+          "kanji": "徐々に",
+          "hiragana": "じょじょに",
+          "onyomi": "TỪ TỪ",
+          "meaning": "dần dần",
+          "phonetic": "jojoni",
+          "wordType": "phó từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d2-4",
+          "kanji": "急激に",
+          "hiragana": "きゅうげきに",
+          "onyomi": "CẤP KÍCH",
+          "meaning": "đột ngột, nhanh chóng",
+          "phonetic": "kyuugekini",
+          "wordType": "phó từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d2-5",
+          "kanji": "伸び",
+          "hiragana": "のび",
+          "onyomi": "THÂN",
+          "meaning": "sự tăng, sự tăng trưởng",
+          "phonetic": "nobi",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d2-6",
+          "kanji": "達する",
+          "hiragana": "たっする",
+          "onyomi": "ĐẠT",
+          "meaning": "đạt tới (~% / ~ yên)",
+          "phonetic": "tassuru",
+          "wordType": "động từ nhóm 3"
+        },
+        {
+          "id": "v-dok-n3-w4-d2-7",
+          "kanji": "一定",
+          "hiragana": "いってい",
+          "onyomi": "NHẤT ĐỊNH",
+          "meaning": "bất biến, không thay đổi, ổn định",
+          "phonetic": "ittei",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d2-8",
+          "kanji": "〜のみ",
+          "hiragana": "〜のみ",
+          "onyomi": "",
+          "meaning": "chỉ (~だけ)",
+          "phonetic": "〜nomi",
+          "wordType": "trợ từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d2-9",
+          "kanji": "輸入額",
+          "hiragana": "ゆにゅうがく",
+          "onyomi": "DU NHẬP NGẠCH",
+          "meaning": "kim ngạch nhập khẩu",
+          "phonetic": "yunyuugaku",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d2-10",
+          "kanji": "輸出",
+          "hiragana": "ゆしゅつ",
+          "onyomi": "DU XUẤT",
+          "meaning": "xuất khẩu",
+          "phonetic": "yushutsu",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d2-11",
+          "kanji": "兆円",
+          "hiragana": "ちょうえん",
+          "onyomi": "TRIỆU VIÊN",
+          "meaning": "nghìn tỷ yên (51兆円 = 51.000.000.000.000 yên)",
+          "phonetic": "chouen",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d2-12",
+          "kanji": "貿易相手国",
+          "hiragana": "ぼうえきあいてこく",
+          "onyomi": "MẬU DỊCH TƯƠNG THỦ QUỐC",
+          "meaning": "quốc gia đối tác xuất nhập khẩu / thương mại",
+          "phonetic": "bouekiaitekoku",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d2-13",
+          "kanji": "相手先別",
+          "hiragana": "あいてさきべつ",
+          "onyomi": "TƯƠNG THỦ TIÊN BIỆT",
+          "meaning": "phân theo từng nước đối tác",
+          "phonetic": "aitesakibetsu",
+          "wordType": "danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1679,7 +4060,80 @@
       "description": "Học thêm các cách diễn đạt tỷ lệ (3倍, 3分の1, 割合, 大半を占める...) và kỹ năng đối chiếu sự khác nhau giữa hai biểu đồ tròn.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w4-d3-1",
+          "kanji": "〜の3倍",
+          "hiragana": "〜のさんばい",
+          "onyomi": "TAM BỘI",
+          "meaning": "gấp 3 lần (×3)",
+          "phonetic": "〜nosanbai",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d3-2",
+          "kanji": "〜の3分の1",
+          "hiragana": "〜のさんぶんのいち",
+          "onyomi": "TAM PHẦN NHẤT",
+          "meaning": "một phần ba (÷3)",
+          "phonetic": "〜nosanbunnoichi",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d3-3",
+          "kanji": "割合",
+          "hiragana": "わりあい",
+          "onyomi": "CÁT HỢP",
+          "meaning": "tỷ lệ",
+          "phonetic": "wariai",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d3-4",
+          "kanji": "〜率",
+          "hiragana": "〜りつ",
+          "onyomi": "SUẤT",
+          "meaning": "tỷ lệ ~",
+          "phonetic": "〜ritsu",
+          "wordType": "hậu tố"
+        },
+        {
+          "id": "v-dok-n3-w4-d3-5",
+          "kanji": "大半を占める",
+          "hiragana": "たいはんをしめる",
+          "onyomi": "ĐẠI BÁN CHIẾM",
+          "meaning": "chiếm quá bán, chiếm hơn một nửa",
+          "phonetic": "taihanoshimeru",
+          "wordType": "cụm động từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d3-6",
+          "kanji": "ストレスを解消する",
+          "hiragana": "ストレスをかいしょうする",
+          "onyomi": "GIẢI TIÊU",
+          "meaning": "giải stress, giải tỏa căng thẳng",
+          "phonetic": "sutoresuokaishousuru",
+          "wordType": "cụm động từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d3-7",
+          "kanji": "半数以上",
+          "hiragana": "はんすういじょう",
+          "onyomi": "BÁN SỐ DĨ THƯỢNG",
+          "meaning": "hơn một nửa, trên 50%",
+          "phonetic": "hansuuijou",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d3-8",
+          "kanji": "回答する",
+          "hiragana": "かいとうする",
+          "onyomi": "HỒI ĐÁP",
+          "meaning": "trả lời (khảo sát, câu hỏi)",
+          "phonetic": "kaitousuru",
+          "wordType": "động từ nhóm 3"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1725,7 +4179,134 @@
       "description": "Học các từ ngữ quen thuộc trong quảng cáo du lịch/nhà nghỉ và rèn kỹ năng tìm thông tin cần thiết, đặc biệt là các điều kiện viết bằng chữ nhỏ.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w4-d4-1",
+          "kanji": "2食付き",
+          "hiragana": "にしょくつき",
+          "onyomi": "NHỊ THỰC PHÓ",
+          "meaning": "kèm 2 bữa cơm",
+          "phonetic": "nishokutsuki",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d4-2",
+          "kanji": "3歳以下",
+          "hiragana": "さんさいいか",
+          "onyomi": "TAM TUẾ DĨ HẠ",
+          "meaning": "từ 3 tuổi trở xuống",
+          "phonetic": "sansaiika",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d4-3",
+          "kanji": "食べ放題",
+          "hiragana": "たべほうだい",
+          "onyomi": "THỰC PHÓNG ĐỀ",
+          "meaning": "ăn tùy thích (buffet)",
+          "phonetic": "tabehoudai",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d4-4",
+          "kanji": "飲み放題",
+          "hiragana": "のみほうだい",
+          "onyomi": "ẨM PHÓNG ĐỀ",
+          "meaning": "uống tùy thích",
+          "phonetic": "nomihoudai",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d4-5",
+          "kanji": "2,000円増し",
+          "hiragana": "にせんえんまし",
+          "onyomi": "VIÊN TĂNG",
+          "meaning": "thêm 2.000 yên",
+          "phonetic": "nisenenmashi",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d4-6",
+          "kanji": "〜名",
+          "hiragana": "〜めい",
+          "onyomi": "DANH",
+          "meaning": "~ người (= 〜人, cách nói lịch sự)",
+          "phonetic": "〜mei",
+          "wordType": "hậu tố"
+        },
+        {
+          "id": "v-dok-n3-w4-d4-7",
+          "kanji": "消費税込み",
+          "hiragana": "しょうひぜいこみ",
+          "onyomi": "TIÊU PHÍ THUẾ NHẬP",
+          "meaning": "đã bao gồm thuế tiêu thụ",
+          "phonetic": "shouhizeikomi",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d4-8",
+          "kanji": "サービス料込み",
+          "hiragana": "サービスりょうこみ",
+          "onyomi": "LIỆU NHẬP",
+          "meaning": "đã bao gồm phí phục vụ",
+          "phonetic": "saabisuryoukomi",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d4-9",
+          "kanji": "なんと",
+          "hiragana": "なんと",
+          "onyomi": "",
+          "meaning": "Ồ, thật không thể tin được (biểu hiện ngạc nhiên)",
+          "phonetic": "nanto",
+          "wordType": "phó từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d4-10",
+          "kanji": "ただし",
+          "hiragana": "ただし",
+          "onyomi": "ĐÃN",
+          "meaning": "tuy nhiên, nhưng với điều kiện là",
+          "phonetic": "tadashi",
+          "wordType": "liên từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d4-11",
+          "kanji": "天然の温泉",
+          "hiragana": "てんねんのおんせん",
+          "onyomi": "THIÊN NHIÊN ÔN TUYỀN",
+          "meaning": "suối nước nóng thiên nhiên",
+          "phonetic": "tennennoonsen",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d4-12",
+          "kanji": "同料金",
+          "hiragana": "どうりょうきん",
+          "onyomi": "ĐỒNG LIỆU KIM",
+          "meaning": "cùng mức giá",
+          "phonetic": "douryoukin",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d4-13",
+          "kanji": "半額",
+          "hiragana": "はんがく",
+          "onyomi": "BÁN NGẠCH",
+          "meaning": "nửa giá, giảm 50%",
+          "phonetic": "hangaku",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d4-14",
+          "kanji": "全室和室",
+          "hiragana": "ぜんしつわしつ",
+          "onyomi": "TOÀN THẤT HÒA THẤT",
+          "meaning": "toàn bộ là phòng kiểu Nhật",
+          "phonetic": "zenshitsuwashitsu",
+          "wordType": "danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1788,7 +4369,71 @@
       "description": "Luyện tập đối chiếu chính xác những điểm khác nhau tinh vi giữa nhiều quảng cáo cùng loại (dịch vụ chuyển nhà).",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w4-d5-1",
+          "kanji": "荷造り",
+          "hiragana": "にづくり",
+          "onyomi": "HÀ TẠO",
+          "meaning": "đóng gói, chuẩn bị hành lý",
+          "phonetic": "nizukuri",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d5-2",
+          "kanji": "荷ほどき",
+          "hiragana": "にほどき",
+          "onyomi": "HÀ",
+          "meaning": "tháo dỡ hành lý",
+          "phonetic": "nihodoki",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d5-3",
+          "kanji": "標準",
+          "hiragana": "ひょうじゅん",
+          "onyomi": "TIÊU CHUẨN",
+          "meaning": "tiêu chuẩn",
+          "phonetic": "hyoujun",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d5-4",
+          "kanji": "節約",
+          "hiragana": "せつやく",
+          "onyomi": "TIẾT ƯỚC",
+          "meaning": "tiết kiệm",
+          "phonetic": "setsuyaku",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d5-5",
+          "kanji": "見積もり",
+          "hiragana": "みつもり",
+          "onyomi": "KIẾN TÍCH",
+          "meaning": "báo giá, ước tính chi phí",
+          "phonetic": "mitsumori",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d5-6",
+          "kanji": "ダンボール（箱）",
+          "hiragana": "ダンボール（ばこ）",
+          "onyomi": "",
+          "meaning": "thùng cát-tông",
+          "phonetic": "danbooru(bako)",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d5-7",
+          "kanji": "用意する",
+          "hiragana": "よういする",
+          "onyomi": "DỤNG Ý",
+          "meaning": "chuẩn bị, cung cấp",
+          "phonetic": "youisuru",
+          "wordType": "động từ nhóm 3"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1834,7 +4479,80 @@
       "description": "Chú ý đến các cách diễn đạt so sánh ví von (たとえ: まるで〜のようだ／みたいだ) và đọc hiểu ý nghĩa hài hước trong truyện tranh 4 khung (4コマまんが).",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w4-d6-1",
+          "kanji": "たとえ",
+          "hiragana": "たとえ",
+          "onyomi": "",
+          "meaning": "phép ví von, so sánh, ẩn dụ",
+          "phonetic": "tatoe",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d6-2",
+          "kanji": "まるで〜のようだ",
+          "hiragana": "まるで〜のようだ",
+          "onyomi": "",
+          "meaning": "cứ như thể là ~ vậy (= まるで〜みたいだ)",
+          "phonetic": "marude〜noyouda",
+          "wordType": "biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w4-d6-3",
+          "kanji": "お絵かき",
+          "hiragana": "おえかき",
+          "onyomi": "HỘI",
+          "meaning": "vẽ tranh (từ trẻ em dùng)",
+          "phonetic": "oekaki",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d6-4",
+          "kanji": "カバ",
+          "hiragana": "カバ",
+          "onyomi": "",
+          "meaning": "con hà mã",
+          "phonetic": "kaba",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d6-5",
+          "kanji": "機嫌が悪くなる",
+          "hiragana": "きげんがわるくなる",
+          "onyomi": "CƠ HIỀM ÁC",
+          "meaning": "tâm trạng trở nên khó chịu, bực bội",
+          "phonetic": "kigengawarukunaru",
+          "wordType": "cụm động từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d6-6",
+          "kanji": "観察力が鋭い",
+          "hiragana": "かんさつりょくがするどい",
+          "onyomi": "QUAN SÁT LỰC DUỆ",
+          "meaning": "khả năng quan sát nhạy bén",
+          "phonetic": "kansatsuryokugasurudoi",
+          "wordType": "cụm tính từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d6-7",
+          "kanji": "恐ろしい",
+          "hiragana": "おそろしい",
+          "onyomi": "KHỦNG",
+          "meaning": "đáng sợ, kinh khủng",
+          "phonetic": "osoroshii",
+          "wordType": "tính từ -i"
+        },
+        {
+          "id": "v-dok-n3-w4-d6-8",
+          "kanji": "がっかりする",
+          "hiragana": "がっかりする",
+          "onyomi": "",
+          "meaning": "thất vọng, chán nản",
+          "phonetic": "gakkarisuru",
+          "wordType": "động từ nhóm 3"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -1931,7 +4649,134 @@
       "description": "Bài kiểm tra tổng hợp Tuần 4 (15 phút, 4 câu × 25 điểm) gồm đọc hiểu biểu đồ dân số Nhật Bản và đọc hiểu bản tin báo chí.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w4-d7-1",
+          "kanji": "推移",
+          "hiragana": "すいい",
+          "onyomi": "THÔI DI",
+          "meaning": "sự biến chuyển, sự thay đổi theo thời gian (= 移り変わり)",
+          "phonetic": "suii",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d7-2",
+          "kanji": "構成比",
+          "hiragana": "こうせいひ",
+          "onyomi": "CẤU THÀNH TỈ",
+          "meaning": "tỷ lệ cơ cấu, tỷ trọng (= 全体に対する割合)",
+          "phonetic": "kouseihi",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d7-3",
+          "kanji": "総人口",
+          "hiragana": "そうじんこう",
+          "onyomi": "TỔNG NHÂN KHẨU",
+          "meaning": "tổng dân số",
+          "phonetic": "soujinkou",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d7-4",
+          "kanji": "見込み",
+          "hiragana": "みこみ",
+          "onyomi": "KIẾN NHẬP",
+          "meaning": "dự kiến, triển vọng",
+          "phonetic": "mikomi",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d7-5",
+          "kanji": "ピーク",
+          "hiragana": "ピーク",
+          "onyomi": "",
+          "meaning": "đỉnh điểm",
+          "phonetic": "piiku",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d7-6",
+          "kanji": "〜を境に",
+          "hiragana": "〜をさかいに",
+          "onyomi": "CẢNH",
+          "meaning": "lấy mốc ~ làm ranh giới",
+          "phonetic": "〜osakaini",
+          "wordType": "biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w4-d7-7",
+          "kanji": "〜に満たない",
+          "hiragana": "〜にみたない",
+          "onyomi": "MÃN",
+          "meaning": "chưa đạt tới ~, ít hơn ~",
+          "phonetic": "〜nimitanai",
+          "wordType": "cụm động từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d7-8",
+          "kanji": "〜の影響で",
+          "hiragana": "〜のえいきょうで",
+          "onyomi": "ẢNH HƯỞNG",
+          "meaning": "do ảnh hưởng của ~ (= 〜が原因で)",
+          "phonetic": "〜noeikyoude",
+          "wordType": "biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w4-d7-9",
+          "kanji": "カウンセリング",
+          "hiragana": "カウンセリング",
+          "onyomi": "",
+          "meaning": "tư vấn tâm lý (= 悩みなどを聞き、相談にのること)",
+          "phonetic": "kaunseringu",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d7-10",
+          "kanji": "殺傷",
+          "hiragana": "さっしょう",
+          "onyomi": "SÁT THƯƠNG",
+          "meaning": "giết hoặc làm bị thương (= 殺したり傷つけたりすること)",
+          "phonetic": "sasshou",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d7-11",
+          "kanji": "〜の現場",
+          "hiragana": "〜のげんば",
+          "onyomi": "HIỆN TRƯỜNG",
+          "meaning": "hiện trường nơi xảy ra ~ (= 〜が起こった場所)",
+          "phonetic": "〜nogenba",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d7-12",
+          "kanji": "深刻な",
+          "hiragana": "しんこくな",
+          "onyomi": "THÂM KHẮC",
+          "meaning": "nghiêm trọng, sâu sắc",
+          "phonetic": "shinkokuna",
+          "wordType": "tính từ -na"
+        },
+        {
+          "id": "v-dok-n3-w4-d7-13",
+          "kanji": "心の傷",
+          "hiragana": "こころのきず",
+          "onyomi": "TÂM THƯƠNG",
+          "meaning": "vết thương lòng, sang chấn tâm lý",
+          "phonetic": "kokoronokizu",
+          "wordType": "danh từ"
+        },
+        {
+          "id": "v-dok-n3-w4-d7-14",
+          "kanji": "訴える",
+          "hiragana": "うったえる",
+          "onyomi": "TỐ",
+          "meaning": "bày tỏ, than phiền, kêu cứu",
+          "phonetic": "uttaeru",
+          "wordType": "động từ nhóm 2"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2011,7 +4856,80 @@
       "description": "Đọc nhật ký ①: Chú ý xác định chủ ngữ (\"ai là người làm\") vốn thường bị lược bỏ trong câu tiếng Nhật.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w5-d1-1",
+          "kanji": "～もん",
+          "hiragana": "～もん",
+          "onyomi": "—",
+          "meaning": "vì... (cách nói thân mật của ～から, phụ nữ và trẻ em hay dùng)",
+          "phonetic": "~mon",
+          "wordType": "Biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w5-d1-2",
+          "kanji": "お年玉",
+          "hiragana": "おとしだま",
+          "onyomi": "NIÊN NGỌC",
+          "meaning": "tiền lì xì (tiền mừng tuổi đầu năm)",
+          "phonetic": "otoshidama",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d1-3",
+          "kanji": "しかも",
+          "hiragana": "しかも",
+          "onyomi": "—",
+          "meaning": "hơn nữa, thêm vào đó",
+          "phonetic": "shikamo",
+          "wordType": "Liên từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d1-4",
+          "kanji": "とっくに",
+          "hiragana": "とっくに",
+          "onyomi": "—",
+          "meaning": "đã từ lâu rồi, sớm đã",
+          "phonetic": "tokkuni",
+          "wordType": "Phó từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d1-5",
+          "kanji": "写真たて",
+          "hiragana": "しゃしんたて",
+          "onyomi": "TẢ CHÂN LẬP",
+          "meaning": "khung ảnh",
+          "phonetic": "shashintate",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d1-6",
+          "kanji": "黙って",
+          "hiragana": "だまって",
+          "onyomi": "MẶC",
+          "meaning": "im lặng, lặng lẽ, không nói gì",
+          "phonetic": "damatte",
+          "wordType": "Phó từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d1-7",
+          "kanji": "感激する",
+          "hiragana": "かんげきする",
+          "onyomi": "CẢM KÍCH",
+          "meaning": "cảm kích, vô cùng xúc động",
+          "phonetic": "kangekisuru",
+          "wordType": "Động từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d1-8",
+          "kanji": "大喜び",
+          "hiragana": "おおよろこび",
+          "onyomi": "ĐẠI HỶ",
+          "meaning": "rất vui mừng, mừng rỡ",
+          "phonetic": "ooyorokobi",
+          "wordType": "Danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2074,7 +4992,89 @@
       "description": "Đọc nhật ký ②: Làm quen với các cách diễn đạt đặc trưng tiếng Nhật như thể cho-nhận, bị động, sai khiến và sai khiến bị động.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w5-d2-1",
+          "kanji": "バイク",
+          "hiragana": "ばいく",
+          "onyomi": "—",
+          "meaning": "xe máy",
+          "phonetic": "baiku",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d2-2",
+          "kanji": "おごる",
+          "hiragana": "おごる",
+          "onyomi": "—",
+          "meaning": "đãi ăn, bao (trả tiền cho người khác)",
+          "phonetic": "ogoru",
+          "wordType": "Động từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d2-3",
+          "kanji": "遅刻しないで済む",
+          "hiragana": "ちこくしないですむ",
+          "onyomi": "TRÌ KHẮC TẾ",
+          "meaning": "không bị trễ giờ, thoát khỏi việc đi muộn",
+          "phonetic": "chikokushinaidesumu",
+          "wordType": "Biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w5-d2-4",
+          "kanji": "頭に来る",
+          "hiragana": "あたまにくる",
+          "onyomi": "ĐẦU LAI",
+          "meaning": "bực mình, nổi giận, tức điên",
+          "phonetic": "atamanikuru",
+          "wordType": "Biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w5-d2-5",
+          "kanji": "おごらされる",
+          "hiragana": "おごらされる",
+          "onyomi": "—",
+          "meaning": "bị buộc phải đãi (bao)",
+          "phonetic": "ogorasareru",
+          "wordType": "Biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w5-d2-6",
+          "kanji": "抜き",
+          "hiragana": "ぬき",
+          "onyomi": "BẠT",
+          "meaning": "bỏ qua, không có (ví dụ: bỏ ăn sáng)",
+          "phonetic": "nuki",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d2-7",
+          "kanji": "バス停",
+          "hiragana": "ばすてい",
+          "onyomi": "ĐÌNH",
+          "meaning": "trạm xe buýt",
+          "phonetic": "basutei",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d2-8",
+          "kanji": "帰りがけ",
+          "hiragana": "かえりがけ",
+          "onyomi": "QUY",
+          "meaning": "đang trên đường đi về nhà",
+          "phonetic": "kaerigake",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d2-9",
+          "kanji": "～ものか",
+          "hiragana": "～ものか",
+          "onyomi": "—",
+          "meaning": "quyết sẽ không..., đời nào mà...",
+          "phonetic": "~monoka",
+          "wordType": "Biểu hiện"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2137,7 +5137,89 @@
       "description": "Đọc chủ đề gia đình ①: Phân biệt rõ giữa sự thật khách quan và cảm nhận, suy nghĩ của tác giả.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w5-d3-1",
+          "kanji": "あざ",
+          "hiragana": "あざ",
+          "onyomi": "—",
+          "meaning": "vết bầm tím",
+          "phonetic": "aza",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d3-2",
+          "kanji": "暴力を振るう",
+          "hiragana": "ぼうりょくをふるう",
+          "onyomi": "BẠO LỰC CHẤN",
+          "meaning": "bạo hành, sử dụng bạo lực",
+          "phonetic": "bouryokuofuruu",
+          "wordType": "Biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w5-d3-3",
+          "kanji": "貧乏",
+          "hiragana": "びんぼう",
+          "onyomi": "BẦN PHẠP",
+          "meaning": "nghèo nàn, nghèo khó",
+          "phonetic": "binbou",
+          "wordType": "Danh từ / Tính từ -na"
+        },
+        {
+          "id": "v-dok-n3-w5-d3-4",
+          "kanji": "扱い",
+          "hiragana": "あつかい",
+          "onyomi": "TRÁP",
+          "meaning": "cách đối xử, sự đối xử",
+          "phonetic": "atsukai",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d3-5",
+          "kanji": "そういうわけにはいかない",
+          "hiragana": "そういうわけにはいかない",
+          "onyomi": "—",
+          "meaning": "đâu có thể làm thế được, không thể như vậy được",
+          "phonetic": "souiuwakenihaikanai",
+          "wordType": "Biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w5-d3-6",
+          "kanji": "だからって",
+          "hiragana": "だからって",
+          "onyomi": "—",
+          "meaning": "dù nói vậy đi nữa (= だからといって)",
+          "phonetic": "dakaratte",
+          "wordType": "Liên từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d3-7",
+          "kanji": "まるで～ず",
+          "hiragana": "まるで～ず",
+          "onyomi": "—",
+          "meaning": "hoàn toàn không... (= 全然～ない)",
+          "phonetic": "marude~zu",
+          "wordType": "Biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w5-d3-8",
+          "kanji": "苦労",
+          "hiragana": "くろう",
+          "onyomi": "KHỔ LAO",
+          "meaning": "vất vả, gian khổ",
+          "phonetic": "kurou",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d3-9",
+          "kanji": "文句",
+          "hiragana": "もんく",
+          "onyomi": "VĂN CÚ",
+          "meaning": "lời phàn nàn, cằn nhằn",
+          "phonetic": "monku",
+          "wordType": "Danh từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2200,7 +5282,71 @@
       "description": "Đọc chủ đề gia đình ②: Chú ý tới các đoạn miêu tả cá nhân hoặc mối quan hệ khác thường, không giống khuôn mẫu thông thường.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w5-d4-1",
+          "kanji": "～てたまらない",
+          "hiragana": "～てたまらない",
+          "onyomi": "—",
+          "meaning": "...không chịu được, vô cùng, quá đỗi...",
+          "phonetic": "~tetamaranai",
+          "wordType": "Biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w5-d4-2",
+          "kanji": "いまさら",
+          "hiragana": "いまさら",
+          "onyomi": "KIM CÁNH",
+          "meaning": "giờ này mà còn..., đến bây giờ rồi thì...",
+          "phonetic": "imasara",
+          "wordType": "Phó từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d4-3",
+          "kanji": "～もしないうちに",
+          "hiragana": "～もしないうちに",
+          "onyomi": "—",
+          "meaning": "trong lúc chưa được..., chưa đầy...",
+          "phonetic": "~moshinaiuchini",
+          "wordType": "Biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w5-d4-4",
+          "kanji": "そりゃ",
+          "hiragana": "そりゃ",
+          "onyomi": "—",
+          "meaning": "cái đó thì, chuyện đó thì (= それは)",
+          "phonetic": "sorya",
+          "wordType": "Biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w5-d4-5",
+          "kanji": "台所に立つ",
+          "hiragana": "だいどころにたつ",
+          "onyomi": "ĐÀI SỞ LẬP",
+          "meaning": "vào bếp, làm bếp, nấu ăn",
+          "phonetic": "daidokoronitatsu",
+          "wordType": "Biểu hiện"
+        },
+        {
+          "id": "v-dok-n3-w5-d4-6",
+          "kanji": "気楽",
+          "hiragana": "きらく",
+          "onyomi": "KHÍ LẠC",
+          "meaning": "thoải mái, vô tư, thảnh thơi",
+          "phonetic": "kiraku",
+          "wordType": "Tính từ -na"
+        },
+        {
+          "id": "v-dok-n3-w5-d4-7",
+          "kanji": "気にかかる",
+          "hiragana": "きにかかる",
+          "onyomi": "KHÍ",
+          "meaning": "bận tâm, lo lắng, canh cánh trong lòng",
+          "phonetic": "kinikakaru",
+          "wordType": "Biểu hiện"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2263,7 +5409,80 @@
       "description": "Đọc tiểu thuyết ①: Chú ý tới các đại từ chỉ định これ / それ khi câu trả lời nằm ở phía trước.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w5-d5-1",
+          "kanji": "里いも",
+          "hiragana": "さといも",
+          "onyomi": "LÝ",
+          "meaning": "khoai sọ, khoai môn",
+          "phonetic": "satoimo",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d5-2",
+          "kanji": "筑前煮",
+          "hiragana": "ちくぜんに",
+          "onyomi": "TRÚC TIỀN CHỬ",
+          "meaning": "món Chikuzenni (gà và rau củ kho kiểu Nhật)",
+          "phonetic": "chikuzenni",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d5-3",
+          "kanji": "鶏肉",
+          "hiragana": "とりにく",
+          "onyomi": "KÊ NHỤC",
+          "meaning": "thịt gà",
+          "phonetic": "toriniku",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d5-4",
+          "kanji": "結構",
+          "hiragana": "けっこう",
+          "onyomi": "KẾT CẤU",
+          "meaning": "khá là, tương đối",
+          "phonetic": "kekkou",
+          "wordType": "Phó từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d5-5",
+          "kanji": "本格的に",
+          "hiragana": "ほんかくてきに",
+          "onyomi": "BẢN CÁCH ĐÍCH",
+          "meaning": "một cách chuyên nghiệp, bài bản",
+          "phonetic": "honkakutekini",
+          "wordType": "Phó từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d5-6",
+          "kanji": "好物",
+          "hiragana": "こうぶつ",
+          "onyomi": "HẢO VẬT",
+          "meaning": "món ăn ưa thích",
+          "phonetic": "koubutsu",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d5-7",
+          "kanji": "気遣う",
+          "hiragana": "きづかう",
+          "onyomi": "KHÍ KHIỂN",
+          "meaning": "để ý, quan tâm, lo lắng cho người khác",
+          "phonetic": "kizukau",
+          "wordType": "Động từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d5-8",
+          "kanji": "胸が熱くなる",
+          "hiragana": "むねがあつくなる",
+          "onyomi": "HUNG NHIỆT",
+          "meaning": "xúc động, cảm động, ấm lòng",
+          "phonetic": "munegaatsukunaru",
+          "wordType": "Biểu hiện"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2326,7 +5545,62 @@
       "description": "Đọc tiểu thuyết ②: Chú ý tới các đại từ chỉ định これ / それ khi câu trả lời nằm ở phía sau để tạo sự tò mò cho người đọc.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w5-d6-1",
+          "kanji": "死体",
+          "hiragana": "したい",
+          "onyomi": "TỬ THỂ",
+          "meaning": "tử thi, xác chết",
+          "phonetic": "shitai",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d6-2",
+          "kanji": "手首",
+          "hiragana": "てくび",
+          "onyomi": "THỦ THỦ",
+          "meaning": "cổ tay",
+          "phonetic": "tekubi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d6-3",
+          "kanji": "動揺する",
+          "hiragana": "どうようする",
+          "onyomi": "ĐỘNG DAO",
+          "meaning": "dao động, bối rối, hoảng loạn",
+          "phonetic": "douyousuru",
+          "wordType": "Động từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d6-4",
+          "kanji": "草むら",
+          "hiragana": "くさむら",
+          "onyomi": "THẢO",
+          "meaning": "bụi cỏ, khu đất cỏ rậm rạp",
+          "phonetic": "kusamura",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d6-5",
+          "kanji": "くわえる",
+          "hiragana": "くわえる",
+          "onyomi": "—",
+          "meaning": "cắn, ngậm trong miệng",
+          "phonetic": "kuwaeru",
+          "wordType": "Động từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d6-6",
+          "kanji": "カチンカチン",
+          "hiragana": "かちんかちん",
+          "onyomi": "—",
+          "meaning": "cứng đơ, cứng ngắc",
+          "phonetic": "kachinkachin",
+          "wordType": "Phó từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2389,7 +5663,80 @@
       "description": "Bài tập thực hành tổng hợp Tuần 5 gồm 2 bài đọc tiểu thuyết và nhật ký với 5 câu hỏi trắc nghiệm.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w5-d7-1",
+          "kanji": "布",
+          "hiragana": "きれ",
+          "onyomi": "BỐ",
+          "meaning": "mảnh vải, tấm vải (= 布・ぬの)",
+          "phonetic": "kire",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d7-2",
+          "kanji": "ちがいだな",
+          "hiragana": "ちがいだな",
+          "onyomi": "—",
+          "meaning": "kệ lệch tầng (hai tấm kệ khác độ cao ở hốc tường tokonoma)",
+          "phonetic": "chigaidana",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d7-3",
+          "kanji": "影法師",
+          "hiragana": "かげぼうし",
+          "onyomi": "ẢNH PHÁP SƯ",
+          "meaning": "cái bóng (bóng người đổ lên tường)",
+          "phonetic": "kageboushi",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d7-4",
+          "kanji": "化け物",
+          "hiragana": "ばけもの",
+          "onyomi": "HÓA VẬT",
+          "meaning": "quái vật, yêu quái",
+          "phonetic": "bakemono",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d7-5",
+          "kanji": "離れ",
+          "hiragana": "はなれ",
+          "onyomi": "LY",
+          "meaning": "gian phòng tách biệt, nhà phụ trong cùng khuôn viên",
+          "phonetic": "hanare",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d7-6",
+          "kanji": "寝巻き",
+          "hiragana": "ねまき",
+          "onyomi": "TẨM QUYỂN",
+          "meaning": "đồ ngủ, áo ngủ",
+          "phonetic": "nemaki",
+          "wordType": "Danh từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d7-7",
+          "kanji": "納得する",
+          "hiragana": "なっとくする",
+          "onyomi": "NẠP ĐẮC",
+          "meaning": "chấp nhận, đồng tình, hài lòng",
+          "phonetic": "nattokusuru",
+          "wordType": "Động từ"
+        },
+        {
+          "id": "v-dok-n3-w5-d7-8",
+          "kanji": "ほっとする",
+          "hiragana": "ほっとする",
+          "onyomi": "—",
+          "meaning": "thở phào nhẹ nhõm",
+          "phonetic": "hottosuru",
+          "wordType": "Động từ"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2486,7 +5833,125 @@
       "description": "Nhận diện cấu trúc bài đọc nêu ý kiến (dẫn nhập → ví dụ/giải thích/lý do → ý kiến) và luyện đọc hiểu về sự phát triển của khoa học, CNTT và trẻ em.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w6-d1-1",
+          "kanji": "導入",
+          "hiragana": "どうにゅう",
+          "onyomi": "ĐẠO NHẬP",
+          "meaning": "dẫn nhập, phần mở đầu",
+          "phonetic": "dounyuu",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d1-2",
+          "kanji": "意見",
+          "hiragana": "いけん",
+          "onyomi": "Ý KIẾN",
+          "meaning": "ý kiến",
+          "phonetic": "iken",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d1-3",
+          "kanji": "確認",
+          "hiragana": "かくにん",
+          "onyomi": "XÁC NHẬN",
+          "meaning": "xác nhận",
+          "phonetic": "kakunin",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d1-4",
+          "kanji": "塾",
+          "hiragana": "じゅく",
+          "onyomi": "THỤC",
+          "meaning": "lớp học thêm",
+          "phonetic": "juku",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d1-5",
+          "kanji": "インターネット",
+          "hiragana": "インターネット",
+          "onyomi": "",
+          "meaning": "internet, mạng internet",
+          "phonetic": "intaanetto",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d1-6",
+          "kanji": "〜だらけ",
+          "hiragana": "〜だらけ",
+          "onyomi": "",
+          "meaning": "đầy ~, toàn là ~ (thường dùng với nghĩa tiêu cực)",
+          "phonetic": "〜darake",
+          "wordType": "expression"
+        },
+        {
+          "id": "v-dok-n3-w6-d1-7",
+          "kanji": "原っぱ",
+          "hiragana": "はらっぱ",
+          "onyomi": "NGUYÊN",
+          "meaning": "đồng trống, bãi cỏ trống",
+          "phonetic": "harappa",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d1-8",
+          "kanji": "いわゆる",
+          "hiragana": "いわゆる",
+          "onyomi": "",
+          "meaning": "cái gọi là, thường gọi là",
+          "phonetic": "iwayuru",
+          "wordType": "adverb"
+        },
+        {
+          "id": "v-dok-n3-w6-d1-9",
+          "kanji": "ひっきりなしに",
+          "hiragana": "ひっきりなしに",
+          "onyomi": "",
+          "meaning": "không ngớt, liên tục",
+          "phonetic": "hikkirinashini",
+          "wordType": "adverb"
+        },
+        {
+          "id": "v-dok-n3-w6-d1-10",
+          "kanji": "IT",
+          "hiragana": "アイティー",
+          "onyomi": "",
+          "meaning": "IT, công nghệ thông tin (Information Technology)",
+          "phonetic": "aitii",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d1-11",
+          "kanji": "普及",
+          "hiragana": "ふきゅう",
+          "onyomi": "PHỔ CẬP",
+          "meaning": "phổ cập, lan rộng",
+          "phonetic": "fukyuu",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d1-12",
+          "kanji": "影響",
+          "hiragana": "えいきょう",
+          "onyomi": "ẢNH HƯỞNG",
+          "meaning": "ảnh hưởng",
+          "phonetic": "eikyou",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d1-13",
+          "kanji": "恐怖",
+          "hiragana": "きょうふ",
+          "onyomi": "KHỦNG BỐ",
+          "meaning": "nỗi sợ hãi, sự lo sợ",
+          "phonetic": "kyoufu",
+          "wordType": "noun"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2566,7 +6031,98 @@
       "description": "Tìm phần chứa ý kiến và suy nghĩ của tác giả thông qua các liên từ (なぜなら、しかし、だから、したがって…) với chủ đề tuổi thọ trung bình và cách sống ở tuổi 50.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w6-d2-1",
+          "kanji": "具体的な",
+          "hiragana": "ぐたいてきな",
+          "onyomi": "CỤ THỂ ĐÍCH",
+          "meaning": "cụ thể",
+          "phonetic": "gutaitekina",
+          "wordType": "na-adjective"
+        },
+        {
+          "id": "v-dok-n3-w6-d2-2",
+          "kanji": "平均寿命",
+          "hiragana": "へいきんじゅみょう",
+          "onyomi": "BÌNH QUÂN THỌ MỆNH",
+          "meaning": "tuổi thọ bình quân, tuổi thọ trung bình",
+          "phonetic": "heikinjumyou",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d2-3",
+          "kanji": "きつい",
+          "hiragana": "きつい",
+          "onyomi": "",
+          "meaning": "khó, mệt nhọc, vất vả",
+          "phonetic": "kitsui",
+          "wordType": "i-adjective"
+        },
+        {
+          "id": "v-dok-n3-w6-d2-4",
+          "kanji": "だらだらと",
+          "hiragana": "だらだらと",
+          "onyomi": "",
+          "meaning": "chậm chạp, lê thê, buông xuôi",
+          "phonetic": "daradarato",
+          "wordType": "adverb"
+        },
+        {
+          "id": "v-dok-n3-w6-d2-5",
+          "kanji": "障害",
+          "hiragana": "しょうがい",
+          "onyomi": "CHƯỚNG NGẠI",
+          "meaning": "trở ngại, chướng ngại",
+          "phonetic": "shougai",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d2-6",
+          "kanji": "物覚え",
+          "hiragana": "ものおぼえ",
+          "onyomi": "VẬT GIÁC",
+          "meaning": "trí nhớ, khả năng ghi nhớ",
+          "phonetic": "monooboe",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d2-7",
+          "kanji": "挑戦する",
+          "hiragana": "ちょうせんする",
+          "onyomi": "KHIÊU CHIẾN",
+          "meaning": "thử sức, thách thức",
+          "phonetic": "chousensuru",
+          "wordType": "verb"
+        },
+        {
+          "id": "v-dok-n3-w6-d2-8",
+          "kanji": "なぜなら",
+          "hiragana": "なぜなら",
+          "onyomi": "",
+          "meaning": "bởi vì, lý do là",
+          "phonetic": "nazenara",
+          "wordType": "conjunction"
+        },
+        {
+          "id": "v-dok-n3-w6-d2-9",
+          "kanji": "したがって",
+          "hiragana": "したがって",
+          "onyomi": "",
+          "meaning": "do đó, vì vậy, theo đó",
+          "phonetic": "shitagatte",
+          "wordType": "conjunction"
+        },
+        {
+          "id": "v-dok-n3-w6-d2-10",
+          "kanji": "筆者",
+          "hiragana": "ひっしゃ",
+          "onyomi": "BÚT GIẢ",
+          "meaning": "tác giả, người viết",
+          "phonetic": "hissha",
+          "wordType": "noun"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2646,7 +6202,98 @@
       "description": "Nhận diện các dạng câu hỏi tu từ dùng để nhấn mạnh ý kiến của tác giả (〜だろうか、〜ではないだろうか) qua chủ đề trang điểm sớm ở học sinh.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w6-d3-1",
+          "kanji": "口紅",
+          "hiragana": "くちべに",
+          "onyomi": "KHẨU HỒNG",
+          "meaning": "son môi",
+          "phonetic": "kuchibeni",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d3-2",
+          "kanji": "肌",
+          "hiragana": "はだ",
+          "onyomi": "CƠ",
+          "meaning": "da (người)",
+          "phonetic": "hada",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d3-3",
+          "kanji": "ヘアブラシ",
+          "hiragana": "ヘアブラシ",
+          "onyomi": "",
+          "meaning": "lược chải tóc",
+          "phonetic": "heaburashi",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d3-4",
+          "kanji": "〜自体",
+          "hiragana": "〜じたい",
+          "onyomi": "TỰ THỂ",
+          "meaning": "chính ~, bản thân ~",
+          "phonetic": "〜jitai",
+          "wordType": "suffix"
+        },
+        {
+          "id": "v-dok-n3-w6-d3-5",
+          "kanji": "ファンデーション",
+          "hiragana": "ファンデーション",
+          "onyomi": "",
+          "meaning": "kem nền, phấn nền (trang điểm)",
+          "phonetic": "fandeeshon",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d3-6",
+          "kanji": "不良",
+          "hiragana": "ふりょう",
+          "onyomi": "BẤT LƯƠNG",
+          "meaning": "hư hỏng, không tốt, thanh thiếu niên hư hỏng",
+          "phonetic": "furyou",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d3-7",
+          "kanji": "〜ではないだろうか",
+          "hiragana": "〜ではないだろうか",
+          "onyomi": "",
+          "meaning": "phải chăng là ~, tôi cho rằng ~ (câu hỏi nhấn mạnh ý kiến)",
+          "phonetic": "〜dehanaidarouka",
+          "wordType": "expression"
+        },
+        {
+          "id": "v-dok-n3-w6-d3-8",
+          "kanji": "〜だろうか",
+          "hiragana": "〜だろうか",
+          "onyomi": "",
+          "meaning": "liệu có ~ không? (nhấn mạnh phủ định: không phải là ~)",
+          "phonetic": "〜darouka",
+          "wordType": "expression"
+        },
+        {
+          "id": "v-dok-n3-w6-d3-9",
+          "kanji": "お化粧",
+          "hiragana": "おけしょう",
+          "onyomi": "HÓA TRANG",
+          "meaning": "trang điểm",
+          "phonetic": "okeshou",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d3-10",
+          "kanji": "時代の流れ",
+          "hiragana": "じだいのながれ",
+          "onyomi": "THỜI ĐẠI LƯU",
+          "meaning": "dòng chảy thời đại, xu thế thời đại",
+          "phonetic": "jidainonagare",
+          "wordType": "expression"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2726,7 +6373,98 @@
       "description": "Xác định phần chứa kết luận (đáp án) nằm ở giữa bài đọc tính toán qua các từ khóa như 実は、だから、したがって、つまり.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w6-d4-1",
+          "kanji": "回数券",
+          "hiragana": "かいすうけん",
+          "onyomi": "HỒI SỐ KHOÁN",
+          "meaning": "tập vé xe (xe điện, xe buýt), vé nhiều lượt",
+          "phonetic": "kaisuuken",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d4-2",
+          "kanji": "電卓",
+          "hiragana": "でんたく",
+          "onyomi": "ĐIỆN TRÁC",
+          "meaning": "máy tính bỏ túi",
+          "phonetic": "dentaku",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d4-3",
+          "kanji": "まとめて",
+          "hiragana": "まとめて",
+          "onyomi": "",
+          "meaning": "gộp lại, làm một lần, mua cùng lúc",
+          "phonetic": "matomete",
+          "wordType": "adverb"
+        },
+        {
+          "id": "v-dok-n3-w6-d4-4",
+          "kanji": "1枚あたり",
+          "hiragana": "いちまいあたり",
+          "onyomi": "NHẤT MAI",
+          "meaning": "cứ mỗi tờ, tính trên mỗi vé",
+          "phonetic": "ichimaiatari",
+          "wordType": "expression"
+        },
+        {
+          "id": "v-dok-n3-w6-d4-5",
+          "kanji": "割高",
+          "hiragana": "わりだか",
+          "onyomi": "CÁT CAO",
+          "meaning": "khá đắt tiền, đắt hơn mức thông thường",
+          "phonetic": "waridaka",
+          "wordType": "na-adjective"
+        },
+        {
+          "id": "v-dok-n3-w6-d4-6",
+          "kanji": "結論",
+          "hiragana": "けつろん",
+          "onyomi": "KẾT LUẬN",
+          "meaning": "kết luận",
+          "phonetic": "ketsuron",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d4-7",
+          "kanji": "実は",
+          "hiragana": "じつは",
+          "onyomi": "THỰC",
+          "meaning": "thực ra là",
+          "phonetic": "jitsuha",
+          "wordType": "adverb"
+        },
+        {
+          "id": "v-dok-n3-w6-d4-8",
+          "kanji": "つまり",
+          "hiragana": "つまり",
+          "onyomi": "",
+          "meaning": "tức là, tóm lại là",
+          "phonetic": "tsumari",
+          "wordType": "conjunction"
+        },
+        {
+          "id": "v-dok-n3-w6-d4-9",
+          "kanji": "得",
+          "hiragana": "とく",
+          "onyomi": "ĐẮC",
+          "meaning": "lời, có lợi, hời",
+          "phonetic": "toku",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d4-10",
+          "kanji": "損",
+          "hiragana": "そん",
+          "onyomi": "TỔN",
+          "meaning": "lỗ, thiệt thòi",
+          "phonetic": "son",
+          "wordType": "noun"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2806,7 +6544,98 @@
       "description": "Chú ý sự khác biệt giữa văn nói và văn viết (〜んだ・〜のだ・〜のである) khi đọc các bài giải thích y học về cảm cúm, sốt và ho.",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w6-d5-1",
+          "kanji": "〜のだ / 〜のである",
+          "hiragana": "〜のだ / 〜のである",
+          "onyomi": "",
+          "meaning": "là vì ~, chính là ~ (dạng văn viết của 〜んだ, thường dùng để kết luận)",
+          "phonetic": "〜noda / 〜nodearu",
+          "wordType": "expression"
+        },
+        {
+          "id": "v-dok-n3-w6-d5-2",
+          "kanji": "〜のだろうか / 〜のであろうか",
+          "hiragana": "〜のだろうか / 〜のであろうか",
+          "onyomi": "",
+          "meaning": "liệu có phải là ~ không? (dạng văn viết của 〜んだろうか)",
+          "phonetic": "〜nodarouka / 〜nodearouka",
+          "wordType": "expression"
+        },
+        {
+          "id": "v-dok-n3-w6-d5-3",
+          "kanji": "咳止め",
+          "hiragana": "せきどめ",
+          "onyomi": "KHÁI CHỈ",
+          "meaning": "thuốc giảm ho, thuốc trị ho",
+          "phonetic": "sekidome",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d5-4",
+          "kanji": "治療",
+          "hiragana": "ちりょう",
+          "onyomi": "TRỊ LIỆU",
+          "meaning": "chữa trị, điều trị",
+          "phonetic": "chiryou",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d5-5",
+          "kanji": "ウイルス",
+          "hiragana": "ウイルス",
+          "onyomi": "",
+          "meaning": "vi-rút (virus)",
+          "phonetic": "uirusu",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d5-6",
+          "kanji": "退治する",
+          "hiragana": "たいじする",
+          "onyomi": "THOÁI TRỊ",
+          "meaning": "loại trừ, tiêu diệt, chữa khỏi hẳn",
+          "phonetic": "taijisuru",
+          "wordType": "verb"
+        },
+        {
+          "id": "v-dok-n3-w6-d5-7",
+          "kanji": "活発",
+          "hiragana": "かっぱつ",
+          "onyomi": "HOẠT BÁT",
+          "meaning": "hoạt động mạnh, năng động, sôi nổi",
+          "phonetic": "kappatsu",
+          "wordType": "na-adjective"
+        },
+        {
+          "id": "v-dok-n3-w6-d5-8",
+          "kanji": "逆効果",
+          "hiragana": "ぎゃくこうか",
+          "onyomi": "NGHỊCH HIỆU QUẢ",
+          "meaning": "tác dụng ngược lại, phản tác dụng",
+          "phonetic": "gyakukouka",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d5-9",
+          "kanji": "うがい",
+          "hiragana": "うがい",
+          "onyomi": "",
+          "meaning": "súc miệng, súc họng",
+          "phonetic": "ugai",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d5-10",
+          "kanji": "患者",
+          "hiragana": "かんじゃ",
+          "onyomi": "HOẠN GIẢ",
+          "meaning": "bệnh nhân",
+          "phonetic": "kanja",
+          "wordType": "noun"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2886,7 +6715,152 @@
       "description": "Học cách đơn giản hóa các câu văn phức tạp để nắm ý chính qua chủ đề xã hội về việc làm, nhân viên chính thức và người làm nghề tự do (フリーター).",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w6-d6-1",
+          "kanji": "バイト",
+          "hiragana": "バイト",
+          "onyomi": "",
+          "meaning": "việc làm thêm (viết tắt của アルバイト)",
+          "phonetic": "baito",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-2",
+          "kanji": "正社員",
+          "hiragana": "せいしゃいん",
+          "onyomi": "CHÍNH XÃ VIÊN",
+          "meaning": "nhân viên chính thức",
+          "phonetic": "seishain",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-3",
+          "kanji": "常勤",
+          "hiragana": "じょうきん",
+          "onyomi": "THƯỜNG CẦN",
+          "meaning": "làm chính thức, làm toàn thời gian",
+          "phonetic": "joukin",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-4",
+          "kanji": "就職する",
+          "hiragana": "しゅうしょくする",
+          "onyomi": "TỰU CHỨC",
+          "meaning": "nhận việc làm, xin được việc làm",
+          "phonetic": "shuushokusuru",
+          "wordType": "verb"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-5",
+          "kanji": "雇う",
+          "hiragana": "やとう",
+          "onyomi": "CỐ",
+          "meaning": "thuê mướn, tuyển dụng",
+          "phonetic": "yatou",
+          "wordType": "verb"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-6",
+          "kanji": "パート",
+          "hiragana": "パート",
+          "onyomi": "",
+          "meaning": "làm bán thời gian, làm thêm",
+          "phonetic": "paato",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-7",
+          "kanji": "派遣社員",
+          "hiragana": "はけんしゃいん",
+          "onyomi": "PHÁI KHIỂN XÃ VIÊN",
+          "meaning": "nhân viên làm việc theo thời vụ, nhân viên phái cử",
+          "phonetic": "hakenshain",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-8",
+          "kanji": "非常勤",
+          "hiragana": "ひじょうきん",
+          "onyomi": "PHI THƯỜNG CẦN",
+          "meaning": "làm không chính thức, làm bán thời gian, hợp đồng ngắn hạn",
+          "phonetic": "hijoukin",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-9",
+          "kanji": "フリーター",
+          "hiragana": "フリーター",
+          "onyomi": "",
+          "meaning": "người làm nghề tự do, người chuyên làm bán thời gian không cố định",
+          "phonetic": "furiitaa",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-10",
+          "kanji": "採用",
+          "hiragana": "さいよう",
+          "onyomi": "THÁI DỤNG",
+          "meaning": "tuyển dụng",
+          "phonetic": "saiyou",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-11",
+          "kanji": "不況",
+          "hiragana": "ふきょう",
+          "onyomi": "BẤT HUỐNG",
+          "meaning": "kinh tế suy thoái",
+          "phonetic": "fukyou",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-12",
+          "kanji": "除く",
+          "hiragana": "のぞく",
+          "onyomi": "TRỪ",
+          "meaning": "trừ ra, ngoại trừ",
+          "phonetic": "nozoku",
+          "wordType": "verb"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-13",
+          "kanji": "企業",
+          "hiragana": "きぎょう",
+          "onyomi": "XÍ NGHIỆP",
+          "meaning": "công ty, doanh nghiệp",
+          "phonetic": "kigyou",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-14",
+          "kanji": "賃金",
+          "hiragana": "ちんぎん",
+          "onyomi": "NHẪM KIM",
+          "meaning": "tiền công, tiền lương",
+          "phonetic": "chingin",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-15",
+          "kanji": "税収",
+          "hiragana": "ぜいしゅう",
+          "onyomi": "THUẾ THU",
+          "meaning": "tiền thu từ thuế, nguồn thu thuế",
+          "phonetic": "zeishuu",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d6-16",
+          "kanji": "経済成長率",
+          "hiragana": "けいざいせいちょうりつ",
+          "onyomi": "KINH TẾ THÀNH TRƯỞNG SUẤT",
+          "meaning": "tỷ lệ tăng trưởng kinh tế",
+          "phonetic": "keizaiseichouritsu",
+          "wordType": "noun"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [
@@ -2966,7 +6940,143 @@
       "description": "Bài tập tổng hợp thực hành cuối tuần 6 (5 câu hỏi, 2 bài đọc: cơ chế giấc ngủ & giấc mơ; suy ngẫm về sự sống và cái chết).",
       "level": "N3",
       "curriculum": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-      "vocabulary": [],
+      "vocabulary": [
+        {
+          "id": "v-dok-n3-w6-d7-1",
+          "kanji": "極",
+          "hiragana": "ごく",
+          "onyomi": "CỰC",
+          "meaning": "rất, vô cùng, cực kỳ",
+          "phonetic": "goku",
+          "wordType": "adverb"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-2",
+          "kanji": "〜すら",
+          "hiragana": "〜すら",
+          "onyomi": "",
+          "meaning": "ngay cả ~, thậm chí ~ (giống 〜さえ)",
+          "phonetic": "〜sura",
+          "wordType": "particle"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-3",
+          "kanji": "熟睡",
+          "hiragana": "じゅくすい",
+          "onyomi": "THỤC THỤY",
+          "meaning": "ngủ say, ngủ sâu giấc",
+          "phonetic": "jukusui",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-4",
+          "kanji": "移行する",
+          "hiragana": "いこうする",
+          "onyomi": "DI HÀNH",
+          "meaning": "chuyển sang, chuyển dịch",
+          "phonetic": "ikousuru",
+          "wordType": "verb"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-5",
+          "kanji": "ストレス",
+          "hiragana": "ストレス",
+          "onyomi": "",
+          "meaning": "căng thẳng về thể chất hoặc tinh thần, stress",
+          "phonetic": "sutoresu",
+          "wordType": "noun"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-6",
+          "kanji": "ウツウツとする",
+          "hiragana": "ウツウツとする",
+          "onyomi": "",
+          "meaning": "trằn trọc, không ngủ ngon giấc",
+          "phonetic": "utsuutsutosuru",
+          "wordType": "verb"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-7",
+          "kanji": "ふられる",
+          "hiragana": "ふられる",
+          "onyomi": "",
+          "meaning": "bị (người mình thích) từ chối, bị khước từ",
+          "phonetic": "furareru",
+          "wordType": "verb"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-8",
+          "kanji": "楽天的",
+          "hiragana": "らくてんてき",
+          "onyomi": "LẠC THIÊN ĐÍCH",
+          "meaning": "lạc quan, luôn suy nghĩ tích cực",
+          "phonetic": "rakutenteki",
+          "wordType": "na-adjective"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-9",
+          "kanji": "自我が強くない人",
+          "hiragana": "じががつよくないひと",
+          "onyomi": "TỰ NGÃ",
+          "meaning": "người không quá đề cao cái tôi",
+          "phonetic": "jigagatsuyokunaihito",
+          "wordType": "expression"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-10",
+          "kanji": "バタンキュー",
+          "hiragana": "バタンキュー",
+          "onyomi": "",
+          "meaning": "ngả lưng là ngủ ngay, lăn ra ngủ liền",
+          "phonetic": "batankyuu",
+          "wordType": "adverb"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-11",
+          "kanji": "ひょいと気軽に",
+          "hiragana": "ひょいときがるに",
+          "onyomi": "KHÍ KHINH",
+          "meaning": "một cách vô tư, nhẹ nhàng, dễ dàng",
+          "phonetic": "hyoitokigaruni",
+          "wordType": "expression"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-12",
+          "kanji": "投げ出す",
+          "hiragana": "なげだす",
+          "onyomi": "ĐẦU XUẤT",
+          "meaning": "từ bỏ, bỏ cuộc, buông xuôi",
+          "phonetic": "nagedasu",
+          "wordType": "verb"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-13",
+          "kanji": "歩みだす",
+          "hiragana": "あゆみだす",
+          "onyomi": "BỘ",
+          "meaning": "bước đi, bắt đầu bước tới",
+          "phonetic": "ayumidasu",
+          "wordType": "verb"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-14",
+          "kanji": "すれすれの",
+          "hiragana": "すれすれの",
+          "onyomi": "",
+          "meaning": "sát nút, vừa kịp tránh khỏi nguy hiểm",
+          "phonetic": "suresureno",
+          "wordType": "expression"
+        },
+        {
+          "id": "v-dok-n3-w6-d7-15",
+          "kanji": "きわどく",
+          "hiragana": "きわどく",
+          "onyomi": "",
+          "meaning": "trong trạng thái nguy hiểm sát rạt, mấp mé bờ vực",
+          "phonetic": "kiwadoku",
+          "wordType": "adverb"
+        }
+      ],
       "grammarPoints": [],
       "kanjiItems": [],
       "exercises": [

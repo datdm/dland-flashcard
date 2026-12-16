@@ -311,7 +311,7 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             publisher: "ASK Publishing",
             tag: "Đọc hiểu 6 tuần",
             icon: "📖",
-            description: "Trọn bộ 6 tuần (42 ngày: 36 bài luyện đọc + 6 bài 実戦問題) giáo trình Nihongo Soumatome N3 Đọc hiểu Dokkai gồm 84 bài đọc kèm bản dịch tiếng Việt và 150 câu hỏi đọc hiểu chuẩn JLPT.",
+            description: "Trọn bộ 6 tuần (42 ngày: 36 bài luyện đọc + 6 bài 実戦問題) giáo trình Nihongo Soumatome N3 Đọc hiểu Dokkai gồm 84 bài đọc kèm bản dịch tiếng Việt, 452 từ vựng đọc hiểu và 150 câu hỏi chuẩn JLPT.",
             totalLessons: souN3DokkaiLessons.length,
             totalVocab: souN3DokkaiVocab,
             totalGrammar: souN3DokkaiGrammar,
