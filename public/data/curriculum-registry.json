@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updatedAt": "2026-12-15T16:04:35.225Z",
+  "updatedAt": "2026-12-16T15:17:54.552Z",
   "languages": {
     "ja": {
       "code": "ja",
@@ -193,6 +193,20 @@
           "totalVocab": 880,
           "totalGrammar": 0,
           "description": "Trọn bộ 12 Unit giáo trình Mimi Kara Oboeru N3 Goi (880 từ vựng chuẩn JLPT N3 dịch nghĩa tiếng Việt + 238 câu bài tập luyện tập)."
+        },
+        {
+          "id": "n3-soumatome-goi",
+          "name": "Nihongo Soumatome N3 (Từ vựng Goi)",
+          "level": "N3",
+          "file": "/data/n3-soumatome-goi.json",
+          "format": "level",
+          "publisher": "ASK Publishing",
+          "tag": "Từ vựng 6 tuần",
+          "icon": "📗",
+          "totalLessons": 42,
+          "totalVocab": 1153,
+          "totalGrammar": 0,
+          "description": "Trọn bộ 6 tuần (42 ngày: 36 bài từ vựng + 6 bài 実戦問題) Nihongo Soumatome N3 Từ vựng Goi: 1153 từ vựng chuẩn sách gốc và 438 câu bài tập luyện tập."
         },
         {
           "id": "n3-soumatome-bunpou",

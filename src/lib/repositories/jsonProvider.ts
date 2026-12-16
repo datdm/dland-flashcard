@@ -253,8 +253,9 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
       }
 
       if (level === "N3") {
-        const [mimiN3Data, souN3BunpouData, souN3DokkaiData] = await Promise.all([
+        const [mimiN3Data, souN3GoiData, souN3BunpouData, souN3DokkaiData] = await Promise.all([
           fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-mimi-kara-oboeru.json"),
+          fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-soumatome-goi.json"),
           fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-soumatome-bunpou.json"),
           fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-soumatome-dokkai.json"),
         ]);
@@ -262,6 +263,11 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
         const mimiN3Vocab = mimiN3Lessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
         const mimiN3Grammar = mimiN3Lessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
         const mimiN3Kanji = mimiN3Lessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
+
+        const souN3GoiLessons = souN3GoiData?.lessons || [];
+        const souN3GoiVocab = souN3GoiLessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
+        const souN3GoiGrammar = souN3GoiLessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
+        const souN3GoiKanji = souN3GoiLessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
 
         const souN3Lessons = souN3BunpouData?.lessons || [];
         const souN3Vocab = souN3Lessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
@@ -288,6 +294,21 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             totalKanji: mimiN3Kanji,
             lessons: mimiN3Lessons,
             status: mimiN3Lessons.length > 0 ? "completed" : "updating"
+          },
+          {
+            id: "n3-soumatome-goi",
+            name: "Nihongo Soumatome N3 (Từ vựng Goi)",
+            level: "N3",
+            publisher: "ASK Publishing",
+            tag: "Từ vựng 6 tuần",
+            icon: "📗",
+            description: "Trọn bộ 6 tuần (42 ngày: 36 bài từ vựng theo chủ đề + 6 bài 実戦問題 tổng kết tuần) giáo trình Nihongo Soumatome N3 Goi gồm 1.153 từ vựng chuẩn sách gốc và 438 câu bài tập luyện tập.",
+            totalLessons: souN3GoiLessons.length,
+            totalVocab: souN3GoiVocab,
+            totalGrammar: souN3GoiGrammar,
+            totalKanji: souN3GoiKanji,
+            lessons: souN3GoiLessons,
+            status: souN3GoiLessons.length > 0 ? "completed" : "updating"
           },
           {
             id: "n3-soumatome-bunpou",
@@ -351,15 +372,15 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
           }
         ];
 
-        const allN3Lessons = [...mimiN3Lessons, ...souN3Lessons];
+        const allN3Lessons = [...mimiN3Lessons, ...souN3GoiLessons, ...souN3Lessons, ...souN3DokkaiLessons];
         groups.push({
           level: "N3",
           title: "N3 - Trung cấp (Mimi Kara & Soumatome N3)",
-          description: "Chinh phục từ vựng và ngữ pháp trung cấp JLPT N3 theo giáo trình chuẩn Nhật Bản.",
+          description: "Chinh phục từ vựng, ngữ pháp và đọc hiểu trung cấp JLPT N3 theo giáo trình chuẩn Nhật Bản.",
           totalLessons: allN3Lessons.length,
-          totalVocab: mimiN3Vocab + souN3Vocab,
-          totalGrammar: mimiN3Grammar + souN3Grammar,
-          totalKanji: mimiN3Kanji + souN3Kanji,
+          totalVocab: mimiN3Vocab + souN3GoiVocab + souN3Vocab + souN3DokkaiVocab,
+          totalGrammar: mimiN3Grammar + souN3GoiGrammar + souN3Grammar + souN3DokkaiGrammar,
+          totalKanji: mimiN3Kanji + souN3GoiKanji + souN3Kanji + souN3DokkaiKanji,
           books: n3Books,
           lessons: allN3Lessons
         });
