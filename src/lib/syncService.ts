@@ -187,6 +187,7 @@ export interface ActiveDeviceSession {
 }
 
 export interface LoginDeviceWarningItem {
+  sessionId: string;
   deviceName: string;
   deviceType: string;
   browser: string;
@@ -499,7 +500,7 @@ export async function register(username: string, password: string): Promise<{ su
 export async function login(
   username: string,
   password: string,
-  options?: { forceLogin?: boolean }
+  options?: { forceLogin?: boolean; evictSessionIds?: string[] }
 ): Promise<LoginResult> {
   try {
     const response = await trackedFetch(`${API_URL}/api/auth/login`, {
@@ -511,6 +512,9 @@ export async function login(
         deviceInfo: collectDeviceInfo(),
         checkDeviceLimit: true,
         forceLogin: Boolean(options?.forceLogin),
+        ...(Array.isArray(options?.evictSessionIds) && options.evictSessionIds.length > 0
+          ? { evictSessionIds: options.evictSessionIds }
+          : {}),
       }),
     });
 

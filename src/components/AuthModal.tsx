@@ -43,6 +43,7 @@ export default function AuthModal() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [deviceWarning, setDeviceWarning] = useState<LoginDeviceWarning | null>(null);
+  const [selectedEvictIds, setSelectedEvictIds] = useState<string[]>([]);
 
   const resetForm = useCallback(() => {
     setUsername("");
@@ -50,6 +51,7 @@ export default function AuthModal() {
     setConfirmPassword("");
     setError("");
     setDeviceWarning(null);
+    setSelectedEvictIds([]);
     setMode("login");
   }, []);
 
@@ -71,11 +73,20 @@ export default function AuthModal() {
 
   if (!isOpen) return null;
 
+  const toggleEvictDevice = (sessionId: string) => {
+    setSelectedEvictIds((prev) =>
+      prev.includes(sessionId) ? prev.filter((id) => id !== sessionId) : [...prev, sessionId]
+    );
+  };
+
   const executeLogin = async (forceLogin: boolean) => {
     setError("");
     setLoading(true);
     try {
-      const res = await login(username, password, { forceLogin });
+      const res = await login(username, password, {
+        forceLogin,
+        evictSessionIds: forceLogin ? selectedEvictIds : undefined,
+      });
       if (res.success) {
         resetForm();
         closeAuthModal();
@@ -83,12 +94,18 @@ export default function AuthModal() {
         router.push("/");
       } else if (res.requiresDeviceConfirm && res.deviceWarning) {
         setDeviceWarning(res.deviceWarning);
+        const defaultId =
+          res.deviceWarning.oldestDevice?.sessionId ||
+          res.deviceWarning.activeDevices[res.deviceWarning.activeDevices.length - 1]?.sessionId;
+        setSelectedEvictIds(defaultId ? [defaultId] : []);
       } else {
         setDeviceWarning(null);
+        setSelectedEvictIds([]);
         setError(res.error || "Tên đăng nhập hoặc mật khẩu không chính xác");
       }
     } catch (err: any) {
       setDeviceWarning(null);
+      setSelectedEvictIds([]);
       setError(err.message || "Đã xảy ra lỗi khi kết nối máy chủ");
     } finally {
       setLoading(false);
@@ -168,7 +185,7 @@ export default function AuthModal() {
           </h2>
           <p className="text-xs text-[#6B7280] mt-1 max-w-xs mx-auto leading-relaxed">
             {deviceWarning
-              ? "Xác nhận trước khi tiếp tục đăng nhập trên thiết bị này"
+              ? "Chọn ít nhất 1 thiết bị bên dưới để đăng xuất trước khi tiếp tục"
               : reason || "Đăng nhập để lưu từ vựng vào sổ tay, theo dõi tiến độ và học tập không giới hạn!"}
           </p>
         </div>
@@ -182,37 +199,62 @@ export default function AuthModal() {
 
             {deviceWarning.activeDevices.length > 0 && (
               <div className="space-y-2">
-                <div className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">
-                  Thiết bị đang đăng nhập ({deviceWarning.activeCount}/{deviceWarning.maxDevices})
+                <div className="flex items-center justify-between text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">
+                  <span>
+                    Chọn thiết bị đăng xuất ({deviceWarning.activeCount}/{deviceWarning.maxDevices})
+                  </span>
+                  <span className="text-[#C81E45] normal-case">
+                    Đã chọn: {selectedEvictIds.length}
+                  </span>
                 </div>
                 <div className="space-y-1.5">
                   {deviceWarning.activeDevices.map((dev, idx) => {
+                    const isSelected = Boolean(dev.sessionId && selectedEvictIds.includes(dev.sessionId));
                     const isOldest = idx === deviceWarning.activeDevices.length - 1;
                     return (
-                      <div
-                        key={`${dev.deviceName}-${dev.lastActiveAt}-${idx}`}
-                        className={`px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs ${
-                          isOldest
-                            ? "bg-rose-50/70 border-rose-200"
-                            : "bg-[#F8F9FA] border-[#EAECEF]"
+                      <button
+                        key={dev.sessionId || `${dev.deviceName}-${dev.lastActiveAt}-${idx}`}
+                        type="button"
+                        disabled={loading || !dev.sessionId}
+                        onClick={() => dev.sessionId && toggleEvictDevice(dev.sessionId)}
+                        className={`w-full text-left px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs transition-all cursor-pointer disabled:opacity-60 ${
+                          isSelected
+                            ? "bg-rose-50/85 border-[#C81E45] ring-1 ring-[#C81E45]/25"
+                            : "bg-[#F8F9FA] border-[#EAECEF] hover:bg-white hover:border-[#FBD5DC]"
                         }`}
                       >
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`w-4 h-4 rounded-md border flex items-center justify-center text-[10px] font-black shrink-0 transition-colors ${
+                              isSelected
+                                ? "bg-[#C81E45] border-[#C81E45] text-white"
+                                : "bg-white border-gray-300 text-transparent"
+                            }`}
+                          >
+                            ✓
+                          </span>
                           <span className="text-base shrink-0">{getDeviceIcon(dev.deviceType)}</span>
                           <div className="min-w-0">
-                            <div className="font-bold text-[#111827] truncate">{dev.deviceName}</div>
+                            <div className="font-bold text-[#111827] truncate flex items-center gap-1.5">
+                              <span className="truncate">{dev.deviceName}</span>
+                              {isOldest && (
+                                <span className="text-[10px] font-semibold text-[#6B7280] shrink-0">
+                                  (Cũ nhất)
+                                </span>
+                              )}
+                            </div>
                             <div className="text-[11px] text-[#6B7280] truncate">
                               {dev.browser} · {dev.os}
                               {dev.lastActiveAt ? ` · ${formatDeviceTime(dev.lastActiveAt)}` : ""}
                             </div>
                           </div>
                         </div>
-                        {isOldest && (
+                        {isSelected && (
                           <span className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-bold shrink-0">
                             Sẽ đăng xuất
                           </span>
                         )}
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -223,18 +265,27 @@ export default function AuthModal() {
               <button
                 type="button"
                 disabled={loading}
-                onClick={() => setDeviceWarning(null)}
-                className="flex-1 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                onClick={() => {
+                  setDeviceWarning(null);
+                  setSelectedEvictIds([]);
+                }}
+                className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
               >
                 Quay lại
               </button>
               <button
                 type="button"
-                disabled={loading}
+                disabled={loading || selectedEvictIds.length === 0}
                 onClick={() => executeLogin(true)}
                 className="flex-1 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
               >
-                {loading ? "Đang đăng nhập..." : "Tiếp tục đăng nhập →"}
+                {loading
+                  ? "Đang đăng nhập..."
+                  : selectedEvictIds.length === 0
+                  ? "Hãy chọn 1 thiết bị"
+                  : selectedEvictIds.length === 1
+                  ? "Đăng xuất thiết bị này & Đăng nhập →"
+                  : `Đăng xuất ${selectedEvictIds.length} thiết bị & Đăng nhập →`}
               </button>
             </div>
           </div>

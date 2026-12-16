@@ -165,10 +165,20 @@ export function mapSessionRow(row: any, currentSessionId?: string): DeviceSessio
  */
 export async function createUserSession(
   userId: string,
-  req: Request
+  req: Request,
+  options?: { evictSessionIds?: string[] }
 ): Promise<{ sessionId: string; session: DeviceSessionInfo; evictedCount: number }> {
   const sessionId = crypto.randomUUID();
   const meta = extractDeviceMetadata(req);
+  const rawEvictIds = Array.isArray(options?.evictSessionIds) ? options.evictSessionIds : [];
+  const evictSessionIds = Array.from(
+    new Set(
+      rawEvictIds
+        .filter((id): id is string => typeof id === 'string')
+        .map((id) => id.trim())
+        .filter((id) => id.length > 0 && id.length <= 128)
+    )
+  ).slice(0, 10);
 
   const client = await pool.connect();
   try {
@@ -189,6 +199,16 @@ export async function createUserSession(
         'DELETE FROM user_sessions WHERE user_id = $1 AND device_id = $2',
         [userId, meta.deviceId]
       );
+    }
+
+    // Revoke explicitly selected device session(s) chosen by the user during login
+    let chosenEvictedCount = 0;
+    if (evictSessionIds.length > 0) {
+      const chosenResult = await client.query(
+        'DELETE FROM user_sessions WHERE user_id = $1 AND session_id = ANY($2::text[])',
+        [userId, evictSessionIds]
+      );
+      chosenEvictedCount = chosenResult.rowCount || 0;
     }
 
     // Insert new active session with device metadata
@@ -242,7 +262,7 @@ export async function createUserSession(
     return {
       sessionId,
       session: mapSessionRow(insertResult.rows[0], sessionId),
-      evictedCount: evictResult.rowCount || 0,
+      evictedCount: chosenEvictedCount + (evictResult.rowCount || 0),
     };
   } catch (error) {
     await client.query('ROLLBACK');
@@ -253,6 +273,7 @@ export async function createUserSession(
 }
 
 export interface LoginDeviceWarningInfo {
+  sessionId: string;
   deviceName: string;
   deviceType: string;
   browser: string;
@@ -263,7 +284,7 @@ export interface LoginDeviceWarningInfo {
 /**
  * Check whether logging in from this request would exceed MAX_CONCURRENT_DEVICES
  * (excluding expired sessions and any existing session on the exact same device_id).
- * Returns only non-sensitive display metadata for the warning UI.
+ * Returns sessionId + display metadata so the user can choose which device(s) to log out.
  */
 export async function checkDeviceLimitBeforeLogin(
   userId: string,
@@ -277,7 +298,7 @@ export async function checkDeviceLimitBeforeLogin(
 }> {
   const meta = extractDeviceMetadata(req);
   const result = await pool.query(
-    `SELECT device_id, device_name, device_type, browser, os, last_active_at
+    `SELECT session_id, device_id, device_name, device_type, browser, os, last_active_at
      FROM user_sessions
      WHERE user_id = $1 AND expires_at > NOW()
      ORDER BY last_active_at DESC, created_at DESC`,
@@ -290,6 +311,7 @@ export async function checkDeviceLimitBeforeLogin(
   );
 
   const activeDevices: LoginDeviceWarningInfo[] = otherSessions.map((row: any) => ({
+    sessionId: row.session_id,
     deviceName: row.device_name || 'Thiết bị không xác định',
     deviceType: row.device_type || 'desktop',
     browser: row.browser || 'Unknown',

@@ -19,12 +19,14 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [deviceWarning, setDeviceWarning] = useState<syncService.LoginDeviceWarning | null>(null);
+  const [selectedEvictIds, setSelectedEvictIds] = useState<string[]>([]);
   const [hasLocalData, setHasLocalData] = useState(false);
   const [hasServerData, setHasServerData] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setDeviceWarning(null);
+      setSelectedEvictIds([]);
       setError('');
       const localData = syncService.detectLocalData();
       setHasLocalData(localData);
@@ -43,26 +45,46 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
     setHasServerData(hasData);
   };
 
+  const toggleEvictDevice = (sessionId: string) => {
+    setSelectedEvictIds((prev) =>
+      prev.includes(sessionId) ? prev.filter((id) => id !== sessionId) : [...prev, sessionId]
+    );
+  };
+
   const handleLogin = async (forceLogin = false) => {
     if (!username.trim() || !password.trim()) {
       setError('Vui lòng nhập tên đăng nhập và mật khẩu');
       return;
     }
 
+    if (forceLogin && deviceWarning && selectedEvictIds.length === 0) {
+      setError('Vui lòng chọn ít nhất 1 thiết bị để đăng xuất.');
+      return;
+    }
+
     setState('syncing');
     setError('');
 
-    const result = await syncService.login(username, password, { forceLogin });
+    const result = await syncService.login(username, password, {
+      forceLogin,
+      evictSessionIds: forceLogin ? selectedEvictIds : undefined,
+    });
     
     if (result.success) {
       setDeviceWarning(null);
+      setSelectedEvictIds([]);
       await checkServerData();
       setState('choose-direction');
     } else if (result.requiresDeviceConfirm && result.deviceWarning) {
       setDeviceWarning(result.deviceWarning);
+      const defaultId =
+        result.deviceWarning.oldestDevice?.sessionId ||
+        result.deviceWarning.activeDevices[result.deviceWarning.activeDevices.length - 1]?.sessionId;
+      setSelectedEvictIds(defaultId ? [defaultId] : []);
       setState('login');
     } else {
       setDeviceWarning(null);
+      setSelectedEvictIds([]);
       setError(result.error || 'Đăng nhập thất bại');
       setState('login');
     }
@@ -202,28 +224,46 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
                   ⚠️ {deviceWarning.message}
                 </div>
                 {deviceWarning.activeDevices.length > 0 && (
-                  <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                  <div className="space-y-1.5 max-h-44 overflow-y-auto">
                     {deviceWarning.activeDevices.map((dev, idx) => {
+                      const isSelected = Boolean(dev.sessionId && selectedEvictIds.includes(dev.sessionId));
                       const isOldest = idx === deviceWarning.activeDevices.length - 1;
                       return (
-                        <div
-                          key={`${dev.deviceName}-${dev.lastActiveAt}-${idx}`}
-                          className={`px-3 py-2 rounded-lg border flex items-center justify-between gap-2 text-xs ${
-                            isOldest ? 'bg-rose-50 border-rose-200' : 'bg-gray-50 border-gray-200'
+                        <button
+                          key={dev.sessionId || `${dev.deviceName}-${dev.lastActiveAt}-${idx}`}
+                          type="button"
+                          onClick={() => dev.sessionId && toggleEvictDevice(dev.sessionId)}
+                          className={`w-full text-left px-3 py-2 rounded-lg border flex items-center justify-between gap-2 text-xs transition-all cursor-pointer ${
+                            isSelected
+                              ? 'bg-rose-50 border-[#C81E45] ring-1 ring-[#C81E45]/20'
+                              : 'bg-gray-50 border-gray-200 hover:bg-white hover:border-rose-200'
                           }`}
                         >
-                          <div className="min-w-0">
-                            <div className="font-semibold text-gray-900 truncate">{dev.deviceName}</div>
-                            <div className="text-[11px] text-gray-500 truncate">
-                              {dev.browser} · {dev.os}
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] font-black shrink-0 ${
+                                isSelected
+                                  ? 'bg-[#C81E45] border-[#C81E45] text-white'
+                                  : 'bg-white border-gray-300 text-transparent'
+                              }`}
+                            >
+                              ✓
+                            </span>
+                            <div className="min-w-0">
+                              <div className="font-semibold text-gray-900 truncate">
+                                {dev.deviceName} {isOldest ? '(Cũ nhất)' : ''}
+                              </div>
+                              <div className="text-[11px] text-gray-500 truncate">
+                                {dev.browser} · {dev.os}
+                              </div>
                             </div>
                           </div>
-                          {isOldest && (
+                          {isSelected && (
                             <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold shrink-0">
                               Sẽ đăng xuất
                             </span>
                           )}
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -231,17 +271,23 @@ export default function SyncDialog({ isOpen, onClose, onSyncComplete }: SyncDial
                 <div className="flex gap-3">
                   <button
                     type="button"
-                    onClick={() => setDeviceWarning(null)}
-                    className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
+                    onClick={() => {
+                      setDeviceWarning(null);
+                      setSelectedEvictIds([]);
+                    }}
+                    className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium cursor-pointer"
                   >
                     Quay lại
                   </button>
                   <button
                     type="button"
+                    disabled={selectedEvictIds.length === 0}
                     onClick={() => handleLogin(true)}
-                    className="flex-1 px-4 py-2 bg-[#C81E45] text-white rounded-lg hover:bg-[#A61738] transition font-medium"
+                    className="flex-1 px-4 py-2 bg-[#C81E45] text-white rounded-lg hover:bg-[#A61738] disabled:opacity-50 transition font-medium cursor-pointer"
                   >
-                    Tiếp tục đăng nhập
+                    {selectedEvictIds.length === 0
+                      ? 'Chọn 1 thiết bị'
+                      : `Đăng xuất (${selectedEvictIds.length}) & Đăng nhập`}
                   </button>
                 </div>
               </div>

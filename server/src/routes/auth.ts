@@ -78,7 +78,7 @@ router.post('/register', async (req: Request, res: Response) => {
 
 // Login
 router.post('/login', async (req: Request, res: Response) => {
-  const { username, password, checkDeviceLimit, forceLogin } = req.body;
+  const { username, password, checkDeviceLimit, forceLogin, evictSessionIds, evictSessionId } = req.body;
 
   if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password) {
     return res.status(400).json({ error: 'Username and password are required' });
@@ -115,7 +115,6 @@ router.post('/login', async (req: Request, res: Response) => {
     if (checkDeviceLimit === true && forceLogin !== true) {
       const limitStatus = await checkDeviceLimitBeforeLogin(user.id, req);
       if (limitStatus.atLimit) {
-        const oldestName = limitStatus.oldestDevice?.deviceName || 'thiết bị cũ nhất';
         return res.status(409).json({
           success: false,
           requiresDeviceConfirm: true,
@@ -124,13 +123,21 @@ router.post('/login', async (req: Request, res: Response) => {
           activeCount: limitStatus.activeCount,
           oldestDevice: limitStatus.oldestDevice,
           activeDevices: limitStatus.activeDevices,
-          message: `Tài khoản đã đăng nhập đủ ${limitStatus.maxDevices} thiết bị. Nếu tiếp tục đăng nhập, thiết bị cũ nhất (${oldestName}) sẽ tự động bị đăng xuất.`,
+          message: `Tài khoản đã đăng nhập đủ ${limitStatus.maxDevices} thiết bị. Vui lòng chọn thiết bị muốn đăng xuất để tiếp tục đăng nhập.`,
         });
       }
     }
 
-    // Create new device session and enforce max 3 concurrent devices (evicting oldest if exceeded)
-    const { sessionId, session, evictedCount } = await createUserSession(user.id, req);
+    const requestedEvictIds: string[] = Array.isArray(evictSessionIds)
+      ? evictSessionIds
+      : typeof evictSessionId === 'string' && evictSessionId.trim()
+      ? [evictSessionId.trim()]
+      : [];
+
+    // Create new device session and enforce max concurrent devices (evicting chosen session(s) first, then oldest if still exceeded)
+    const { sessionId, session, evictedCount } = await createUserSession(user.id, req, {
+      evictSessionIds: requestedEvictIds,
+    });
 
     // Generate JWT bound to this device session
     const token = jwt.sign(

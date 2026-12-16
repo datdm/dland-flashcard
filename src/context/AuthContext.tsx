@@ -26,7 +26,7 @@ interface AuthContextType {
   login: (
     username: string,
     password: string,
-    options?: { forceLogin?: boolean }
+    options?: { forceLogin?: boolean; evictSessionIds?: string[] }
   ) => Promise<syncService.LoginResult>;
   register: (username: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
@@ -200,7 +200,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = useCallback(
-    async (username: string, password: string, options?: { forceLogin?: boolean }) => {
+    async (
+      username: string,
+      password: string,
+      options?: { forceLogin?: boolean; evictSessionIds?: string[] }
+    ) => {
       const result = await syncService.login(username, password, options);
       if (result.success) {
         const currentUser = syncService.getUser();
