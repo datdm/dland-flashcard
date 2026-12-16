@@ -991,9 +991,14 @@ export default function LessonExerciseSection({
           </span>
 
           <button
-            onClick={handleSubmit}
-            disabled={!isAllAnswered}
-            className="px-8 py-3 bg-gradient-to-r from-[#C81E45] to-[#A61738] text-white font-black text-xs rounded-2xl shadow-md shadow-[#FBD5DC]/50 hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+            type="button"
+            onClick={() => {
+              handleSubmit();
+              if (typeof window !== "undefined") {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }}
+            className="px-8 py-3 bg-gradient-to-r from-[#C81E45] to-[#A61738] text-white font-black text-xs rounded-2xl shadow-md shadow-[#FBD5DC]/50 hover:opacity-95 transition-all cursor-pointer"
           >
             🚀 Nộp Bài Tập & Tính Điểm
           </button>

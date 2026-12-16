@@ -206,6 +206,9 @@ export default function LessonTestSection({ lesson, langCode = "ja", onPassTest,
     if (passed && onPassTest) {
       onPassTest(100);
     }
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }, [testData, answers, lesson.id, onPassTest, onResult]);
 
   // Countdown timer in exam mode

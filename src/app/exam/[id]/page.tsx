@@ -627,7 +627,13 @@ function ExamTakingPageContent({ params }: Props) {
 
               <button
                 type="button"
-                onClick={() => setShowConfirmModal(true)}
+                onClick={() => {
+                  if (exam?.data?.meta?.sourceType === "curriculum_final") {
+                    handleSubmit(true);
+                  } else {
+                    setShowConfirmModal(true);
+                  }
+                }}
                 className="px-3 sm:px-4 py-1.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs transition-colors cursor-pointer"
               >
                 Nộp bài
@@ -874,7 +880,13 @@ function ExamTakingPageContent({ params }: Props) {
                 )}
                 <button
                   type="button"
-                  onClick={() => setShowConfirmModal(true)}
+                  onClick={() => {
+                    if (exam?.data?.meta?.sourceType === "curriculum_final") {
+                      handleSubmit(true);
+                    } else {
+                      setShowConfirmModal(true);
+                    }
+                  }}
                   className="px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs transition-colors cursor-pointer"
                 >
                   Nộp bài & Xem kết quả →
