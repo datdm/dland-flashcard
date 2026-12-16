@@ -1803,6 +1803,7 @@ async function sendProgressDeltaPatch(
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
+          'X-Silent-Loading': '1',
         },
         body: JSON.stringify(patch),
       }

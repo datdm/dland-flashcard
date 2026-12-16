@@ -102,38 +102,56 @@ export function useGrammarProgress() {
   );
 
   const toggleLearned = useCallback(
-    async (grammarId: string) => {
+    async (grammarId: string, options?: { waitForServer?: boolean }): Promise<boolean> => {
       const currentMap = getItem<GrammarProgressMap>(StorageKeys.GRAMMAR_PROGRESS) || progress;
       const current = currentMap[grammarId] ?? defaultGrammarProgress();
       const learned = !current.learned;
       const learnedAt = learned ? new Date().toISOString() : undefined;
 
-      const updated: GrammarProgressMap = {
-        ...currentMap,
-        [grammarId]: {
-          ...current,
-          learned,
-          learnedAt,
-        },
+      const commitLocal = () => {
+        const latestMap = getItem<GrammarProgressMap>(StorageKeys.GRAMMAR_PROGRESS) || currentMap;
+        const latestCurrent = latestMap[grammarId] ?? defaultGrammarProgress();
+        const updated: GrammarProgressMap = {
+          ...latestMap,
+          [grammarId]: {
+            ...latestCurrent,
+            learned,
+            learnedAt,
+          },
+        };
+
+        setItem(StorageKeys.GRAMMAR_PROGRESS, updated);
+        setProgress(updated);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("progress-updated"));
+        }
+
+        if (learned) {
+          updateStreak();
+        }
       };
 
-      setItem(StorageKeys.GRAMMAR_PROGRESS, updated);
-      setProgress(updated);
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("progress-updated"));
-      }
-
-      if (learned) {
-        updateStreak();
-      }
-
-      if (checkAuthStatus()) {
-        await patchGrammarProgressOnServer(grammarId, {
+      if (options?.waitForServer && checkAuthStatus()) {
+        const res = await patchGrammarProgressOnServer(grammarId, {
           learned,
           learnedAt: learned ? learnedAt : null,
         });
+        if (!res.success) return false;
+        commitLocal();
+        return true;
+      }
+
+      commitLocal();
+
+      if (checkAuthStatus()) {
+        const res = await patchGrammarProgressOnServer(grammarId, {
+          learned,
+          learnedAt: learned ? learnedAt : null,
+        });
+        return res.success;
       } else {
         autoSync(StorageKeys.GRAMMAR_PROGRESS);
+        return true;
       }
     },
     [progress]

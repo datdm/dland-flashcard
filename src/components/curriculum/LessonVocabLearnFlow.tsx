@@ -400,6 +400,20 @@ function buildTileBank(step: Phase2Step, allVocab: Vocabulary[], isJa: boolean):
   }));
 }
 
+function createEmptySlots(length: number): (string | null)[] {
+  return Array.from({ length }, () => null);
+}
+
+function findNextEmptySlot(slots: (string | null)[], startAfterIdx: number): number | null {
+  for (let i = startAfterIdx + 1; i < slots.length; i++) {
+    if (slots[i] === null) return i;
+  }
+  for (let i = 0; i <= startAfterIdx && i < slots.length; i++) {
+    if (slots[i] === null) return i;
+  }
+  return null;
+}
+
 export default function LessonVocabLearnFlow({
   vocabulary,
   getVocabProgress,
@@ -430,7 +444,8 @@ export default function LessonVocabLearnFlow({
   const [stepIndex, setStepIndex] = useState(0);
   const [turnsUsed, setTurnsUsed] = useState(0);
   const [tileBank, setTileBank] = useState<TileItem[]>([]);
-  const [chosenTileIds, setChosenTileIds] = useState<string[]>([]);
+  const [chosenTileIds, setChosenTileIds] = useState<(string | null)[]>([]);
+  const [activeSlotIdx, setActiveSlotIdx] = useState<number | null>(0);
   const [tileFeedback, setTileFeedback] = useState<"idle" | "correct" | "wrong" | "skipped">("idle");
   const [autoAdvanceTick, setAutoAdvanceTick] = useState(0);
   const [wordRoundStatus, setWordRoundStatus] = useState<
@@ -517,7 +532,8 @@ export default function LessonVocabLearnFlow({
       setStepIndex(0);
       setTurnsUsed(0);
       setWordRoundStatus(initialStatus);
-      setChosenTileIds([]);
+      setChosenTileIds(steps[0] ? createEmptySlots(steps[0].targetChars.length) : []);
+      setActiveSlotIdx(steps[0] && steps[0].targetChars.length > 0 ? 0 : null);
       setTileFeedback("idle");
       if (steps[0]) {
         setTileBank(buildTileBank(steps[0], vocabulary, isJa));
@@ -644,7 +660,8 @@ export default function LessonVocabLearnFlow({
           }
           const nextIdx = stepIndex + 1;
           setStepIndex(nextIdx);
-          setChosenTileIds([]);
+          setChosenTileIds(createEmptySlots(phase2Steps[nextIdx].targetChars.length));
+          setActiveSlotIdx(phase2Steps[nextIdx].targetChars.length > 0 ? 0 : null);
           setTileFeedback("idle");
           setTileBank(buildTileBank(phase2Steps[nextIdx], vocabulary, isJa));
         } else {
@@ -652,7 +669,8 @@ export default function LessonVocabLearnFlow({
             finishSessionAndPersist(nextStatus);
             return;
           }
-          setChosenTileIds([]);
+          setChosenTileIds(createEmptySlots(currentStep.targetChars.length));
+          setActiveSlotIdx(currentStep.targetChars.length > 0 ? 0 : null);
           setTileFeedback("idle");
           setTileBank(buildTileBank(currentStep, vocabulary, isJa));
         }
@@ -696,7 +714,8 @@ export default function LessonVocabLearnFlow({
       }
       const nextIdx = stepIndex + 1;
       setStepIndex(nextIdx);
-      setChosenTileIds([]);
+      setChosenTileIds(createEmptySlots(phase2Steps[nextIdx].targetChars.length));
+      setActiveSlotIdx(phase2Steps[nextIdx].targetChars.length > 0 ? 0 : null);
       setTileFeedback("idle");
       setTileBank(buildTileBank(phase2Steps[nextIdx], vocabulary, isJa));
     }, AUTO_ADVANCE_WRONG_MS);
@@ -718,36 +737,82 @@ export default function LessonVocabLearnFlow({
   const handleSelectTile = (tileId: string) => {
     if (!currentStep || tileFeedback !== "idle") return;
     if (chosenTileIds.includes(tileId)) return;
-    if (chosenTileIds.length >= currentStep.targetChars.length) return;
 
-    const nextChosen = [...chosenTileIds, tileId];
-    setChosenTileIds(nextChosen);
+    const totalLen = currentStep.targetChars.length;
+    const slots =
+      chosenTileIds.length === totalLen
+        ? [...chosenTileIds]
+        : Array.from({ length: totalLen }, (_, idx) => chosenTileIds[idx] ?? null);
 
-    if (nextChosen.length === currentStep.targetChars.length) {
-      evaluateTiles(nextChosen);
+    let targetIdx: number;
+    if (activeSlotIdx !== null && activeSlotIdx >= 0 && activeSlotIdx < totalLen && slots[activeSlotIdx] === null) {
+      targetIdx = activeSlotIdx;
+    } else {
+      targetIdx = slots.findIndex((id) => id === null);
+    }
+    if (targetIdx === -1) return;
+
+    slots[targetIdx] = tileId;
+    setChosenTileIds(slots);
+
+    const nextEmpty = findNextEmptySlot(slots, targetIdx);
+    setActiveSlotIdx(nextEmpty);
+
+    if (nextEmpty === null && slots.every((id): id is string => id !== null)) {
+      evaluateTiles(slots);
     }
   };
 
-  const handleRemoveSlot = (slotIdx: number) => {
-    if (tileFeedback !== "idle") return;
-    setChosenTileIds((prev) => prev.filter((_, idx) => idx !== slotIdx));
+  const handleSlotClick = (slotIdx: number) => {
+    if (!currentStep || tileFeedback !== "idle") return;
+    const totalLen = currentStep.targetChars.length;
+    if (slotIdx < 0 || slotIdx >= totalLen) return;
+
+    const slots =
+      chosenTileIds.length === totalLen
+        ? [...chosenTileIds]
+        : Array.from({ length: totalLen }, (_, idx) => chosenTileIds[idx] ?? null);
+
+    if (slots[slotIdx] !== null) {
+      slots[slotIdx] = null;
+      setChosenTileIds(slots);
+    }
+    setActiveSlotIdx(slotIdx);
   };
 
   const handleClearTiles = () => {
-    if (tileFeedback !== "idle") return;
-    setChosenTileIds([]);
+    if (!currentStep || tileFeedback !== "idle") return;
+    setChosenTileIds(createEmptySlots(currentStep.targetChars.length));
+    setActiveSlotIdx(currentStep.targetChars.length > 0 ? 0 : null);
   };
 
-  // Backspace shortcut to remove last chosen tile
+  // Backspace shortcut to clear the current or last filled slot without shifting other slots
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (stage === "tiles" && tileFeedback === "idle" && e.key === "Backspace") {
-        setChosenTileIds((prev) => prev.slice(0, -1));
+        setChosenTileIds((prev) => {
+          const next = [...prev];
+          let target = -1;
+          if (activeSlotIdx !== null && next[activeSlotIdx] !== null && next[activeSlotIdx] !== undefined) {
+            target = activeSlotIdx;
+          } else {
+            for (let i = next.length - 1; i >= 0; i--) {
+              if (next[i] !== null) {
+                target = i;
+                break;
+              }
+            }
+          }
+          if (target === -1) return prev;
+          next[target] = null;
+          setActiveSlotIdx(target);
+          return next;
+        });
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [stage, tileFeedback]);
+  }, [stage, tileFeedback, activeSlotIdx]);
 
   const completedStepsCount = useMemo(() => {
     return Object.values(wordRoundStatus).reduce(
@@ -958,7 +1023,10 @@ export default function LessonVocabLearnFlow({
   if (stage === "tiles" && currentStep) {
     const turnsLeft = Math.max(0, maxTurns - turnsUsed);
     const tileMap = new Map(tileBank.map((t) => [t.id, t.char]));
-    const isAllSlotsFilled = chosenTileIds.length >= currentStep.targetChars.length;
+    const hasAnyChosen = chosenTileIds.some((id) => id !== null);
+    const isAllSlotsFilled =
+      chosenTileIds.length === currentStep.targetChars.length &&
+      chosenTileIds.every((id) => id !== null);
 
     return (
       <div className="max-w-2xl lg:max-w-3xl mx-auto space-y-4">
@@ -1076,8 +1144,8 @@ export default function LessonVocabLearnFlow({
           {/* Assembled Answer Slots */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between text-xs md:text-sm font-semibold text-[#6B7280]">
-              <span>Đáp án của bạn (bấm vào ô để bỏ chọn):</span>
-              {chosenTileIds.length > 0 && tileFeedback === "idle" && (
+              <span>Đáp án của bạn (bấm vào ô để thay ký tự tại đúng vị trí):</span>
+              {hasAnyChosen && tileFeedback === "idle" && (
                 <button
                   type="button"
                   onClick={handleClearTiles}
@@ -1090,14 +1158,15 @@ export default function LessonVocabLearnFlow({
 
             <div className="flex flex-wrap items-center justify-center gap-2.5 min-h-[68px] md:min-h-[82px] p-3.5 rounded-2xl bg-[#F8F9FA] border border-dashed border-[#D1D5DB]">
               {currentStep.targetChars.map((_, idx) => {
-                const chosenId = chosenTileIds[idx];
+                const chosenId = chosenTileIds[idx] ?? null;
                 const char = chosenId ? tileMap.get(chosenId) || "" : "";
+                const isActiveTarget = tileFeedback === "idle" && activeSlotIdx === idx && !char;
                 return (
                   <button
                     key={idx}
                     type="button"
-                    disabled={!chosenId || tileFeedback !== "idle"}
-                    onClick={() => handleRemoveSlot(idx)}
+                    disabled={tileFeedback !== "idle"}
+                    onClick={() => handleSlotClick(idx)}
                     className={`w-12 h-13 sm:w-14 sm:h-15 md:w-16 md:h-16 rounded-xl border-2 flex items-center justify-center text-2xl md:text-3xl font-extrabold font-jp transition-all ${
                       tileFeedback === "correct"
                         ? "border-emerald-500 bg-emerald-50 text-emerald-800"
@@ -1107,10 +1176,20 @@ export default function LessonVocabLearnFlow({
                         ? "border-amber-400 bg-amber-50 text-amber-800"
                         : char
                         ? "border-[#C81E45] bg-[#FFF1F3] text-[#111827] cursor-pointer hover:bg-[#FFE4E8]"
-                        : "border-[#D1D5DB] bg-white text-[#9CA3AF]"
+                        : isActiveTarget
+                        ? "border-[#C81E45] bg-[#FFF7F9] text-[#C81E45] ring-2 ring-[#FBD5DC] cursor-pointer"
+                        : "border-[#D1D5DB] bg-white text-[#9CA3AF] hover:border-[#FBD5DC] cursor-pointer"
                     }`}
                   >
-                    {char || <span className="text-xs md:text-sm font-mono opacity-45">{idx + 1}</span>}
+                    {char || (
+                      <span
+                        className={`text-xs md:text-sm font-mono ${
+                          isActiveTarget ? "font-extrabold opacity-90" : "opacity-45"
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                    )}
                   </button>
                 );
               })}

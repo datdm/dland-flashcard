@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
-import { Vocabulary, getSpeechLangCode, getLanguageMetadata } from "@/types";
+import { Vocabulary, getSpeechLangCode } from "@/types";
 import { useProgress } from "@/hooks/useProgress";
 import { useFlashCardSettings } from "@/hooks/useFlashCardSettings";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
@@ -20,13 +20,97 @@ interface FlashCardViewerProps {
   distractorPool?: Vocabulary[];
 }
 
+type FacetKey = "kanji" | "hiragana" | "katakana" | "meaning" | "word" | "phonetic";
+
+interface WordFacet {
+  key: FacetKey;
+  label: string;
+  value: string;
+}
+
 interface QuizQuestion {
   vocab: Vocabulary;
-  type: "jp_to_vi" | "vi_to_jp";
-  questionText: string;
-  hintText?: string;
+  questionFacet: WordFacet;
+  answerFacet: WordFacet;
   correctAnswer: string;
   options: string[];
+}
+
+const QUIZ_AUTO_ADVANCE_MS = 3000;
+const KANJI_RE = /[\u4E00-\u9FFF\u3400-\u4DBF]/;
+const HIRAGANA_RE = /[\u3040-\u309F]/;
+const KATAKANA_RE = /[\u30A0-\u30FF]/;
+
+function hasKanji(text?: string): boolean {
+  return Boolean(text && KANJI_RE.test(text));
+}
+
+function hasHiragana(text?: string): boolean {
+  return Boolean(text && HIRAGANA_RE.test(text));
+}
+
+function hasKatakana(text?: string): boolean {
+  return Boolean(text && KATAKANA_RE.test(text));
+}
+
+function extractWordFacets(v: Vocabulary, isJa: boolean): WordFacet[] {
+  const facets: WordFacet[] = [];
+  const meaning = (v.meaning || "").trim();
+  const kanjiRaw = (v.kanji || "").trim();
+  const hiraRaw = (v.hiragana || "").trim();
+  const phonetic = (v.phonetic || "").trim();
+
+  if (isJa) {
+    if (kanjiRaw && hasKanji(kanjiRaw)) {
+      facets.push({ key: "kanji", label: "Kanji", value: kanjiRaw });
+    }
+    if (hiraRaw && hasHiragana(hiraRaw)) {
+      facets.push({ key: "hiragana", label: "Hiragana", value: hiraRaw });
+    }
+    const kataSource =
+      kanjiRaw && hasKatakana(kanjiRaw) && !hasKanji(kanjiRaw)
+        ? kanjiRaw
+        : hiraRaw && hasKatakana(hiraRaw) && !hasHiragana(hiraRaw)
+        ? hiraRaw
+        : "";
+    if (kataSource) {
+      facets.push({ key: "katakana", label: "Katakana", value: kataSource });
+    }
+    if (facets.length === 0) {
+      const primary = kanjiRaw || hiraRaw;
+      if (primary) {
+        facets.push({ key: "hiragana", label: "Hiragana", value: primary });
+      }
+    }
+    if (meaning) {
+      facets.push({ key: "meaning", label: "Nghĩa", value: meaning });
+    }
+  } else {
+    const primary = kanjiRaw || hiraRaw;
+    if (primary) facets.push({ key: "word", label: "Từ vựng", value: primary });
+    if (phonetic && phonetic !== primary) {
+      facets.push({ key: "phonetic", label: "Phiên âm", value: phonetic });
+    }
+    if (meaning) facets.push({ key: "meaning", label: "Nghĩa", value: meaning });
+  }
+
+  return facets;
+}
+
+function getFacetValueForWord(v: Vocabulary, key: FacetKey, isJa: boolean): string | null {
+  const facets = extractWordFacets(v, isJa);
+  const exact = facets.find((f) => f.key === key);
+  if (exact) return exact.value;
+  if (key === "hiragana" || key === "katakana") {
+    return (v.hiragana || v.kanji || "").trim() || null;
+  }
+  if (key === "kanji") {
+    return (v.kanji || v.hiragana || "").trim() || null;
+  }
+  if (key === "meaning") {
+    return (v.meaning || "").trim() || null;
+  }
+  return (v.kanji || v.hiragana || v.meaning || "").trim() || null;
 }
 
 export default function FlashCardViewer({
@@ -43,7 +127,7 @@ export default function FlashCardViewer({
   const { settings, saveSettings } = useFlashCardSettings();
   const { activeLangCode } = useLanguageSetting();
   const effectiveLang = (langCode || activeLangCode || "ja").toLowerCase();
-  const langMeta = getLanguageMetadata(effectiveLang);
+  const isJa = effectiveLang === "ja";
 
   const [viewMode, setViewMode] = useState<"flashcard" | "quiz">("flashcard");
   const [deck, setDeck] = useState<Vocabulary[]>([]);
@@ -65,6 +149,19 @@ export default function FlashCardViewer({
   const [quizFinished, setQuizFinished] = useState(false);
   const [newlyPassedIds, setNewlyPassedIds] = useState<string[]>([]);
   const [incorrectItems, setIncorrectItems] = useState<Vocabulary[]>([]);
+  const [autoAdvanceTick, setAutoAdvanceTick] = useState(0);
+  const autoAdvanceTimerRef = useRef<number | null>(null);
+
+  const clearAutoAdvance = useCallback(() => {
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => clearAutoAdvance();
+  }, [clearAutoAdvance]);
 
   const speakText = (text: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -110,6 +207,7 @@ export default function FlashCardViewer({
   );
 
   useEffect(() => {
+    clearAutoAdvance();
     const initialDeck = buildDeck(shuffled, filterUnlearned);
     setDeck(initialDeck);
     setOriginalSessionWords(initialDeck);
@@ -141,8 +239,9 @@ export default function FlashCardViewer({
     }
   }, [toggleLearned, getVocabProgress, filterUnlearned, dailyLimit]);
 
-  // Generate 4-choice multiple choice questions from session words
+  // Generate 4-choice multiple choice questions from session words (same facet style as Học từ)
   const generateQuiz = useCallback(() => {
+    clearAutoAdvance();
     const baseList = originalSessionWords.length > 0
       ? originalSessionWords
       : deck.length > 0
@@ -152,80 +251,73 @@ export default function FlashCardViewer({
     if (!baseList || baseList.length === 0) return;
 
     const pool = distractorPool && distractorPool.length > 0 ? distractorPool : vocabulary;
+    const questions: QuizQuestion[] = [];
 
-    const questions: QuizQuestion[] = baseList.map((item, idx) => {
-      const isJpToVi = idx % 2 === 0;
-      const primaryJp = item.kanji || item.hiragana || "";
-      const primaryVi = item.meaning || "";
+    for (const item of shuffle(baseList)) {
+      const facets = extractWordFacets(item, isJa);
+      if (facets.length < 2) continue;
 
-      if (isJpToVi) {
-        const correctAnswer = primaryVi;
-        const distractors = Array.from(
-          new Set(
-            pool
-              .filter((v) => v.id !== item.id && v.meaning && v.meaning !== correctAnswer)
-              .map((v) => v.meaning!)
-          )
-        );
-        const shuffledDistractors = distractors.sort(() => Math.random() - 0.5).slice(0, 3);
-        const defaultFallbacks = [
-          "Chào buổi sáng",
-          "Cảm ơn rất nhiều",
-          "Học sinh, sinh viên",
-          "Công ty, văn phòng",
-          "Thời gian, giờ giấc",
-        ];
-        while (shuffledDistractors.length < 3) {
-          const fallback = defaultFallbacks[shuffledDistractors.length % defaultFallbacks.length];
-          if (!shuffledDistractors.includes(fallback) && fallback !== correctAnswer) {
-            shuffledDistractors.push(fallback);
-          } else {
-            shuffledDistractors.push(`Lựa chọn ${shuffledDistractors.length + 2}`);
-          }
+      const qFacet = facets[Math.floor(Math.random() * facets.length)];
+      const remaining = facets.filter((f) => f.key !== qFacet.key && f.value !== qFacet.value);
+      if (remaining.length === 0) continue;
+
+      const aFacet = remaining[Math.floor(Math.random() * remaining.length)];
+      const correctAnswer = aFacet.value;
+      const distractorSet = new Set<string>();
+
+      // 1st pass: exact same facet from other words in pool
+      for (const other of shuffle(pool)) {
+        if (other.id === item.id) continue;
+        const otherFacets = extractWordFacets(other, isJa);
+        const matched = otherFacets.find((f) => f.key === aFacet.key);
+        if (matched && matched.value && matched.value !== correctAnswer) {
+          distractorSet.add(matched.value);
+          if (distractorSet.size >= 3) break;
         }
-        const options = [correctAnswer, ...shuffledDistractors].sort(() => Math.random() - 0.5);
-        return {
-          vocab: item,
-          type: "jp_to_vi",
-          questionText: primaryJp,
-          hintText: item.hiragana && item.kanji ? item.hiragana : undefined,
-          correctAnswer,
-          options,
-        };
-      } else {
-        const correctAnswer = primaryJp;
-        const distractors = Array.from(
-          new Set(
-            pool
-              .filter((v) => v.id !== item.id)
-              .map((v) => v.kanji || v.hiragana || "")
-              .filter((t) => t && t !== correctAnswer)
-          )
-        );
-        const shuffledDistractors = distractors.sort(() => Math.random() - 0.5).slice(0, 3);
-        const defaultFallbacks = ["ほん", "がくせい", "せんせい", "くるま", "ともだち"];
-        while (shuffledDistractors.length < 3) {
-          const fallback = defaultFallbacks[shuffledDistractors.length % defaultFallbacks.length];
-          if (!shuffledDistractors.includes(fallback) && fallback !== correctAnswer) {
-            shuffledDistractors.push(fallback);
-          } else {
-            shuffledDistractors.push(`Từ vựng ${shuffledDistractors.length + 2}`);
-          }
-        }
-        const options = [correctAnswer, ...shuffledDistractors].sort(() => Math.random() - 0.5);
-        return {
-          vocab: item,
-          type: "vi_to_jp",
-          questionText: primaryVi,
-          hintText: `Chọn từ ${langMeta.name} tương ứng`,
-          correctAnswer,
-          options,
-        };
       }
-    });
 
-    const shuffledQuestions = questions.sort(() => Math.random() - 0.5);
-    setQuizQuestions(shuffledQuestions);
+      // 2nd pass: compatible fallback facet from other words in pool
+      if (distractorSet.size < 3) {
+        for (const other of shuffle(pool)) {
+          if (other.id === item.id) continue;
+          const val = getFacetValueForWord(other, aFacet.key, isJa);
+          if (val && val !== correctAnswer && val !== qFacet.value) {
+            distractorSet.add(val);
+            if (distractorSet.size >= 3) break;
+          }
+        }
+      }
+
+      // 3rd pass: static fallbacks if pool has < 4 words
+      const fallbackPool =
+        aFacet.key === "meaning"
+          ? ["Học sinh", "Giáo viên", "Trường học", "Thời gian", "Công ty"]
+          : aFacet.key === "kanji"
+          ? ["学生", "先生", "学校", "会社", "時間"]
+          : aFacet.key === "katakana"
+          ? ["コーヒー", "テレビ", "パソコン", "カメラ", "ホテル"]
+          : isJa
+          ? ["がくせい", "せんせい", "がっこう", "かいしゃ", "じかん"]
+          : ["Hello", "Goodbye", "Thank you", "Student", "Teacher"];
+
+      for (const fb of fallbackPool) {
+        if (distractorSet.size >= 3) break;
+        if (fb !== correctAnswer && fb !== qFacet.value) {
+          distractorSet.add(fb);
+        }
+      }
+
+      const options = shuffle([correctAnswer, ...Array.from(distractorSet).slice(0, 3)]);
+      questions.push({
+        vocab: item,
+        questionFacet: qFacet,
+        answerFacet: aFacet,
+        correctAnswer,
+        options,
+      });
+    }
+
+    setQuizQuestions(questions);
     setQuizIndex(0);
     setSelectedAnswer(null);
     setIsAnswerChecked(false);
@@ -233,11 +325,16 @@ export default function FlashCardViewer({
     setQuizFinished(false);
     setNewlyPassedIds([]);
     setIncorrectItems([]);
-  }, [originalSessionWords, deck, vocabulary, distractorPool, langMeta.name]);
+  }, [originalSessionWords, deck, vocabulary, distractorPool, isJa, clearAutoAdvance]);
 
   const handleStartQuizMode = () => {
     generateQuiz();
     setViewMode("quiz");
+  };
+
+  const handleBackToFlashcard = () => {
+    clearAutoAdvance();
+    setViewMode("flashcard");
   };
 
   const handleSelectQuizAnswer = (ans: string) => {
@@ -263,16 +360,21 @@ export default function FlashCardViewer({
     } else {
       setIncorrectItems((prev) => [...prev, currentQ.vocab]);
     }
-  };
 
-  const handleNextQuizQuestion = () => {
-    if (quizIndex + 1 < quizQuestions.length) {
-      setQuizIndex((prev) => prev + 1);
-      setSelectedAnswer(null);
-      setIsAnswerChecked(false);
-    } else {
-      setQuizFinished(true);
-    }
+    const nextIdx = quizIndex + 1;
+    const totalLen = quizQuestions.length;
+    clearAutoAdvance();
+    setAutoAdvanceTick((t) => t + 1);
+    autoAdvanceTimerRef.current = window.setTimeout(() => {
+      autoAdvanceTimerRef.current = null;
+      if (nextIdx < totalLen) {
+        setQuizIndex(nextIdx);
+        setSelectedAnswer(null);
+        setIsAnswerChecked(false);
+      } else {
+        setQuizFinished(true);
+      }
+    }, QUIZ_AUTO_ADVANCE_MS);
   };
 
   const current = deck[index];
@@ -342,7 +444,7 @@ export default function FlashCardViewer({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-gray-100 shadow-2xs">
         <div className="flex bg-slate-100/80 p-1 rounded-xl text-xs font-bold gap-1 w-full sm:w-auto">
           <button
-            onClick={() => setViewMode("flashcard")}
+            onClick={handleBackToFlashcard}
             className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
               viewMode === "flashcard"
                 ? "bg-white text-[#C81E45] shadow-xs font-extrabold"
@@ -661,132 +763,146 @@ export default function FlashCardViewer({
       {viewMode === "quiz" && (
         <div className="w-full space-y-4">
           {!quizFinished ? (
-            quizQuestions[quizIndex] && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
-                {/* Quiz Header */}
-                <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-                  <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                      Câu {quizIndex + 1} / {quizQuestions.length}
-                    </span>
-                    <span className="ml-2 text-xs text-emerald-600 font-bold">
-                      Đúng: {correctCount}
-                    </span>
+            quizQuestions[quizIndex] && (() => {
+              const currentQ = quizQuestions[quizIndex];
+              const isRight = selectedAnswer === currentQ.correctAnswer;
+              const progressPct =
+                quizQuestions.length > 0
+                  ? Math.min(100, Math.round(((quizIndex + (isAnswerChecked ? 1 : 0)) / quizQuestions.length) * 100))
+                  : 0;
+
+              return (
+                <div className="bg-white rounded-2xl border border-[#EAECEF] p-5 sm:p-6 md:p-8 space-y-5 md:space-y-6 shadow-xs">
+                  {/* Quiz Header & Progress */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="px-3 py-1 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs md:text-sm font-extrabold">
+                          Câu {quizIndex + 1} / {quizQuestions.length}
+                        </span>
+                        <span className="text-xs md:text-sm text-emerald-600 font-bold tabular-nums">
+                          Đúng: {correctCount}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleBackToFlashcard}
+                        className="px-3 py-1.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600 text-xs font-bold cursor-pointer transition-colors"
+                      >
+                        Quay lại Thẻ
+                      </button>
+                    </div>
+
+                    <div className="w-full h-2.5 rounded-full bg-[#F3F4F6] overflow-hidden">
+                      <div
+                        className="h-full bg-[#C81E45] rounded-full transition-all duration-300"
+                        style={{ width: `${progressPct}%` }}
+                      />
+                    </div>
                   </div>
 
-                  <button
-                    onClick={() => setViewMode("flashcard")}
-                    className="text-xs text-gray-400 hover:text-gray-600 font-medium"
-                  >
-                    Quay lại Thẻ
-                  </button>
-                </div>
-
-                {/* Quiz Progress Bar */}
-                <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden -mt-2">
-                  <div
-                    className="bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full transition-all duration-300"
-                    style={{ width: `${quizQuestions.length > 0 ? ((quizIndex + 1) / quizQuestions.length) * 100 : 0}%` }}
-                  />
-                </div>
-
-                {/* Question Box */}
-                <div className="text-center py-4 space-y-2">
-                  <p className="text-xs text-gray-400 font-medium">
-                    {quizQuestions[quizIndex].type === "jp_to_vi"
-                      ? "Chọn NGHĨA TIẾNG VIỆT chính xác của từ sau:"
-                      : `Chọn TỪ ${langMeta.name.toUpperCase()} mang ý nghĩa sau:`}
-                  </p>
-                  <div className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">
-                    {quizQuestions[quizIndex].questionText}
+                  {/* Question Box (Same style as Học từ) */}
+                  <div className="rounded-2xl bg-[#FAFAFB] border border-[#EAECEF] px-5 py-8 md:py-10 text-center">
+                    <div className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#111827] font-jp tracking-tight leading-snug">
+                      {currentQ.questionFacet.value}
+                    </div>
                   </div>
-                  {quizQuestions[quizIndex].hintText && (
-                    <p className="text-sm font-bold text-[#C81E45] font-mono">
-                      {quizQuestions[quizIndex].hintText}
-                    </p>
+
+                  {/* 4 Choices (Same 2-col grid style as Học từ) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-3.5">
+                    {currentQ.options.map((opt, optIdx) => {
+                      const isSelected = selectedAnswer === opt;
+                      const isCorrectOpt = opt === currentQ.correctAnswer;
+
+                      let cls =
+                        "border-[#EAECEF] bg-white text-[#111827] hover:border-[#C81E45] hover:bg-[#FFF7F9] cursor-pointer";
+                      if (isAnswerChecked) {
+                        if (isCorrectOpt) {
+                          cls =
+                            "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold ring-2 ring-emerald-200";
+                        } else if (isSelected) {
+                          cls =
+                            "border-rose-500 bg-rose-50 text-rose-900 font-bold ring-2 ring-rose-200";
+                        } else {
+                          cls = "border-[#F3F4F6] bg-[#F9FAFB] text-[#9CA3AF] opacity-60";
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={`${opt}-${optIdx}`}
+                          type="button"
+                          disabled={isAnswerChecked}
+                          onClick={() => handleSelectQuizAnswer(opt)}
+                          className={`p-3.5 md:p-4.5 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${cls}`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-black/5 flex items-center justify-center text-xs md:text-sm font-extrabold shrink-0">
+                              {["A", "B", "C", "D"][optIdx] || optIdx + 1}
+                            </span>
+                            <span className="text-base md:text-lg font-bold font-jp break-words">
+                              {opt}
+                            </span>
+                          </div>
+                          {isAnswerChecked && isCorrectOpt && (
+                            <span className="text-emerald-600 font-extrabold text-base md:text-lg shrink-0">✓</span>
+                          )}
+                          {isAnswerChecked && isSelected && !isCorrectOpt && (
+                            <span className="text-rose-600 font-extrabold text-base md:text-lg shrink-0">✕</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Auto-Advance 3s Feedback + Timing Bar (Same style as Học từ) */}
+                  {isAnswerChecked && (
+                    <div
+                      className={`rounded-xl border overflow-hidden ${
+                        isRight
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                          : "bg-rose-50 border-rose-200 text-rose-900"
+                      }`}
+                    >
+                      <div className="p-4 text-xs md:text-sm flex flex-wrap items-center justify-between gap-2">
+                        <div className="space-y-1">
+                          <div className="font-extrabold">
+                            {isRight ? "Chính xác!" : "Chưa đúng!"}
+                          </div>
+                          <div className="text-xs md:text-sm opacity-90 font-jp">
+                            <strong>{currentQ.vocab.kanji || currentQ.vocab.hiragana}</strong>
+                            {currentQ.vocab.kanji &&
+                              currentQ.vocab.hiragana &&
+                              currentQ.vocab.kanji !== currentQ.vocab.hiragana && (
+                                <span> ({currentQ.vocab.hiragana})</span>
+                              )}{" "}
+                            · {currentQ.vocab.meaning}
+                          </div>
+                        </div>
+
+                        <span className="text-xs md:text-sm font-bold opacity-75 shrink-0">
+                          {quizIndex + 1 < quizQuestions.length
+                            ? "Tự động chuyển sau 3s..."
+                            : "Đang tổng kết..."}
+                        </span>
+                      </div>
+
+                      <div className="w-full h-1.5 bg-black/5 overflow-hidden">
+                        <div
+                          key={`review-quiz-timer-${autoAdvanceTick}`}
+                          className={`h-full w-full ${
+                            isRight
+                              ? "bg-emerald-500 animate-vocab-advance-slow"
+                              : "bg-rose-500 animate-vocab-advance-slow"
+                          }`}
+                        />
+                      </div>
+                    </div>
                   )}
                 </div>
-
-                {/* 4 Choices */}
-                <div className="grid grid-cols-1 gap-2.5">
-                  {quizQuestions[quizIndex].options.map((opt, optIdx) => {
-                    const isSelected = selectedAnswer === opt;
-                    const isCorrect = opt === quizQuestions[quizIndex].correctAnswer;
-
-                    let btnStyle = "border-gray-200 bg-white text-gray-800 hover:bg-emerald-50/50 hover:border-emerald-200";
-
-                    if (isAnswerChecked) {
-                      if (isCorrect) {
-                        btnStyle = "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold ring-2 ring-emerald-300";
-                      } else if (isSelected) {
-                        btnStyle = "border-rose-500 bg-rose-50 text-rose-900 font-bold ring-2 ring-rose-300";
-                      } else {
-                        btnStyle = "border-gray-100 bg-gray-50 text-gray-400 opacity-60";
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={optIdx}
-                        disabled={isAnswerChecked}
-                        onClick={() => handleSelectQuizAnswer(opt)}
-                        className={`p-4 rounded-2xl border text-left text-sm transition-all flex items-center justify-between gap-3 ${btnStyle}`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="w-7 h-7 rounded-xl bg-black/5 flex items-center justify-center font-bold text-xs shrink-0">
-                            {["A", "B", "C", "D"][optIdx] || optIdx + 1}
-                          </span>
-                          <span className="font-semibold text-sm sm:text-base">{opt}</span>
-                        </div>
-                        {isAnswerChecked && isCorrect && (
-                          <span className="text-emerald-600 font-bold text-sm shrink-0">✓ Đúng</span>
-                        )}
-                        {isAnswerChecked && isSelected && !isCorrect && (
-                          <span className="text-rose-600 font-bold text-sm shrink-0">✕ Sai</span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Feedback & Next Button */}
-                {isAnswerChecked && (
-                  <div className="pt-2 space-y-3 animate-fadeIn">
-                    {selectedAnswer === quizQuestions[quizIndex].correctAnswer ? (
-                      <div className="p-3.5 bg-emerald-50 rounded-2xl border border-emerald-200 flex items-center justify-between text-xs text-emerald-900">
-                        <span className="font-extrabold flex items-center gap-1.5">
-                          🎉 Chính xác! Đã đánh dấu thuộc từ này.
-                        </span>
-                        <span className="text-[10px] bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-md font-bold">
-                          ✓ Đã ghi nhận
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="p-3.5 bg-rose-50 rounded-2xl border border-rose-200 text-xs text-rose-900 space-y-1">
-                        <div className="font-extrabold">Chưa chính xác!</div>
-                        <div>
-                          Đáp án đúng là:{" "}
-                          <strong className="text-emerald-700 underline font-bold">
-                            {quizQuestions[quizIndex].correctAnswer}
-                          </strong>
-                        </div>
-                      </div>
-                    )}
-
-                    <button
-                      onClick={handleNextQuizQuestion}
-                      className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-sm rounded-2xl shadow-md hover:opacity-95 transition-all flex items-center justify-center gap-2"
-                    >
-                      {quizIndex + 1 < quizQuestions.length ? (
-                        <span>Câu tiếp theo →</span>
-                      ) : (
-                        <span>Xem kết quả bài trắc nghiệm 🏆</span>
-                      )}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )
+              );
+            })()
           ) : (
             /* Quiz Completed Summary Screen */
             <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-md text-center space-y-6">

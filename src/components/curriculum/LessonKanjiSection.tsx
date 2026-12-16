@@ -9,7 +9,7 @@ import { SearchIcon } from "@/components/NavIcons";
 interface Props {
   kanjiItems: KanjiItem[];
   getKanjiProgress: (id: string) => KanjiProgress;
-  toggleKanjiLearned: (id: string) => void;
+  toggleKanjiLearned: (id: string, options?: { waitForServer?: boolean }) => void | Promise<boolean | void>;
   toggleKanjiFavorite: (id: string) => void;
   updateKanjiProgress: (id: string, patch: Partial<KanjiProgress>) => void;
 }
@@ -32,6 +32,24 @@ export default function LessonKanjiSection({
 }: Props) {
   const [mode, setMode] = useState<"list" | "study" | "quiz">("list");
   const [searchQuery, setSearchQuery] = useState("");
+  const [pendingLearnedIds, setPendingLearnedIds] = useState<Record<string, boolean>>({});
+
+  const handleToggleKanjiLearned = useCallback(
+    async (id: string) => {
+      if (pendingLearnedIds[id]) return;
+      setPendingLearnedIds((prev) => ({ ...prev, [id]: true }));
+      try {
+        await toggleKanjiLearned(id, { waitForServer: true });
+      } finally {
+        setPendingLearnedIds((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+      }
+    },
+    [pendingLearnedIds, toggleKanjiLearned]
+  );
 
   // ====================== STUDY MODE STATES ======================
   const [studyIndex, setStudyIndex] = useState(0);
@@ -285,8 +303,9 @@ export default function LessonKanjiSection({
               key={kanji.id}
               kanji={kanji}
               progress={getKanjiProgress(kanji.id)}
-              onToggleLearned={toggleKanjiLearned}
+              onToggleLearned={handleToggleKanjiLearned}
               onToggleFavorite={toggleKanjiFavorite}
+              isTogglingLearned={Boolean(pendingLearnedIds[kanji.id])}
             />
           ))}
         </div>
@@ -324,8 +343,9 @@ export default function LessonKanjiSection({
             <KanjiStrokeViewer
               kanji={currentStudyItem}
               progress={getKanjiProgress(currentStudyItem.id)}
-              onToggleLearned={toggleKanjiLearned}
+              onToggleLearned={handleToggleKanjiLearned}
               onToggleFavorite={toggleKanjiFavorite}
+              isTogglingLearned={Boolean(pendingLearnedIds[currentStudyItem.id])}
             />
           </div>
 

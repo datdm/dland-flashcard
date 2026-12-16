@@ -87,35 +87,52 @@ export function useProgress() {
   );
 
   const toggleLearned = useCallback(
-    async (id: string) => {
+    async (id: string, options?: { waitForServer?: boolean }): Promise<boolean> => {
       const currentMap = getItem<ProgressMap>(StorageKeys.PROGRESS) || progress;
       const current = currentMap[id] ?? defaultProgress();
       const learned = !current.learned;
       const learnedAt = learned ? new Date().toISOString() : undefined;
 
-      // Update strictly for this exact vocabulary ID (independent per curriculum)
-      const updated: ProgressMap = {
-        ...currentMap,
-        [id]: { ...current, learned, learnedAt },
+      const commitLocal = () => {
+        const latestMap = getItem<ProgressMap>(StorageKeys.PROGRESS) || currentMap;
+        const latestCurrent = latestMap[id] ?? defaultProgress();
+        const updated: ProgressMap = {
+          ...latestMap,
+          [id]: { ...latestCurrent, learned, learnedAt },
+        };
+
+        setItem(StorageKeys.PROGRESS, updated);
+        setProgress(updated);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("progress-updated"));
+        }
+
+        if (learned) {
+          updateStreak();
+        }
       };
 
-      setItem(StorageKeys.PROGRESS, updated);
-      setProgress(updated);
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("progress-updated"));
-      }
-
-      if (learned) {
-        updateStreak();
-      }
-
-      if (checkAuthStatus()) {
-        await patchProgressOnServer(id, {
+      if (options?.waitForServer && checkAuthStatus()) {
+        const res = await patchProgressOnServer(id, {
           learned,
           learnedAt: learned ? learnedAt : null,
         });
+        if (!res.success) return false;
+        commitLocal();
+        return true;
+      }
+
+      commitLocal();
+
+      if (checkAuthStatus()) {
+        const res = await patchProgressOnServer(id, {
+          learned,
+          learnedAt: learned ? learnedAt : null,
+        });
+        return res.success;
       } else {
         autoSync(StorageKeys.PROGRESS);
+        return true;
       }
     },
     [progress]

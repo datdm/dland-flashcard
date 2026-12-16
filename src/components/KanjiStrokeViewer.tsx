@@ -6,11 +6,18 @@ import { KanjiItem } from "@/lib/repositories/types";
 interface Props {
   kanji: KanjiItem;
   progress?: { learned: boolean; favorite: boolean };
-  onToggleLearned?: (id: string) => void;
+  onToggleLearned?: (id: string) => void | Promise<unknown>;
   onToggleFavorite?: (id: string) => void;
+  isTogglingLearned?: boolean;
 }
 
-export default function KanjiStrokeViewer({ kanji, progress, onToggleLearned, onToggleFavorite }: Props) {
+export default function KanjiStrokeViewer({
+  kanji,
+  progress,
+  onToggleLearned,
+  onToggleFavorite,
+  isTogglingLearned = false,
+}: Props) {
   const [activeTab, setActiveTab] = useState<"info" | "strokes">("info");
   const [svgStrokes, setSvgStrokes] = useState<string[]>(kanji.svgStrokes || []);
   const [fetchingStrokes, setFetchingStrokes] = useState(false);
@@ -94,15 +101,32 @@ export default function KanjiStrokeViewer({ kanji, progress, onToggleLearned, on
 
           {onToggleLearned && (
             <button
+              type="button"
+              disabled={isTogglingLearned}
               onClick={() => onToggleLearned(kanji.id)}
               className={`w-7 h-7 flex items-center justify-center rounded-lg border text-xs font-bold transition-all ${
-                progress?.learned
-                  ? "bg-emerald-50 border-emerald-300 text-emerald-600 shadow-3xs"
-                  : "bg-white border-gray-100 text-gray-300 hover:border-emerald-200 hover:text-emerald-500"
+                isTogglingLearned
+                  ? "bg-gray-50 border-gray-200 cursor-wait"
+                  : progress?.learned
+                  ? "bg-emerald-50 border-emerald-300 text-emerald-600 shadow-3xs cursor-pointer"
+                  : "bg-white border-gray-100 text-gray-300 hover:border-emerald-200 hover:text-emerald-500 cursor-pointer"
               }`}
-              title="Đã học"
+              title={
+                isTogglingLearned
+                  ? "Đang cập nhật..."
+                  : progress?.learned
+                  ? "Đánh dấu chưa học"
+                  : "Đã học"
+              }
             >
-              ✓
+              {isTogglingLearned ? (
+                <span
+                  className="w-3.5 h-3.5 rounded-full border-2 border-[#C81E45]/25 border-t-[#C81E45] animate-spin"
+                  aria-label="Đang cập nhật..."
+                />
+              ) : (
+                "✓"
+              )}
             </button>
           )}
 

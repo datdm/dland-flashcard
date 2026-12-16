@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCurriculums } from "@/hooks/useCurriculums";
@@ -87,6 +87,24 @@ export default function LessonDetailPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [tab, setTab] = useState<FilterTab>("all");
   const fileRef = useRef<HTMLInputElement>(null);
+  const [pendingLearnedIds, setPendingLearnedIds] = useState<Record<string, boolean>>({});
+
+  const handleToggleLearned = useCallback(
+    async (vocabId: string) => {
+      if (pendingLearnedIds[vocabId]) return;
+      setPendingLearnedIds((prev) => ({ ...prev, [vocabId]: true }));
+      try {
+        await toggleLearned(vocabId, { waitForServer: true });
+      } finally {
+        setPendingLearnedIds((prev) => {
+          const next = { ...prev };
+          delete next[vocabId];
+          return next;
+        });
+      }
+    },
+    [pendingLearnedIds, toggleLearned]
+  );
 
   if (!curriculum || !lesson) {
     return (
@@ -325,7 +343,8 @@ export default function LessonDetailPage() {
                 key={v.id}
                 vocab={v}
                 progress={progress[v.id] || { learned: false, favorite: false }}
-                onToggleLearned={toggleLearned}
+                onToggleLearned={handleToggleLearned}
+                isTogglingLearned={Boolean(pendingLearnedIds[v.id])}
                 onToggleFavorite={toggleFavorite}
                 onEdit={startEdit}
                 onDelete={(vocabId) => deleteVocab(id, lessonId, vocabId)}

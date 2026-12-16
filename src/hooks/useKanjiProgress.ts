@@ -108,38 +108,56 @@ export function useKanjiProgress() {
   );
 
   const toggleLearned = useCallback(
-    async (kanjiId: string) => {
+    async (kanjiId: string, options?: { waitForServer?: boolean }): Promise<boolean> => {
       const currentMap = getItem<KanjiProgressMap>(StorageKeys.KANJI_PROGRESS) || progress;
       const current = currentMap[kanjiId] ?? defaultKanjiProgress();
       const learned = !current.learned;
       const learnedAt = learned ? new Date().toISOString() : undefined;
 
-      const updated: KanjiProgressMap = {
-        ...currentMap,
-        [kanjiId]: {
-          ...current,
-          learned,
-          learnedAt,
-        },
+      const commitLocal = () => {
+        const latestMap = getItem<KanjiProgressMap>(StorageKeys.KANJI_PROGRESS) || currentMap;
+        const latestCurrent = latestMap[kanjiId] ?? defaultKanjiProgress();
+        const updated: KanjiProgressMap = {
+          ...latestMap,
+          [kanjiId]: {
+            ...latestCurrent,
+            learned,
+            learnedAt,
+          },
+        };
+
+        setItem(StorageKeys.KANJI_PROGRESS, updated);
+        setProgress(updated);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("progress-updated"));
+        }
+
+        if (learned) {
+          updateStreak();
+        }
       };
 
-      setItem(StorageKeys.KANJI_PROGRESS, updated);
-      setProgress(updated);
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("progress-updated"));
-      }
-
-      if (learned) {
-        updateStreak();
-      }
-
-      if (checkAuthStatus()) {
-        await patchKanjiProgressOnServer(kanjiId, {
+      if (options?.waitForServer && checkAuthStatus()) {
+        const res = await patchKanjiProgressOnServer(kanjiId, {
           learned,
           learnedAt: learned ? learnedAt : null,
         });
+        if (!res.success) return false;
+        commitLocal();
+        return true;
+      }
+
+      commitLocal();
+
+      if (checkAuthStatus()) {
+        const res = await patchKanjiProgressOnServer(kanjiId, {
+          learned,
+          learnedAt: learned ? learnedAt : null,
+        });
+        return res.success;
       } else {
         autoSync(StorageKeys.KANJI_PROGRESS);
+        return true;
       }
     },
     [progress]

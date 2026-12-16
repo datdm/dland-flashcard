@@ -8,7 +8,7 @@ import { SearchIcon } from "@/components/NavIcons";
 interface Props {
   grammarPoints: GrammarPoint[];
   getGrammarProgress: (id: string) => GrammarProgress;
-  toggleGrammarLearned: (id: string) => void;
+  toggleGrammarLearned: (id: string, options?: { waitForServer?: boolean }) => void | Promise<boolean | void>;
   toggleGrammarFavorite: (id: string) => void;
   updateGrammarProgress: (id: string, patch: Partial<GrammarProgress>) => void;
   langCode?: string;
@@ -34,6 +34,24 @@ export default function LessonGrammarSection({
 }: Props) {
   const [mode, setMode] = useState<"list" | "study" | "quiz">("list");
   const [searchQuery, setSearchQuery] = useState("");
+  const [pendingLearnedIds, setPendingLearnedIds] = useState<Record<string, boolean>>({});
+
+  const handleToggleGrammarLearned = useCallback(
+    async (id: string) => {
+      if (pendingLearnedIds[id]) return;
+      setPendingLearnedIds((prev) => ({ ...prev, [id]: true }));
+      try {
+        await toggleGrammarLearned(id, { waitForServer: true });
+      } finally {
+        setPendingLearnedIds((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+      }
+    },
+    [pendingLearnedIds, toggleGrammarLearned]
+  );
 
   // ====================== STUDY MODE STATES ======================
   const [studyIndex, setStudyIndex] = useState(0);
@@ -354,8 +372,9 @@ export default function LessonGrammarSection({
               key={grammar.id}
               grammar={grammar}
               progress={getGrammarProgress(grammar.id)}
-              onToggleLearned={toggleGrammarLearned}
+              onToggleLearned={handleToggleGrammarLearned}
               onToggleFavorite={toggleGrammarFavorite}
+              isTogglingLearned={Boolean(pendingLearnedIds[grammar.id])}
             />
           ))}
         </div>
@@ -487,14 +506,27 @@ export default function LessonGrammarSection({
             {/* Quick Mark Actions */}
             <div className="border-t border-gray-100 pt-4 flex items-center justify-center gap-3">
               <button
-                onClick={() => toggleGrammarLearned(currentStudyItem.id)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
-                  getGrammarProgress(currentStudyItem.id).learned
-                    ? "bg-emerald-50 border-emerald-300 text-emerald-700"
-                    : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+                type="button"
+                disabled={Boolean(pendingLearnedIds[currentStudyItem.id])}
+                onClick={() => handleToggleGrammarLearned(currentStudyItem.id)}
+                className={`min-w-[156px] px-4 py-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
+                  pendingLearnedIds[currentStudyItem.id]
+                    ? "bg-gray-50 border-gray-200 text-gray-500 cursor-wait"
+                    : getGrammarProgress(currentStudyItem.id).learned
+                    ? "bg-emerald-50 border-emerald-300 text-emerald-700 cursor-pointer"
+                    : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer"
                 }`}
               >
-                {getGrammarProgress(currentStudyItem.id).learned ? "✓ Đã thuộc (Đã Pass)" : "⭕ Đánh dấu đã thuộc"}
+                {pendingLearnedIds[currentStudyItem.id] ? (
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border-2 border-[#C81E45]/25 border-t-[#C81E45] animate-spin"
+                    aria-label="Đang cập nhật..."
+                  />
+                ) : getGrammarProgress(currentStudyItem.id).learned ? (
+                  "✓ Đã thuộc (Đã Pass)"
+                ) : (
+                  "⭕ Đánh dấu đã thuộc"
+                )}
               </button>
 
               <button

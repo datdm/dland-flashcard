@@ -7,7 +7,7 @@ import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 interface VocabularyListItemProps {
   vocab: Vocabulary;
   progress: VocabProgress;
-  onToggleLearned: (id: string) => void;
+  onToggleLearned: (id: string) => void | Promise<unknown>;
   onToggleFavorite: (id: string) => void;
   onEdit?: (vocab: Vocabulary) => void;
   onDelete?: (id: string) => void;
@@ -15,6 +15,7 @@ interface VocabularyListItemProps {
   notebookInfo?: { id: string; name: string };
   variant?: "list" | "card";
   langCode?: string;
+  isTogglingLearned?: boolean;
 }
 
 export default function VocabularyListItem({
@@ -28,6 +29,7 @@ export default function VocabularyListItem({
   notebookInfo,
   variant = "list",
   langCode,
+  isTogglingLearned = false,
 }: VocabularyListItemProps) {
   const { activeLangCode } = useLanguageSetting();
   const effectiveLang = (langCode || activeLangCode || "ja").toLowerCase();
@@ -104,15 +106,28 @@ export default function VocabularyListItem({
                 ★
               </button>
               <button
+                type="button"
+                disabled={isTogglingLearned}
                 onClick={() => onToggleLearned(vocab.id)}
-                title={progress.learned ? "Đã học" : "Chưa học"}
+                title={isTogglingLearned ? "Đang cập nhật..." : progress.learned ? "Đã học" : "Chưa học"}
                 className={`w-7 h-7 flex items-center justify-center text-xs font-bold rounded-lg transition-colors ${
-                  progress.learned
-                    ? "bg-emerald-600 text-white"
-                    : "bg-gray-100 text-gray-400 hover:text-emerald-500"
+                  isTogglingLearned
+                    ? "bg-gray-100 cursor-wait"
+                    : progress.learned
+                    ? "bg-emerald-600 text-white cursor-pointer"
+                    : "bg-gray-100 text-gray-400 hover:text-emerald-500 cursor-pointer"
                 }`}
               >
-                {progress.learned ? "✓" : "○"}
+                {isTogglingLearned ? (
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border-2 border-[#C81E45]/25 border-t-[#C81E45] animate-spin"
+                    aria-label="Đang cập nhật..."
+                  />
+                ) : progress.learned ? (
+                  "✓"
+                ) : (
+                  "○"
+                )}
               </button>
             </div>
           </div>
@@ -239,15 +254,28 @@ export default function VocabularyListItem({
           ★
         </button>
         <button
+          type="button"
+          disabled={isTogglingLearned}
           onClick={() => onToggleLearned(vocab.id)}
-          title="Đã học"
+          title={isTogglingLearned ? "Đang cập nhật..." : "Đã học"}
           className={`w-9 h-9 rounded-xl font-bold flex items-center justify-center text-xs transition-colors ${
-            progress.learned
-              ? "bg-emerald-600 text-white"
-              : "bg-gray-100 text-gray-400 hover:text-emerald-500"
+            isTogglingLearned
+              ? "bg-gray-100 cursor-wait"
+              : progress.learned
+              ? "bg-emerald-600 text-white cursor-pointer"
+              : "bg-gray-100 text-gray-400 hover:text-emerald-500 cursor-pointer"
           }`}
         >
-          {progress.learned ? "✓" : "○"}
+          {isTogglingLearned ? (
+            <span
+              className="w-4 h-4 rounded-full border-2 border-[#C81E45]/25 border-t-[#C81E45] animate-spin"
+              aria-label="Đang cập nhật..."
+            />
+          ) : progress.learned ? (
+            "✓"
+          ) : (
+            "○"
+          )}
         </button>
 
         {onAddToNotebook && (

@@ -7,12 +7,20 @@ import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 interface Props {
   grammar: GrammarPoint;
   progress?: GrammarProgress;
-  onToggleLearned?: (id: string) => void;
+  onToggleLearned?: (id: string) => void | Promise<unknown>;
   onToggleFavorite?: (id: string) => void;
   onAddToCollection?: (grammar: GrammarPoint) => void;
+  isTogglingLearned?: boolean;
 }
 
-export default function GrammarCard({ grammar, progress, onToggleLearned, onToggleFavorite, onAddToCollection }: Props) {
+export default function GrammarCard({
+  grammar,
+  progress,
+  onToggleLearned,
+  onToggleFavorite,
+  onAddToCollection,
+  isTogglingLearned = false,
+}: Props) {
   const [showExamples, setShowExamples] = useState(true);
   const { activeLanguage } = useLanguageSetting();
   const langCode = activeLanguage.code;
@@ -70,15 +78,32 @@ export default function GrammarCard({ grammar, progress, onToggleLearned, onTogg
 
           {onToggleLearned && (
             <button
+              type="button"
+              disabled={isTogglingLearned}
               onClick={() => onToggleLearned(grammar.id)}
-              className={`w-8 h-8 flex items-center justify-center rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                progress?.learned
-                  ? "bg-emerald-600 border-emerald-600 text-white shadow-3xs"
-                  : "bg-white border-gray-200 text-gray-400 hover:border-emerald-400 hover:text-emerald-600"
+              className={`w-8 h-8 flex items-center justify-center rounded-xl border text-xs font-bold transition-all ${
+                isTogglingLearned
+                  ? "bg-gray-50 border-gray-200 cursor-wait"
+                  : progress?.learned
+                  ? "bg-emerald-600 border-emerald-600 text-white shadow-3xs cursor-pointer"
+                  : "bg-white border-gray-200 text-gray-400 hover:border-emerald-400 hover:text-emerald-600 cursor-pointer"
               }`}
-              title={progress?.learned ? "Đánh dấu chưa học" : "Đánh dấu đã học"}
+              title={
+                isTogglingLearned
+                  ? "Đang cập nhật..."
+                  : progress?.learned
+                  ? "Đánh dấu chưa học"
+                  : "Đánh dấu đã học"
+              }
             >
-              ✓
+              {isTogglingLearned ? (
+                <span
+                  className="w-3.5 h-3.5 rounded-full border-2 border-[#C81E45]/25 border-t-[#C81E45] animate-spin"
+                  aria-label="Đang cập nhật..."
+                />
+              ) : (
+                "✓"
+              )}
             </button>
           )}
 
