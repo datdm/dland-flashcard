@@ -41,6 +41,20 @@ export interface JapaneseVerbItem {
   conjugations: Record<ConjugationFormKey, ConjugatedFormDetail>;
 }
 
+export interface NonVerbConjugationTheory {
+  iAdj: string;
+  naAdj: string;
+  noun: string;
+  note?: string;
+  examples: {
+    type: "Tính từ い" | "Tính từ な" | "Danh từ";
+    before: string;
+    after: string;
+    afterReading: string;
+    meaning: string;
+  }[];
+}
+
 export interface ConjugationFormTheory {
   key: ConjugationFormKey;
   index: number;
@@ -56,6 +70,7 @@ export interface ConjugationFormTheory {
     group3: string;
     exceptions?: string;
   };
+  nonVerbRules?: NonVerbConjugationTheory;
   examples: {
     verb: string;
     group: string;
@@ -103,6 +118,17 @@ export const CONJUGATION_FORMS_THEORY: ConjugationFormTheory[] = [
       group3: "する → します | 来る (くる) → 来ます (きます).",
       exceptions: "Các động từ kính ngữ đặc biệt (N4): いらっしゃる → いらっしゃいます, くださる → くださいます.",
     },
+    nonVerbRules: {
+      iAdj: "Giữ nguyên Aい + です (Khẳng định). Phủ định: bỏ い + くないです / くありません. Quá khứ: bỏ い + かったです.",
+      naAdj: "Bỏ 「な」 + です (Khẳng định). Phủ định: + じゃありません / ではありません. Quá khứ: + でした.",
+      noun: "N + です (Khẳng định). Phủ định: N + じゃありません / ではありません. Quá khứ: N + でした.",
+      note: "★ Ngoại lệ Tính từ い: いい (Tốt) → いいです (khẳng định), nhưng phủ định là よくないです, quá khứ là よかったです.",
+      examples: [
+        { type: "Tính từ い", before: "高い (たかい)", after: "高いです", afterReading: "たかいです", meaning: "Đắt / Cao (lịch sự)" },
+        { type: "Tính từ な", before: "静か(な)", after: "静かです", afterReading: "しずかです", meaning: "Yên tĩnh (lịch sự)" },
+        { type: "Danh từ", before: "学生 (がくせい)", after: "学生です", afterReading: "がくせいです", meaning: "Là học sinh (lịch sự)" },
+      ],
+    },
     examples: [
       { verb: "書く (Viết)", group: "Nhóm I", before: "書く (かく)", after: "書きます", afterReading: "かきます", meaning: "Viết (lịch sự)" },
       { verb: "食べる (Ăn)", group: "Nhóm II", before: "食べる (たべる)", after: "食べます", afterReading: "たべます", meaning: "Ăn (lịch sự)" },
@@ -132,6 +158,17 @@ export const CONJUGATION_FORMS_THEORY: ConjugationFormTheory[] = [
       group3: "する → して | 来る (くる) → 来て (きて).",
       exceptions: "★ Ngoại lệ Nhóm I: 行く (いく) → 行って (いって) (KHÔNG chia thành いいて).",
     },
+    nonVerbRules: {
+      iAdj: "Bỏ 「い」 + くて (dùng nối hai tính từ hoặc diễn tả nguyên nhân nhẹ).",
+      naAdj: "Bỏ 「な」 + で (dùng nối tính từ/mệnh đề).",
+      noun: "N + で (dùng nối hai danh từ hoặc nêu lý do nhẹ).",
+      note: "★ Ngoại lệ Tính từ い: いい (Tốt) → よくて (KHÔNG chia thành いいて).",
+      examples: [
+        { type: "Tính từ い", before: "安い (やすい)", after: "安くて", afterReading: "やすくて", meaning: "Rẻ và..." },
+        { type: "Tính từ な", before: "きれい(な)", after: "きれいで", afterReading: "きれいで", meaning: "Đẹp / Sạch và..." },
+        { type: "Danh từ", before: "日本人", after: "日本人で", afterReading: "にほんじんで", meaning: "Là người Nhật và..." },
+      ],
+    },
     examples: [
       { verb: "待つ (Đợi)", group: "Nhóm I", before: "待つ (まつ)", after: "待って", afterReading: "まって", meaning: "Đợi rồi... / Hãy đợi" },
       { verb: "読む (Đọc)", group: "Nhóm I", before: "読む (よむ)", after: "読んで", afterReading: "よんで", meaning: "Đọc rồi..." },
@@ -159,6 +196,17 @@ export const CONJUGATION_FORMS_THEORY: ConjugationFormTheory[] = [
       group3: "する → しない | 来る (くる) → 来ない (こない).",
       exceptions: "★ Ngoại lệ Nhóm I: ある (Có) → ない (Không có) — KHÔNG chia thành あらない.",
     },
+    nonVerbRules: {
+      iAdj: "Bỏ 「い」 + くない.",
+      naAdj: "Bỏ 「な」 + じゃない (văn viết trang trọng: ではない).",
+      noun: "N + じゃない (văn viết trang trọng: N + ではない).",
+      note: "★ Ngoại lệ Tính từ い: いい (Tốt) → よくない (Không tốt).",
+      examples: [
+        { type: "Tính từ い", before: "高い (たかい)", after: "高くない", afterReading: "たかくない", meaning: "Không đắt" },
+        { type: "Tính từ な", before: "元気(な)", after: "元気じゃない", afterReading: "げんきじゃない", meaning: "Không khỏe" },
+        { type: "Danh từ", before: "雨 (あめ)", after: "雨じゃない", afterReading: "あめじゃない", meaning: "Không phải mưa" },
+      ],
+    },
     examples: [
       { verb: "買う (Mua)", group: "Nhóm I", before: "買う (かう)", after: "買わない", afterReading: "かわない", meaning: "Không mua" },
       { verb: "話す (Nói)", group: "Nhóm I", before: "話す (はなす)", after: "話さない", afterReading: "はなさない", meaning: "Không nói" },
@@ -185,6 +233,16 @@ export const CONJUGATION_FORMS_THEORY: ConjugationFormTheory[] = [
       group2: "Giữ nguyên dạng nguyên mẫu kết thúc bằng âm 「i/e + る」.",
       group3: "する | 来る (くる).",
       exceptions: "Từ thể ます đổi ngược về: Nhóm I (cột i → cột u), Nhóm II (bỏ ます + る), Nhóm III (します→する, きます→くる).",
+    },
+    nonVerbRules: {
+      iAdj: "Giữ nguyên Aい (KHÔNG thêm だ ở cuối câu thông thường; bổ nghĩa danh từ dùng trực tiếp Aい + N).",
+      naAdj: "Bỏ 「な」 + だ ở cuối câu thông thường (khi bổ nghĩa danh từ thì giữ Aな + N).",
+      noun: "N + だ ở cuối câu thông thường (khi bổ nghĩa danh từ thì dùng N1 の N2).",
+      examples: [
+        { type: "Tính từ い", before: "おいしいです", after: "おいしい", afterReading: "おいしい", meaning: "Ngon (thể ngắn)" },
+        { type: "Tính từ な", before: "便利です", after: "便利だ", afterReading: "べんりだ", meaning: "Tiện lợi (thể ngắn)" },
+        { type: "Danh từ", before: "休みです", after: "休みだ", afterReading: "やすみだ", meaning: "Là ngày nghỉ (thể ngắn)" },
+      ],
     },
     examples: [
       { verb: "飲む (Uống)", group: "Nhóm I", before: "飲みます", after: "飲む", afterReading: "のむ", meaning: "Uống" },
@@ -215,6 +273,17 @@ export const CONJUGATION_FORMS_THEORY: ConjugationFormTheory[] = [
       group3: "する → した | 来る (くる) → 来た (きた).",
       exceptions: "★ Ngoại lệ Nhóm I: 行く (いく) → 行った (いった).",
     },
+    nonVerbRules: {
+      iAdj: "Bỏ 「い」 + かった (Quá khứ phủ định: bỏ い + くなかった).",
+      naAdj: "Bỏ 「な」 + だった (Quá khứ phủ định: + じゃなかった / ではなかった).",
+      noun: "N + だった (Quá khứ phủ định: N + じゃなかった / ではなかった).",
+      note: "★ Ngoại lệ Tính từ い: いい (Tốt) → よかった (Đã tốt).",
+      examples: [
+        { type: "Tính từ い", before: "暑い (あつい)", after: "暑かった", afterReading: "あつかった", meaning: "Đã nóng" },
+        { type: "Tính từ な", before: "暇(な)", after: "暇だった", afterReading: "ひまだった", meaning: "Đã rảnh" },
+        { type: "Danh từ", before: "学生", after: "学生だった", afterReading: "がくせいだった", meaning: "Đã từng là học sinh" },
+      ],
+    },
     examples: [
       { verb: "泳ぐ (Bơi)", group: "Nhóm I", before: "泳ぐ (およぐ)", after: "泳いだ", afterReading: "およいだ", meaning: "Đã bơi" },
       { verb: "遊ぶ (Chơi)", group: "Nhóm I", before: "遊ぶ (あそぶ)", after: "遊んだ", afterReading: "あそんだ", meaning: "Đã chơi" },
@@ -239,6 +308,17 @@ export const CONJUGATION_FORMS_THEORY: ConjugationFormTheory[] = [
       group1: "Đổi âm cuối cột 「u (ư)」 sang cột 「o」 tương ứng + う (う→おう, く→こう, ぐ→ごう, す→そう, つ→とう, ぬ→のう, ぶ→ぼう, む→もう, る→ろう).",
       group2: "Bỏ 「る」 + よう.",
       group3: "する → しよう | 来る (くる) → 来よう (こよう).",
+    },
+    nonVerbRules: {
+      iAdj: "Aい + だろう (thân mật) / でしょう (lịch sự) — mang nghĩa phỏng đoán 'chắc là...'.",
+      naAdj: "Bỏ 「な」 + だろう / でしょう (phỏng đoán 'chắc là...').",
+      noun: "N + だろう / でしょう (phỏng đoán 'chắc là...').",
+      note: "Tính từ & Danh từ không có ý chí chủ động, mà dùng dạng tương đương だろう / でしょう để phỏng đoán.",
+      examples: [
+        { type: "Tính từ い", before: "忙しい", after: "忙しいだろう", afterReading: "いそがしいだろう", meaning: "Chắc là bận" },
+        { type: "Tính từ な", before: "静か(な)", after: "静かだろう", afterReading: "しずかだろう", meaning: "Chắc là yên tĩnh" },
+        { type: "Danh từ", before: "雨 (あめ)", after: "雨だろう", afterReading: "あめだろう", meaning: "Chắc là trời mưa" },
+      ],
     },
     examples: [
       { verb: "行く (Đi)", group: "Nhóm I", before: "行く (いく)", after: "行こう", afterReading: "いこう", meaning: "Cùng đi nào / Định đi" },
@@ -366,6 +446,17 @@ export const CONJUGATION_FORMS_THEORY: ConjugationFormTheory[] = [
       group1: "Đổi âm cuối cột 「u (ư)」 sang cột 「e」 tương ứng + ば (う→えば, く→けば, ぐ→げば, す→せば, つ→てば, ぬ→ねば, ぶ→べば, む→めば, る→れば).",
       group2: "Bỏ 「る」 + れば.",
       group3: "する → すれば | 来る (くる) → 来れば (くれば).",
+    },
+    nonVerbRules: {
+      iAdj: "Bỏ 「い」 + ければ (VD: 安い → 安ければ).",
+      naAdj: "Bỏ 「な」 + なら(ば) hoặc であれば (VD: 暇 → 暇なら).",
+      noun: "N + なら(ば) hoặc N + であれば (VD: 雨 → 雨なら).",
+      note: "★ Ngoại lệ Tính từ い: いい (Tốt) → よければ (Nếu được / Nếu tốt).",
+      examples: [
+        { type: "Tính từ い", before: "安い (やすい)", after: "安ければ", afterReading: "やすければ", meaning: "Nếu rẻ" },
+        { type: "Tính từ な", before: "暇(な)", after: "暇なら(ば)", afterReading: "ひまなら(ば)", meaning: "Nếu rảnh" },
+        { type: "Danh từ", before: "明日 (あした)", after: "明日なら(ば)", afterReading: "あしたなら(ば)", meaning: "Nếu là ngày mai" },
+      ],
     },
     examples: [
       { verb: "行く (Đi)", group: "Nhóm I", before: "行く (いく)", after: "行けば", afterReading: "いけば", meaning: "Nếu đi" },

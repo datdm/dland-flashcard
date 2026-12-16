@@ -736,6 +736,18 @@ export default function JapaneseConjugationPage() {
                             {f.index}
                           </span>
                           <span className="text-xs truncate">{f.shortName}</span>
+                          {f.nonVerbRules && (
+                            <span
+                              className={`px-1.5 py-0.2 rounded text-[9px] font-bold shrink-0 ${
+                                isActive
+                                  ? "bg-[#C81E45]/15 text-[#C81E45]"
+                                  : "bg-blue-50 text-blue-700"
+                              }`}
+                              title="Có quy tắc chia cho Tính từ & Danh từ"
+                            >
+                              +TT/DT
+                            </span>
+                          )}
                         </div>
                         <span
                           className={`text-[11px] shrink-0 ${
@@ -852,6 +864,85 @@ export default function JapaneseConjugationPage() {
                   )}
                 </div>
 
+                {/* Section A2: Adjective & Noun Conjugation Rules (when applicable) */}
+                {activeTheoryForm.nonVerbRules && (
+                  <div className="space-y-2.5 pt-1">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                        Quy tắc chia cho Tính từ &amp; Danh từ (い · な · N)
+                      </div>
+                      <span className="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200/80 text-blue-700 text-[10px] font-bold">
+                        Áp dụng cho Tính từ &amp; Danh từ
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl border border-[#EAECEF] divide-y divide-[#EAECEF] overflow-hidden text-xs sm:text-[13px]">
+                      <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr] bg-white">
+                        <div className="px-3.5 py-2.5 bg-[#FAFAFB] font-bold text-blue-700 sm:border-r border-[#EAECEF]">
+                          Tính từ い (い形容詞)
+                        </div>
+                        <div className="px-3.5 py-2.5 text-[#374151] leading-relaxed">
+                          {activeTheoryForm.nonVerbRules.iAdj}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr] bg-white">
+                        <div className="px-3.5 py-2.5 bg-[#FAFAFB] font-bold text-teal-700 sm:border-r border-[#EAECEF]">
+                          Tính từ な (な形容詞)
+                        </div>
+                        <div className="px-3.5 py-2.5 text-[#374151] leading-relaxed">
+                          {activeTheoryForm.nonVerbRules.naAdj}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr] bg-white">
+                        <div className="px-3.5 py-2.5 bg-[#FAFAFB] font-bold text-violet-700 sm:border-r border-[#EAECEF]">
+                          Danh từ (名詞)
+                        </div>
+                        <div className="px-3.5 py-2.5 text-[#374151] leading-relaxed">
+                          {activeTheoryForm.nonVerbRules.noun}
+                        </div>
+                      </div>
+                    </div>
+
+                    {activeTheoryForm.nonVerbRules.note && (
+                      <div className="px-3.5 py-2 rounded-xl bg-blue-50/70 border border-blue-200/80 text-xs text-blue-900 leading-relaxed">
+                        {activeTheoryForm.nonVerbRules.note}
+                      </div>
+                    )}
+
+                    {/* Adjective & Noun Examples Strip */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                      {activeTheoryForm.nonVerbRules.examples.map((ex, idx) => (
+                        <div
+                          key={idx}
+                          className="rounded-xl border border-[#EAECEF] bg-[#FAFAFB] px-3 py-2.5 flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <span className="inline-block text-[10px] font-bold px-1.5 py-0.2 rounded bg-white border border-[#EAECEF] text-[#4B5563]">
+                              {ex.type}
+                            </span>
+                            <div className="mt-1 flex items-baseline flex-wrap gap-x-1 text-xs">
+                              <span className="text-[#6B7280]">{ex.before}</span>
+                              <span className="text-[#9CA3AF]">→</span>
+                              <span className="font-extrabold text-[#C81E45]">{ex.after}</span>
+                            </div>
+                            <div className="text-[11px] text-[#6B7280] truncate">
+                              ({ex.afterReading}) · {ex.meaning}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => speakJapanese(ex.after)}
+                            title="Nghe phát âm"
+                            className="w-7 h-7 rounded-lg border border-[#EAECEF] bg-white hover:bg-[#FFF1F3] hover:border-[#FBD5DC] text-[#C81E45] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                          >
+                            <SpeakerIcon className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Section B: Usages & Examples Side by Side */}
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 pt-1">
                   {/* Usages */}
@@ -921,6 +1012,7 @@ export default function JapaneseConjugationPage() {
                       <th className="py-3 px-3.5 font-bold min-w-[230px]">Nhóm I (五段)</th>
                       <th className="py-3 px-3.5 font-bold min-w-[140px]">Nhóm II (一段)</th>
                       <th className="py-3 px-3.5 font-bold min-w-[160px]">Nhóm III (する・来る)</th>
+                      <th className="py-3 px-3.5 font-bold min-w-[210px]">Tính từ (い・な) &amp; Danh từ (N)</th>
                       <th className="py-3 px-3.5 font-bold text-right">Thao tác</th>
                     </tr>
                   </thead>
@@ -942,6 +1034,22 @@ export default function JapaneseConjugationPage() {
                         </td>
                         <td className="py-3 px-3.5 text-[#374151] leading-relaxed">
                           {f.rules.group3}
+                        </td>
+                        <td className="py-3 px-3.5 text-[#374151] leading-relaxed">
+                          {f.nonVerbRules ? (
+                            <div className="space-y-1 text-[11px]">
+                              <div>
+                                <span className="font-bold text-blue-700">Aい:</span>{" "}
+                                {f.nonVerbRules.examples[0]?.after} ({f.nonVerbRules.iAdj.split(".")[0]})
+                              </div>
+                              <div>
+                                <span className="font-bold text-teal-700">Aな / N:</span>{" "}
+                                {f.nonVerbRules.examples[1]?.after} · {f.nonVerbRules.examples[2]?.after}
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-[#9CA3AF]">— (Chỉ động từ)</span>
+                          )}
                         </td>
                         <td className="py-3 px-3.5 text-right whitespace-nowrap">
                           <button
