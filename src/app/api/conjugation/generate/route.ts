@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { enforceNextApiRateLimit } from "@/lib/apiSecurity";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import {
   buildCompleteVerbItem,
@@ -431,6 +432,13 @@ const EXTENDED_BACKUP_VERBS: Array<{
 ];
 
 export async function POST(req: NextRequest) {
+  const rateLimited = enforceNextApiRateLimit(req, {
+    key: "next:conjugation-generate",
+    limit: 15,
+    windowMs: 60 * 1000,
+    message: "Bạn gửi yêu cầu tạo động từ quá nhanh. Vui lòng thử lại sau 1 phút.",
+  });
+  if (rateLimited) return rateLimited;
   try {
     const body = await req.json();
     const {

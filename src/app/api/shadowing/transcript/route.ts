@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { enforceNextApiRateLimit } from "@/lib/apiSecurity";
 
 export async function POST(req: NextRequest) {
+  const rateLimited = enforceNextApiRateLimit(req, {
+    key: "ai-shadowing",
+    limit: 15,
+    windowMs: 60 * 1000,
+  });
+  if (rateLimited) return rateLimited;
+
   try {
     const { youtubeUrl, title, languageCode = "ja", level = "N2" } = await req.json();
 

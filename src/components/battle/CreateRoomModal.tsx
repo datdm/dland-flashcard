@@ -8,7 +8,7 @@ import {
   BattleWord,
 } from "@/types/battle";
 import { Vocabulary } from "@/types";
-import { BATTLE_API_BASE, generateBattleWordsForRoom } from "@/lib/battleApi";
+import { BATTLE_API_BASE, generateBattleWordsForRoom, getBattleAuthHeaders } from "@/lib/battleApi";
 import { getCurriculumRepository } from "@/lib/repositories";
 import { CurriculumBook } from "@/lib/repositories/types";
 import { useNotebooks } from "@/hooks/useNotebooks";
@@ -296,10 +296,7 @@ export default function CreateRoomModal({
 
       const res = await fetch(`${BATTLE_API_BASE}/rooms`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Silent-Loading": "1",
-        },
+        headers: getBattleAuthHeaders({ "X-Silent-Loading": "1" }),
         body: JSON.stringify({
           roomName: roomName.trim() || undefined,
           level: resolvedLevel,

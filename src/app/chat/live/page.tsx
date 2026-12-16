@@ -247,7 +247,8 @@ export default function GeminiLivePage() {
           message: userText,
           history: historyContext,
           lang: activeLanguage.code,
-          systemInstruction: `${systemInstruction}\nChủ đề luyện nói hiện tại: ${activeTopic}. Hãy trả lời cực kỳ ngắn gọn 1-2 câu để đàm thoại trực tiếp.`
+          mode: "live",
+          topic: activeTopic,
         })
       });
 

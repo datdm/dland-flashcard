@@ -16,7 +16,7 @@ import {
   getBattleNickname,
   saveLocalBattleHistoryRecord,
 } from "@/lib/battleClient";
-import { BATTLE_API_BASE, generateBattleWordsForRoom } from "@/lib/battleApi";
+import { BATTLE_API_BASE, generateBattleWordsForRoom, getBattleAuthHeaders } from "@/lib/battleApi";
 import BattleArena3D from "@/components/battle/BattleArena3D";
 import JapaneseSlotInput from "@/components/battle/JapaneseSlotInput";
 import RoomChatPanel from "@/components/battle/RoomChatPanel";
@@ -76,7 +76,7 @@ function BattleRoomContent() {
         for (let attempt = 0; attempt < 2; attempt++) {
           joinRes = await fetch(`${BATTLE_API_BASE}/rooms/${roomId}/join`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: getBattleAuthHeaders(),
             body: JSON.stringify({
               userId: clientId,
               userName: nicknameRef.current || "Võ sĩ",
@@ -169,7 +169,7 @@ function BattleRoomContent() {
       try {
         fetch(leaveUrl, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: getBattleAuthHeaders(),
           body: payload,
           keepalive: true,
         }).catch(() => {});
@@ -332,10 +332,9 @@ function BattleRoomContent() {
       try {
         const res = await fetch(`${BATTLE_API_BASE}/rooms/${roomId}/action`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(action === "rematch" ? { "X-Silent-Loading": "1" } : {}),
-          },
+          headers: getBattleAuthHeaders(
+            action === "rematch" ? { "X-Silent-Loading": "1" } : undefined
+          ),
           body: JSON.stringify({
             userId: clientId,
             action,
@@ -406,7 +405,7 @@ function BattleRoomContent() {
   const handleSendChat = async (text: string) => {
     await fetch(`${BATTLE_API_BASE}/rooms/${roomId}/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: getBattleAuthHeaders(),
       body: JSON.stringify({
         userId: clientId,
         userName: nicknameRef.current || nickname || "Khách",

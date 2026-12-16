@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { enforceNextApiRateLimit } from "@/lib/apiSecurity";
 
 const apiKey = process.env.GEMINI_API_KEY;
 
@@ -48,16 +49,35 @@ Nhiệm vụ của bạn là:
 };
 
 export async function POST(req: NextRequest) {
+  const rateLimited = enforceNextApiRateLimit(req, {
+    key: "ai-chat",
+    limit: 30,
+    windowMs: 60 * 1000,
+    message: "Bạn đang trò chuyện với AI quá nhanh. Vui lòng đợi vài giây rồi thử lại.",
+  });
+  if (rateLimited) return rateLimited;
   try {
-    const { history, message, images, lang = "ja", systemInstruction: customInstruction } = await req.json();
+    const { history, message, images, lang = "ja", mode, topic } = await req.json();
 
     if (!message && (!images || images.length === 0)) {
       return NextResponse.json({ error: "Missing message or image" }, { status: 400 });
     }
 
-    const systemInstruction = customInstruction || INSTRUCTIONS[lang] || INSTRUCTIONS.ja;
+    const safeLang = ["ja", "en", "de"].includes(lang) ? lang : "ja";
+    const safeTopic =
+      typeof topic === "string"
+        ? topic.replace(/[\r\n\t]+/g, " ").trim().slice(0, 120)
+        : "";
+    const baseInstruction = INSTRUCTIONS[safeLang] || INSTRUCTIONS.ja;
+    const systemInstruction =
+      mode === "live"
+        ? `${baseInstruction}\nChế độ đàm thoại trực tiếp (Voice Live).${safeTopic ? ` Chủ đề hiện tại: ${safeTopic}.` : ""} Hãy trả lời cực kỳ ngắn gọn 1–2 câu tự nhiên để đàm thoại trực tiếp.`
+        : baseInstruction;
 
-    const userPrompt = message?.trim() || "Phân tích và giải thích chi tiết nội dung trong hình ảnh này giúp tôi.";
+    const userPrompt =
+      typeof message === "string" && message.trim()
+        ? message.trim().slice(0, 4000)
+        : "Phân tích và giải thích chi tiết nội dung trong hình ảnh này giúp tôi.";
 
     if (!genAI) {
       // Friendly fallback responses if API key is not yet set
@@ -76,7 +96,7 @@ export async function POST(req: NextRequest) {
     const userParts: any[] = [];
 
     if (images && Array.isArray(images) && images.length > 0) {
-      images.forEach((img: { data: string; mimeType?: string }) => {
+      images.slice(0, 4).forEach((img: { data: string; mimeType?: string }) => {
         const rawData = img.data || "";
         const base64Data = rawData.replace(/^data:image\/\w+;base64,/, "");
         const extractedMime = rawData.match(/^data:(image\/\w+);base64,/)?.[1];
@@ -96,7 +116,7 @@ export async function POST(req: NextRequest) {
     const cleanedContents: any[] = [];
 
     if (history && Array.isArray(history)) {
-      history.forEach((h: any) => {
+      history.slice(-30).forEach((h: any) => {
         const role = h.role === "model" ? "model" : "user";
         let parts: any[] = [];
         if (Array.isArray(h.parts)) {

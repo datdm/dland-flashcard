@@ -2,9 +2,11 @@ import express from 'express';
 import cors from 'cors';
 import * as dotenv from 'dotenv';
 import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
 import http from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
 import pool, { runMigrations } from './db';
+import { createRateLimiter } from './middleware/rateLimit';
 import authRoutes from './routes/auth';
 import syncRoutes from './routes/sync';
 import backupRoutes from './routes/backup';
@@ -18,34 +20,93 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// Middleware
+// Trust first reverse proxy (Render / Vercel / Nginx) for accurate req.ip & rate limiting
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+// Security headers middleware
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), geolocation=()');
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
+const EXTRA_ALLOWED_ORIGINS = new Set(
+  (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean)
+);
+const ALLOWED_EXTENSION_IDS = new Set(
+  (process.env.ALLOWED_EXTENSION_IDS || '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean)
+);
+
+function isOriginAllowed(origin: string): boolean {
+  if (
+    origin === 'https://flashcard-japanese-eight.vercel.app' ||
+    origin === 'https://dland-flashcard.vercel.app' ||
+    EXTRA_ALLOWED_ORIGINS.has(origin) ||
+    (process.env.CLIENT_URL && origin === process.env.CLIENT_URL.replace(/\/+$/, ''))
+  ) {
+    return true;
+  }
+
+  // Allow localhost / 127.0.0.1 for local development
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+    return true;
+  }
+
+  // Allow Chrome Extension origins (optionally restricted via ALLOWED_EXTENSION_IDS)
+  if (origin.startsWith('chrome-extension://')) {
+    if (ALLOWED_EXTENSION_IDS.size === 0) return true;
+    const extId = origin.replace('chrome-extension://', '').split('/')[0];
+    return ALLOWED_EXTENSION_IDS.has(extId);
+  }
+
+  // Allow Vercel preview deployments of this project
+  if (/^https:\/\/(flashcard-japanese|dland-flashcard)[a-z0-9-]*\.vercel\.app$/i.test(origin)) {
+    return true;
+  }
+
+  return false;
+}
+
+// Strict CORS allowlist
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests with no origin (like mobile apps, curl, extension background scripts)
+    // Allow requests with no origin (health checks, server-to-server, mobile apps)
     if (!origin) return callback(null, true);
-
-    // Allow Chrome Extension origins
-    if (origin.startsWith('chrome-extension://')) return callback(null, true);
-
-    // Allow Vercel web apps and local environments
-    if (
-      origin.includes('localhost') ||
-      origin.includes('127.0.0.1') ||
-      origin.endsWith('.vercel.app') ||
-      origin === 'https://flashcard-japanese-eight.vercel.app' ||
-      origin === 'https://dland-flashcard.vercel.app' ||
-      (process.env.CLIENT_URL && origin.startsWith(process.env.CLIENT_URL))
-    ) {
-      return callback(null, true);
-    }
-
-    // Default allow all origins to prevent extension or client blocks
-    return callback(null, true);
+    if (isOriginAllowed(origin)) return callback(null, true);
+    return callback(null, false);
   },
   credentials: true,
 }));
-app.use(express.json({ limit: '100mb' }));
+
+// Larger JSON body limit ONLY for full-database import endpoints
+const largeJsonParser = express.json({ limit: '100mb' });
+app.use('/api/admin/import-full-db', largeJsonParser);
+app.use('/api/sync/import-full', largeJsonParser);
+
+// Safe default body limits for all other endpoints
+app.use(express.json({ limit: '5mb' }));
 app.use(express.text({ type: 'text/plain', limit: '2mb' }));
+
+// Global API rate limiter (generous for normal usage & sync, blocks flood attacks)
+const globalApiLimiter = createRateLimiter({
+  keyPrefix: 'global-api',
+  windowMs: 60 * 1000,
+  max: 300,
+  message: 'Hệ thống đang nhận quá nhiều yêu cầu từ địa chỉ của bạn. Vui lòng thử lại sau 1 phút.',
+});
+app.use('/api', globalApiLimiter);
 
 // Health check
 app.get('/health', (req, res) => {
@@ -68,31 +129,33 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 });
 
 async function ensureDefaultAdmin() {
-  const adminUsers = [
-    { username: 'admin@dland.com', password: 'admin123' },
-    { username: 'admin', password: 'admin123' },
-  ];
+  const initPassword = process.env.ADMIN_INIT_PASSWORD?.trim();
+  const adminUsernames = ['admin@dland.com', 'admin'];
 
-  for (const item of adminUsers) {
+  for (const username of adminUsernames) {
     try {
-      const passwordHash = await bcrypt.hash(item.password, 10);
-      const checkUser = await pool.query('SELECT id FROM users WHERE username = $1', [item.username]);
+      const checkUser = await pool.query('SELECT id, is_admin FROM users WHERE username = $1', [username]);
 
       if (checkUser.rows.length > 0) {
-        await pool.query(
-          'UPDATE users SET is_admin = TRUE, password_hash = $2 WHERE username = $1',
-          [item.username, passwordHash]
-        );
-        console.log(`👤 Verified and updated admin status for "${item.username}"`);
-      } else {
+        // Never overwrite an existing admin's password_hash on restart; only ensure is_admin flag
+        if (!checkUser.rows[0].is_admin) {
+          await pool.query('UPDATE users SET is_admin = TRUE WHERE username = $1', [username]);
+        }
+        console.log(`👤 Verified existing admin account "${username}" (password preserved)`);
+      } else if (initPassword && initPassword.length >= 8) {
+        const passwordHash = await bcrypt.hash(initPassword, 12);
         await pool.query(
           'INSERT INTO users (username, password_hash, is_admin) VALUES ($1, $2, TRUE)',
-          [item.username, passwordHash]
+          [username, passwordHash]
         );
-        console.log(`👤 Created default Admin user "${item.username}" successfully.`);
+        console.log(`👤 Bootstrapped initial admin user "${username}" from ADMIN_INIT_PASSWORD.`);
+      } else {
+        console.warn(
+          `⚠️ Admin account "${username}" does not exist. Set ADMIN_INIT_PASSWORD (>=8 chars) to bootstrap it.`
+        );
       }
     } catch (error) {
-      console.error(`❌ Failed to ensure admin user "${item.username}":`, error);
+      console.error(`❌ Failed to ensure admin user "${username}":`, error);
     }
   }
 }
@@ -183,16 +246,58 @@ async function start() {
       });
     });
 
-    // Hook server upgrade event to capture /api/live WebSocket requests
-    server.on('upgrade', (request, socket, head) => {
-      const url = new URL(request.url || '', `http://${request.headers.host}`);
-      if (url.pathname === '/api/live') {
-        wss.handleUpgrade(request, socket, head, (ws) => {
-          wss.emit('connection', ws, request);
-        });
-      } else {
+    // Hook server upgrade event to capture /api/live WebSocket requests (JWT authenticated)
+    server.on('upgrade', async (request, socket, head) => {
+      const url = new URL(request.url || '', `http://${request.headers.host || 'localhost'}`);
+      if (url.pathname !== '/api/live') {
         socket.destroy();
+        return;
       }
+
+      const authHeader = request.headers.authorization;
+      const bearerToken =
+        typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+          ? authHeader.slice(7).trim()
+          : '';
+      const queryToken = url.searchParams.get('token')?.trim() || '';
+      const token = bearerToken || queryToken;
+
+      if (!token || !process.env.JWT_SECRET) {
+        socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+        socket.destroy();
+        return;
+      }
+
+      try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET) as {
+          userId: string;
+          sessionId?: string;
+        };
+        const sessionCheck = await pool.query(
+          `SELECT u.is_locked, s.id AS session_row_id
+           FROM users u
+           LEFT JOIN user_sessions s
+             ON s.user_id = u.id
+            AND s.session_id = $2
+            AND s.expires_at > NOW()
+           WHERE u.id = $1`,
+          [decoded.userId, decoded.sessionId || '']
+        );
+        const row = sessionCheck.rows[0];
+        if (!row || row.is_locked || !decoded.sessionId || !row.session_row_id) {
+          socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+          socket.destroy();
+          return;
+        }
+      } catch {
+        socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+        socket.destroy();
+        return;
+      }
+
+      wss.handleUpgrade(request, socket, head, (ws) => {
+        wss.emit('connection', ws, request);
+      });
     });
   } catch (error) {
     console.error('Failed to start server:', error);

@@ -1,9 +1,20 @@
 import { BattleLevel, BattleScriptMode, BattleWord } from "@/types/battle";
+import { getAuthToken } from "./syncService";
 
 const RAW_API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
 /** Persistent single-process Express backend URL for real-time Battle rooms & SSE */
 export const BATTLE_API_BASE = `${RAW_API_URL.replace(/\/+$/, "")}/api/battle`;
+
+/** Build JSON headers with Bearer JWT token for authenticated Battle API requests */
+export function getBattleAuthHeaders(extra?: Record<string, string>): Record<string, string> {
+  const token = getAuthToken();
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(extra || {}),
+  };
+}
 
 const RECENT_WORDS_STORAGE_KEY = "dland_battle_recent_ai_words_v2";
 

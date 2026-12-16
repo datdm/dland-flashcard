@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import pool from '../db';
 import { authenticate, AuthRequest } from '../middleware/auth';
+import { createRateLimiter } from '../middleware/rateLimit';
 import {
   checkDeviceLimitBeforeLogin,
   createUserSession,
@@ -12,8 +13,29 @@ import {
 
 const router = express.Router();
 
+const loginRateLimiter = createRateLimiter({
+  keyPrefix: 'auth-login',
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: 'Bạn đã thử đăng nhập quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+});
+
+const registerRateLimiter = createRateLimiter({
+  keyPrefix: 'auth-register',
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  message: 'Quá nhiều yêu cầu đăng ký từ địa chỉ này. Vui lòng thử lại sau.',
+});
+
+const passwordRateLimiter = createRateLimiter({
+  keyPrefix: 'auth-password',
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Bạn đã thử đổi mật khẩu quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+});
+
 // Register a new user
-router.post('/register', async (req: Request, res: Response) => {
+router.post('/register', registerRateLimiter, async (req: Request, res: Response) => {
   const { username, password } = req.body;
 
   if (!username || !password) {
@@ -77,7 +99,7 @@ router.post('/register', async (req: Request, res: Response) => {
 });
 
 // Login
-router.post('/login', async (req: Request, res: Response) => {
+router.post('/login', loginRateLimiter, async (req: Request, res: Response) => {
   const { username, password, checkDeviceLimit, forceLogin, evictSessionIds, evictSessionId } = req.body;
 
   if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password) {
@@ -259,7 +281,7 @@ router.get('/verify', authenticate, async (req: AuthRequest, res: Response) => {
 });
 
 // Change password
-router.post('/change-password', authenticate, async (req: AuthRequest, res: Response) => {
+router.post('/change-password', passwordRateLimiter, authenticate, async (req: AuthRequest, res: Response) => {
   const { currentPassword, newPassword } = req.body;
 
   if (!currentPassword || !newPassword) {

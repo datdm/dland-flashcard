@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { enforceNextApiRateLimit } from "@/lib/apiSecurity";
 
 export async function POST(req: NextRequest) {
+  const rateLimited = enforceNextApiRateLimit(req, {
+    key: "handwriting",
+    limit: 60,
+    windowMs: 60 * 1000,
+  });
+  if (rateLimited) return rateLimited;
+
   try {
     const body = await req.json();
     const { strokes, width = 300, height = 300 } = body;

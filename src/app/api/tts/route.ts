@@ -1,13 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
+import { enforceNextApiRateLimit } from "@/lib/apiSecurity";
+
+const ALLOWED_TTS_LANGS = new Set(["ja", "en", "de", "ko", "zh", "zh-CN", "zh-TW", "vi", "fr", "es"]);
+const MAX_TTS_TEXT_LENGTH = 800;
+
+function sanitizeTtsLang(raw: string): string {
+  const clean = (raw || "ja").trim();
+  return ALLOWED_TTS_LANGS.has(clean) ? clean : "ja";
+}
 
 export async function POST(req: NextRequest) {
+  const rateLimited = enforceNextApiRateLimit(req, {
+    key: "tts",
+    limit: 60,
+    windowMs: 60 * 1000,
+  });
+  if (rateLimited) return rateLimited;
+
   try {
     const { text, lang = "ja" } = await req.json();
     if (!text || typeof text !== "string") {
       return NextResponse.json({ error: "Missing text" }, { status: 400 });
     }
+    if (text.length > MAX_TTS_TEXT_LENGTH) {
+      return NextResponse.json(
+        { error: `Văn bản phát âm quá dài (tối đa ${MAX_TTS_TEXT_LENGTH} ký tự)` },
+        { status: 400 }
+      );
+    }
 
-    const audioBuffer = await generateTtsBuffer(text, lang);
+    const audioBuffer = await generateTtsBuffer(text, sanitizeTtsLang(lang));
     return new NextResponse(new Uint8Array(audioBuffer), {
       status: 200,
       headers: {
@@ -27,6 +49,13 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  const rateLimited = enforceNextApiRateLimit(req, {
+    key: "tts",
+    limit: 60,
+    windowMs: 60 * 1000,
+  });
+  if (rateLimited) return rateLimited;
+
   try {
     const text = req.nextUrl.searchParams.get("text");
     const lang = req.nextUrl.searchParams.get("lang") || "ja";
@@ -34,8 +63,14 @@ export async function GET(req: NextRequest) {
     if (!text) {
       return NextResponse.json({ error: "Missing text parameter" }, { status: 400 });
     }
+    if (text.length > MAX_TTS_TEXT_LENGTH) {
+      return NextResponse.json(
+        { error: `Văn bản phát âm quá dài (tối đa ${MAX_TTS_TEXT_LENGTH} ký tự)` },
+        { status: 400 }
+      );
+    }
 
-    const audioBuffer = await generateTtsBuffer(text, lang);
+    const audioBuffer = await generateTtsBuffer(text, sanitizeTtsLang(lang));
     return new NextResponse(new Uint8Array(audioBuffer), {
       status: 200,
       headers: {

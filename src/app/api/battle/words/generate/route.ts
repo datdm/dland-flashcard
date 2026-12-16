@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateBattleWordsWithAI, resolveBasicTopicName } from "@/lib/battleAiVocab";
 import { BattleLevel, BattleScriptMode } from "@/types/battle";
+import { enforceNextApiRateLimit } from "@/lib/apiSecurity";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
+  const rateLimited = enforceNextApiRateLimit(req, {
+    key: "battle-ai-words",
+    limit: 20,
+    windowMs: 60 * 1000,
+  });
+  if (rateLimited) return rateLimited;
+
   try {
     let body: Record<string, unknown>;
     try {

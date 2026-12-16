@@ -1,4 +1,6 @@
 import express, { Request, Response } from "express";
+import { authenticate, AuthRequest } from "../middleware/auth";
+import { createRateLimiter } from "../middleware/rateLimit";
 import {
   createBattleRoom,
   getBattleHistory,
@@ -13,6 +15,20 @@ import {
 } from "../battle/battleStore";
 
 const router = express.Router();
+
+const battleCreateLimiter = createRateLimiter({
+  keyPrefix: "battle-create",
+  windowMs: 60 * 1000,
+  max: 15,
+  message: "Bạn tạo phòng quá nhanh. Vui lòng thử lại sau ít giây.",
+});
+
+const battleChatLimiter = createRateLimiter({
+  keyPrefix: "battle-chat",
+  windowMs: 10 * 1000,
+  max: 15,
+  message: "Bạn gửi tin nhắn quá nhanh. Vui lòng chậm lại.",
+});
 
 const ALLOWED_ACTIONS = new Set([
   "toggle_ready",
@@ -50,7 +66,7 @@ router.get("/rooms", (_req: Request, res: Response) => {
 });
 
 // POST /api/battle/rooms
-router.post("/rooms", (req: Request, res: Response) => {
+router.post("/rooms", battleCreateLimiter, authenticate, (req: AuthRequest, res: Response) => {
   const body = parseBody(req);
   const playerId = typeof body.playerId === "string" ? body.playerId.trim() : "";
   const playerName = typeof body.playerName === "string" ? body.playerName.trim() : "";
@@ -142,7 +158,7 @@ router.get("/rooms/:roomId", (req: Request, res: Response) => {
 });
 
 // POST /api/battle/rooms/:roomId/join
-router.post("/rooms/:roomId/join", (req: Request, res: Response) => {
+router.post("/rooms/:roomId/join", authenticate, (req: AuthRequest, res: Response) => {
   const code = String(req.params.roomId || "").toUpperCase();
   if (!isValidRoomId(code)) {
     return res.status(400).json({ error: "Mã phòng không hợp lệ." });
@@ -241,7 +257,7 @@ router.get("/rooms/:roomId/stream", (req: Request, res: Response) => {
 });
 
 // POST /api/battle/rooms/:roomId/action
-router.post("/rooms/:roomId/action", (req: Request, res: Response) => {
+router.post("/rooms/:roomId/action", authenticate, (req: AuthRequest, res: Response) => {
     const code = String(req.params.roomId || "").toUpperCase();
     if (!isValidRoomId(code)) {
       return res.status(400).json({ error: "Mã phòng không hợp lệ." });
@@ -278,7 +294,7 @@ router.post("/rooms/:roomId/action", (req: Request, res: Response) => {
 });
 
 // POST /api/battle/rooms/:roomId/chat
-router.post("/rooms/:roomId/chat", (req: Request, res: Response) => {
+router.post("/rooms/:roomId/chat", battleChatLimiter, authenticate, (req: AuthRequest, res: Response) => {
   const code = String(req.params.roomId || "").toUpperCase();
   if (!isValidRoomId(code)) {
     return res.status(400).json({ error: "Mã phòng không hợp lệ." });

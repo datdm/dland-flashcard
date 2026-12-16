@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { enforceNextApiRateLimit } from "@/lib/apiSecurity";
 
 interface WordBreakdownItem {
   word: string;
@@ -11,6 +12,13 @@ interface WordBreakdownItem {
 }
 
 export async function POST(req: NextRequest) {
+  const rateLimited = enforceNextApiRateLimit(req, {
+    key: "ai-translate",
+    limit: 30,
+    windowMs: 60 * 1000,
+  });
+  if (rateLimited) return rateLimited;
+
   try {
     const {
       q,

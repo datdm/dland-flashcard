@@ -2,11 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { buildJLPTListeningPrompt, buildJLPTReadingPrompt, buildJLPTVocabPrompt, buildJLPTGrammarPrompt } from "@/lib/jlptPromptBuilder";
 import { getMondaiOfficialCount } from "@/lib/jlptMondaiConfig";
+import { enforceNextApiRateLimit } from "@/lib/apiSecurity";
 
 const apiKey = process.env.GEMINI_API_KEY;
 const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
 export async function POST(req: NextRequest) {
+  const rateLimited = enforceNextApiRateLimit(req, {
+    key: "ai-practice",
+    limit: 15,
+    windowMs: 60 * 1000,
+  });
+  if (rateLimited) return rateLimited;
   if (!genAI) {
     return NextResponse.json(
       { error: "Tính năng AI chưa được cấu hình. Vui lòng thêm GEMINI_API_KEY." },
