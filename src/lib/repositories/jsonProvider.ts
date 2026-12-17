@@ -388,13 +388,19 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
       }
 
       if (level === "N2") {
-        const mimiN2Data = await fetchJsonData<{
-          lessons: DetailedLesson[];
-        }>("/data/n2-mimi-kara-oboeru.json");
+        const [mimiN2Data, skmN2DokkaiData] = await Promise.all([
+          fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n2-mimi-kara-oboeru.json"),
+          fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n2-shinkanzen-dokkai.json"),
+        ]);
         const mimiN2Lessons = mimiN2Data?.lessons || [];
         const mimiN2Vocab = mimiN2Lessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
         const mimiN2Grammar = mimiN2Lessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
         const mimiN2Kanji = mimiN2Lessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
+
+        const skmN2DokkaiLessons = skmN2DokkaiData?.lessons || [];
+        const skmN2DokkaiVocab = skmN2DokkaiLessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
+        const skmN2DokkaiGrammar = skmN2DokkaiLessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
+        const skmN2DokkaiKanji = skmN2DokkaiLessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
 
         const n2Books: CurriculumBook[] = [
           {
@@ -411,6 +417,21 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             totalKanji: mimiN2Kanji,
             lessons: mimiN2Lessons,
             status: mimiN2Lessons.length > 0 ? "completed" : "updating"
+          },
+          {
+            id: "n2-shinkanzen-dokkai",
+            name: "Shin Kanzen Master N2 (Đọc hiểu Dokkai)",
+            level: "N2",
+            publisher: "3A Corporation",
+            tag: "Đọc hiểu JLPT N2",
+            icon: "📖",
+            description: "Trọn bộ 20 bài giáo trình Shin Kanzen Master N2 Đọc hiểu Dokkai (Phần 1–3 & Đề thi thử 模擬試験): 114 bài đọc kèm bản dịch tiếng Việt và 159 câu hỏi chuẩn JLPT N2 có giải thích chi tiết.",
+            totalLessons: skmN2DokkaiLessons.length,
+            totalVocab: skmN2DokkaiVocab,
+            totalGrammar: skmN2DokkaiGrammar,
+            totalKanji: skmN2DokkaiKanji,
+            lessons: skmN2DokkaiLessons,
+            status: skmN2DokkaiLessons.length > 0 ? "completed" : "updating"
           },
           {
             id: "n2-soumatome",
@@ -444,16 +465,17 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
           }
         ];
 
+        const allN2Lessons = [...mimiN2Lessons, ...skmN2DokkaiLessons];
         groups.push({
           level: "N2",
-          title: "N2 - Trung cao cấp (Mimi Kara Oboeru N2)",
-          description: "Chinh phục 1.160 từ vựng trung cao cấp JLPT N2 theo giáo trình chuẩn Nhật Bản Mimi Kara Oboeru N2.",
-          totalLessons: mimiN2Lessons.length,
-          totalVocab: mimiN2Vocab,
-          totalGrammar: mimiN2Grammar,
-          totalKanji: mimiN2Kanji,
+          title: "N2 - Trung cao cấp (Mimi Kara & Shin Kanzen N2)",
+          description: "Chinh phục từ vựng và đọc hiểu trung cao cấp JLPT N2 theo bộ giáo trình chuẩn Nhật Bản Mimi Kara Oboeru N2 và Shin Kanzen Master N2.",
+          totalLessons: allN2Lessons.length,
+          totalVocab: mimiN2Vocab + skmN2DokkaiVocab,
+          totalGrammar: mimiN2Grammar + skmN2DokkaiGrammar,
+          totalKanji: mimiN2Kanji + skmN2DokkaiKanji,
           books: n2Books,
-          lessons: mimiN2Lessons
+          lessons: allN2Lessons
         });
         continue;
       }
