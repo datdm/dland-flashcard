@@ -54,6 +54,7 @@ const MAX_WORDS_PER_SESSION = 3;
 const QUIZ_TARGET_WORD_SLOTS = 30;
 const QUIZ_RANDOM_ALL_SLOTS = 8;
 const QUIZ_TARGET_CORRECT = QUIZ_TARGET_WORD_SLOTS + QUIZ_RANDOM_ALL_SLOTS;
+const QUIZ_MAX_MISTAKES = 3;
 const AUTO_ADVANCE_CORRECT_MS = 2000;
 const AUTO_ADVANCE_WRONG_MS = 3000;
 
@@ -436,6 +437,8 @@ export default function LessonVocabLearnFlow({
   const [quizSlotQueue, setQuizSlotQueue] = useState<QuizSlot[]>([]);
   const [quizCorrect, setQuizCorrect] = useState(0);
   const [quizAttempts, setQuizAttempts] = useState(0);
+  const [quizWrong, setQuizWrong] = useState(0);
+  const [quizFailed, setQuizFailed] = useState(false);
   const [currentQuiz, setCurrentQuiz] = useState<Phase1Question | null>(null);
   const [selectedQuizOption, setSelectedQuizOption] = useState<string | null>(null);
 
@@ -507,6 +510,8 @@ export default function LessonVocabLearnFlow({
       setQuizSlotQueue(initialQueue);
       setQuizCorrect(0);
       setQuizAttempts(0);
+      setQuizWrong(0);
+      setQuizFailed(false);
       setSelectedQuizOption(null);
       setCurrentQuiz(firstQ);
       setStage("quiz");
@@ -543,6 +548,23 @@ export default function LessonVocabLearnFlow({
     [vocabulary, isJa, clearAutoAdvance]
   );
 
+  const finishSessionAndPersist = useCallback(
+    (finalStatus: Record<string, { round1: boolean; round2: boolean }>) => {
+      clearAutoAdvance();
+      const now = new Date().toISOString();
+      selectedWords.forEach((w) => {
+        const st = finalStatus[w.id];
+        if (st && st.round1 && st.round2) {
+          if (!getVocabProgress(w.id).learned) {
+            updateProgress(w.id, { learned: true, learnedAt: now });
+          }
+        }
+      });
+      setStage("summary");
+    },
+    [selectedWords, getVocabProgress, updateProgress, clearAutoAdvance]
+  );
+
   // ==================== PHASE 1 HANDLERS (AUTO-ADVANCE) ====================
   const handleChooseQuizOption = (option: string) => {
     if (!currentQuiz || selectedQuizOption !== null) return;
@@ -550,6 +572,8 @@ export default function LessonVocabLearnFlow({
     const isRight = option === currentQuiz.answerFacet.value;
     const nextCorrect = isRight ? quizCorrect + 1 : quizCorrect;
     const nextAttempts = quizAttempts + 1;
+    const nextWrong = isRight ? quizWrong : quizWrong + 1;
+    const hasFailedQuiz = !isRight && nextWrong >= QUIZ_MAX_MISTAKES;
     const currentSig = `${currentQuiz.vocab.id}:${currentQuiz.questionFacet.key}:${currentQuiz.answerFacet.key}`;
 
     let nextQueue: QuizSlot[];
@@ -570,6 +594,11 @@ export default function LessonVocabLearnFlow({
       setQuizCorrect(nextCorrect);
       const speakWord = currentQuiz.vocab.kanji || currentQuiz.vocab.hiragana || "";
       if (speakWord) speakText(speakWord);
+    } else {
+      setQuizWrong(nextWrong);
+      if (hasFailedQuiz) {
+        setQuizFailed(true);
+      }
     }
 
     clearAutoAdvance();
@@ -577,6 +606,11 @@ export default function LessonVocabLearnFlow({
     const delayMs = isRight ? AUTO_ADVANCE_CORRECT_MS : AUTO_ADVANCE_WRONG_MS;
     autoAdvanceTimerRef.current = window.setTimeout(() => {
       autoAdvanceTimerRef.current = null;
+      if (hasFailedQuiz) {
+        setQuizSlotQueue([]);
+        finishSessionAndPersist(wordRoundStatus);
+        return;
+      }
       if (nextQueue.length === 0 || nextCorrect >= QUIZ_TARGET_CORRECT) {
         setQuizSlotQueue([]);
         handleStartPhase2(selectedWords);
@@ -598,23 +632,6 @@ export default function LessonVocabLearnFlow({
 
   // ==================== PHASE 2 HANDLERS (AUTO-EVALUATE & AUTO-ADVANCE) ====================
   const currentStep = phase2Steps[stepIndex] || null;
-
-  const finishSessionAndPersist = useCallback(
-    (finalStatus: Record<string, { round1: boolean; round2: boolean }>) => {
-      clearAutoAdvance();
-      const now = new Date().toISOString();
-      selectedWords.forEach((w) => {
-        const st = finalStatus[w.id];
-        if (st && st.round1 && st.round2) {
-          if (!getVocabProgress(w.id).learned) {
-            updateProgress(w.id, { learned: true, learnedAt: now });
-          }
-        }
-      });
-      setStage("summary");
-    },
-    [selectedWords, getVocabProgress, updateProgress, clearAutoAdvance]
-  );
 
   const evaluateTiles = useCallback(
     (finalChosenIds: string[]) => {
@@ -885,6 +902,7 @@ export default function LessonVocabLearnFlow({
     const isAnswered = selectedQuizOption !== null;
     const isRight = selectedQuizOption === currentQuiz.answerFacet.value;
     const progressPct = Math.min(100, Math.round((quizCorrect / QUIZ_TARGET_CORRECT) * 100));
+    const quizLivesLeft = Math.max(0, QUIZ_MAX_MISTAKES - quizWrong);
 
     return (
       <div className="max-w-2xl lg:max-w-3xl mx-auto space-y-4">
@@ -892,13 +910,32 @@ export default function LessonVocabLearnFlow({
           {/* Header & Progress */}
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="px-3 py-1 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs md:text-sm font-extrabold">
-                Vòng 1/2 · Trắc nghiệm
-              </span>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <span className="px-3 py-1 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs md:text-sm font-extrabold">
+                  Vòng 1/2 · Trắc nghiệm
+                </span>
+                <div
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#FAFAFB] border border-[#EAECEF]"
+                  title={`Sai tối đa ${QUIZ_MAX_MISTAKES} lượt (đã sai ${quizWrong}/${QUIZ_MAX_MISTAKES})`}
+                  aria-label={`Còn ${quizLivesLeft}/${QUIZ_MAX_MISTAKES} lượt`}
+                >
+                  {Array.from({ length: QUIZ_MAX_MISTAKES }).map((_, idx) => {
+                    const isRemaining = idx < quizLivesLeft;
+                    return (
+                      <span
+                        key={idx}
+                        className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full transition-colors duration-200 ${
+                          isRemaining ? "bg-[#C81E45]" : "bg-[#E5E7EB]"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => finishSessionAndPersist(wordRoundStatus)}
-                className="px-3.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs md:text-sm font-bold cursor-pointer transition-colors"
+                className="px-3.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs md:text-sm font-bold cursor-pointer transition-colors shrink-0"
               >
                 Kết thúc
               </button>
@@ -980,6 +1017,8 @@ export default function LessonVocabLearnFlow({
                   <div className="font-extrabold">
                     {isRight
                       ? "Chính xác!"
+                      : quizFailed
+                      ? `Bạn đã sai ${QUIZ_MAX_MISTAKES}/${QUIZ_MAX_MISTAKES} lượt! Không hoàn thành lượt học này.`
                       : "Chưa đúng! Lượt này không được tính."}
                   </div>
                   <div className="text-xs md:text-sm opacity-90 font-jp">
@@ -994,7 +1033,9 @@ export default function LessonVocabLearnFlow({
                 </div>
 
                 <span className="text-xs md:text-sm font-bold opacity-75 shrink-0">
-                  {quizCorrect >= QUIZ_TARGET_CORRECT
+                  {quizFailed
+                    ? "Đang kết thúc lượt học..."
+                    : quizCorrect >= QUIZ_TARGET_CORRECT
                     ? "Đang sang Vòng 2..."
                     : "Đang chuyển câu..."}
                 </span>
@@ -1314,18 +1355,24 @@ export default function LessonVocabLearnFlow({
             className={`w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-2xl font-black ${
               allPassed
                 ? "bg-emerald-50 text-emerald-600 border border-emerald-200"
+                : quizFailed
+                ? "bg-rose-50 text-rose-600 border border-rose-200"
                 : "bg-amber-50 text-amber-600 border border-amber-200"
             }`}
           >
-            {allPassed ? "✓" : "!"}
+            {allPassed ? "✓" : quizFailed ? "✕" : "!"}
           </div>
           <h3 className="text-lg sm:text-xl md:text-2xl font-extrabold text-[#111827]">
             {allPassed
               ? `Hoàn thành xuất sắc! Đã học ${passedWords.length}/${selectedWords.length} từ`
+              : quizFailed
+              ? "Không hoàn thành lượt học"
               : `Kết thúc phiên học · Đã học ${passedWords.length}/${selectedWords.length} từ`}
           </h3>
           <p className="text-xs md:text-sm text-[#6B7280] tabular-nums">
-            Vòng 1: đúng {quizCorrect}/{quizAttempts} câu · Vòng 2: sử dụng {turnsUsed}/{maxTurns} lượt
+            {quizFailed
+              ? `Bạn đã sai ${QUIZ_MAX_MISTAKES}/${QUIZ_MAX_MISTAKES} lượt ở Vòng 1 (đúng ${quizCorrect}/${quizAttempts} câu).`
+              : `Vòng 1: đúng ${quizCorrect}/${quizAttempts} câu · Vòng 2: sử dụng ${turnsUsed}/${maxTurns} lượt`}
           </p>
         </div>
 
