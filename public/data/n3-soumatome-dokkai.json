@@ -1,7 +1,7 @@
 {
   "level": "N3",
   "title": "Nihongo Soumatome N3 (Đọc hiểu Dokkai)",
-  "description": "Trọn bộ 6 tuần (42 ngày: 36 bài luyện đọc + 6 bài 実戦問題 tổng kết tuần) giáo trình Nihongo Soumatome N3 Đọc hiểu Dokkai gồm 84 bài đọc kèm bản dịch tiếng Việt, 452 từ vựng/biểu hiện đọc hiểu và 150 câu hỏi trắc nghiệm chuẩn JLPT.",
+  "description": "Trọn bộ 6 tuần (42 ngày: 36 bài luyện đọc + 6 bài 実戦問題 tổng kết tuần) giáo trình Nihongo Soumatome N3 Đọc hiểu Dokkai gồm 83 bài đọc kèm bản dịch tiếng Việt, 452 từ vựng đọc hiểu và 132 câu hỏi trắc nghiệm chuẩn sách gốc (hỗ trợ đầy đủ câu 5 đáp án chọn nhiều đáp án đúng).",
   "lessons": [
     {
       "id": "sou-dokkai-n3-w1-d1",
@@ -134,39 +134,27 @@
         {
           "id": "ex-dok-n3-w1-d1-1",
           "type": "reading",
-          "title": "れんしゅう · 問1",
+          "title": "れんしゅう",
           "passageTitle": "会話文：中央図書館の休館日",
           "passage": "女子学生：これからどうするの？\n男子学生：レポート書かないといけないから、中央図書館へ行くつもりなんだ。\n女子学生：え？ 今日は第3月曜日だから休みなんじゃないの？\n男子学生：ううん、開いてるよ。第3月曜日が祝日の場合は次の日が休みになるんだ。\n女子学生：あ、そう。知らなかった。じゃ、明日が休みということね。私も調べたいことがあるから、一緒に行こう。",
           "passageTranslation": "Nữ sinh: Bây giờ cậu định làm gì?\nNam sinh: Tớ phải viết báo cáo nên định đến Thư viện Trung tâm.\nNữ sinh: Ơ? Hôm nay là thứ Hai tuần thứ 3 nên thư viện đóng cửa chứ nhỉ?\nNam sinh: Không, vẫn mở cửa đấy. Nếu thứ Hai tuần thứ 3 rơi vào ngày lễ thì ngày hôm sau mới nghỉ.\nNữ sinh: À, vậy à. Tớ không biết đấy. Vậy nghĩa là ngày mai mới nghỉ nhỉ. Tớ cũng có chuyện cần tra cứu nên đi cùng nhé.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
             "今日は祝日である。",
-            "今日、図書館は休みである。",
-            "男子学生は今日が第3月曜日だということを知らなかった。",
-            "明日は火曜日で図書館は開いている。"
-          ],
-          "correctIndex": 0,
-          "explanation": "Nam sinh giải thích rằng hôm nay là thứ Hai tuần thứ 3 nhưng thư viện vẫn mở vì 'nếu thứ Hai tuần thứ 3 là ngày lễ thì ngày hôm sau mới nghỉ', suy ra hôm nay chính là ngày lễ (祝日)."
-        },
-        {
-          "id": "ex-dok-n3-w1-d1-2",
-          "type": "reading",
-          "title": "れんしゅう · 問2",
-          "passageTitle": "会話文：中央図書館の休館日",
-          "passage": "女子学生：これからどうするの？\n男子学生：レポート書かないといけないから、中央図書館へ行くつもりなんだ。\n女子学生：え？ 今日は第3月曜日だから休みなんじゃないの？\n男子学生：ううん、開いてるよ。第3月曜日が祝日の場合は次の日が休みになるんだ。\n女子学生：あ、そう。知らなかった。じゃ、明日が休みということね。私も調べたいことがあるから、一緒に行こう。",
-          "passageTranslation": "Nữ sinh: Bây giờ cậu định làm gì?\nNam sinh: Tớ phải viết báo cáo nên định đến Thư viện Trung tâm.\nNữ sinh: Ơ? Hôm nay là thứ Hai tuần thứ 3 nên thư viện đóng cửa chứ nhỉ?\nNam sinh: Không, vẫn mở cửa đấy. Nếu thứ Hai tuần thứ 3 rơi vào ngày lễ thì ngày hôm sau mới nghỉ.\nNữ sinh: À, vậy à. Tớ không biết đấy. Vậy nghĩa là ngày mai mới nghỉ nhỉ. Tớ cũng có chuyện cần tra cứu nên đi cùng nhé.",
-          "prompt": "女子学生について、会話文の内容と合っているものはどれか。",
-          "options": [
             "今日、図書館は休みである。",
             "男子学生は今日が第3月曜日だということを知らなかった。",
             "女子学生は最初、今日は図書館が休みだと思っていた。",
             "明日は火曜日で図書館は開いている。"
           ],
-          "correctIndex": 2,
-          "explanation": "Nữ sinh nói 「え？ 今日は第3月曜日だから休みなんじゃないの？」 ('Hôm nay là thứ Hai tuần thứ 3 nên chẳng phải là nghỉ sao?'), cho thấy ban đầu cô ấy nghĩ hôm nay thư viện đóng cửa."
+          "correctIndex": 0,
+          "explanation": "Đáp án đúng là 1 và 4:\n• (1) Đúng: Nam sinh giải thích hôm nay là thứ Hai tuần thứ 3 nhưng thư viện vẫn mở vì 'nếu thứ Hai tuần thứ 3 là ngày lễ thì ngày hôm sau mới nghỉ', suy ra hôm nay là ngày lễ (祝日).\n• (4) Đúng: Nữ sinh hỏi 「え？ 今日は第3月曜日だから休みなんじゃないの？」 ('Hôm nay là thứ Hai tuần thứ 3 nên chẳng phải nghỉ sao?'), cho thấy ban đầu cô ấy nghĩ hôm nay thư viện đóng cửa.\n• (2), (3), (5) Sai: Hôm nay thư viện mở cửa, nam sinh biết rõ quy định và ngày mai (thứ Ba) mới là ngày nghỉ.",
+          "correctIndices": [
+            0,
+            3
+          ]
         },
         {
-          "id": "ex-dok-n3-w1-d1-3",
+          "id": "ex-dok-n3-w1-d1-2",
           "type": "reading",
           "title": "もんだい · 問1",
           "passageTitle": "たから市 中央図書館 利用案内",
@@ -183,7 +171,7 @@
           "explanation": "Theo ghi chú cuối bảng (なお、10月1日より10日まで電気工事のために臨時で休館します), thư viện tạm đóng cửa từ 1/10 đến 10/10 để sửa điện nên không thể sử dụng vào ngày 10/10."
         },
         {
-          "id": "ex-dok-n3-w1-d1-4",
+          "id": "ex-dok-n3-w1-d1-3",
           "type": "reading",
           "title": "もんだい · 問2",
           "passageTitle": "たから市 中央図書館 利用案内",
@@ -368,39 +356,27 @@
         {
           "id": "ex-dok-n3-w1-d2-1",
           "type": "reading",
-          "title": "れんしゅう · 問1",
+          "title": "れんしゅう",
           "passageTitle": "会話文：説明会の会場へ",
           "passage": "女子学生：ねえ、そろそろ会場に着いてもいいころじゃない？\n男子学生：そうだね。ずいぶん歩いたし、変だよね。ドラッグストアの向こうって書いてあるけれど、ドラッグストアなんてどこにもないよ。\n女子学生：えーと、ちゃんと4つ目の信号を左に曲がったよね。変ねえ。\n男子学生：あー、4つ目の信号って、地下鉄の出口を出たところの信号も入れて4つ目っていうことだったんだよ、きっと。さあ、戻ろう。\n女子学生：うん、もうすぐ説明会が始まっちゃうから、急ごう。",
           "passageTranslation": "Nữ sinh: Này, chẳng phải sắp đến giờ phải tới hội trường rồi sao?\nNam sinh: Đúng đấy. Mình đi bộ khá lâu rồi, lạ thật. Ghi là ở phía bên kia cửa hàng dược phẩm mà chẳng thấy cửa hàng dược phẩm nào cả.\nNữ sinh: Ừm, rõ ràng mình đã rẽ trái ở đèn tín hiệu thứ 4 rồi mà. Lạ nhỉ.\nNam sinh: À, đèn tín hiệu thứ 4 chắc là tính cả đèn tín hiệu ngay chỗ ra khỏi cửa tàu điện ngầm nữa đấy. Nào, quay lại thôi.\nNữ sinh: Ừ, buổi giới thiệu sắp bắt đầu mất rồi, nhanh lên nào.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
             "この学生たちは、説明会に行くところである。",
-            "この学生たちは、反対に曲がってしまったようだ。",
-            "ドラッグストアの手前に会場がある。",
-            "この学生たちは、ドラッグストアを通り過ぎてしまったようだ。"
-          ],
-          "correctIndex": 0,
-          "explanation": "Nữ sinh nói 「もうすぐ説明会が始まっちゃうから、急ごう」 ('Buổi giới thiệu sắp bắt đầu rồi, nhanh lên'), cho thấy hai sinh viên đang trên đường đến buổi giới thiệu (説明会)."
-        },
-        {
-          "id": "ex-dok-n3-w1-d2-2",
-          "type": "reading",
-          "title": "れんしゅう · 問2",
-          "passageTitle": "会話文：説明会の会場へ",
-          "passage": "女子学生：ねえ、そろそろ会場に着いてもいいころじゃない？\n男子学生：そうだね。ずいぶん歩いたし、変だよね。ドラッグストアの向こうって書いてあるけれど、ドラッグストアなんてどこにもないよ。\n女子学生：えーと、ちゃんと4つ目の信号を左に曲がったよね。変ねえ。\n男子学生：あー、4つ目の信号って、地下鉄の出口を出たところの信号も入れて4つ目っていうことだったんだよ、きっと。さあ、戻ろう。\n女子学生：うん、もうすぐ説明会が始まっちゃうから、急ごう。",
-          "passageTranslation": "Nữ sinh: Này, chẳng phải sắp đến giờ phải tới hội trường rồi sao?\nNam sinh: Đúng đấy. Mình đi bộ khá lâu rồi, lạ thật. Ghi là ở phía bên kia cửa hàng dược phẩm mà chẳng thấy cửa hàng dược phẩm nào cả.\nNữ sinh: Ừm, rõ ràng mình đã rẽ trái ở đèn tín hiệu thứ 4 rồi mà. Lạ nhỉ.\nNam sinh: À, đèn tín hiệu thứ 4 chắc là tính cả đèn tín hiệu ngay chỗ ra khỏi cửa tàu điện ngầm nữa đấy. Nào, quay lại thôi.\nNữ sinh: Ừ, buổi giới thiệu sắp bắt đầu mất rồi, nhanh lên nào.",
-          "prompt": "道に迷った理由について、会話文の内容と合っているものはどれか。",
-          "options": [
             "この学生たちは、反対に曲がってしまったようだ。",
             "ドラッグストアの手前に会場がある。",
             "この学生たちは、ドラッグストアを通り過ぎてしまったようだ。",
             "この学生たちは、曲がるところを間違えたようだ。"
           ],
-          "correctIndex": 3,
-          "explanation": "Hai bạn đã không đếm đèn tín hiệu ngay cửa ra tàu điện ngầm nên đã rẽ nhầm chỗ (曲がるところを間違えた) và phải quay lại."
+          "correctIndex": 0,
+          "explanation": "Đáp án đúng là 1 và 5:\n• (1) Đúng: Nữ sinh nói 「もうすぐ説明会が始まっちゃうから、急ごう」 ('Buổi giới thiệu sắp bắt đầu rồi, nhanh lên'), cho thấy hai sinh viên đang trên đường đến buổi giới thiệu (説明会).\n• (5) Đúng: Hai bạn đã không tính đèn tín hiệu ngay cửa ra tàu điện ngầm nên đã rẽ nhầm chỗ (曲がるところを間違えた) và phải quay lại.\n• (2), (3), (4) Sai: Họ rẽ đúng hướng trái (không phải ngược hướng), hội trường ở phía bên kia (向こう) cửa hàng dược phẩm (không phải 手前), và họ đi nhầm đường nên chưa hề thấy cửa hàng dược phẩm nào.",
+          "correctIndices": [
+            0,
+            4
+          ]
         },
         {
-          "id": "ex-dok-n3-w1-d2-3",
+          "id": "ex-dok-n3-w1-d2-2",
           "type": "reading",
           "title": "もんだい · 問1",
           "passageTitle": "会場の案内図",
@@ -417,7 +393,7 @@
           "explanation": "「〜方面に向かって歩く」 có nghĩa là đi về hướng của địa điểm đó (vừa đi vừa hướng mặt/nhìn về phía tòa nhà Tower Building), không phải đi đến tận nơi hay đi ngang qua."
         },
         {
-          "id": "ex-dok-n3-w1-d2-4",
+          "id": "ex-dok-n3-w1-d2-3",
           "type": "reading",
           "title": "もんだい · 問2",
           "passageTitle": "会場の案内図",
@@ -431,7 +407,7 @@
             "会場へは車で来てはいけない。"
           ],
           "correctIndex": 2,
-          "explanation": "Trong ghi chú có viết rõ 「ビルに面した道路は一方通行になっています」 (Con đường trước mặt tòa nhà là đường một chiều), khớp hoàn toàn với đáp án 3."
+          "explanation": "Trong ghi chú có viết rõ 「ビルに面した道路は一方通行になっています」 (Con đường trước mặt tòa nhà là đường một chiều), khớp hoàn toàn với đáp án 3. (2 sai vì hiệu thuốc cách đèn giao thông thứ 4 là 100 mét, không phải cách hội trường 100 mét)."
         }
       ]
     },
@@ -539,39 +515,27 @@
         {
           "id": "ex-dok-n3-w1-d3-1",
           "type": "reading",
-          "title": "れんしゅう · 問1",
+          "title": "れんしゅう",
           "passageTitle": "会話文：レストラン「レオン」のチラシ",
           "passage": "父：このチラシに書いてある「レオン」って、駅前のレストランのことだよね。……ふーん、今、10周年記念サービス期間中か。明日、みんなで行こうか。\n娘：うん、行こう、行こう。5,000円以上食べたら、1,000円割引だし。あそこ、ワインがおいしいんでしょ。今度は私も飲もうかなあ。\n父：え？ おまえは、二十歳未満なんだから、まだ酒はダメだよ。",
           "passageTranslation": "Bố: Quán 'Leon' ghi trên tờ rơi này là nhà hàng trước ga đúng không nhỉ? ...Ồ, hiện đang trong thời gian ưu đãi kỷ niệm 10 năm à. Ngày mai cả nhà cùng đi nhé?\nCon gái: Vâng, đi đi ạ. Nếu ăn từ 5.000 yên trở lên thì được giảm 1.000 yên nữa đấy. Rượu vang ở đó ngon lắm đúng không ạ? Lần này con cũng thử uống xem sao.\nBố: Hả? Con chưa đủ 20 tuổi nên chưa được uống rượu đâu đấy.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
             "父は「レオン」のある場所を知らない。",
             "「レオン」は10年前に開店した。",
             "娘は「レオン」でワインを飲んだことがある。",
-            "利用金額がちょうど5,000円の場合は、1,000円割引にならない。"
-          ],
-          "correctIndex": 1,
-          "explanation": "Nhà hàng đang tổ chức 「10周年記念サービス」 (ưu đãi kỷ niệm 10 năm), tức là đã khai trương từ 10 năm trước. (4 sai vì 「5,000円以上」 bao gồm cả đúng 5.000 yên)."
-        },
-        {
-          "id": "ex-dok-n3-w1-d3-2",
-          "type": "reading",
-          "title": "れんしゅう · 問2",
-          "passageTitle": "会話文：レストラン「レオン」のチラシ",
-          "passage": "父：このチラシに書いてある「レオン」って、駅前のレストランのことだよね。……ふーん、今、10周年記念サービス期間中か。明日、みんなで行こうか。\n娘：うん、行こう、行こう。5,000円以上食べたら、1,000円割引だし。あそこ、ワインがおいしいんでしょ。今度は私も飲もうかなあ。\n父：え？ おまえは、二十歳未満なんだから、まだ酒はダメだよ。",
-          "passageTranslation": "Bố: Quán 'Leon' ghi trên tờ rơi này là nhà hàng trước ga đúng không nhỉ? ...Ồ, hiện đang trong thời gian ưu đãi kỷ niệm 10 năm à. Ngày mai cả nhà cùng đi nhé?\nCon gái: Vâng, đi đi ạ. Nếu ăn từ 5.000 yên trở lên thì được giảm 1.000 yên nữa đấy. Rượu vang ở đó ngon lắm đúng không ạ? Lần này con cũng thử uống xem sao.\nBố: Hả? Con chưa đủ 20 tuổi nên chưa được uống rượu đâu đấy.",
-          "prompt": "娘について、会話文の内容と合っているものはどれか。",
-          "options": [
-            "父は「レオン」のある場所を知らない。",
-            "娘は「レオン」でワインを飲んだことがある。",
             "利用金額がちょうど5,000円の場合は、1,000円割引にならない。",
             "娘はまだ二十歳になっていない。"
           ],
-          "correctIndex": 3,
-          "explanation": "Người bố nói 「おまえは、二十歳未満なんだから」. 「未満」 không bao gồm con số đứng trước nên 「二十歳未満」 nghĩa là chưa đủ 20 tuổi."
+          "correctIndex": 1,
+          "explanation": "Đáp án đúng là 2 và 5:\n• (2) Đúng: Nhà hàng đang tổ chức 「10周年記念サービス」 (ưu đãi kỷ niệm 10 năm), tức là đã khai trương từ 10 năm trước.\n• (5) Đúng: Người bố nói 「おまえは、二十歳未満なんだから」. 「未満」 không bao gồm con số đứng trước nên 「二十歳未満」 nghĩa là chưa đủ 20 tuổi.\n• (1), (3), (4) Sai: Người bố biết nhà hàng ở trước ga; con gái chưa từng uống rượu ở đó; 「5,000円以上」 bao gồm cả đúng 5.000 yên nên vẫn được giảm 1.000 yên.",
+          "correctIndices": [
+            1,
+            4
+          ]
         },
         {
-          "id": "ex-dok-n3-w1-d3-3",
+          "id": "ex-dok-n3-w1-d3-2",
           "type": "reading",
           "title": "もんだい · 問1",
           "passageTitle": "ワインがおいしいレストラン「レオン」10周年記念サービス",
@@ -585,10 +549,10 @@
             "7月に4人で飲み物だけ注文した場合"
           ],
           "correctIndex": 0,
-          "explanation": "Tháng 6 nằm trong thời gian kỷ niệm (15/5~30/6), theo ưu đãi 2 thì tất cả khách gọi đồ ăn (dù chỉ 1 người) đều được tặng kem. (2 và 4 sai vì chỉ gọi đồ uống; 3 sai vì tháng 7 đã hết đợt kỷ niệm nên cần nhóm từ 4 người trở lên)."
+          "explanation": "Tháng 6 nằm trong thời gian kỷ niệm (15/5~30/6), theo ưu đãi 2 thì tất cả khách gọi đồ ăn (dù chỉ 1 người) đều được tặng kem. (2 và 4 sai vì chỉ gọi đồ uống nên không được tặng kem; 3 sai vì tháng 7 đã hết đợt kỷ niệm nên cần nhóm từ 4 người trở lên)."
         },
         {
-          "id": "ex-dok-n3-w1-d3-4",
+          "id": "ex-dok-n3-w1-d3-3",
           "type": "reading",
           "title": "もんだい · 問2",
           "passageTitle": "ワインがおいしいレストラン「レオン」10周年記念サービス",
@@ -701,43 +665,31 @@
         {
           "id": "ex-dok-n3-w1-d4-1",
           "type": "reading",
-          "title": "れんしゅう · 問1",
+          "title": "れんしゅう",
           "passageTitle": "会話文：試験とレポートの提出",
           "passage": "男子学生：もうすぐ、試験だね。ノート、貸してくれない？\n女子学生：いいけど、土曜日までに返してよね。私も試験勉強しないといけないから。\n男子学生：うん、わかった。ところで、レポート、書いてる？ おれ、まだ1ページしか書いていないんだ。\n女子学生：わー、それは大変！ 31日までに提出しないと、減点って書いてあるし、もし出さなかったら、単位、もらえないよ。",
           "passageTranslation": "Nam sinh: Sắp thi rồi nhỉ. Cho tớ mượn vở được không?\nNữ sinh: Được thôi, nhưng nhớ trả trước thứ Bảy nhé. Tớ cũng phải ôn thi nữa.\nNam sinh: Ừ, tớ biết rồi. Mà cậu đang viết báo cáo chưa? Tớ mới viết được có 1 trang thôi.\nNữ sinh: Ối, nguy to rồi! Có ghi là nếu không nộp trước ngày 31 sẽ bị trừ điểm, còn nếu không nộp thì sẽ không nhận được tín chỉ đâu đấy.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
             "男子学生と女子学生は同じ試験を受ける。",
-            "これから男子学生は女子学生にノートを貸してあげる。",
-            "男子学生はレポートを書かないつもりである。",
-            "レポートの期限に遅れた場合は、単位がもらえない。"
-          ],
-          "correctIndex": 0,
-          "explanation": "Nam sinh mượn vở của nữ sinh để ôn thi và nữ sinh cũng nói 「私も試験勉強しないといけないから」, cho thấy hai người cùng thi chung một kỳ thi."
-        },
-        {
-          "id": "ex-dok-n3-w1-d4-2",
-          "type": "reading",
-          "title": "れんしゅう · 問2",
-          "passageTitle": "会話文：試験とレポートの提出",
-          "passage": "男子学生：もうすぐ、試験だね。ノート、貸してくれない？\n女子学生：いいけど、土曜日までに返してよね。私も試験勉強しないといけないから。\n男子学生：うん、わかった。ところで、レポート、書いてる？ おれ、まだ1ページしか書いていないんだ。\n女子学生：わー、それは大変！ 31日までに提出しないと、減点って書いてあるし、もし出さなかったら、単位、もらえないよ。",
-          "passageTranslation": "Nam sinh: Sắp thi rồi nhỉ. Cho tớ mượn vở được không?\nNữ sinh: Được thôi, nhưng nhớ trả trước thứ Bảy nhé. Tớ cũng phải ôn thi nữa.\nNam sinh: Ừ, tớ biết rồi. Mà cậu đang viết báo cáo chưa? Tớ mới viết được có 1 trang thôi.\nNữ sinh: Ối, nguy to rồi! Có ghi là nếu không nộp trước ngày 31 sẽ bị trừ điểm, còn nếu không nộp thì sẽ không nhận được tín chỉ đâu đấy.",
-          "prompt": "レポートの提出について、会話文の内容と合っているものはどれか。",
-          "options": [
             "これから男子学生は女子学生にノートを貸してあげる。",
             "男子学生はレポートを書かないつもりである。",
             "レポートは31日に提出すれば、減点にならない。",
             "レポートの期限に遅れた場合は、単位がもらえない。"
           ],
-          "correctIndex": 2,
-          "explanation": "「31日までに提出」 nghĩa là hạn chót là ngày 31 (bao gồm cả ngày 31), nên nộp đúng ngày 31 sẽ không bị trừ điểm. (Trễ hạn chỉ bị trừ điểm, không nộp mới mất tín chỉ)."
+          "correctIndex": 0,
+          "explanation": "Đáp án đúng là 1 và 4:\n• (1) Đúng: Nam sinh mượn vở của nữ sinh để ôn thi và nữ sinh cũng nói 「私も試験勉強しないといけないから」, cho thấy hai người cùng thi chung một kỳ thi.\n• (4) Đúng: 「31日までに提出」 nghĩa là hạn chót là ngày 31 (bao gồm cả ngày 31), nên nộp đúng ngày 31 sẽ không bị trừ điểm.\n• (2), (3), (5) Sai: Nữ sinh mới là người cho nam sinh mượn vở; nam sinh đã viết được 1 trang (không phải định không viết); nộp trễ hạn chỉ bị trừ điểm, không nộp mới bị mất tín chỉ.",
+          "correctIndices": [
+            0,
+            3
+          ]
         },
         {
-          "id": "ex-dok-n3-w1-d4-3",
+          "id": "ex-dok-n3-w1-d4-2",
           "type": "reading",
           "title": "もんだい · 問1",
           "passageTitle": "日本語文法Ⅱ 試験とレポートの提出について（中田敬一）",
-          "passage": "【試験について】\n・授業の最終日に試験を行います。\n・試験範囲は、教科書の5課〜9課です。（ただし、P.35〜39までは除きます。）\n※これ以外に、授業で話したことも出しますので、授業のノートをしっかり見直しておいてください。\n\n【レポートについて】\n・内容については、今学期の1週目に渡したプリントで伝えた通りです。\n・提出期限は、7月31日です。\n今回は、試験50％・レポート50％という配分で成績をつけますので、レポートを提出しない場合は単位を与えません。必ず7月31日までに提出してください。遅れた場合は、減点しますので注意してください。なお、病気などの理由で試験が受けられなかった場合は、上記のレポートとは別にレポートを提出しなければなりません。何か質問があれば、中田まで連絡してください。",
+          "passage": "【試験について】\n・授業の最終日に試験を行います。\n・試験範囲は、教科書の5課〜9課です。（ただし、P.35〜39までは除きます。）\n※これ以外に、授業で話したことも出しますので、授業のノートをしっかり見直しておいてください。\n\n【レポートについて】\n・内容については、今学期の1週目に渡したプリントで伝えた通りです。\n・提出期限は、7月31日です。\n今回は、試験50％ レポート50％という配分で成績をつけますので、レポートを提出しない場合は単位を与えません。必ず7月31日までに提出してください。遅れた場合は、減点しますので注意してください。なお、病気などの理由で試験が受けられなかった場合は、上記のレポートとは別にレポートを提出しなければなりません。何か質問があれば、中田まで連絡してください。",
           "passageTranslation": "Ngữ pháp tiếng Nhật II — Về kỳ thi và việc nộp báo cáo (Giảng viên: Nakata Keiichi)\n[Về kỳ thi]\n・Kỳ thi sẽ được tổ chức vào ngày học cuối cùng.\n・Phạm vi thi từ bài 5 đến bài 9 trong sách giáo khoa. (Tuy nhiên, trừ các trang từ 35 đến 39.)\n※Ngoài ra, những nội dung đã giảng trên lớp cũng sẽ có trong đề thi nên các bạn hãy xem lại kỹ vở ghi chép trên lớp.\n\n[Về báo cáo]\n・Về nội dung thì đúng như đã thông báo trong tờ tài liệu phát vào tuần đầu tiên của học kỳ này.\n・Hạn nộp là ngày 31 tháng 7.\nĐợt này điểm sẽ được chấm theo tỷ lệ 50% bài thi và 50% báo cáo, nên trường hợp không nộp báo cáo sẽ không được cấp tín chỉ. Nhất định phải nộp muộn nhất là ngày 31/7. Nếu nộp muộn sẽ bị trừ điểm nên hãy chú ý. Ghi chú thêm, nếu vì lý do như ốm đau mà không thể dự thi, bạn phải nộp thêm một bài báo cáo khác ngoài bài báo cáo nói trên. Nếu có thắc mắc gì, hãy liên hệ với thầy Nakata.",
           "prompt": "「伝えた通りです」とあるが、いつどのように伝えたか。",
           "options": [
@@ -750,11 +702,11 @@
           "explanation": "Trong thông báo ghi 「今学期の1週目に渡したプリントで伝えた通りです」 (đúng như đã truyền đạt qua tờ tài liệu in phát ở tuần đầu học kỳ này), trùng khớp với đáp án 3."
         },
         {
-          "id": "ex-dok-n3-w1-d4-4",
+          "id": "ex-dok-n3-w1-d4-3",
           "type": "reading",
           "title": "もんだい · 問2",
           "passageTitle": "日本語文法Ⅱ 試験とレポートの提出について（中田敬一）",
-          "passage": "【試験について】\n・授業の最終日に試験を行います。\n・試験範囲は、教科書の5課〜9課です。（ただし、P.35〜39までは除きます。）\n※これ以外に、授業で話したことも出しますので、授業のノートをしっかり見直しておいてください。\n\n【レポートについて】\n・内容については、今学期の1週目に渡したプリントで伝えた通りです。\n・提出期限は、7月31日です。\n今回は、試験50％・レポート50％という配分で成績をつけますので、レポートを提出しない場合は単位を与えません。必ず7月31日までに提出してください。遅れた場合は、減点しますので注意してください。なお、病気などの理由で試験が受けられなかった場合は、上記のレポートとは別にレポートを提出しなければなりません。何か質問があれば、中田まで連絡してください。",
+          "passage": "【試験について】\n・授業の最終日に試験を行います。\n・試験範囲は、教科書の5課〜9課です。（ただし、P.35〜39までは除きます。）\n※これ以外に、授業で話したことも出しますので、授業のノートをしっかり見直しておいてください。\n\n【レポートについて】\n・内容については、今学期の1週目に渡したプリントで伝えた通りです。\n・提出期限は、7月31日です。\n今回は、試験50％ レポート50％という配分で成績をつけますので、レポートを提出しない場合は単位を与えません。必ず7月31日までに提出してください。遅れた場合は、減点しますので注意してください。なお、病気などの理由で試験が受けられなかった場合は、上記のレポートとは別にレポートを提出しなければなりません。何か質問があれば、中田まで連絡してください。",
           "passageTranslation": "Ngữ pháp tiếng Nhật II — Về kỳ thi và việc nộp báo cáo (Giảng viên: Nakata Keiichi)\n[Về kỳ thi]\n・Kỳ thi sẽ được tổ chức vào ngày học cuối cùng.\n・Phạm vi thi từ bài 5 đến bài 9 trong sách giáo khoa. (Tuy nhiên, trừ các trang từ 35 đến 39.)\n※Ngoài ra, những nội dung đã giảng trên lớp cũng sẽ có trong đề thi nên các bạn hãy xem lại kỹ vở ghi chép trên lớp.\n\n[Về báo cáo]\n・Về nội dung thì đúng như đã thông báo trong tờ tài liệu phát vào tuần đầu tiên của học kỳ này.\n・Hạn nộp là ngày 31 tháng 7.\nĐợt này điểm sẽ được chấm theo tỷ lệ 50% bài thi và 50% báo cáo, nên trường hợp không nộp báo cáo sẽ không được cấp tín chỉ. Nhất định phải nộp muộn nhất là ngày 31/7. Nếu nộp muộn sẽ bị trừ điểm nên hãy chú ý. Ghi chú thêm, nếu vì lý do như ốm đau mà không thể dự thi, bạn phải nộp thêm một bài báo cáo khác ngoài bài báo cáo nói trên. Nếu có thắc mắc gì, hãy liên hệ với thầy Nakata.",
           "prompt": "この掲示の内容と合っていないものはどれか。",
           "options": [
@@ -890,39 +842,28 @@
         {
           "id": "ex-dok-n3-w1-d5-1",
           "type": "reading",
-          "title": "れんしゅう · 問1",
+          "title": "れんしゅう",
           "passageTitle": "会話文：アルバイトの応募",
           "passage": "学生A：このバイトの面接、受けようと思うんだけど、どう思う？\n学生B：時給、なかなかいいね。へえ、曜日も選べるんだ。\n学生A：うん、この会社、交通費も全部くれるし、電話してみようかな。\n学生B：うん、早くしたほうがいいよ。そうだ、履歴書の用紙、余ってるからあげるよ。",
           "passageTranslation": "Sinh viên A: Tớ định đi phỏng vấn việc làm thêm này, cậu thấy sao?\nSinh viên B: Lương theo giờ khá tốt đấy. Ồ, chọn được cả thứ trong tuần nữa à.\nSinh viên A: Ừ, công ty này trả toàn bộ tiền đi lại luôn, chắc tớ gọi điện thử xem sao.\nSinh viên B: Ừ, nên gọi sớm đi. À đúng rồi, tớ đang dư tờ mẫu sơ yếu lý lịch nên cho cậu đấy.",
-          "prompt": "学生Aについて、会話文の内容と合っているものはどれか。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
             "学生Aは、学生Bにアルバイトをすすめている。",
             "学生Aは、アルバイトの面接に行くつもりである。",
+            "この会社は、通勤にかかった費用を全部払ってくれる。",
             "学生Aは、電話して交通費のことを聞くつもりである。",
-            "学生Aは、履歴書の用紙を余分に持っている。"
+            "学生Bは、履歴書の用紙を余分に持っている。"
           ],
           "correctIndex": 1,
-          "explanation": "Sinh viên A nói 「このバイトの面接、受けようと思うんだけど」 (tớ định đi phỏng vấn việc làm thêm này), nên đáp án 2 đúng. (Người có dư giấy lý lịch là B, không phải A)."
+          "explanation": "Đáp án đúng là 2, 3 và 5:\n• (2) Đúng: Sinh viên A nói 「このバイトの面接、受けようと思うんだけど」 (tớ định đi phỏng vấn việc làm thêm này).\n• (3) Đúng: Sinh viên A nói 「この会社、交通費も全部くれるし」 (công ty này trả toàn bộ chi phí đi lại).\n• (5) Đúng: Sinh viên B nói 「履歴書の用紙、余ってるからあげるよ」 (tớ đang dư tờ mẫu sơ yếu lý lịch nên cho cậu đấy).\n• (1), (4) Sai: A hỏi ý kiến B chứ không rủ/khuyên B đi làm thêm; A đã biết rõ công ty trả toàn bộ tiền đi lại nên gọi điện để ứng tuyển chứ không phải để hỏi về tiền đi lại.",
+          "correctIndices": [
+            1,
+            2,
+            4
+          ]
         },
         {
           "id": "ex-dok-n3-w1-d5-2",
-          "type": "reading",
-          "title": "れんしゅう · 問2",
-          "passageTitle": "会話文：アルバイトの応募",
-          "passage": "学生A：このバイトの面接、受けようと思うんだけど、どう思う？\n学生B：時給、なかなかいいね。へえ、曜日も選べるんだ。\n学生A：うん、この会社、交通費も全部くれるし、電話してみようかな。\n学生B：うん、早くしたほうがいいよ。そうだ、履歴書の用紙、余ってるからあげるよ。",
-          "passageTranslation": "Sinh viên A: Tớ định đi phỏng vấn việc làm thêm này, cậu thấy sao?\nSinh viên B: Lương theo giờ khá tốt đấy. Ồ, chọn được cả thứ trong tuần nữa à.\nSinh viên A: Ừ, công ty này trả toàn bộ tiền đi lại luôn, chắc tớ gọi điện thử xem sao.\nSinh viên B: Ừ, nên gọi sớm đi. À đúng rồi, tớ đang dư tờ mẫu sơ yếu lý lịch nên cho cậu đấy.",
-          "prompt": "この会話文の内容と合っているものはどれか。",
-          "options": [
-            "学生Aは、学生Bにアルバイトをすすめている。",
-            "この会社は、通勤にかかった費用を全部払ってくれる。",
-            "学生Aは、電話して交通費のことを聞くつもりである。",
-            "この会社は、曜日を選ぶことができない。"
-          ],
-          "correctIndex": 1,
-          "explanation": "Sinh viên A nói 「この会社、交通費も全部くれるし」 (công ty này trả toàn bộ phí đi lại), đồng nghĩa với 「通勤にかかった費用を全部払ってくれる」."
-        },
-        {
-          "id": "ex-dok-n3-w1-d5-3",
           "type": "reading",
           "title": "もんだい · 問1",
           "passageTitle": "アルバイト募集 — スーパーまるみや",
@@ -939,7 +880,7 @@
           "explanation": "Điều kiện thời gian ghi 「週3日以上可能な方」 (có thể làm từ 3 ngày/tuần trở lên). Người chỉ muốn làm thứ Bảy và Chủ nhật (2 ngày/tuần) không đủ điều kiện."
         },
         {
-          "id": "ex-dok-n3-w1-d5-4",
+          "id": "ex-dok-n3-w1-d5-3",
           "type": "reading",
           "title": "もんだい · 問2",
           "passageTitle": "アルバイト募集 — スーパーまるみや",
@@ -953,7 +894,7 @@
             "応募するためには、電話をしてから履歴書を送らなければならない。"
           ],
           "correctIndex": 1,
-          "explanation": "Trong mục 資格 có ghi 「18歳以上35歳くらいまで ※高校生不可」, nên dù đã đủ 18 tuổi nhưng vẫn là học sinh THPT thì không thể ứng tuyển."
+          "explanation": "Trong mục 資格 có ghi 「18歳以上35歳くらいまで ※高校生不可」, nên dù đã đủ 18 tuổi nhưng vẫn là học sinh THPT thì không thể ứng tuyển. (4 sai vì khi đi phỏng vấn mới đem theo sơ yếu lý lịch, không phải gửi trước)."
         }
       ]
     },
@@ -1097,39 +1038,28 @@
         {
           "id": "ex-dok-n3-w1-d6-1",
           "type": "reading",
-          "title": "れんしゅう · 問1",
+          "title": "れんしゅう",
           "passageTitle": "会話文：マンション探し",
           "passage": "妻：このマンションはどう？ 駅から徒歩5分って書いてあるし、広さもちょうどいいんじゃない？ 家賃もそんなに高くないし。\n夫：そうだね。敷金は3ヵ月分だけれど、礼金はなしって書いてあるし、いいかもしれないね。でも、本当は一軒家のほうがいいんだけどなあ。",
           "passageTranslation": "Vợ: Căn chung cư này thế nào anh? Có ghi là đi bộ 5 phút từ ga, diện tích cũng vừa vặn nữa chứ? Tiền thuê nhà cũng không cao lắm.\nChồng: Ừ nhỉ. Tiền cọc là 3 tháng nhưng ghi là không cần tiền lễ, cũng có vẻ ổn đấy. Nhưng thực ra anh vẫn thích nhà nguyên căn hơn cơ.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
             "夫婦は住むところをさがしている。",
             "夫婦は今、マンションを見学している。",
             "このマンションを借りる場合、敷金は3ヵ月前に払わなければならない。",
-            "このマンションは家賃がとても高い。"
+            "このマンションを借りる場合、礼金を払わなくてもいい。",
+            "夫はマンションより一軒家に住みたいと思っている。"
           ],
           "correctIndex": 0,
-          "explanation": "Hai vợ chồng đang xem thông tin quảng cáo chung cư (「〜って書いてあるし」) để tìm chỗ ở mới. (2 sai vì chỉ đang đọc quảng cáo chứ không đi xem trực tiếp; 3 sai vì 「3ヵ月分」 là số tiền bằng 3 tháng thuê nhà, không phải trả trước 3 tháng)."
+          "explanation": "Đáp án đúng là 1, 4 và 5:\n• (1) Đúng: Hai vợ chồng đang xem thông tin quảng cáo chung cư để tìm chỗ ở mới.\n• (4) Đúng: Người chồng nói 「礼金はなしって書いてあるし」 (có ghi là không có tiền lễ), nên không cần phải trả tiền lễ.\n• (5) Đúng: Người chồng nói 「でも、本当は一軒家のほうがいいんだけどなあ」 (nhưng thực ra anh vẫn thích nhà nguyên căn hơn cơ).\n• (2), (3) Sai: Hai vợ chồng chỉ đang đọc tờ quảng cáo (「〜って書いてあるし」) chứ không đi xem trực tiếp; 「3ヵ月分」 là số tiền bằng 3 tháng tiền nhà chứ không phải trả trước 3 tháng.",
+          "correctIndices": [
+            0,
+            3,
+            4
+          ]
         },
         {
           "id": "ex-dok-n3-w1-d6-2",
-          "type": "reading",
-          "title": "れんしゅう · 問2",
-          "passageTitle": "会話文：マンション探し",
-          "passage": "妻：このマンションはどう？ 駅から徒歩5分って書いてあるし、広さもちょうどいいんじゃない？ 家賃もそんなに高くないし。\n夫：そうだね。敷金は3ヵ月分だけれど、礼金はなしって書いてあるし、いいかもしれないね。でも、本当は一軒家のほうがいいんだけどなあ。",
-          "passageTranslation": "Vợ: Căn chung cư này thế nào anh? Có ghi là đi bộ 5 phút từ ga, diện tích cũng vừa vặn nữa chứ? Tiền thuê nhà cũng không cao lắm.\nChồng: Ừ nhỉ. Tiền cọc là 3 tháng nhưng ghi là không cần tiền lễ, cũng có vẻ ổn đấy. Nhưng thực ra anh vẫn thích nhà nguyên căn hơn cơ.",
-          "prompt": "このマンションや夫婦の希望について、正しいものはどれか。",
-          "options": [
-            "夫婦は今、マンションを見学している。",
-            "このマンションを借りる場合、敷金は3ヵ月前に払わなければならない。",
-            "このマンションを借りる場合、礼金を払わなくてもいい。",
-            "妻はマンションより一軒家に住みたいと思っている。"
-          ],
-          "correctIndex": 2,
-          "explanation": "Người chồng nói 「礼金はなしって書いてあるし」 (có ghi là không có tiền lễ), nên không cần phải trả tiền lễ. (Người thích nhà nguyên căn là người chồng, không phải vợ)."
-        },
-        {
-          "id": "ex-dok-n3-w1-d6-3",
           "type": "reading",
           "title": "もんだい · 問1",
           "passageTitle": "マンション 2K 募集広告",
@@ -1137,8 +1067,8 @@
           "passageTranslation": "Chung cư 2K\nĐi bộ 5 phút từ ga Nakano tuyến Chuo\nTiền thuê nhà: 96.000 yên (9,6 vạn yên)\nTiền cọc (Shikikin): 3 tháng\nTiền lễ (Reikin): Không\nPhí quản lý: 4.000 yên/tháng\nDiện tích sử dụng riêng: 52,05 m²\nTầng 3 của tòa nhà 4 tầng\nXây đã được 15 năm\nThiết kế phòng dễ sử dụng!!\nNhà tắm & nhà vệ sinh riêng biệt / Có sẵn điều hòa / Không nuôi thú cưng\n(Sơ đồ phòng: Phòng kiểu Tây 8 chiếu, Phòng kiểu Nhật 6 chiếu, Bếp, Tắm & WC riêng, Ban công)",
           "prompt": "この広告でわからないのはどれか。",
           "options": [
-            "エアコンがいくつ付いているか。",
-            "敷金をいくら払えばいいか。",
+            "エアコンがいくつついているか。",
+            "敷金をいくらはらえばいいか。",
             "この部屋が何階にあるか。",
             "このマンションが何年前に建てられたか。"
           ],
@@ -1146,7 +1076,7 @@
           "explanation": "Quảng cáo chỉ ghi 「エアコン付」 (có điều hòa) chứ không ghi rõ có bao nhiêu chiếc. Các thông tin khác đều biết rõ: tiền cọc = 9,6 vạn × 3, ở tầng 3, xây cách đây 15 năm."
         },
         {
-          "id": "ex-dok-n3-w1-d6-4",
+          "id": "ex-dok-n3-w1-d6-3",
           "type": "reading",
           "title": "もんだい · 問2",
           "passageTitle": "マンション 2K 募集広告",
@@ -1160,7 +1090,7 @@
             "洋室より和室のほうが広い。"
           ],
           "correctIndex": 1,
-          "explanation": "Tiền thuê nhà là 9,6 vạn yên (96.000 yên) và tiền cọc là 3 tháng, nên phải trả gấp 3 lần 96.000 yên. (1 sai vì còn phí quản lý 4.000 yên/tháng nên tổng là 100.000 yên; 3 sai vì điều hòa có sẵn; 4 sai vì phòng Tây 8 chiếu rộng hơn phòng Nhật 6 chiếu)."
+          "explanation": "Tiền thuê nhà là 9,6 vạn yên (96.000 yên) và tiền cọc là 3 tháng, nên phải trả gấp 3 lần 96.000 yên. (1 sai vì còn phí quản lý 4.000 yên/tháng nên tổng hằng tháng là 100.000 yên; 3 sai vì điều hòa có sẵn; 4 sai vì phòng Tây 8 chiếu rộng hơn phòng Nhật 6 chiếu)."
         }
       ]
     },
@@ -1225,7 +1155,7 @@
           "type": "reading",
           "title": "問題1 · 問1",
           "passageTitle": "ビジネスホテル・ニュー東京イン 宿泊プラン案内",
-          "passage": "〜インターネット予約限定〜\n◎チェックイン18：00からのお得なプラン\n【期間】201X年01月10日〜201X年03月31日\n★チェックインタイムが18：00からだから安いお得なプラン！\n★お荷物をフロントに預け、ご飯を食べたり、お酒を飲んでからのチェックインにも最適！！\n★チェックアウトタイムは12：00なので、のんびりできます！\n★週末も同料金！\n\n部屋のタイプ：140センチのセミダブルベッド、バス・トイレ付、禁煙ルーム\n料金：1名4000円（2名1室利用）\n　食事なし、インターネット接続無料\n　＊1名で1室利用の場合…7000円\n　＊子ども料金…6歳以下のみ10％割引\n\n○18時以前のチェックインはできませんので、お早めにご到着のお客様は手荷物をフロントにてお預かりいたします。\n○チェックイン予定時間を過ぎるとキャンセルとして取り扱われることがございますので、遅れる場合は必ず連絡してください。\n\nビジネスホテル・ニュー東京イン\n東京都中央区○○2-1 〈東京駅より徒歩7分〉\nTEL 03-○○○○-○○○○\nURL: http://www.newtokyo-inn.co.jp/",
+          "passage": "〜インターネット予約限定〜\n◎チェックイン18：00からのお得なプラン\n【期間】201X年01月10日〜201X年03月31日\n★チェックインタイムが18：00からだから安いお得なプラン！\n★お荷物をフロントに預け、ご飯を食べたり、お酒を飲んでからのチェックインにも最適！！\n★チェックアウトタイムは12：00なので、のんびりできます！\n★週末も同料金！\n\n部屋のタイプ：140センチのセミダブルベッド、バス・トイレ付、禁煙ルーム\n料金：1名4000円（2名1室利用）\n　食事なし、インターネット接続無料\n　＊1名で1室利用の場合…7000円\n　＊子ども料金…6歳以下のみ10％割引\n\n○18時以前のチェックインはできませんので、お早めにご到着のお客様は手荷物をフロントにてお預かりいたします。\n○チェックイン予定時間を過ぎるとキャンセルとして取り扱われることがございますので、遅れる場合は必ず連絡してください。\n\nビジネスホテル・ニュー東京イン\n東京都中央区○○2-1 ＜東京駅より徒歩7分＞\nTEL 03-○○○○-○○○○\nURL: http://www.newtokyo-inn.co.jp/",
           "passageTranslation": "~ Chỉ dành cho đặt phòng qua Internet ~\n◎ Gói ưu đãi tiết kiệm với giờ check-in từ 18:00\n[Thời gian] 10/01/201X ~ 31/03/201X\n★ Gói tiết kiệm giá rẻ vì giờ nhận phòng bắt đầu từ 18:00!\n★ Cực kỳ thích hợp để gửi hành lý ở quầy lễ tân, đi ăn uống rồi mới quay lại nhận phòng!!\n★ Giờ trả phòng là 12:00 trưa nên bạn có thể thư thả nghỉ ngơi!\n★ Cuối tuần cũng đồng giá!\n\nLoại phòng: Giường semi-double rộng 140cm, có phòng tắm & WC, phòng không hút thuốc\nGiá phòng: 4.000 yên/người (sử dụng 2 người/phòng)\n  Không kèm bữa ăn, kết nối internet miễn phí\n  * Trường hợp 1 người dùng 1 phòng: 7.000 yên\n  * Giá trẻ em: Chỉ giảm 10% cho trẻ từ 6 tuổi trở xuống\n\n○ Không thể nhận phòng trước 18:00, vì vậy quý khách đến sớm sẽ được gửi hành lý tại quầy lễ tân.\n○ Nếu quá giờ nhận phòng dự kiến, đặt phòng có thể bị xử lý như đã hủy, vì vậy nếu đến muộn xin nhất định phải liên hệ trước.\n\nBusiness Hotel New Tokyo Inn\n2-1 ○○, Chuo-ku, Tokyo <Đi bộ 7 phút từ ga Tokyo>",
           "prompt": "この案内の内容と合っているものはどれか。",
           "options": [
@@ -1242,7 +1172,7 @@
           "type": "reading",
           "title": "問題1 · 問2",
           "passageTitle": "ビジネスホテル・ニュー東京イン 宿泊プラン案内",
-          "passage": "〜インターネット予約限定〜\n◎チェックイン18：00からのお得なプラン\n【期間】201X年01月10日〜201X年03月31日\n★チェックインタイムが18：00からだから安いお得なプラン！\n★お荷物をフロントに預け、ご飯を食べたり、お酒を飲んでからのチェックインにも最適！！\n★チェックアウトタイムは12：00なので、のんびりできます！\n★週末も同料金！\n\n部屋のタイプ：140センチのセミダブルベッド、バス・トイレ付、禁煙ルーム\n料金：1名4000円（2名1室利用）\n　食事なし、インターネット接続無料\n　＊1名で1室利用の場合…7000円\n　＊子ども料金…6歳以下のみ10％割引\n\n○18時以前のチェックインはできませんので、お早めにご到着のお客様は手荷物をフロントにてお預かりいたします。\n○チェックイン予定時間を過ぎるとキャンセルとして取り扱われることがございますので、遅れる場合は必ず連絡してください。\n\nビジネスホテル・ニュー東京イン\n東京都中央区○○2-1 〈東京駅より徒歩7分〉\nTEL 03-○○○○-○○○○\nURL: http://www.newtokyo-inn.co.jp/",
+          "passage": "〜インターネット予約限定〜\n◎チェックイン18：00からのお得なプラン\n【期間】201X年01月10日〜201X年03月31日\n★チェックインタイムが18：00からだから安いお得なプラン！\n★お荷物をフロントに預け、ご飯を食べたり、お酒を飲んでからのチェックインにも最適！！\n★チェックアウトタイムは12：00なので、のんびりできます！\n★週末も同料金！\n\n部屋のタイプ：140センチのセミダブルベッド、バス・トイレ付、禁煙ルーム\n料金：1名4000円（2名1室利用）\n　食事なし、インターネット接続無料\n　＊1名で1室利用の場合…7000円\n　＊子ども料金…6歳以下のみ10％割引\n\n○18時以前のチェックインはできませんので、お早めにご到着のお客様は手荷物をフロントにてお預かりいたします。\n○チェックイン予定時間を過ぎるとキャンセルとして取り扱われることがございますので、遅れる場合は必ず連絡してください。\n\nビジネスホテル・ニュー東京イン\n東京都中央区○○2-1 ＜東京駅より徒歩7分＞\nTEL 03-○○○○-○○○○\nURL: http://www.newtokyo-inn.co.jp/",
           "passageTranslation": "~ Chỉ dành cho đặt phòng qua Internet ~\n◎ Gói ưu đãi tiết kiệm với giờ check-in từ 18:00\n[Thời gian] 10/01/201X ~ 31/03/201X\n★ Gói tiết kiệm giá rẻ vì giờ nhận phòng bắt đầu từ 18:00!\n★ Cực kỳ thích hợp để gửi hành lý ở quầy lễ tân, đi ăn uống rồi mới quay lại nhận phòng!!\n★ Giờ trả phòng là 12:00 trưa nên bạn có thể thư thả nghỉ ngơi!\n★ Cuối tuần cũng đồng giá!\n\nLoại phòng: Giường semi-double rộng 140cm, có phòng tắm & WC, phòng không hút thuốc\nGiá phòng: 4.000 yên/người (sử dụng 2 người/phòng)\n  Không kèm bữa ăn, kết nối internet miễn phí\n  * Trường hợp 1 người dùng 1 phòng: 7.000 yên\n  * Giá trẻ em: Chỉ giảm 10% cho trẻ từ 6 tuổi trở xuống\n\n○ Không thể nhận phòng trước 18:00, vì vậy quý khách đến sớm sẽ được gửi hành lý tại quầy lễ tân.\n○ Nếu quá giờ nhận phòng dự kiến, đặt phòng có thể bị xử lý như đã hủy, vì vậy nếu đến muộn xin nhất định phải liên hệ trước.\n\nBusiness Hotel New Tokyo Inn\n2-1 ○○, Chuo-ku, Tokyo <Đi bộ 7 phút từ ga Tokyo>",
           "prompt": "山下さんは妻と二人で東京への旅行を計画している。201X年2月4日（金）から2泊でこのプランの予約をしたいと思っている。18時10分東京着の新幹線に乗り、東京駅に着いてから近くのレストランで食事をし、ホテルに向かうつもりだ。正しく申し込みをしているのはどれか。",
           "options": [
@@ -1252,7 +1182,7 @@
             "チェックイン日：201X年2月4日（金）／チェックアウト日：201X年2月6日（日）／人数：大人2名／チェックイン予定時間：18時半ごろ"
           ],
           "correctIndex": 2,
-          "explanation": "Ở 2 đêm tính từ thứ Sáu 4/2 nghĩa là trả phòng vào Chủ nhật 6/2. Hơn nữa, tàu Shinkansen đến ga Tokyo lúc 18:10 rồi còn đi ăn ở nhà hàng gần đó mới đi bộ tới khách sạn nên không thể kịp 18:30 (nếu quá giờ sẽ bị hủy phòng), do đó chọn 20 giờ là hợp lý nhất."
+          "explanation": "Ở 2 đêm tính từ thứ Sáu 4/2 nghĩa là trả phòng vào Chủ nhật 6/2. Hơn nữa, tàu Shinkansen đến ga Tokyo lúc 18:10 rồi còn đi ăn ở nhà hàng gần đó mới đi bộ tới khách sạn nên không thể kịp 18:30 (nếu quá giờ dự kiến sẽ bị xem như hủy phòng), do đó chọn 20 giờ là hợp lý nhất."
         },
         {
           "id": "ex-dok-n3-w1-d7-3",
@@ -1544,15 +1474,20 @@
           "passageTitle": "新しい冷蔵庫を買う相談",
           "passage": "夫：今度のボーナスで新しい冷蔵庫を買おうか。これは古いし小さいしね。\n妻：うん、でも、大きいの、ここに入るかしら。\n夫：大丈夫だよ。最近のは、容量が大きくなっても、サイズはこれと変わらないんだ。それに、消費電力も少なくなっているし、電気代があんまりかからなくなるよ。いちばん新しいタイプは、去年よりもさらに少なくなったって宣伝してたし。\n妻：じゃ、そのいちばん新しいのにしましょうよ。",
           "passageTranslation": "Chồng: Tiền thưởng lần này chúng ta mua tủ lạnh mới nhé. Cái này vừa cũ vừa nhỏ rồi.\nVợ: Ừm, nhưng cái to hơn liệu có đặt vừa chỗ này không nhỉ?\nChồng: Không sao đâu. Tủ lạnh dạo gần đây dù dung lượng lớn hơn nhưng kích cỡ cũng không đổi so với cái này. Hơn nữa, mức tiêu thụ điện cũng ít đi nên tiền điện sẽ không tốn nhiều nữa. Loại mới nhất còn được quảng cáo là tốn ít điện hơn cả năm ngoái đấy.\nVợ: Vậy chúng ta chọn loại mới nhất đó đi.",
-          "prompt": "会話の内容と合っているものはどれか。",
+          "prompt": "会話の内容と合っているものをすべて選ぼう。",
           "options": [
             "この夫婦は、電気店で話をしている。",
             "この夫婦は、冷蔵庫を買い替えたいと思っている。",
+            "この夫婦が今使っている冷蔵庫は、新しい冷蔵庫に比べて電気代がかかる。",
             "新しい冷蔵庫は物がよく入るが、電気代が高くつく。",
             "去年の冷蔵庫より今年の冷蔵庫のほうが容量が小さい。"
           ],
           "correctIndex": 1,
-          "explanation": "Người chồng đề nghị 「今度のボーナスで新しい冷蔵庫を買おうか」 và người vợ đồng ý 「じゃ、そのいちばん新しいのにしましょうよ」 nên đáp án đúng là 2 (họ muốn mua thay tủ lạnh mới). Họ nói chuyện ở nhà (「ここに入るかしら」), tủ mới tốn ít điện hơn và có dung lượng lớn hơn."
+          "explanation": "Đáp án đúng là 2 và 3: (2) Người chồng đề nghị 「今度のボーナスで新しい冷蔵庫を買おうか」 và người vợ đồng ý mua loại mới nhất; (3) Người chồng nói tủ lạnh mới 「消費電力も少なくなっているし、電気代があんまりかからなくなるよ」, suy ra tủ lạnh cũ đang dùng tốn điện hơn tủ mới. Câu 1 sai vì họ đang ở nhà (「ここに入るかしら」); câu 4 sai vì tủ mới ít tốn điện hơn; câu 5 sai vì loại mới nhất tốn ít điện hơn (chứ không phải dung lượng nhỏ hơn).",
+          "correctIndices": [
+            1,
+            2
+          ]
         },
         {
           "id": "ex-dok-n3-w2-d2-2",
@@ -1716,15 +1651,20 @@
           "passageTitle": "野菜ジュースのサンプルを飲む夫婦",
           "passage": "妻：野菜ジュースのサンプルをもらったんだけど、飲む？\n夫：「元気な野菜くん」か。前に飲んだことあるよね。\n妻：うん、でもあんまりおいしくなかったのよね。これは改良したから子どもにも飲みやすいって書いてあるけれど……。\n夫：あ、おいしいよ。これなら、愛子も飲める。栄養になるし、さっそく注文しようか。\n妻：うん、でも7月1日に発売らしいから、7月になってから申し込むね。",
           "passageTranslation": "Vợ: Em được tặng mẫu dùng thử nước ép rau củ đấy, anh uống không?\nChồng: \"Genki na Yasai-kun\" à. Trước mình từng uống rồi nhỉ.\nVợ: Ừ, nhưng hồi đó không ngon lắm. Cái này ghi là đã cải tiến nên trẻ con cũng dễ uống đấy nhưng mà...\nChồng: À, ngon lắm. Thế này thì bé Aiko cũng uống được. Lại bổ dưỡng nữa, đặt mua luôn nhé?\nVợ: Ừ, nhưng nghe nói mùng 1 tháng 7 mới mở bán, nên sang tháng 7 em sẽ đăng ký mua nhé.",
-          "prompt": "会話の内容と合っているものはどれか。",
+          "prompt": "会話の内容と合っているものをすべて選ぼう。",
           "options": [
+            "「元気な野菜くん」は野菜ジュースである。",
             "夫も妻も前に「元気な野菜くん」を飲んだことがある。",
             "今、夫が飲んでいる「元気な野菜くん」は買ったものである。",
             "「元気な野菜くん」は前に飲んだものと同じものである。",
             "改良された「元気な野菜くん」はもう発売されている。"
           ],
           "correctIndex": 0,
-          "explanation": "Người chồng nói 「前に飲んだことあるよね」 và người vợ đáp 「うん、でもあんまりおいしくなかったのよね」 nên cả hai vợ chồng đều từng uống trước đây. Cái đang uống là hàng mẫu được tặng (サンプルをもらった), đã được cải tiến và đến 1/7 mới mở bán."
+          "explanation": "Đáp án đúng là 1 và 2: (1) Người vợ nói 「野菜ジュースのサンプルをもらったんだけど」 và người chồng gọi tên nó là 「元気な野菜くん」, nên đây là nước ép rau củ; (2) Người chồng nói 「前に飲んだことあるよね」 và người vợ đáp 「うん、でもあんまりおいしくなかったのよね」 nên cả hai đều từng uống trước đây. Câu 3 sai vì đây là hàng mẫu được tặng (サンプルをもらった); câu 4 sai vì đã được cải tiến (改良した); câu 5 sai vì đến 1/7 mới mở bán.",
+          "correctIndices": [
+            0,
+            1
+          ]
         },
         {
           "id": "ex-dok-n3-w2-d3-2",
@@ -1879,15 +1819,21 @@
           "passageTitle": "ビデオの修理についての会話",
           "passage": "修理の人：こんなものが中に入っていましたよ。\n男の人：あ、うちの子のおもちゃだ。だからビデオが回らなかったんだ。\n修理の人：ええ、よくあるんですよ。異物が引っかかると……。\n男の人：そうですか。よく触っていたから、手をはさんじゃいけないなあと思っていたんですが、こんなもの入れていたとは……。\n修理の人：今度、スイッチを入れているのに動かなかった場合は、危ないですからすぐに電源プラグを抜いてください。",
           "passageTranslation": "Thợ sửa chữa: Có thứ này ở bên trong đấy ạ.\nNgười đàn ông: À, đồ chơi của con tôi. Thảo nào đầu video không quay.\nThợ sửa chữa: Vâng, chuyện này hay xảy ra lắm ạ. Khi dị vật bị mắc kẹt vào thì...\nNgười đàn ông: Vậy à. Thấy cháu hay sờ vào nên tôi chỉ lo cháu bị kẹp tay thôi, nào ngờ lại nhét thứ này vào...\nThợ sửa chữa: Lần tới, nếu đã bật công tắc mà máy không chạy thì nguy hiểm lắm, nên anh hãy rút phích cắm điện ngay lập tức nhé.",
-          "prompt": "会話の内容と合っているものはどれか。",
+          "prompt": "会話の内容と合っているものをすべて選ぼう。",
           "options": [
+            "ビデオの機械に問題が起きた。",
             "子どもが手をはさんで、けがをした。",
             "男の人は、子どもが機械におもちゃを入れたのを見ていた。",
             "変なものが中に入っていたので機械が動かなくなった。",
-            "機械に異常があった場合は、電源プラグを抜かずに待つべきである。"
+            "機械に異常があった場合は、電源プラグを抜くべきである。"
           ],
-          "correctIndex": 2,
-          "explanation": "Thợ sửa lấy đồ chơi của đứa bé ra khỏi máy và nói 「異物が引っかかると……」, người bố cũng xác nhận 「だからビデオが回らなかったんだ」. Đứa bé không bị kẹp tay, người bố không nhìn thấy lúc con nhét đồ chơi vào, và khi có bất thường phải rút phích cắm ngay."
+          "correctIndex": 0,
+          "explanation": "Đáp án đúng là 1, 4 và 5: (1) Đầu video không quay được nên phải gọi thợ sửa; (4) Đồ chơi của đứa trẻ (dị vật) mắc bên trong làm máy không chạy; (5) Thợ sửa dặn khi bật công tắc mà máy không chạy thì rất nguy hiểm nên phải rút phích cắm ngay. Câu 2 sai vì người bố chỉ lo con bị kẹp tay chứ không phải đã bị thương; câu 3 sai vì người bố không hề biết con đã nhét đồ chơi vào (「こんなもの入れていたとは……」).",
+          "correctIndices": [
+            0,
+            3,
+            4
+          ]
         },
         {
           "id": "ex-dok-n3-w2-d4-2",
@@ -2015,15 +1961,20 @@
           "passageTitle": "通信販売の返品についての電話会話",
           "passage": "オペレーター：はい、ヨコタデパート通信販売の商品返品係です。\n女の人：あのー、送ってもらったセーターなんですが、色が気に入らなかったんですが、そんな場合にも返品できるんでしょうか。\nオペレーター：はい、商品が到着してから7日以内で、ご使用になっていなければ、返品をお受けいたします。別のお色に交換ということもできますが。\n女の人：いえ、返品ということでお願いします。",
           "passageTranslation": "Nhân viên tổng đài: Vâng, đây là bộ phận tiếp nhận trả hàng của dịch vụ bán hàng đặt từ xa thuộc trung tâm thương mại Yokota.\nNgười phụ nữ: À, về chiếc áo len mà bên anh/chị đã gửi cho tôi, tôi không ưng màu của nó lắm, trường hợp như vậy có thể trả lại hàng được không ạ?\nNhân viên tổng đài: Vâng, trong vòng 7 ngày kể từ khi nhận hàng và nếu quý khách chưa sử dụng thì chúng tôi xin tiếp nhận trả hàng. Quý khách cũng có thể đổi sang màu khác nữa ạ.\nNgười phụ nữ: Không, cho tôi trả lại hàng nhé.",
-          "prompt": "会話の内容と合っているものはどれか。",
+          "prompt": "会話の内容と合っているものをすべて選ぼう。",
           "options": [
             "女の人は通信販売でセーターを注文した。",
             "注文したものと違うセーターが来た。",
             "女の人は違う色のセーターと交換したい。",
+            "商品が到着して1週間たっていない。",
             "女の人は、セーターを何回か着た。"
           ],
           "correctIndex": 0,
-          "explanation": "Người phụ nữ gọi đến 「通信販売の商品返品係」 về chiếc áo len đã được gửi đến nên đáp án 1 đúng. Lý do trả là không thích màu (không phải giao nhầm), cô ấy từ chối đổi màu khác và không hề nói đã mặc thử nhiều lần."
+          "explanation": "Đáp án đúng là 1 và 4: (1) Người phụ nữ gọi đến 「通信販売の商品返品係」 về chiếc áo len đã được gửi đến; (4) Nhân viên nói điều kiện trả hàng là trong vòng 7 ngày kể từ khi nhận hàng và chưa sử dụng, sau đó người phụ nữ vẫn tiếp tục yêu cầu trả hàng (「いえ、返品ということでお願いします」), cho thấy chưa quá 1 tuần kể từ khi hàng đến. Câu 2 sai vì lý do trả là không ưng màu; câu 3 sai vì cô ấy từ chối đổi màu khác; câu 5 sai vì hàng đã mặc rồi thì không được trả.",
+          "correctIndices": [
+            0,
+            3
+          ]
         },
         {
           "id": "ex-dok-n3-w2-d5-2",
@@ -2196,15 +2147,20 @@
           "passageTitle": "壊れたコーヒーメーカーと保証書",
           "passage": "妻：やっぱり、このコーヒーメーカー壊れてる。\n夫：修理に出そうよ。保証書あるよね？\n妻：うん、たしか買ったのは今年だから、まだ保証期間内だよね。えーと……、保証書、これだよね？\n夫：ちょっと見せて。あー、お買い上げ日も販売店名のところも空欄だ。これだと役に立たないよ。修理代かかっちゃうけれど、しかたがないね。",
           "passageTranslation": "Vợ: Quả nhiên cái máy pha cà phê này bị hỏng rồi.\nChồng: Đem đi sửa thôi. Có giấy bảo hành mà nhỉ?\nVợ: Ừ, hình như mua trong năm nay nên vẫn còn trong hạn bảo hành đấy. Ờ... giấy bảo hành là tờ này đúng không?\nChồng: Đưa anh xem nào. Ôi, cả chỗ ngày mua lẫn tên cửa hàng bán đều bỏ trống kìa. Thế này thì vô tác dụng rồi. Tuy sẽ tốn tiền sửa nhưng đành chịu vậy.",
-          "prompt": "会話の内容と合っているものはどれか。",
+          "prompt": "会話の内容と合っているものをすべて選ぼう。",
           "options": [
+            "夫婦は、このコーヒーメーカーの保証書を持っている。",
             "保証書にはこのコーヒーメーカーを買った店のはんこが押してある。",
             "このコーヒーメーカーの保証書は有効である。",
             "このコーヒーメーカーの修理は有料になるだろう。",
             "夫婦はこのコーヒーメーカーを修理に出さないことにした。"
           ],
-          "correctIndex": 2,
-          "explanation": "Vì mục ngày mua và tên cửa hàng đều bị bỏ trống (空欄) nên giấy bảo hành không có tác dụng và người chồng nói 「修理代かかっちゃうけれど、しかたがないね」(sẽ tốn phí sửa nhưng đành chịu), suy ra việc sửa chữa sẽ phải trả phí (有料)."
+          "correctIndex": 0,
+          "explanation": "Đáp án đúng là 1 và 4: (1) Người vợ tìm thấy giấy bảo hành (「保証書、これだよね？」) nên hai vợ chồng có giữ giấy bảo hành; (4) Vì mục ngày mua và tên cửa hàng đều bỏ trống (空欄) nên giấy bảo hành vô tác dụng và người chồng nói 「修理代かかっちゃうけれど、しかたがないね」(sẽ tốn tiền sửa nhưng đành chịu). Câu 2 và 3 sai vì ô tên cửa hàng bị bỏ trống nên phiếu không có hiệu lực; câu 5 sai vì họ vẫn chấp nhận tốn tiền để đem đi sửa.",
+          "correctIndices": [
+            0,
+            3
+          ]
         },
         {
           "id": "ex-dok-n3-w2-d6-2",
@@ -2233,7 +2189,7 @@
           "prompt": "無料で修理をしてくれるのはどの場合か。",
           "options": [
             "保証書に全部記入されていて、買って1年以内に故障した場合",
-            "保証書に全部記入されていて、海外で3カ月間使用した場合",
+            "保証書に全部記入されていて、海外で3ヵ月間使用した場合",
             "保証期間を過ぎているが、正しく使用していた場合",
             "★欄を含めて保証書を全部自分で記入した場合"
           ],
@@ -2417,8 +2373,8 @@
           "id": "ex-dok-n3-w2-d7-3",
           "type": "reading",
           "title": "実戦問題 問題2 [3]（薬の注意書き）",
-          "passageTitle": "胃腸薬「スッキリん」使用上の注意",
-          "passage": "胃腸薬「スッキリん」使用上の注意\n\n1. 次の人は服用しないでください。\n・妊婦または妊娠していると思われる人\n・11歳未満の子ども\n\n2. 次の場合は、すぐに服用を中止してください。\n・服用後、皮膚にかゆみなどの変化があらわれた場合\n・2週間以上服用してもよくならない場合\n\n3. 服用後しばらくの間は、乗り物または機械類の運転操作をしないでください。\n\n4. 使用期限を過ぎた製品は服用しないでください。",
+          "passageTitle": "胃腸薬「スッキリン」使用上の注意",
+          "passage": "胃腸薬「スッキリン」使用上の注意\n\n1. 次の人は服用しないでください。\n・妊婦または妊娠していると思われる人\n・11歳未満の子ども\n\n2. 次の場合は、すぐに服用を中止してください。\n・服用後、皮膚にかゆみなどの変化があらわれた場合\n・2週間以上服用してもよくならない場合\n\n3. 服用後しばらくの間は、乗り物または機械類の運転操作をしないでください。\n\n4. 使用期限を過ぎた製品は服用しないでください。",
           "passageTranslation": "Lưu ý khi sử dụng thuốc dạ dày・đường ruột \"Sukkirin\"\n\n1. Những người sau đây không được uống thuốc:\n・Phụ nữ đang mang thai hoặc nghi ngờ có thai\n・Trẻ em dưới 11 tuổi\n\n2. Trong các trường hợp sau đây, hãy ngừng uống thuốc ngay lập tức:\n・Sau khi uống thuốc, xuất hiện thay đổi trên da như ngứa ngáy...\n・Đã uống thuốc từ 2 tuần trở lên nhưng bệnh không thuyên giảm\n\n3. Trong một khoảng thời gian sau khi uống thuốc, không được lái xe hoặc vận hành máy móc.\n\n4. Không uống sản phẩm đã quá hạn sử dụng.",
           "prompt": "この薬はなんの薬か。",
           "options": [
@@ -2434,8 +2390,8 @@
           "id": "ex-dok-n3-w2-d7-4",
           "type": "reading",
           "title": "実戦問題 問題2 [4]（薬の注意書き）",
-          "passageTitle": "胃腸薬「スッキリん」使用上の注意",
-          "passage": "胃腸薬「スッキリん」使用上の注意\n\n1. 次の人は服用しないでください。\n・妊婦または妊娠していると思われる人\n・11歳未満の子ども\n\n2. 次の場合は、すぐに服用を中止してください。\n・服用後、皮膚にかゆみなどの変化があらわれた場合\n・2週間以上服用してもよくならない場合\n\n3. 服用後しばらくの間は、乗り物または機械類の運転操作をしないでください。\n\n4. 使用期限を過ぎた製品は服用しないでください。",
+          "passageTitle": "胃腸薬「スッキリン」使用上の注意",
+          "passage": "胃腸薬「スッキリン」使用上の注意\n\n1. 次の人は服用しないでください。\n・妊婦または妊娠していると思われる人\n・11歳未満の子ども\n\n2. 次の場合は、すぐに服用を中止してください。\n・服用後、皮膚にかゆみなどの変化があらわれた場合\n・2週間以上服用してもよくならない場合\n\n3. 服用後しばらくの間は、乗り物または機械類の運転操作をしないでください。\n\n4. 使用期限を過ぎた製品は服用しないでください。",
           "passageTranslation": "Lưu ý khi sử dụng thuốc dạ dày・đường ruột \"Sukkirin\"\n\n1. Những người sau đây không được uống thuốc:\n・Phụ nữ đang mang thai hoặc nghi ngờ có thai\n・Trẻ em dưới 11 tuổi\n\n2. Trong các trường hợp sau đây, hãy ngừng uống thuốc ngay lập tức:\n・Sau khi uống thuốc, xuất hiện thay đổi trên da như ngứa ngáy...\n・Đã uống thuốc từ 2 tuần trở lên nhưng bệnh không thuyên giảm\n\n3. Trong một khoảng thời gian sau khi uống thuốc, không được lái xe hoặc vận hành máy móc.\n\n4. Không uống sản phẩm đã quá hạn sử dụng.",
           "prompt": "この注意書きと内容が合っているものはどれか。",
           "options": [
@@ -2526,39 +2482,27 @@
         {
           "id": "ex-dok-n3-w3-d1-1",
           "type": "reading",
-          "title": "練習 問1 (Hội thoại: Quà táo từ Aomori)",
+          "title": "練習 (Hội thoại: Quà táo từ Aomori)",
           "passageTitle": "会話文：青森のりんご",
           "passage": "和子：お母様、お友達がりんごを送ってくれたので少し持ってまいりました。\n夫の母：あら、ピカピカしていてりっぱなりんごねえ。あの青森の方でしょ？台風はどうだったのかしら。\n和子：ええ、私も心配していたんですけれど、大丈夫だったみたいですよ。あの、これ、すごくおいしいですよ。お母様、もっと召し上がれるようならまた持ってきますので、おっしゃってくださいね。\n夫の母：そうねえ、お隣にも差し上げようかしら。お世話になっているから。",
           "passageTranslation": "Kazuko: Mẹ ơi, bạn con gửi táo cho nên con mang sang một ít ạ.\nMẹ chồng: Ôi, táo bóng loáng và đẹp quá nhỉ. Là người bạn ở Aomori phải không? Không biết trận bão vừa rồi thế nào nhỉ.\nKazuko: Vâng, con cũng lo lắm nhưng có vẻ không sao cả mẹ ạ. Mẹ ơi, táo này ngon lắm đấy ạ. Nếu mẹ ăn thêm được nữa thì con lại mang sang, mẹ cứ nói với con nhé.\nMẹ chồng: Ừ nhỉ, hay là mẹ biếu nhà hàng xóm một ít nhé. Vì họ vẫn luôn giúp đỡ mình mà.",
-          "prompt": "次の文から正しいものを選びなさい。（その1）",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選びなさい。（複数選択）",
           "options": [
             "和子は夫の母と一緒に住んでいる。",
             "和子の友達は青森に住んでいる。",
             "青森に今台風が来ている。",
-            "和子の友だちは病気だった。"
-          ],
-          "correctIndex": 1,
-          "explanation": "Mẹ chồng hỏi 「あの青森の方でしょ？」 (Là người ở Aomori phải không?) và Kazuko đáp 「ええ」 nên bạn của Kazuko sống ở Aomori (đáp án 2)."
-        },
-        {
-          "id": "ex-dok-n3-w3-d1-2",
-          "type": "reading",
-          "title": "練習 問2 (Hội thoại: Quà táo từ Aomori)",
-          "passageTitle": "会話文：青森のりんご",
-          "passage": "和子：お母様、お友達がりんごを送ってくれたので少し持ってまいりました。\n夫の母：あら、ピカピカしていてりっぱなりんごねえ。あの青森の方でしょ？台風はどうだったのかしら。\n和子：ええ、私も心配していたんですけれど、大丈夫だったみたいですよ。あの、これ、すごくおいしいですよ。お母様、もっと召し上がれるようならまた持ってきますので、おっしゃってくださいね。\n夫の母：そうねえ、お隣にも差し上げようかしら。お世話になっているから。",
-          "passageTranslation": "Kazuko: Mẹ ơi, bạn con gửi táo cho nên con mang sang một ít ạ.\nMẹ chồng: Ôi, táo bóng loáng và đẹp quá nhỉ. Là người bạn ở Aomori phải không? Không biết trận bão vừa rồi thế nào nhỉ.\nKazuko: Vâng, con cũng lo lắm nhưng có vẻ không sao cả mẹ ạ. Mẹ ơi, táo này ngon lắm đấy ạ. Nếu mẹ ăn thêm được nữa thì con lại mang sang, mẹ cứ nói với con nhé.\nMẹ chồng: Ừ nhỉ, hay là mẹ biếu nhà hàng xóm một ít nhé. Vì họ vẫn luôn giúp đỡ mình mà.",
-          "prompt": "次の文から正しいものを選びなさい。（その2）",
-          "options": [
-            "和子は夫の母と一緒に住んでいる。",
-            "青森に今台風が来ている。",
             "和子の友だちは病気だった。",
             "夫の母はりんごを隣の人にあげたい。"
           ],
-          "correctIndex": 3,
-          "explanation": "Cuối đoạn hội thoại, mẹ chồng nói 「お隣にも差し上げようかしら」 (Hay là biếu nhà hàng xóm một ít nhé), trong đó 「差し上げる」 là khiêm nhường ngữ của 「あげる」."
+          "correctIndex": 1,
+          "explanation": "Đáp án đúng là 2 và 5: (2) Mẹ chồng hỏi 「あの青森の方でしょ？」 (Là người ở Aomori phải không?) và Kazuko đáp 「ええ」 nên bạn của Kazuko sống ở Aomori. (5) Cuối đoạn hội thoại, mẹ chồng nói 「お隣にも差し上げようかしら」 (Hay là biếu nhà hàng xóm một ít nhé), trong đó 「差し上げる」 là khiêm nhường ngữ của 「あげる」.",
+          "correctIndices": [
+            1,
+            4
+          ]
         },
         {
-          "id": "ex-dok-n3-w3-d1-3",
+          "id": "ex-dok-n3-w3-d1-2",
           "type": "reading",
           "title": "問題 問1 (Email cảm ơn quà táo)",
           "passageTitle": "メール：ありがとうございました。",
@@ -2575,7 +2519,7 @@
           "explanation": "Trước đó Kazuko lo lắng vì tin bão đổ bộ vào Aomori không biết nhà chị Tanaka có sao không, nhưng khi nhận được thùng táo to đẹp và ngon, chị thấy yên tâm vì có vẻ gia đình Tanaka không bị thiệt hại do bão."
         },
         {
-          "id": "ex-dok-n3-w3-d1-4",
+          "id": "ex-dok-n3-w3-d1-3",
           "type": "reading",
           "title": "問題 問2 (Email cảm ơn quà táo)",
           "passageTitle": "メール：ありがとうございました。",
@@ -2733,39 +2677,27 @@
         {
           "id": "ex-dok-n3-w3-d2-1",
           "type": "reading",
-          "title": "練習 問1 (Hội thoại: Làm trang web họp lớp)",
+          "title": "練習 (Hội thoại: Làm trang web họp lớp)",
           "passageTitle": "会話文：同窓会のホームページ",
           "passage": "Aさん：ねえ、同窓会で言ってたホームページを作る話だけど、私たちでやらない？\nBさん：いいね。写真とか入れると、パーティーに来られなかった人にも当日のようすが伝えられるしね。でも、私たちにできるかな。\nAさん：簡単だよ。いろんなソフトがあるから結構きれいなものができるよ。\nBさん：そっか。あ、山本先生がデジカメでたくさん写真撮っていらっしゃったよね。先生にお願いして写真を送ってもらおうよ。",
           "passageTranslation": "A: Này, chuyện làm trang web mà hôm họp lớp có nhắc đến ấy, tụi mình làm đi?\nB: Hay đấy. Nếu cho ảnh vào thì cũng truyền tải được không khí hôm đó cho những người không đến dự tiệc được nữa. Nhưng tụi mình có làm được không nhỉ?\nA: Dễ lắm. Có đủ loại phần mềm nên sẽ làm được trang khá đẹp đấy.\nB: Vậy à. À, thầy Yamamoto đã chụp rất nhiều ảnh bằng máy ảnh kỹ thuật số đúng không nhỉ. Tụi mình nhờ thầy gửi ảnh cho đi.",
-          "prompt": "次の文から正しいものを選びなさい。（その1）",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選びなさい。（複数選択）",
           "options": [
             "AさんとBさんは写真入りのホームページを作りたい。",
-            "ソフトを使ったのできれいなホームページができた。",
-            "山本先生はホームページのためにデジカメで写真を撮っていた。",
-            "Bさんは山本先生に写真を撮ってほしいと思っている。"
-          ],
-          "correctIndex": 0,
-          "explanation": "A đề nghị cùng làm trang web và B đồng ý muốn đưa ảnh vào để chia sẻ với người không đi dự được → cả hai muốn làm trang web có ảnh (đáp án 1)."
-        },
-        {
-          "id": "ex-dok-n3-w3-d2-2",
-          "type": "reading",
-          "title": "練習 問2 (Hội thoại: Làm trang web họp lớp)",
-          "passageTitle": "会話文：同窓会のホームページ",
-          "passage": "Aさん：ねえ、同窓会で言ってたホームページを作る話だけど、私たちでやらない？\nBさん：いいね。写真とか入れると、パーティーに来られなかった人にも当日のようすが伝えられるしね。でも、私たちにできるかな。\nAさん：簡単だよ。いろんなソフトがあるから結構きれいなものができるよ。\nBさん：そっか。あ、山本先生がデジカメでたくさん写真撮っていらっしゃったよね。先生にお願いして写真を送ってもらおうよ。",
-          "passageTranslation": "A: Này, chuyện làm trang web mà hôm họp lớp có nhắc đến ấy, tụi mình làm đi?\nB: Hay đấy. Nếu cho ảnh vào thì cũng truyền tải được không khí hôm đó cho những người không đến dự tiệc được nữa. Nhưng tụi mình có làm được không nhỉ?\nA: Dễ lắm. Có đủ loại phần mềm nên sẽ làm được trang khá đẹp đấy.\nB: Vậy à. À, thầy Yamamoto đã chụp rất nhiều ảnh bằng máy ảnh kỹ thuật số đúng không nhỉ. Tụi mình nhờ thầy gửi ảnh cho đi.",
-          "prompt": "次の文から正しいものを選びなさい。（その2）",
-          "options": [
             "ソフトを使ったのできれいなホームページができた。",
             "山本先生は同窓会に出席した。",
             "山本先生はホームページのためにデジカメで写真を撮っていた。",
             "Bさんは山本先生に写真を撮ってほしいと思っている。"
           ],
-          "correctIndex": 1,
-          "explanation": "B nói thầy Yamamoto đã chụp nhiều ảnh trong buổi họp lớp, chứng tỏ thầy Yamamoto đã tham dự buổi họp lớp (đáp án 2)."
+          "correctIndex": 0,
+          "explanation": "Đáp án đúng là 1 và 3: (1) A đề nghị cùng làm trang web và B đồng ý muốn đưa ảnh vào để chia sẻ với người không đi dự được → cả hai muốn làm trang web có ảnh. (3) B nói thầy Yamamoto đã chụp nhiều ảnh trong buổi họp lớp, chứng tỏ thầy Yamamoto đã tham dự buổi họp lớp.",
+          "correctIndices": [
+            0,
+            2
+          ]
         },
         {
-          "id": "ex-dok-n3-w3-d2-3",
+          "id": "ex-dok-n3-w3-d2-2",
           "type": "reading",
           "title": "問題 問1 (Email nhờ thầy gửi ảnh họp lớp)",
           "passageTitle": "メール：お願い",
@@ -2782,7 +2714,7 @@
           "explanation": "Khi nhờ vả hoặc xin phép cấp trên/thầy cô một cách lịch sự, dùng cấu trúc 「〜させていただけませんでしょうか」 (xin thầy cho phép chúng em làm ~ được không ạ?)."
         },
         {
-          "id": "ex-dok-n3-w3-d2-4",
+          "id": "ex-dok-n3-w3-d2-3",
           "type": "reading",
           "title": "問題 問2 (Email nhờ thầy gửi ảnh họp lớp)",
           "passageTitle": "メール：お願い",
@@ -2913,39 +2845,27 @@
         {
           "id": "ex-dok-n3-w3-d3-1",
           "type": "reading",
-          "title": "練習 問1 (Hội thoại: Em bé Yumi sắp về chơi dịp Obon)",
+          "title": "練習 (Hội thoại: Em bé Yumi sắp về chơi dịp Obon)",
           "passageTitle": "会話文：お盆休みの来客",
-          "passage": "母：明、由美ちゃん、って覚えてる？去年の夏、一緒にザリガニとりに行ったり、花火をしたりした子。\n明：ああ、ザリガニ見て泣いたあの子？\n母：そうそう、またお盆休みに来るんだって。今度は赤ちゃんも一緒よ。健一君っていうのよ。あの由美ちゃんがお姉ちゃんになったのよ。\n明：ふーん、あんなに小さくてもお姉ちゃんかあ。",
+          "passage": "母：明、由美ちゃん、って覚えてる？去年の夏、一緒にザリガニとりに行ったり、花火をしたりした子。\n明：ああ、ザリガニ見て泣いたあの子？\n母：そうそう、またお盆休みに来るんだって。今度は赤ちゃんも一緒よ。健一君っていうのよ。あの由美ちゃんがお姉ちゃんになったのよ。\n明：ふーん、あんなに小さくてもお姉ちゃんかぁ。",
           "passageTranslation": "Mẹ: Akira, con có nhớ bé Yumi không? Cô bé mùa hè năm ngoái cùng con đi bắt tôm càng với đốt pháo hoa ấy.\nAkira: À, cô bé thấy tôm càng rồi khóc nhè ấy ạ?\nMẹ: Đúng rồi, nghe nói kỳ nghỉ Obon này bé lại đến chơi đấy. Lần này có cả em bé nữa cơ. Tên là Kenichi đấy. Bé Yumi ngày nào giờ đã làm chị rồi.\nAkira: Ồ, nhỏ xíu thế mà đã làm chị rồi cơ à.",
-          "prompt": "次の文から正しいものを選びなさい。（その1）",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選びなさい。（複数選択）",
           "options": [
             "由美は明より年上である。",
             "明と由美は去年の夏、一緒に遊んだ。",
             "由美は健一の妹である。",
-            "明は去年の夏、健一に会った。"
-          ],
-          "correctIndex": 1,
-          "explanation": "Người mẹ nhắc 「去年の夏、一緒にザリガニとりに行ったり、花火をしたりした子」 nên Akira và Yumi đã chơi cùng nhau vào mùa hè năm ngoái (đáp án 2)."
-        },
-        {
-          "id": "ex-dok-n3-w3-d3-2",
-          "type": "reading",
-          "title": "練習 問2 (Hội thoại: Em bé Yumi sắp về chơi dịp Obon)",
-          "passageTitle": "会話文：お盆休みの来客",
-          "passage": "母：明、由美ちゃん、って覚えてる？去年の夏、一緒にザリガニとりに行ったり、花火をしたりした子。\n明：ああ、ザリガニ見て泣いたあの子？\n母：そうそう、またお盆休みに来るんだって。今度は赤ちゃんも一緒よ。健一君っていうのよ。あの由美ちゃんがお姉ちゃんになったのよ。\n明：ふーん、あんなに小さくてもお姉ちゃんかあ。",
-          "passageTranslation": "Mẹ: Akira, con có nhớ bé Yumi không? Cô bé mùa hè năm ngoái cùng con đi bắt tôm càng với đốt pháo hoa ấy.\nAkira: À, cô bé thấy tôm càng rồi khóc nhè ấy ạ?\nMẹ: Đúng rồi, nghe nói kỳ nghỉ Obon này bé lại đến chơi đấy. Lần này có cả em bé nữa cơ. Tên là Kenichi đấy. Bé Yumi ngày nào giờ đã làm chị rồi.\nAkira: Ồ, nhỏ xíu thế mà đã làm chị rồi cơ à.",
-          "prompt": "次の文から正しいものを選びなさい。（その2）",
-          "options": [
-            "由美は明より年上である。",
-            "由美は健一の妹である。",
             "明は去年の夏、健一に会った。",
             "由美はザリガニをこわがった。"
           ],
-          "correctIndex": 3,
-          "explanation": "Akira nhớ lại 「ザリガニ見て泣いたあの子」 (cô bé thấy tôm càng rồi khóc), cho thấy Yumi sợ tôm càng (đáp án 4)."
+          "correctIndex": 1,
+          "explanation": "Đáp án đúng là 2 và 5: (2) Người mẹ nhắc 「去年の夏、一緒にザリガニとりに行ったり、花火をしたりした子」 nên Akira và Yumi đã chơi cùng nhau vào mùa hè năm ngoái. (5) Akira nhớ lại 「ザリガニ見て泣いたあの子」 (cô bé thấy tôm càng rồi khóc), cho thấy Yumi sợ tôm càng.",
+          "correctIndices": [
+            1,
+            4
+          ]
         },
         {
-          "id": "ex-dok-n3-w3-d3-3",
+          "id": "ex-dok-n3-w3-d3-2",
           "type": "reading",
           "title": "問題 問1 (Thư báo tin về quê dịp lễ Obon)",
           "passageTitle": "手紙：お盆の帰省のお知らせ",
@@ -2962,7 +2882,7 @@
           "explanation": "① hỏi thăm sức khỏe gia đình người nhận nên dùng tôn kính ngữ 「お元気でいらっしゃいますか」; ② nói về gia đình mình nên dùng khiêm nhường/lịch sự ngữ 「元気にしております」."
         },
         {
-          "id": "ex-dok-n3-w3-d3-4",
+          "id": "ex-dok-n3-w3-d3-3",
           "type": "reading",
           "title": "問題 問2 (Thư báo tin về quê dịp lễ Obon)",
           "passageTitle": "手紙：お盆の帰省のお知らせ",
@@ -3102,39 +3022,27 @@
         {
           "id": "ex-dok-n3-w3-d4-1",
           "type": "reading",
-          "title": "練習 問1 (Hội thoại: Mời bạn đến nhà mới ngắm hoa)",
+          "title": "練習 (Hội thoại: Mời bạn đến nhà mới ngắm hoa)",
           "passageTitle": "会話文：新居での花見の計画",
           "passage": "夫：桜、あと2週間くらいかかるかな。うちは庭が狭くて木なんて植えられないけど、裏が立派な公園で本当によかったね。この窓からの眺めは最高だし。\n妻：そうだ。大学時代の友だちに家に来てもらったらどう？転居通知出すときに、誘ったらいいんじゃない？\n夫：そうだね。家は新築といっても大したことはないけど、ここから花見ができるしね。じゃあ、10人くらいの食事、頼むよ。",
           "passageTranslation": "Chồng: Hoa anh đào chắc còn khoảng 2 tuần nữa mới nở nhỉ. Nhà mình sân hẹp không trồng cây được nhưng phía sau là công viên đẹp quá, thật may ghê. Khung cảnh nhìn từ cửa sổ này cũng tuyệt vời nữa.\nVợ: Đúng rồi. Hay là mời bạn bè thời đại học đến nhà chơi đi anh? Lúc gửi thiệp báo chuyển nhà mình mời luôn có được không?\nChồng: Ừ nhỉ. Nhà tuy mới xây nhưng cũng chẳng có gì ghê gớm, được cái từ đây ngắm hoa được. Thế thì nhờ em chuẩn bị đồ ăn cho khoảng 10 người nhé.",
-          "prompt": "次の文から正しいものを選びなさい。（その1）",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選びなさい。（複数選択）",
           "options": [
             "この夫婦の庭に桜の木がある。",
             "今、この夫婦は公園を散歩している。",
             "この夫婦は、最近この家に引っ越した。",
-            "桜は2週間前に咲き始めた。"
-          ],
-          "correctIndex": 2,
-          "explanation": "Hai vợ chồng nhắc đến việc gửi 「転居通知」 (thông báo chuyển nhà) và 「新築」 (nhà mới xây) nên họ vừa mới chuyển đến ngôi nhà này (đáp án 3)."
-        },
-        {
-          "id": "ex-dok-n3-w3-d4-2",
-          "type": "reading",
-          "title": "練習 問2 (Hội thoại: Mời bạn đến nhà mới ngắm hoa)",
-          "passageTitle": "会話文：新居での花見の計画",
-          "passage": "夫：桜、あと2週間くらいかかるかな。うちは庭が狭くて木なんて植えられないけど、裏が立派な公園で本当によかったね。この窓からの眺めは最高だし。\n妻：そうだ。大学時代の友だちに家に来てもらったらどう？転居通知出すときに、誘ったらいいんじゃない？\n夫：そうだね。家は新築といっても大したことはないけど、ここから花見ができるしね。じゃあ、10人くらいの食事、頼むよ。",
-          "passageTranslation": "Chồng: Hoa anh đào chắc còn khoảng 2 tuần nữa mới nở nhỉ. Nhà mình sân hẹp không trồng cây được nhưng phía sau là công viên đẹp quá, thật may ghê. Khung cảnh nhìn từ cửa sổ này cũng tuyệt vời nữa.\nVợ: Đúng rồi. Hay là mời bạn bè thời đại học đến nhà chơi đi anh? Lúc gửi thiệp báo chuyển nhà mình mời luôn có được không?\nChồng: Ừ nhỉ. Nhà tuy mới xây nhưng cũng chẳng có gì ghê gớm, được cái từ đây ngắm hoa được. Thế thì nhờ em chuẩn bị đồ ăn cho khoảng 10 người nhé.",
-          "prompt": "次の文から正しいものを選びなさい。（その2）",
-          "options": [
-            "この夫婦の庭に桜の木がある。",
-            "今、この夫婦は公園を散歩している。",
             "この夫婦は引っ越しを知らせるはがきを出す予定である。",
             "桜は2週間前に咲き始めた。"
           ],
           "correctIndex": 2,
-          "explanation": "Người vợ nói 「転居通知出すときに、誘ったらいいんじゃない？」 → họ có dự định gửi bưu thiếp thông báo chuyển nhà (đáp án 3)."
+          "explanation": "Đáp án đúng là 3 và 4: (3) Hai vợ chồng nhắc đến nhà mới xây (新築) và việc sắp gửi thông báo chuyển nhà (転居通知) nên họ vừa mới chuyển đến ngôi nhà này. (4) Người vợ nói 「転居通知出すときに、誘ったらいいんじゃない？」 nên họ có dự định gửi bưu thiếp thông báo chuyển nhà.",
+          "correctIndices": [
+            2,
+            3
+          ]
         },
         {
-          "id": "ex-dok-n3-w3-d4-3",
+          "id": "ex-dok-n3-w3-d4-2",
           "type": "reading",
           "title": "問題 問1 (Bưu thiếp báo chuyển nhà & mời tiệc ngắm hoa)",
           "passageTitle": "はがき：転居通知と花見の会のご案内",
@@ -3151,7 +3059,7 @@
           "explanation": "Anh Tani viết 「わが家で花見の会を開くことにいたしました...ぜひお越しください」 → mục đích gửi bưu thiếp là để mời bạn bè đến nhà mới dự tiệc ngắm hoa."
         },
         {
-          "id": "ex-dok-n3-w3-d4-4",
+          "id": "ex-dok-n3-w3-d4-3",
           "type": "reading",
           "title": "問題 問2 (Bưu thiếp báo chuyển nhà & mời tiệc ngắm hoa)",
           "passageTitle": "はがき：転居通知と花見の会のご案内",
@@ -3305,10 +3213,10 @@
         {
           "id": "v-dok-n3-w3-d5-15",
           "kanji": "別便で",
-          "hiragana": "べっぴんで",
+          "hiragana": "べつびんで",
           "onyomi": "BIỆT TIỆN",
           "meaning": "gửi riêng (bằng chuyến/bưu kiện khác)",
-          "phonetic": "beppinde",
+          "phonetic": "betsubinde",
           "wordType": "Cụm từ"
         }
       ],
@@ -3318,39 +3226,27 @@
         {
           "id": "ex-dok-n3-w3-d5-1",
           "type": "reading",
-          "title": "練習 問1 (Hội thoại: Bé Yoko bị trầy tay)",
+          "title": "練習 (Hội thoại: Bé Yoko bị trầy tay)",
           "passageTitle": "会話文：陽子ちゃんのけが",
           "passage": "近所の人：あら、陽子ちゃん、腕どうしたの？\n陽子の母：転んじゃってすりむいたの。大きい犬にほえられてね。\n近所の人：あらー、それはびっくりしたでしょうね。\n陽子の母：ええ、この子、「あ、ワンワンだー」って言って近寄っていったの。そうしたら、犬が驚いたらしくって……。\n近所の人：あら、そう。でも大したことがなくてよかったわね。",
           "passageTranslation": "Hàng xóm: Ôi, bé Yoko, tay con bị làm sao thế?\nMẹ bé Yoko: Bé bị ngã nên trầy xước đấy ạ. Tại bị một con chó to sủa vào.\nHàng xóm: Trời ơi, chắc bé giật mình lắm nhỉ.\nMẹ bé Yoko: Vâng, bé nhà tôi thấy nó liền kêu \"A, gâu gâu kìa\" rồi chạy lại gần. Thế là con chó có vẻ giật mình nên...\nHàng xóm: Ôi vậy à. Nhưng không bị nặng là may rồi.",
-          "prompt": "次の文から正しいものを選びなさい。（その1）",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選びなさい。（複数選択）",
           "options": [
             "陽子は犬が嫌いだった。",
             "陽子は犬を驚かせようと思って近づいた。",
             "陽子のけがは軽かった。",
-            "犬は陽子をかんだ。"
-          ],
-          "correctIndex": 2,
-          "explanation": "Bé chỉ bị trầy xước (すりむいた) và người hàng xóm bảo 「大したことがなくてよかった」 (không có gì nghiêm trọng là may rồi) → vết thương nhẹ (đáp án 3)."
-        },
-        {
-          "id": "ex-dok-n3-w3-d5-2",
-          "type": "reading",
-          "title": "練習 問2 (Hội thoại: Bé Yoko bị trầy tay)",
-          "passageTitle": "会話文：陽子ちゃんのけが",
-          "passage": "近所の人：あら、陽子ちゃん、腕どうしたの？\n陽子の母：転んじゃってすりむいたの。大きい犬にほえられてね。\n近所の人：あらー、それはびっくりしたでしょうね。\n陽子の母：ええ、この子、「あ、ワンワンだー」って言って近寄っていったの。そうしたら、犬が驚いたらしくって……。\n近所の人：あら、そう。でも大したことがなくてよかったわね。",
-          "passageTranslation": "Hàng xóm: Ôi, bé Yoko, tay con bị làm sao thế?\nMẹ bé Yoko: Bé bị ngã nên trầy xước đấy ạ. Tại bị một con chó to sủa vào.\nHàng xóm: Trời ơi, chắc bé giật mình lắm nhỉ.\nMẹ bé Yoko: Vâng, bé nhà tôi thấy nó liền kêu \"A, gâu gâu kìa\" rồi chạy lại gần. Thế là con chó có vẻ giật mình nên...\nHàng xóm: Ôi vậy à. Nhưng không bị nặng là may rồi.",
-          "prompt": "次の文から正しいものを選びなさい。（その2）",
-          "options": [
-            "陽子は犬が嫌いだった。",
-            "陽子は犬を驚かせようと思って近づいた。",
             "陽子にほえた犬は陽子の家の犬ではない。",
             "犬は陽子をかんだ。"
           ],
           "correctIndex": 2,
-          "explanation": "Mẹ Yoko gọi là 「大きい犬」 và bé chạy lại gần làm con chó giật mình → đó không phải chó nhà Yoko (đáp án 3)."
+          "explanation": "Đáp án đúng là 3 và 4: (3) Bé chỉ bị trầy xước (すりむいた) và người hàng xóm bảo 「大したことがなくてよかった」 (không có gì nghiêm trọng là may rồi) → vết thương nhẹ. (4) Mẹ Yoko gọi là 「大きい犬」 và bé chạy lại gần làm con chó giật mình → đó không phải chó nhà Yoko.",
+          "correctIndices": [
+            2,
+            3
+          ]
         },
         {
-          "id": "ex-dok-n3-w3-d5-3",
+          "id": "ex-dok-n3-w3-d5-2",
           "type": "reading",
           "title": "問題 問1 (Thư xin lỗi vì chó nhà làm bé giật mình)",
           "passageTitle": "手紙：おわびのお手紙",
@@ -3367,7 +3263,7 @@
           "explanation": "Trong thư viết 「転んだときに頭を打たれたのではないかと心配しましたが、腕のすり傷だけで」 → bé bị ngã và chỉ bị trầy xước nhẹ ở cánh tay (đáp án 3)."
         },
         {
-          "id": "ex-dok-n3-w3-d5-4",
+          "id": "ex-dok-n3-w3-d5-3",
           "type": "reading",
           "title": "問題 問2 (Thư xin lỗi vì chó nhà làm bé giật mình)",
           "passageTitle": "手紙：おわびのお手紙",
@@ -3507,39 +3403,27 @@
         {
           "id": "ex-dok-n3-w3-d6-1",
           "type": "reading",
-          "title": "練習 問1 (Hội thoại: Nhắc thanh toán tiền tour du lịch)",
+          "title": "練習 (Hội thoại: Nhắc thanh toán tiền tour du lịch)",
           "passageTitle": "会話文：旅行代金の確認電話",
           "passage": "男の人：もしもし、こちらミドリ旅行社の田中と申しますが、中井道子様はいらっしゃいますでしょうか。\n女の人：はい、私ですが……。\n男の人：あのー、12月23日にご出発の旅行代金をまだお振り込みいただいていないようですが……。\n女の人：あっ、すみません。すぐ振り込みます。えーと、いくらでしたっけ？あのー、書類なくしちゃったみたいで、口座番号もわからなくって……。",
           "passageTranslation": "Người đàn ông: A lô, tôi là Tanaka bên Công ty Du lịch Midori, xin hỏi có chị Nakai Michiko ở đó không ạ?\nNgười phụ nữ: Vâng, tôi nghe đây ạ...\nNgười đàn ông: À, có vẻ như chị vẫn chưa chuyển khoản tiền tour du lịch khởi hành ngày 23 tháng 12 ạ...\nNgười phụ nữ: Á, tôi xin lỗi. Tôi sẽ chuyển khoản ngay. À mà bao nhiêu tiền thế nhỉ? Hình như tôi làm mất giấy tờ rồi nên cũng không biết số tài khoản nữa...",
-          "prompt": "次の文から正しいものを選びなさい。（その1）",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選びなさい。（複数選択）",
           "options": [
             "女の人は、旅行に行く予定である。",
-            "女の人は、12月23日に旅行代金を払うことにしていた。",
-            "女の人は、ミドリ旅行社から旅行についての書類をもらわなかった。",
-            "女の人は、旅行代金を払うつもりはなかった。"
-          ],
-          "correctIndex": 0,
-          "explanation": "Nhân viên công ty du lịch nhắc về chuyến du lịch khởi hành ngày 23/12 mà chị Nakai đã đăng ký → chị có dự định đi du lịch (đáp án 1)."
-        },
-        {
-          "id": "ex-dok-n3-w3-d6-2",
-          "type": "reading",
-          "title": "練習 問2 (Hội thoại: Nhắc thanh toán tiền tour du lịch)",
-          "passageTitle": "会話文：旅行代金の確認電話",
-          "passage": "男の人：もしもし、こちらミドリ旅行社の田中と申しますが、中井道子様はいらっしゃいますでしょうか。\n女の人：はい、私ですが……。\n男の人：あのー、12月23日にご出発の旅行代金をまだお振り込みいただいていないようですが……。\n女の人：あっ、すみません。すぐ振り込みます。えーと、いくらでしたっけ？あのー、書類なくしちゃったみたいで、口座番号もわからなくって……。",
-          "passageTranslation": "Người đàn ông: A lô, tôi là Tanaka bên Công ty Du lịch Midori, xin hỏi có chị Nakai Michiko ở đó không ạ?\nNgười phụ nữ: Vâng, tôi nghe đây ạ...\nNgười đàn ông: À, có vẻ như chị vẫn chưa chuyển khoản tiền tour du lịch khởi hành ngày 23 tháng 12 ạ...\nNgười phụ nữ: Á, tôi xin lỗi. Tôi sẽ chuyển khoản ngay. À mà bao nhiêu tiền thế nhỉ? Hình như tôi làm mất giấy tờ rồi nên cũng không biết số tài khoản nữa...",
-          "prompt": "次の文から正しいものを選びなさい。（その2）",
-          "options": [
             "女の人は、ミドリ旅行社に旅行を申し込んでいた。",
             "女の人は、12月23日に旅行代金を払うことにしていた。",
             "女の人は、ミドリ旅行社から旅行についての書類をもらわなかった。",
             "女の人は、旅行代金を払うつもりはなかった。"
           ],
           "correctIndex": 0,
-          "explanation": "Anh Tanaka của Công ty Du lịch Midori gọi nhắc chị Nakai thanh toán tiền tour, và chị xin lỗi bảo sẽ chuyển khoản ngay → chị đã đăng ký tour với Công ty Du lịch Midori (đáp án 1)."
+          "explanation": "Đáp án đúng là 1 và 2: (1) Nhân viên công ty du lịch nhắc về chuyến du lịch khởi hành ngày 23/12 mà chị Nakai đã đăng ký → chị có dự định đi du lịch. (2) Anh Tanaka của Công ty Du lịch Midori gọi nhắc chị thanh toán tiền tour và chị xin lỗi bảo sẽ chuyển khoản ngay → chị đã đăng ký tour với Công ty Du lịch Midori.",
+          "correctIndices": [
+            0,
+            1
+          ]
         },
         {
-          "id": "ex-dok-n3-w3-d6-3",
+          "id": "ex-dok-n3-w3-d6-2",
           "type": "reading",
           "title": "問題 問1 (Fax thông báo tiền tour chưa thanh toán)",
           "passageTitle": "FAX送信のご案内：代金未納の件",
@@ -3556,7 +3440,7 @@
           "explanation": "「お振り込み期限は12月8日」 có nghĩa là hạn chót đến ngày 8/12, nên chị Nakai phải chuyển tiền chậm nhất trước/vào ngày 8/12 (12月8日までに), không phải đúng ngày 8/12 (12月8日に)."
         },
         {
-          "id": "ex-dok-n3-w3-d6-4",
+          "id": "ex-dok-n3-w3-d6-3",
           "type": "reading",
           "title": "問題 問2 (Fax thông báo tiền tour chưa thanh toán)",
           "passageTitle": "FAX送信のご案内：代金未納の件",
@@ -3844,15 +3728,20 @@
           "passageTitle": "避難所での会話",
           "passage": "Aさん：ねえ、この体育館、暑くない？\nBさん：うん、暑い。窓を閉め切っているし、こんなに人が多いから仕方ないよね。窓を開けたら臭くって息できないよ。だって、あの大きいタイヤ工場が焼けたんだから。ほかの避難所はもっと混んでいるらしいよ。\nAさん：早く家に帰りたい。\nBさん：火事もおさまってきているみたいだし、明日になったら帰れるよ。",
           "passageTranslation": "Anh A: Này, nhà thi đấu thể chất này nóng quá nhỉ?\nAnh B: Ừ, nóng thật. Cửa sổ thì đóng kín, lại còn đông người thế này nên đành chịu thôi. Nếu mở cửa sổ ra thì mùi khét không thở nổi mất. Tại nhà máy lốp xe lớn kia bị cháy mà. Nghe nói các nơi lánh nạn khác còn đông hơn cơ.\nAnh A: Muốn về nhà sớm quá.\nAnh B: Có vẻ đám cháy cũng đang được khống chế rồi, đến ngày mai là có thể về được thôi.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
+            "AさんとBさんは今自宅にいない。",
             "体育館は寒いので、窓を閉め切っている。",
             "臭いのは、タイヤが焼けたせいである。",
             "体育館に避難している人は少ない。",
             "火事はどんどん広がりそうである。"
           ],
-          "correctIndex": 1,
-          "explanation": "Đáp án đúng là 2 (trong sách đáp án れんしゅう là câu 1 và 3: A và B hiện không ở nhà riêng; và có mùi khét là do nhà máy lốp xe bị cháy). Câu 1 sai vì trong nhà thi đấu rất nóng và đóng cửa vì mùi khét; câu 3 sai vì có rất đông người (こんなに人が多い); câu 4 sai vì đám cháy đang được khống chế (おさまってきている)."
+          "correctIndex": 0,
+          "explanation": "Đáp án đúng là 1 và 3: (1) A và B hiện đang ở nhà thi đấu (nơi lánh nạn) chứ không ở nhà riêng (「早く家に帰りたい」); (3) mùi khét là do nhà máy lốp xe bị cháy (「あの大きいタイヤ工場が焼けたんだから」). Câu 2 sai vì trong nhà thi đấu rất nóng và đóng cửa vì mùi khét; câu 4 sai vì có rất đông người (「こんなに人が多い」); câu 5 sai vì đám cháy đang dần được khống chế (「火事もおさまってきている」).",
+          "correctIndices": [
+            0,
+            2
+          ]
         },
         {
           "id": "ex-dok-n3-w4-d1-2",
@@ -4025,15 +3914,20 @@
           "passageTitle": "日本の輸出入についての会話",
           "passage": "Aさん：日本の輸入額、51兆円もあるそうですよ。\nBさん：いろいろなものを輸入していますからね。やっぱり、アメリカからの輸入がいちばん多いんでしょうね。\nAさん：いえいえ、それが最近では中国がトップですよ。2008年までは輸入はともかく輸出はアメリカが一番だったんですが、それも今では中国になって……。我が国は、中国については輸出より輸入のほうが多いんですよ。",
           "passageTranslation": "Anh A: Nghe nói kim ngạch nhập khẩu của Nhật Bản lên tới 51 nghìn tỷ yên đấy.\nAnh B: Vì Nhật nhập khẩu đủ thứ mà. Quả nhiên nhập khẩu từ Mỹ là nhiều nhất nhỉ.\nAnh A: Không đâu, gần đây Trung Quốc mới là đứng đầu đấy. Cho đến năm 2008, tạm bỏ qua nhập khẩu thì xuất khẩu sang Mỹ là số một, nhưng bây giờ mảng đó cũng thành Trung Quốc rồi... Riêng với Trung Quốc thì nước ta nhập khẩu nhiều hơn xuất khẩu đấy.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
             "日本で最も輸出額が多いのは、アメリカである。",
             "日本で最も輸入額が多いのは、アメリカである。",
             "日本で最も輸出額が多いのは、中国である。",
-            "日本の中国への輸出額は輸入額より多い。"
+            "日本の中国への輸出額は輸入額より多い。",
+            "日本の中国への輸出額は輸入額より少ない。"
           ],
           "correctIndex": 2,
-          "explanation": "Đáp án đúng là 3 (trong sách đáp án れんしゅう là câu 3 và 5: Trung Quốc có kim ngạch xuất khẩu nhiều nhất, và kim ngạch xuất khẩu của Nhật sang Trung Quốc ít hơn nhập khẩu). Câu 1 và 2 sai vì hiện nay cả xuất và nhập khẩu đứng đầu đều là Trung Quốc; câu 4 sai vì với Trung Quốc thì nhập khẩu nhiều hơn xuất khẩu (輸出より輸入のほうが多い)."
+          "explanation": "Đáp án đúng là 3 và 5: (3) Hiện nay Trung Quốc đứng đầu cả xuất khẩu lẫn nhập khẩu (「それも今では中国になって」); (5) Với Trung Quốc thì Nhật Bản nhập khẩu nhiều hơn xuất khẩu, tức kim ngạch xuất khẩu ít hơn nhập khẩu (「輸出より輸入のほうが多い」). Câu 1 và 2 sai vì hiện nay đứng đầu là Trung Quốc chứ không phải Mỹ; câu 4 sai ngược nghĩa với câu 5.",
+          "correctIndices": [
+            2,
+            4
+          ]
         },
         {
           "id": "ex-dok-n3-w4-d2-2",
@@ -4144,15 +4038,20 @@
           "passageTitle": "ストレスと食事についての会話",
           "passage": "女の人：あら、ごはんそんなに残しちゃって……。具合でも悪いの？\n男の人：いや、体はどこも悪くないんだけど、食欲がなくて。きっとストレスのせいだと思うんだ。最近、仕事があんまりうまくいってないから。\n女の人：そうなの？　私は、ストレスがあると食べすぎちゃって太るから、いやになっちゃう。一度、体重が増えると元に戻らないし。\n男の人：いいなあ、おれ、体重も減っちゃったよ。\n女の人：あら、それはあんまり良くないんじゃない？　無理しても食べたほうがいいわよ。でも、それより、ストレスを解消することを考えなきゃ。",
           "passageTranslation": "Người phụ nữ: Ôi, anh bỏ thừa nhiều cơm thế... Trong người không khỏe à?\nNgười đàn ông: Không, cơ thể chẳng sao cả, chỉ là không thấy ngon miệng thôi. Chắc tại bị stress đấy. Dạo gần đây công việc không được suôn sẻ lắm.\nNgười phụ nữ: Thế à? Tôi thì cứ bị stress là lại ăn quá đà rồi béo lên, chán lắm. Một khi cân nặng tăng lên rồi là không giảm lại như cũ được.\nNgười đàn ông: Thích nhỉ, tôi thì sút cân mất rồi.\nNgười phụ nữ: Ôi, thế không tốt lắm đâu. Có gắng gượng cũng nên ăn vào đấy. Nhưng quan trọng hơn là anh phải nghĩ cách giải tỏa stress đi.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
             "男の人は、病気で食事の量が減っている。",
             "男の人は、ストレスのせいで病気になった。",
+            "女の人は、ストレスがあっても食欲は減らない。",
             "女の人は、ストレスがあると体重が増える。",
             "男の人のストレスは、体重が減ったことが原因である。"
           ],
           "correctIndex": 2,
-          "explanation": "Đáp án đúng là 3 (trong sách đáp án れんしゅう là câu 3 và 4: người nữ dù stress vẫn không giảm cảm giác thèm ăn, và khi stress sẽ tăng cân vì ăn quá nhiều 「食べすぎちゃって太る」). Câu 1 và 2 sai vì người nam nói cơ thể không sao cả (体はどこも悪くない); câu 4 sai nhân quả vì bị stress mới dẫn đến chán ăn và sút cân."
+          "explanation": "Đáp án đúng là 3 và 4: Người nữ nói rằng khi bị stress cô lại ăn quá đà rồi béo lên (「ストレスがあると食べすぎちゃって太る」), nên dù bị stress cảm giác thèm ăn không giảm (câu 3) và cân nặng tăng lên (câu 4). Câu 1 và 2 sai vì người nam nói cơ thể không sao cả (「体はどこも悪くない」); câu 5 sai nhân quả vì công việc không suôn sẻ gây stress dẫn đến chán ăn và sút cân.",
+          "correctIndices": [
+            2,
+            3
+          ]
         },
         {
           "id": "ex-dok-n3-w4-d3-2",
@@ -4161,10 +4060,10 @@
           "passageTitle": "ストレスを感じているときの食事の量の変化",
           "passage": "【グラフ：ストレスを感じているときの食事の量の変化】\n（資料：厚生労働省「国民栄養調査〈平成14年〉」）\n\n・男性（円グラフ）：\n  - 変わらない：約58％\n  - 多くなる：約7％\n  - 少なくなる：約14％\n  - 多くなるときも少なくなるときもある：約11％\n  - わからない：約10％\n  （※「食事の量に変化がある」合計：約32％）\n\n・女性（円グラフ）：\n  - 変わらない：約38％\n  - 多くなる：約21％\n  - 少なくなる：約15％\n  - 多くなるときも少なくなるときもある：約18％\n  - わからない：約8％\n  （※「食事の量に変化がある」合計：約54％、「変わらない＋わからない」合計：約46％）",
           "passageTranslation": "【Biểu đồ: Sự thay đổi về lượng thức ăn lúc bị stress】\n(Nguồn: Bộ Y tế, Lao động và Phúc lợi Nhật Bản - Khảo sát Dinh dưỡng Quốc dân năm Bình Thành thứ 14)\n\n・Nam giới (biểu đồ tròn):\n  - Không thay đổi: khoảng 58%\n  - Ăn nhiều hơn: khoảng 7%\n  - Ăn ít hơn: khoảng 14%\n  - Có lúc nhiều hơn, có lúc ít hơn: khoảng 11%\n  - Không biết: khoảng 10%\n  (Tổng số có thay đổi lượng ăn: khoảng 32%)\n\n・Nữ giới (biểu đồ tròn):\n  - Không thay đổi: khoảng 38%\n  - Ăn nhiều hơn: khoảng 21%\n  - Ăn ít hơn: khoảng 15%\n  - Có lúc nhiều hơn, có lúc ít hơn: khoảng 18%\n  - Không biết: khoảng 8%\n  (Tổng số có thay đổi lượng ăn: khoảng 54% — trên một nửa; tổng \"Không thay đổi + Không biết\": khoảng 46%)",
-          "prompt": "問　グラフの説明として正しいものはどれか。",
+          "prompt": "問い　グラフの説明として正しいものはどれか。",
           "options": [
             "ストレスを感じているとき、女性で食事の量に変化があると回答した人は、「変わらない」「わからない」と回答した人の約3分の1である。女性で「少なくなる」と答えた人の割合は男性よりずっと多い。",
-            "ストレスを感じているとき、女性で食事の量に変化があると回答した人は、「変わらない」「わからない」と回答した人の約3分の1である。女性で「多くなる」と答えた人の割合は男性よりずっと多い。",
+            "ストレスを感じているとき、女性で食事の量に変化があると回答した人は、「変わらない」と「わからない」と回答した人の約3分の1である。女性で「多くなる」と答えた人の割合は男性よりずっと多い。",
             "ストレスを感じているとき、女性で食事の量に変化があると回答した人は、全体の半数以上である。女性で「少なくなる」と答えた人の割合は男性よりずっと多い。",
             "ストレスを感じているとき、女性で食事の量に変化があると回答した人は、全体の半数以上である。女性で「多くなる」と答えた人の割合は男性よりずっと多い。"
           ],
@@ -4315,17 +4214,22 @@
           "type": "reading",
           "title": "れんしゅう (Luyện tập khởi động)",
           "passageTitle": "温泉旅行の広告についての会話",
-          "passage": "妻：ねえ、この新聞の広告見て。今度の休みに行かない？\n夫：どれどれ……うーん、まだ暑いのに温泉旅行かあ。\n妻：いいじゃない。安いんだもん。2食付きで、3歳以下は無料だから菜々の分はかからないし。それに、おすしが食べ放題だって！\n夫：うーん、すしねえ。あ、9月8日は2,000円増しって書いてあるよ。ということは、1人1泊で1万円になる。この旅館、安くないと思うけど。",
+          "passage": "妻：ねえ、この新聞の広告見て。今度の休みに行かない？\n夫：どれどれ……うーん、まだ暑いのに温泉旅行かぁ。\n妻：いいじゃない。安いんだもん。2食付きで、3歳以下は無料だから菜々の分はかからないし。それに、おすしが食べ放題だって！\n夫：うーん、すしねえ。あ、9月8日は2,000円増しって書いてあるよ。ということは、1人1泊で1万円になる。この旅館、安くないと思うけど。",
           "passageTranslation": "Vợ: Này, anh xem quảng cáo trên báo này đi. Kỳ nghỉ tới mình đi nhé?\nChồng: Đâu xem nào... Ừm, trời vẫn còn nóng mà đi du lịch suối nước nóng à.\nVợ: Có sao đâu. Rẻ mà. Kèm 2 bữa cơm, trẻ từ 3 tuổi trở xuống được miễn phí nên không tốn tiền phần của bé Nana. Hơn nữa lại còn được ăn sushi tùy thích nữa!\nChồng: Ừm, sushi à. À, ở đây có ghi ngày 8 tháng 9 phụ thu thêm 2.000 yên đấy. Vậy tức là 1 người 1 đêm thành 10.000 yên rồi. Anh thấy lữ quán này chẳng rẻ đâu.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
             "夫は、温泉旅行をしたがっている。",
             "この広告には1泊2食付きで8,000円と書いてある。",
             "菜々の分も少しだけ払わなければならない。",
-            "妻はすしの食べ放題には興味がない。"
+            "妻はすしの食べ放題には興味がない。",
+            "9月8日の場合、1人につき2,000円ずつ多くなる。"
           ],
           "correctIndex": 1,
-          "explanation": "Đáp án đúng là 2 (trong sách đáp án れんしゅう là câu 2 và 5: quảng cáo ghi 1 đêm kèm 2 bữa là 8.000 yên, và nếu đi ngày 8/9 mỗi người tăng thêm 2.000 yên thành 10.000 yên). Câu 1 sai vì chồng không hào hứng đi; câu 3 sai vì Nana từ 3 tuổi trở xuống nên miễn phí; câu 4 sai vì vợ rất thích ăn sushi tùy thích."
+          "explanation": "Đáp án đúng là 2 và 5: (2) Do ngày 8/9 phụ thu thêm 2.000 yên thì thành 10.000 yên/người/đêm, suy ra giá gốc quảng cáo ghi là 8.000 yên (1 đêm kèm 2 bữa); (5) ngày 8/9 mỗi người tăng thêm 2.000 yên (「9月8日は2,000円増し」). Câu 1 sai vì chồng không hào hứng đi; câu 3 sai vì Nana từ 3 tuổi trở xuống nên miễn phí; câu 4 sai vì vợ rất thích ăn sushi tùy thích.",
+          "correctIndices": [
+            1,
+            4
+          ]
         },
         {
           "id": "ex-dok-n3-w4-d4-2",
@@ -4444,29 +4348,34 @@
           "passageTitle": "引っ越しコースについての会話",
           "passage": "夫：引っ越しのことだけどさ、この「らくらくコース」っていうのにしようか。荷造りも、荷ほどきも、全部やってくれるんだって。楽だろうね。\n妻：楽には違いないけど、高いのよ、そのコースは。うちは無理ね。\n夫：じゃ、「標準コース」か「節約コース」にして……あ、もっと安いコースもあるよ。さっそく見積もりに来てもらおうよ。でも、ここだけじゃなくて、ほかにも頼もうか。だって見積もりはどこでもただだからね。",
           "passageTranslation": "Chồng: Về chuyện chuyển nhà ấy, mình chọn gói \"Thảnh thơi\" này nhé? Nghe nói họ làm hết cả đóng gói lẫn tháo dỡ đồ đạc đấy. Chắc nhàn lắm nhỉ.\nVợ: Nhàn thì đúng rồi nhưng gói đó đắt lắm. Nhà mình không kham nổi đâu.\nChồng: Vậy thì chọn \"Gói tiêu chuẩn\" hoặc \"Gói tiết kiệm\"... À, còn có gói rẻ hơn nữa này. Nhờ họ đến báo giá ngay đi. Nhưng đừng chỉ hỏi mỗi chỗ này, mình nhờ thêm chỗ khác nữa nhé. Vì báo giá ở đâu cũng miễn phí mà.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
             "この夫婦は、新しい家についての話をしている。",
             "この夫婦は、引っ越し料金が安いコースを探している。",
+            "「らくらくコース」は、楽に引っ越しできるコースという意味である。",
             "「標準コース」より「らくらくコース」のほうが安い。",
             "この夫婦は、今見ている広告の会社に引っ越しを頼むことに決めた。"
           ],
           "correctIndex": 1,
-          "explanation": "Đáp án đúng là 2 (trong sách đáp án れんしゅう là câu 2 và 3: hai vợ chồng đang tìm gói chuyển nhà giá rẻ, và 「らくらくコース」 nghĩa là gói chuyển nhà nhẹ nhàng/nhàn). Câu 1 sai vì họ bàn về dịch vụ chuyển nhà chứ không phải nhà mới; câu 3 sai vì 「らくらくコース」 đắt hơn; câu 4 sai vì họ định nhờ thêm các công ty khác báo giá nữa chứ chưa chốt."
+          "explanation": "Đáp án đúng là 2 và 3: (2) Hai vợ chồng đang tìm gói chuyển nhà giá rẻ hơn vì gói 「らくらくコース」 quá đắt; (3) 「らくらくコース」 là gói đóng gói và tháo dỡ toàn bộ nên có nghĩa là gói chuyển nhà nhẹ nhàng/nhàn hạ (「全部やってくれるんだって。楽だろうね」). Câu 1 sai vì họ bàn về dịch vụ chuyển nhà chứ không phải nhà mới; câu 4 sai vì 「らくらくコース」 đắt hơn; câu 5 sai vì họ định nhờ thêm các công ty khác báo giá nữa chứ chưa chốt.",
+          "correctIndices": [
+            1,
+            2
+          ]
         },
         {
           "id": "ex-dok-n3-w4-d5-2",
           "type": "reading",
           "title": "もんだい (So sánh quảng cáo công ty chuyển nhà)",
           "passageTitle": "引っ越し業者の紹介文と広告",
-          "passage": "【文章】\n引っ越しなんて初めて、という方も大丈夫！「安心」「安全」「早い」「安い」をお約束します。基本の「標準コース」に加え、「らくらく引っ越しコース」や「節約コース」などさまざまなコースからお選びいただけます。ダンボールは大小合わせて50個まで無料です。今なら、お見積りをお申し込みの方にプレゼントをご用意しております。もちろんお見積りは無料です。今すぐお電話を！\n\n【広告1：0154 サンキュー引越サービス】\n・早く！安く！安心！\n・5つのコース\n・ダンボール50個までサービス（大小2種類あり）\n・見積無料！まずお電話を／お見積もりでお花をプレゼント！\n・TEL 0120-XX-0154\n\n【広告2：モリ引越センター】\n・まかせて安心！モリの引っ越し！／とにかく安くて早い！\n・選べる2つのコースあり（見積無料）\n・大小ダンボール50個まで無料\n・TEL 0120-XX-4115\n\n【広告3：ラビット引っ越しセンター】\n・お引っ越しなら安い！はやい！ていねい！\n・いろいろなコースあります\n・ダンボール無料（大50個小50個まで）\n・見積無料！\n・TEL 0120-XX-5555\n\n【広告4：ヤスイ引越センター】\n・安い引越\n・お見積もりいただいた方に時計をプレゼント\n・大50個、小50個のダンボールが無料\n・見積無料\n・Tel. 0120-XX-1515",
+          "passage": "【文章】\n引っ越しなんて初めて、という方も大丈夫！「安心」「安全」「早い」「安い」をお約束します。基本の「標準コース」に加え、「らくらく引っ越しコース」や「節約コース」などさまざまなコースからお選びいただけます。ダンボールは大小合わせて50個まで無料です。今なら、お見積もりをお申し込みの方にプレゼントをご用意しております。もちろんお見積もりは無料です。今すぐお電話を！\n\n【広告1：0154 サンキュー引越サービス】\n・早く！安く！安心！\n・5つのコース\n・ダンボール50個までサービス（大小2種類あり）\n・見積無料！まずお電話を／お見積もりでお花をプレゼント！\n・TEL 0120-XX-0154\n\n【広告2：モリ引越センター】\n・まかせて安心！モリの引っ越し！／とにかく安くて早い！\n・選べる2つのコースあり（見積無料）\n・大小ダンボール50個まで無料\n・TEL 0120-XX-4115\n\n【広告3：ラビット引っ越しセンター】\n・お引っ越しなら安い！はやい！ていねい！\n・いろいろなコースあります\n・ダンボール無料（大50個小50個まで）\n・見積無料！\n・TEL 0120-XX-5555\n\n【広告4：ヤスイ引越センター】\n・安い引越\n・お見積もりいただいた方に時計をプレゼント\n・大50個、小50個のダンボールが無料\n・見積無料\n・Tel. 0120-XX-1515",
           "passageTranslation": "【Đoạn văn】\nNhững quý khách mới lần đầu chuyển nhà cũng xin hãy an tâm! Chúng tôi cam kết \"An tâm\", \"An toàn\", \"Nhanh\", \"Rẻ\". Bên cạnh \"Gói tiêu chuẩn\" cơ bản, quý khách có thể lựa chọn từ rất nhiều gói khác nhau như \"Gói chuyển nhà thảnh thơi\" hay \"Gói tiết kiệm\". Miễn phí tối đa 50 thùng cát-tông tính gộp cả cỡ lớn và nhỏ. Hiện tại, chúng tôi có chuẩn bị quà tặng cho quý khách đăng ký báo giá. Đương nhiên báo giá hoàn toàn miễn phí. Hãy gọi điện ngay hôm nay!\n\n【Quảng cáo 1: 0154 Thank You Moving Service】\n- Nhanh! Rẻ! An tâm! / 5 gói dịch vụ / Tặng tối đa 50 thùng cát-tông (có 2 loại lớn nhỏ) / Báo giá miễn phí! Tặng hoa khi yêu cầu báo giá!\n【Quảng cáo 2: Trung tâm chuyển nhà Mori】\n- Giao phó an tâm! Rẻ và nhanh! / Có 2 gói để lựa chọn (báo giá miễn phí) / Miễn phí tối đa 50 thùng lớn nhỏ.\n【Quảng cáo 3: Trung tâm chuyển nhà Rabbit】\n- Rẻ! Nhanh! Tận tình! / Có nhiều gói / Miễn phí thùng cát-tông (lớn 50 thùng, nhỏ 50 thùng) / Báo giá miễn phí!\n【Quảng cáo 4: Trung tâm chuyển nhà Yasui】\n- Chuyển nhà giá rẻ / Tặng đồng hồ cho khách yêu cầu báo giá / Miễn phí 50 thùng lớn, 50 thùng nhỏ / Báo giá miễn phí.",
-          "prompt": "問　上の文章に合った引っ越し業者の広告はどれか。",
+          "prompt": "問い　上の文章に合った引っ越し業者の広告はどれか。",
           "options": [
-            "1. サンキュー引越サービス",
-            "2. モリ引越センター",
-            "3. ラビット引っ越しセンター",
-            "4. ヤスイ引越センター"
+            "サンキュー引越サービス",
+            "モリ引越センター",
+            "ラビット引っ越しセンター",
+            "ヤスイ引越センター"
           ],
           "correctIndex": 0,
           "explanation": "Đoạn văn yêu cầu 4 điều kiện: (1) nhiều gói dịch vụ (ít nhất 3 gói trở lên), (2) tổng số thùng cát-tông lớn nhỏ gộp lại miễn phí tối đa 50 thùng, (3) có quà tặng khi báo giá, (4) báo giá miễn phí. Chỉ có Quảng cáo 1 (サンキュー引越サービス) thỏa mãn cả 4 điều kiện. Quảng cáo 2 chỉ có 2 gói và không có quà tặng; Quảng cáo 3 tặng tới 100 thùng (50 lớn + 50 nhỏ) và không có quà; Quảng cáo 4 tặng 100 thùng và không ghi các gói dịch vụ."
@@ -4563,15 +4472,20 @@
           "passageTitle": "幼稚園の先生と健の母親の会話",
           "passage": "幼稚園の先生：健ちゃんはよくお絵かきしますね。\n健の母親：はい、家でも一日中絵をかいているんです。\n幼稚園の先生：幼稚園でもそうですよ。この間も私の絵をかいて見せてくれたんですが、私、カバをかいたのかと思って……それで、健ちゃん、ちょっと機嫌が悪くなっちゃって……。\n健の母親：す、すみませーん。\n幼稚園の先生：いえ、いえ、いいんですよ。私は、カバみたいに太っていますから……。とても観察力が鋭いということですよ。",
           "passageTranslation": "Cô giáo mẫu giáo: Bé Ken hay vẽ tranh lắm nhỉ.\nMẹ bé Ken: Vâng, ở nhà cháu cũng vẽ tranh suốt cả ngày đấy ạ.\nCô giáo mẫu giáo: Ở trường mẫu giáo cũng thế đấy ạ. Hôm trước cháu vẽ tranh cô rồi mang cho cô xem, nhưng cô lại tưởng cháu vẽ con hà mã... Thế là bé Ken hơi giận dỗi một chút...\nMẹ bé Ken: X... xin lỗi cô nhiều ạ!\nCô giáo mẫu giáo: Không, không sao đâu ạ. Tại cô béo như con hà mã thật mà... Điều đó chứng tỏ cháu có khả năng quan sát rất nhạy bén đấy ạ.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
+            "健ちゃんは絵をかくのが好きである。",
             "健ちゃんは、幼稚園でカバの絵をかいた。",
             "健ちゃんは、幼稚園で絵をかいたとき具合が悪くなった。",
             "幼稚園の先生は、本当はやせている。",
             "幼稚園の先生によると、健ちゃんは観察力がある。"
           ],
-          "correctIndex": 3,
-          "explanation": "Đáp án đúng là 4 (trong sách đáp án れんしゅう là câu 1 và 5: bé Ken thích vẽ tranh, và theo cô giáo thì bé Ken có khả năng quan sát nhạy bén 「とても観察力が鋭い」). Câu 1 sai vì bé vẽ tranh cô giáo chứ không phải vẽ hà mã; câu 2 sai vì bé bực bội (機嫌が悪くなった) chứ không phải ốm (具合); câu 3 sai vì cô tự nhận mình béo như hà mã."
+          "correctIndex": 0,
+          "explanation": "Đáp án đúng là 1 và 5: (1) Bé Ken thích vẽ tranh vì ở nhà lẫn ở trường mẫu giáo đều vẽ suốt cả ngày (「家でも一日中絵をかいている」「幼稚園でもそうですよ」); (5) Theo cô giáo thì bé Ken có khả năng quan sát rất nhạy bén (「とても観察力が鋭いということですよ」). Câu 2 sai vì bé vẽ tranh cô giáo chứ không phải vẽ hà mã; câu 3 sai vì bé bực bội (機嫌が悪くなった) chứ không phải ốm (具合); câu 4 sai vì cô tự nhận mình béo như hà mã.",
+          "correctIndices": [
+            0,
+            4
+          ]
         },
         {
           "id": "ex-dok-n3-w4-d6-2",
@@ -4583,9 +4497,7 @@
           "prompt": "問1（1番目の絵）男の子はどうしてうれしそうな顔をしているのか。",
           "options": [
             "ママが絵をかいてもいいと言ったから。",
-            "絵が上手にかけたから。",
-            "ママに絵をほめられたから。",
-            "動物園でライオンを見たから。"
+            "絵が上手にかけたから。"
           ],
           "correctIndex": 1,
           "explanation": "Ở khung tranh 1, cậu bé rất hớn hở khoe 「ママー、みてみて！おえかきしたの」 vì cậu tự tin rằng mình đã vẽ được một bức tranh rất đẹp/giỏi (絵が上手にかけたから)."
@@ -4600,9 +4512,7 @@
           "prompt": "問2（2番目の絵）ママは男の子がかいた絵を見てどう思ったのか。",
           "options": [
             "うまいと思った。",
-            "恐ろしいと思った。",
-            "下手だと思った。",
-            "自分の顔だと思った。"
+            "恐ろしいと思った。"
           ],
           "correctIndex": 0,
           "explanation": "Người mẹ mỉm cười khen 「じょうずにかけたわね！」 (con vẽ giỏi quá), cho thấy mẹ nghĩ bức tranh vẽ rất khéo (うまいと思った). Từ 「こわ〜い」 ở đây chỉ là cách nói đùa khen con vẽ sư tử rất sống động, không phải mẹ thật sự thấy kinh hãi."
@@ -4617,9 +4527,7 @@
           "prompt": "問3（3番目の絵）男の子はどうしてがっかりしたような顔をしているのか。",
           "options": [
             "ママが絵をまるでライオンのようだと言ったから。",
-            "ママの顔をかいたのに、ライオンと間違われたから。",
-            "ママに絵が下手だと言われたから。",
-            "ライオンをかくつもりが失敗したから。"
+            "ママの顔をかいたのに、ライオンと間違われたから。"
           ],
           "correctIndex": 1,
           "explanation": "Cậu bé vẽ khuôn mặt lúc mẹ đang cười, nhưng mẹ lại nhận nhầm thành con sư tử (ママの顔をかいたのに、ライオンと間違われたから) nên cậu bé thất vọng."
@@ -4634,9 +4542,7 @@
           "prompt": "問4（4番目の絵）ママはどうして困った顔をしているのか。",
           "options": [
             "絵が全然人間には見えないくらい下手だったから。",
-            "絵がこわいライオンだと思っていたら、自分の顔だったから。",
-            "男の子が泣き出してしまったから。",
-            "絵をどこに飾ればいいかわからないから。"
+            "絵がこわいライオンだと思っていたら、自分の顔だったから。"
           ],
           "correctIndex": 1,
           "explanation": "Người mẹ vốn tưởng bức tranh đó là một con sư tử đáng sợ, ai ngờ lại chính là khuôn mặt đang cười của mình (絵がこわいライオンだと思っていたら、自分の顔だったから), nên mẹ đành câm nín với vẻ mặt khó xử."
@@ -4802,8 +4708,8 @@
           "type": "reading",
           "title": "問題1 - 問2 (Biểu đồ tỷ lệ người từ 65 tuổi trở lên)",
           "passageTitle": "日本の人口の推移と将来の人口",
-          "passage": "つぎのグラフは日本の人口の推移と将来の人口を表したものである。よく見て、下の質問に答えなさい。\n\n【グラフデータ：日本の人口の推移と将来の人口】\n（資料：総務省統計局「人口の推移と将来人口」）\n\n■ 65歳以上構成比（％・折れ線グラフ）：\n・1925年〜1975年：約5％〜8％（10％未満）\n・1985年：約10％\n・1995年：約15％\n・2005年：約20％\n・2015年：約27％\n・2025年：約31％\n・2035年：約34％\n・2045年：約38％\n・2055年〜2105年：約40％〜41％前後で推移",
-          "passageTranslation": "Biểu đồ dưới đây thể hiện sự biến chuyển dân số và dân số tương lai của Nhật Bản.\n\n■ Tỷ lệ cơ cấu người từ 65 tuổi trở lên (% — biểu đồ đường):\n- Giai đoạn 1925–1975: chưa đạt 10% (khoảng 5%–8%).\n- Từ khoảng năm 1975 trở đi tăng nhanh liên tục: 1985 (~10%) → 1995 (~15%) → 2005 (~20%) → 2015 (~27%) → 2035 (~34%) → 2055–2105 đạt khoảng 40%–41% (không đạt tới mức 50% / một nửa tổng dân số).",
+          "passage": "つぎのグラフは日本の人口の推移と将来の人口を表したものである。よく見て、下の質問に答えなさい。\n\n【グラフデータ：日本の人口の推移と将来の人口】\n（資料：総務省統計局「人口の推移と将来人口」）\n\n■ 総人口（万人・棒グラフ）：\n・1925年：約6,000万人\n・1935年：約6,900万人\n・1945年：約7,200万人\n・1955年：約9,000万人\n・1965年：約9,900万人\n・1975年：約11,200万人\n・1985年：約12,100万人\n・1995年：約12,550万人\n・2005年：約12,780万人（ピーク）\n・2015年：約12,500万人\n・2025年：約11,900万人\n・2035年：約11,000万人\n・2045年：約10,000万人\n・2055年：約9,000万人\n・2065年：約7,900万人\n・2075年：約6,800万人\n・2085年：約5,900万人\n・2095年：約5,100万人\n・2105年：約4,500万人\n\n■ 65歳以上構成比（％・折れ線グラフ）：\n・1925年〜1975年：約5％〜8％（10％未満）\n・1985年：約10％\n・1995年：約15％\n・2005年：約20％\n・2015年：約27％\n・2025年：約31％\n・2035年：約34％\n・2045年：約38％\n・2055年〜2105年：約40％〜41％前後で推移",
+          "passageTranslation": "Biểu đồ dưới đây thể hiện sự biến chuyển dân số và dân số tương lai của Nhật Bản. Hãy quan sát kỹ và trả lời các câu hỏi.\n\n【Dữ liệu biểu đồ: Biến chuyển dân số và dân số tương lai của Nhật Bản】\n(Nguồn: Cục Thống kê, Bộ Nội vụ và Truyền thông Nhật Bản)\n\n■ Tổng dân số (đơn vị: vạn người — biểu đồ cột):\n- 1925: khoảng 6.000 vạn (60 triệu người)\n- 1955: khoảng 9.000 vạn\n- 1975: khoảng 11.200 vạn\n- 2005: khoảng 12.780 vạn (đỉnh điểm, hơn gấp đôi năm 1925)\n- Sau 2005 giảm dần liên tục: 2025 (~11.900 vạn) → 2055 (~9.000 vạn) → 2085 (~5.900 vạn) → 2105 (~4.500 vạn).\n\n■ Tỷ lệ cơ cấu người từ 65 tuổi trở lên (% — biểu đồ đường):\n- 1925–1975: dưới 10% (khoảng 5%–8%)\n- Từ khoảng năm 1975 trở đi tăng vọt: 1985 (~10%) → 2005 (~20%) → 2025 (~31%) → 2055–2105 đạt ngưỡng khoảng 40%–41%.",
           "prompt": "[2] 人口の構成比について、正しいものはどれか。グラフを見て答えなさい。",
           "options": [
             "10％にも満たなかった65歳以上の人口は1975年ごろから急激に増加し続け、40％に達すると予想されている。",
@@ -4938,17 +4844,22 @@
           "type": "reading",
           "title": "れんしゅう (Hội thoại về ngày sinh nhật)",
           "passageTitle": "誕生日の話（れんしゅう）",
-          "passage": "有希：ねえ、愛ちゃん、誕生日いつ？\n愛：私は8月5日。あと2週間で15歳。\n有希：あ、私は10月5日だから、ちょうど2カ月違いだね。ね、舞ちゃんはいつ？\n舞：1月1日。\n愛：えー！ お正月なんだ。おめでたいね。\n舞：うん、でも、あんまりよくない。だって、誕生日プレゼントなんてもらったことないもん。親も、お年玉でいいでしょ、って言うしね。",
+          "passage": "有希：ねえ、愛ちゃん、誕生日いつ？\n愛：私は8月5日。あと2週間で15歳。\n有希：あ、私は10月5日だから、ちょうど2ヵ月違いだね。ね、舞ちゃんはいつ？\n舞：1月1日。\n愛：えー！ お正月なんだ。おめでたいね。\n舞：うん、でも、あんまりよくない。だって、誕生日プレゼントなんてもらったことないもん。親も、お年玉でいいでしょ、って言うしね。",
           "passageTranslation": "Yuki: Này, Ai-chan, sinh nhật cậu là khi nào thế?\nAi: Tớ là ngày 5 tháng 8. Còn 2 tuần nữa là tròn 15 tuổi.\nYuki: À, tớ là ngày 5 tháng 10 nên vừa đúng cách nhau 2 tháng đấy nhỉ. Này, Mai-chan thì sao?\nMai: Ngày 1 tháng 1.\nAi: Ồ! Đúng ngày Tết à. Thật đáng chúc mừng nhỉ.\nMai: Ừ, nhưng mà cũng chẳng hay lắm đâu. Vì tớ chưa bao giờ được nhận quà sinh nhật cả. Bố mẹ cũng bảo \"có tiền lì xì là được rồi nhỉ\" nữa chứ.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
             "みんなで誕生日パーティーの計画を立てている。",
             "2週間後に愛の誕生日が来る。",
+            "愛は有希より2ヵ月早く生まれた。",
             "舞は自分の誕生日にお年玉をもらえるのでうれしい。",
             "舞はいつも親から誕生日プレゼントをもらう。"
           ],
           "correctIndex": 1,
-          "explanation": "Ai nói 「私は8月5日。あと2週間で15歳。」 nên 2 tuần nữa sẽ đến sinh nhật của Ai (đáp án đúng trong sách là câu 2 và câu 3: Ai sinh sớm hơn Yuki 2 tháng). Mai nói sinh ngày 1/1 không hay vì chưa từng nhận quà sinh nhật, bố mẹ chỉ cho tiền lì xì."
+          "explanation": "Đáp án đúng là câu 2 và câu 3: Ai nói 「私は8月5日。あと2週間で15歳。」 nên 2 tuần nữa đến sinh nhật Ai (câu 2 đúng); Yuki sinh ngày 5/10, còn Ai sinh ngày 5/8 nên Ai sinh sớm hơn Yuki 2 tháng (câu 3 đúng). Câu 1 sai vì họ chỉ nói chuyện về ngày sinh nhật; câu 4 và 5 sai vì Mai thấy sinh ngày 1/1 không vui do chưa bao giờ được nhận quà sinh nhật, bố mẹ chỉ bảo có tiền lì xì là được rồi.",
+          "correctIndices": [
+            1,
+            2
+          ]
         },
         {
           "id": "ex-dok-n3-w5-d1-2",
@@ -5085,15 +4996,20 @@
           "passageTitle": "学校での会話（れんしゅう）",
           "passage": "（学校で）\n中村：今朝、山田のバイクに乗ってきたんだって？\n田中：うん、おかげで遅刻にはならなかったけど、またおごらされるのかな。\n中村：きっとそうだよ。おれも、昨日乗せてもらって、帰りに一緒にコンビニに寄ったんだよ。そしたら、あいつ、おれのかごの中にいろいろ入れるんだ。「遅刻しないで済んだのはおれのおかげだからな」って。ただで乗せてくれたっていいのになー。\n田中：この間、おれが乗せてもらったときも、レストランへ寄ろうって言われてさ、やっぱりおごらされたよ。まったく、頭に来るよな。",
           "passageTranslation": "(Ở trường)\nNakamura: Nghe nói sáng nay cậu đi nhờ xe máy của Yamada tới trường à?\nTanaka: Ừ, nhờ thế mà không bị trễ học, nhưng chắc lại bị bắt bao ăn nữa quá.\nNakamura: Chắc chắn rồi. Hôm qua tớ cũng đi nhờ xe nó, lúc về ghé cửa hàng tiện lợi cùng nhau. Thế là nó bỏ đủ thứ đồ vào giỏ hàng của tớ, rồi nói \"Cậu không bị trễ là nhờ công của tao đấy nhé\". Cho đi nhờ miễn phí thì có sao đâu chứ.\nTanaka: Hôm trước lúc tớ đi nhờ, nó cũng rủ ghé nhà hàng rồi quả nhiên lại bắt tớ bao. Thật sự bực mình quá đi mất.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
+            "山田君はバイクで学校に来ている。",
             "中村君も田中君もバイクで学校に来ている。",
             "中村君も山田君のおかげで遅刻しないで済んだことがある。",
             "中村君は山田君にコンビニでいろいろ買ってもらった。",
             "中村君は山田君にレストランでおごってあげた。"
           ],
-          "correctIndex": 1,
-          "explanation": "Nakamura kể hôm qua cũng đi nhờ xe Yamada và Yamada nói 「遅刻しないで済んだのはおれのおかげだからな」 nên Nakamura cũng từng nhờ Yamada mà không bị trễ giờ (đáp án đúng trong sách là câu 1 và câu 3)."
+          "correctIndex": 0,
+          "explanation": "Đáp án đúng là câu 1 và câu 3: Yamada đi xe máy đến trường (câu 1 đúng); Nakamura kể hôm qua cũng đi nhờ xe Yamada và Yamada nói 「遅刻しないで済んだのはおれのおかげだからな」 nên Nakamura cũng từng nhờ Yamada mà không bị trễ giờ (câu 3 đúng). Câu 2 sai vì Nakamura và Tanaka chỉ đi nhờ xe Yamada; câu 4 sai vì Nakamura phải trả tiền cho Yamada chứ không phải được Yamada mua cho; câu 5 sai vì người bị bắt bao ở nhà hàng là Tanaka chứ không phải Nakamura.",
+          "correctIndices": [
+            0,
+            2
+          ]
         },
         {
           "id": "ex-dok-n3-w5-d2-2",
@@ -5230,15 +5146,20 @@
           "passageTitle": "健と母の会話（れんしゅう）",
           "passage": "健：母さん、顔、どうしたの？ また父さんに殴られたの？ ひどいあざだよ。\n健の母：ああ、でも、大したことないわよ。お父さんね、今仕事が大変なのよ。\n健：だからって、母さんに暴力を振るうなんてひどいよ。母さん、一生懸命やってるじゃないか。貧乏させられているうえに、こんなにひどい扱いをされるなんて、よくがまんしているよね。おれと恵子のことなんか気にせず、離婚しちゃえばいいんだよ。\n健の母：そういうわけにはいかないわよ。あれで、優しいところもあるのよ。",
           "passageTranslation": "Ken: Mẹ ơi, mặt mẹ làm sao thế? Lại bị bố đánh nữa à? Vết bầm nặng quá kìa.\nMẹ Ken: À, nhưng không sao đâu con. Bố dạo này công việc đang vất vả lắm.\nKen: Dù có thế đi nữa, đánh đập mẹ như vậy là quá đáng lắm. Mẹ đã cố gắng hết sức rồi còn gì. Đã bị bắt sống nghèo khổ lại còn bị đối xử tệ bạc thế này, mẹ giỏi chịu đựng thật đấy. Đừng bận tâm đến con với Keiko, mẹ cứ ly hôn đi cho xong.\nMẹ Ken: Đâu có thể làm thế được con. Tuy vậy nhưng bố cũng có những điểm dịu dàng mà.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
+            "健の母は夫に殴られた。",
             "健の母の父親は仕事が忙しい。",
             "健の母は離婚をしたい。",
             "健は父親が好きだ。",
             "健は両親が離婚してもいいと思っている。"
           ],
-          "correctIndex": 3,
-          "explanation": "Ken nói 「おれと恵子のことなんか気にせず、離婚しちゃえばいいんだよ。」 nên Ken nghĩ bố mẹ ly hôn cũng được (đáp án đúng trong sách là câu 1 và câu 5). Câu 1 sai vì người bận việc là chồng mẹ Ken (bố của Ken), không phải bố của mẹ Ken."
+          "correctIndex": 0,
+          "explanation": "Đáp án đúng là câu 1 và câu 5: Mẹ Ken bị chồng đánh để lại vết bầm trên mặt (câu 1 đúng); Ken nói 「おれと恵子のことなんか気にせず、離婚しちゃえばいいんだよ。」 nên Ken nghĩ bố mẹ ly hôn cũng được (câu 5 đúng). Câu 2 sai vì người bận việc là chồng của mẹ Ken (bố của Ken), không phải bố của mẹ Ken; câu 3 sai vì mẹ Ken nói không thể ly hôn được; câu 4 sai vì Ken rất bất mãn với bố.",
+          "correctIndices": [
+            0,
+            4
+          ]
         },
         {
           "id": "ex-dok-n3-w5-d3-2",
@@ -5357,22 +5278,27 @@
           "passageTitle": "母と幸の会話（れんしゅう）",
           "passage": "母：あなたには、本当は4つ上のお姉さんがいるのよ。\n幸：え？ ということは、お母さん、前の結婚のとき、子どもがいたの？\n母：そう……いろいろあってね……。赤ちゃんを置いて飛び出しちゃったの。\n幸：ふーん。それから会ったことないの？ 会いたいでしょう？\n母：うん、はじめのうちは会いたくてたまらなかったけれど……。でも、もう昔のことだし、彼女には彼女の生活があるでしょうし、いまさら……。私はあなたたちのお父さんと知り合って結婚して本当によかったと思っているの。優しいお父さんだし、あなたも広平もいい子だしね。",
           "passageTranslation": "Mẹ: Thật ra con còn có một người chị gái lớn hơn 4 tuổi đấy.\nSachi: Ơ? Thế nghĩa là mẹ đã có con trong cuộc hôn nhân trước sao?\nMẹ: Đúng vậy... có nhiều chuyện lắm... Mẹ đã bỏ lại đứa bé mà đi khỏi nhà.\nSachi: Hừm. Từ đó đến giờ mẹ chưa từng gặp lại à? Mẹ cũng muốn gặp chứ?\nMẹ: Ừ, thời gian đầu mẹ nhớ muốn gặp không chịu nổi... Nhưng giờ đã là chuyện xưa rồi, chị con cũng có cuộc sống riêng của mình, giờ này còn gặp làm gì nữa... Mẹ cảm thấy quen biết rồi kết hôn với bố các con thật sự là điều may mắn. Bố vừa hiền lành, cả con lẫn Kohei đều ngoan nữa.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
+            "幸の母は離婚したことがある。",
             "幸は自分にお姉さんがいることを知っていた。",
             "幸の母は前の結婚のときにできた子どもとときどき会っている。",
             "幸の母は置いてきた娘に今とても会いたいと思っている。",
             "幸の母は今幸せだと思っている。"
           ],
-          "correctIndex": 3,
-          "explanation": "Người mẹ nói 「結婚して本当によかったと思っているの。優しいお父さんだし、あなたも広平もいい子だしね。」 nên hiện tại bà cảm thấy rất hạnh phúc (đáp án đúng trong sách là câu 1 và câu 5). Ngoài ra, bà nói 「いまさら……」 nghĩa là bây giờ không còn ý định gặp lại con gái cũ."
+          "correctIndex": 0,
+          "explanation": "Đáp án đúng là câu 1 và câu 5: Mẹ của Sachi từng có một cuộc hôn nhân trước rồi bỏ đi và tái hôn với bố Sachi nên bà từng ly hôn (câu 1 đúng); bà nói 「結婚して本当によかったと思っているの。優しいお父さんだし、あなたも広平もいい子だしね。」 nên hiện tại bà thấy mình hạnh phúc (câu 5 đúng). Câu 2 sai vì Sachi rất bất ngờ khi mới nghe; câu 3 sai vì bà chưa từng gặp lại đứa con cũ; câu 4 sai vì chỉ thời gian đầu bà mới muốn gặp, còn bây giờ thì 「いまさら……」 (không còn ý định gặp).",
+          "correctIndices": [
+            0,
+            4
+          ]
         },
         {
           "id": "ex-dok-n3-w5-d4-2",
           "type": "reading",
           "title": "もんだい 問1",
           "passageTitle": "まだ見ぬ姉のこと",
-          "passage": "私には姉がいる。いや、いるらしい。会ったことがないのだ。私の母は二十歳の頃、最初の結婚をして女の子を産んだのだが、その後1年もしないうちに、その子を置いて家を飛び出したらしい。数年後に父と再婚して私と弟ができたということだが、私はこの話を最近聞かされた。母はその子に一度も会いに行っていないらしい。会いたくないのか、とたずねたら、「もう昔のことだし、彼女もきっと会いたくないでしょうから」という答えだった。子どもに対してももう愛情がないのか私は疑問に思った。母にとって、前の結婚はまったく過去の話になっているのだろうか。\n母は父と結婚してから本当に幸せだという。そりゃそうだと思う。父は優しいだけではなく、家事もよくする。うちは母より父が台所に立つことが多いぐらいだ。母のわがままもよく聞いている。母は今日ものんびりとお茶を飲みながらテレビを見ていた。本当に気楽なものだ。\n母が満足ならいいと思う。でも、私はまだ見ぬ姉のことがなぜか気にかかる。彼女は幸せなのだろうか。",
+          "passage": "私には姉がいる。いや、いるらしい。会ったことがないのだ。私の母は二十歳の頃、最初の結婚をして女の子を産んだのだが、その後1年もしないうちに、その子を置いて家を飛び出したらしい。数年後に父と再婚して私と弟ができたということだが、私はこの話を最近聞かされた。母はその子に一度も会いに行っていないらしい。会いたくないのか、とたずねたら、「もう昔のことだし、彼女もきっと会いたくないでしょうから」という答えだった。子どもに対してももう愛情がないのか私は疑問に思った。母にとって、前の結婚はまったく過去の話になっているのだろうか。\n母は父と結婚してから本当に幸せだという。そりゃそうだと思う。父は優しいだけではなく、家事もよくする。うちは母より父が台所に立つことが多いくらいだ。母のわがままもよく聞いている。母は今日ものんびりとお茶を飲みながらテレビを見ていた。本当に気楽なものだ。\n母が満足ならいいと思う。でも、私はまだ見ぬ姉のことがなぜか気にかかる。彼女は幸せなのだろうか。",
           "passageTranslation": "Tôi có một người chị gái. À không, hình như là có. Tôi chưa từng gặp chị ấy bao giờ. Khoảng năm 20 tuổi, mẹ tôi kết hôn lần đầu và sinh một bé gái, nhưng nghe nói chưa đầy một năm sau, mẹ đã bỏ lại đứa bé và rời khỏi nhà. Vài năm sau mẹ tái hôn với bố tôi rồi sinh ra tôi và em trai, nhưng gần đây tôi mới được nghe kể chuyện này. Hình như mẹ chưa từng đến gặp đứa bé đó lần nào. Khi tôi hỏi mẹ không muốn gặp sao, mẹ trả lời rằng: \"Đã là chuyện xưa rồi, chắc chị con cũng không muốn gặp đâu\". Tôi tự hỏi phải chăng mẹ đã không còn tình thương đối với con cái nữa. Đối với mẹ, cuộc hôn nhân trước đã hoàn toàn trở thành chuyện quá khứ rồi sao.\nMẹ nói từ khi kết hôn với bố, mẹ thực sự rất hạnh phúc. Tôi cũng nghĩ đúng là thế thật. Bố không chỉ hiền lành mà còn rất chăm làm việc nhà. Nhà tôi đến mức bố đứng bếp còn nhiều hơn cả mẹ. Bố cũng rất chiều theo tính ích kỷ của mẹ. Hôm nay mẹ cũng đang thảnh thơi vừa uống trà vừa xem tivi. Thật sự quá đỗi vô tư thoải mái.\nMẹ hài lòng là tốt rồi. Nhưng chẳng hiểu sao tôi cứ bận tâm về người chị chưa từng gặp mặt ấy. Liệu chị ấy có đang hạnh phúc không?",
           "prompt": "まったく過去の話になっているとあるが、どういう意味か。",
           "options": [
@@ -5389,7 +5315,7 @@
           "type": "reading",
           "title": "もんだい 問2",
           "passageTitle": "まだ見ぬ姉のこと",
-          "passage": "私には姉がいる。いや、いるらしい。会ったことがないのだ。私の母は二十歳の頃、最初の結婚をして女の子を産んだのだが、その後1年もしないうちに、その子を置いて家を飛び出したらしい。数年後に父と再婚して私と弟ができたということだが、私はこの話を最近聞かされた。母はその子に一度も会いに行っていないらしい。会いたくないのか、とたずねたら、「もう昔のことだし、彼女もきっと会いたくないでしょうから」という答えだった。子どもに対してももう愛情がないのか私は疑問に思った。母にとって、前の結婚はまったく過去の話になっているのだろうか。\n母は父と結婚してから本当に幸せだという。そりゃそうだと思う。父は優しいだけではなく、家事もよくする。うちは母より父が台所に立つことが多いぐらいだ。母のわがままもよく聞いている。母は今日ものんびりとお茶を飲みながらテレビを見ていた。本当に気楽なものだ。\n母が満足ならいいと思う。でも、私はまだ見ぬ姉のことがなぜか気にかかる。彼女は幸せなのだろうか。",
+          "passage": "私には姉がいる。いや、いるらしい。会ったことがないのだ。私の母は二十歳の頃、最初の結婚をして女の子を産んだのだが、その後1年もしないうちに、その子を置いて家を飛び出したらしい。数年後に父と再婚して私と弟ができたということだが、私はこの話を最近聞かされた。母はその子に一度も会いに行っていないらしい。会いたくないのか、とたずねたら、「もう昔のことだし、彼女もきっと会いたくないでしょうから」という答えだった。子どもに対してももう愛情がないのか私は疑問に思った。母にとって、前の結婚はまったく過去の話になっているのだろうか。\n母は父と結婚してから本当に幸せだという。そりゃそうだと思う。父は優しいだけではなく、家事もよくする。うちは母より父が台所に立つことが多いくらいだ。母のわがままもよく聞いている。母は今日ものんびりとお茶を飲みながらテレビを見ていた。本当に気楽なものだ。\n母が満足ならいいと思う。でも、私はまだ見ぬ姉のことがなぜか気にかかる。彼女は幸せなのだろうか。",
           "passageTranslation": "Tôi có một người chị gái. À không, hình như là có. Tôi chưa từng gặp chị ấy bao giờ. Khoảng năm 20 tuổi, mẹ tôi kết hôn lần đầu và sinh một bé gái, nhưng nghe nói chưa đầy một năm sau, mẹ đã bỏ lại đứa bé và rời khỏi nhà. Vài năm sau mẹ tái hôn với bố tôi rồi sinh ra tôi và em trai, nhưng gần đây tôi mới được nghe kể chuyện này. Hình như mẹ chưa từng đến gặp đứa bé đó lần nào. Khi tôi hỏi mẹ không muốn gặp sao, mẹ trả lời rằng: \"Đã là chuyện xưa rồi, chắc chị con cũng không muốn gặp đâu\". Tôi tự hỏi phải chăng mẹ đã không còn tình thương đối với con cái nữa. Đối với mẹ, cuộc hôn nhân trước đã hoàn toàn trở thành chuyện quá khứ rồi sao.\nMẹ nói từ khi kết hôn với bố, mẹ thực sự rất hạnh phúc. Tôi cũng nghĩ đúng là thế thật. Bố không chỉ hiền lành mà còn rất chăm làm việc nhà. Nhà tôi đến mức bố đứng bếp còn nhiều hơn cả mẹ. Bố cũng rất chiều theo tính ích kỷ của mẹ. Hôm nay mẹ cũng đang thảnh thơi vừa uống trà vừa xem tivi. Thật sự quá đỗi vô tư thoải mái.\nMẹ hài lòng là tốt rồi. Nhưng chẳng hiểu sao tôi cứ bận tâm về người chị chưa từng gặp mặt ấy. Liệu chị ấy có đang hạnh phúc không?",
           "prompt": "筆者は母の話を聞いてどういう気持ちか。",
           "options": [
@@ -5493,15 +5419,20 @@
           "passageTitle": "筑前煮を作る練習（れんしゅう）",
           "passage": "純子のおば：純子ちゃん、里いもの皮をむくのは難しいでしょう。\n純子：うん。でもね、お父さんの誕生日だからどうしても作ってあげたいんだ。だからがんばる。お父さん、筑前煮、大好きなんだもん。お母さんが死んでから一度も食べてないし。お母さんのように上手には作れないと思うけど、がんばって覚えるから教えて、おばさん。\n純子のおば：わかったわ。じゃ、これむいたら、次は鶏肉を切るのよ。",
           "passageTranslation": "Dì của Junko: Junko-chan, gọt vỏ khoai sọ khó lắm đúng không?\nJunko: Vâng ạ. Nhưng vì là sinh nhật bố nên cháu nhất định muốn nấu cho bố ăn. Thế nên cháu sẽ cố gắng. Bố thích món Chikuzenni lắm mà. Từ khi mẹ mất đến giờ bố chưa được ăn lần nào cả. Cháu biết mình không nấu ngon được như mẹ đâu, nhưng cháu sẽ cố học nên dì dạy cháu nhé.\nDì của Junko: Dì hiểu rồi. Vậy gọt xong chỗ này thì tiếp theo sẽ cắt thịt gà nhé.",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
             "純子は今、里いもを煮ている。",
             "純子はお母さんに筑前煮の作り方を教えてもらった。",
             "純子のおばさんは筑前煮の作り方を知っている。",
+            "純子の父親は妻の作った筑前煮が大好きだった。",
             "純子は里いもの皮をむくのをあきらめた。"
           ],
           "correctIndex": 2,
-          "explanation": "Dì của Junko đang hướng dẫn Junko từng bước gọt khoai sọ rồi cắt thịt gà để nấu Chikuzenni, chứng tỏ dì biết cách làm món này (đáp án đúng trong sách là câu 3 và câu 4)."
+          "explanation": "Đáp án đúng là câu 3 và câu 4: Dì của Junko đang hướng dẫn từng bước làm món Chikuzenni nên dì biết cách nấu món này (câu 3 đúng); Junko nói 「お父さん、筑前煮、大好きなんだもん。お母さんが死んでから一度も食べてないし。」 nên bố Junko rất thích món Chikuzenni do vợ nấu (câu 4 đúng). Câu 1 sai vì Junko mới đang gọt vỏ khoai; câu 2 sai vì người dạy là dì; câu 5 sai vì Junko nói sẽ cố gắng không bỏ cuộc.",
+          "correctIndices": [
+            2,
+            3
+          ]
         },
         {
           "id": "ex-dok-n3-w5-d5-2",
@@ -5611,15 +5542,20 @@
           "passageTitle": "A君とB君の会話（れんしゅう）",
           "passage": "A君：そんなの、信じられないね。\nB君：本当だよ。僕が見つけたんだよ。この手で触ったんだよ。\nA君：じゃ、お前が死体の発見者っていうことか？\nB君：そうだよ。先に見つけたのはジョンだけどね。それに、手首だけだったけど。ニュースにも出たよ。「犬を散歩中の中学生、手首発見」ってね。僕、初め、おもちゃだと思ったんだ。\nA君：ふーん、得意そうに言っているけれど、お前、怖くて泣いただろ？\nB君：え？ 何で知ってるの？",
           "passageTranslation": "A: Chuyện đó chẳng thể tin nổi đâu.\nB: Thật đấy. Chính tớ tìm thấy mà. Tớ còn chạm vào bằng chính đôi tay này nữa.\nA: Vậy cậu là người phát hiện ra xác chết sao?\nB: Đúng thế. Dù người tìm thấy trước là con John. Với lại chỉ là phần cổ tay thôi. Còn lên cả bản tin nữa đấy: \"Học sinh cấp hai đang dắt chó đi dạo phát hiện cổ tay\". Lúc đầu tớ cứ tưởng là đồ chơi.\nA: Hừm, nói vẻ đắc ý thế thôi chứ cậu đã sợ đến phát khóc còn gì?\nB: Ơ? Sao cậu biết hay vậy?",
-          "prompt": "次の会話文を読んで、内容と合っているものを選びなさい。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。",
           "options": [
+            "B君は死体を見つけたとき、犬のジョンの散歩をしていた。",
             "B君は人間の死体の一部を見つけた。",
             "B君が発見したのは、おもちゃの手首だった。",
             "A君はB君が死体を見つけたのを知っていた。",
             "B君は手首を見つけたとき、泣かなかった。"
           ],
           "correctIndex": 0,
-          "explanation": "B xác nhận mình là người phát hiện xác chết nhưng 「手首だけだったけど」 (chỉ là phần cổ tay thôi), tức là một phần thi thể người (đáp án đúng trong sách là câu 1 và câu 2)."
+          "explanation": "Đáp án đúng là câu 1 và câu 2: Bản tin đưa 「犬を散歩中の中学生、手首発見」 và B nói người thấy trước là con chó John nên B đang dắt John đi dạo (câu 1 đúng); B xác nhận mình phát hiện xác chết nhưng 「手首だけだったけど」 (chỉ là phần cổ tay), tức là một phần thi thể người (câu 2 đúng). Câu 3 sai vì chỉ lúc đầu B mới tưởng là đồ chơi; câu 4 sai vì A bất ngờ không tin nổi; câu 5 sai vì phản ứng 「え？ 何で知ってるの？」 chứng tỏ B đã khóc.",
+          "correctIndices": [
+            0,
+            1
+          ]
         },
         {
           "id": "ex-dok-n3-w5-d6-2",
@@ -5745,7 +5681,7 @@
           "type": "reading",
           "title": "問題1 - 問1",
           "passageTitle": "火事とポチ（有島武郎）",
-          "passage": "ポチの鳴き声でぼくは目がさめた。\nねむたくてたまらなかったから、うるさいなとその鳴き声をおこっているまもなく、真っ赤な火が目に映ったので、おどろいて両方の目をしっかり開いて見たら、戸だなの中じゅうが火になっているので、①二度おどろいて飛び起きた。そうしたらぼくのそばに寝ているはずのおばあさまが何か黒い布のようなもので、夢中になって戸だなの②火をたたいていた。（中略）\n部屋の中は、障子も、壁も、床の間も、ちがいだなも、昼間のように明るくなっていた。おばあさまの影法師が大きくそれに映って、化け物か何かのように動いていた。（中略）\n火事なんだ。おばあさまが一人で消そうとしているんだ。③それがわかるとおばあさま一人ではだめだと思ったから、ぼくはすぐ部屋を飛び出して、おとうさんとおかあさんとが寝ている離れの所へ行って、\n「おとうさん……おかあさん……。」と思いっきり大きな声を出した。\nぼくの部屋の外で鳴いていると思ったポチがいつのまにかそこに来ていて、きゃんきゃんとひどく鳴いていた。ぼくが大きな声を出すか出さないかに、おかあさんが寝巻きのままで飛び出してきた。\n「どうしたというの？」とおかあさんはないしょ話のような小さな声で、ぼくの両肩をしっかりおさえてぼくに聞いた。\n「たいへんなの……。」\n④「たいへんなの、ぼくの部屋が火事になったよう。」と言おうとしたが、どうしても「たいへんなの。」きりであとは声が出なかった。\n（有島武郎『火事とポチ』）",
+          "passage": "ポチの鳴き声でぼくは目がさめた。\nねむたくてたまらなかったから、うるさいなとその鳴き声をおこっているまもなく、真っ赤な火が目に映ったので、おどろいて両方の目をしっかり開いて見たら、戸だなの中じゅうが火になっているので、①二度おどろいて飛び起きた。そうしたらぼくのそばに寝ているはずのおばあさまが何か黒い布のようなもので、夢中になって戸だなの②火をたたいていた。（中略）\n部屋の中は、障子も、壁も、床の間も、ちがいだなも、昼間のように明るくなっていた。おばあさまの影法師が大きくそれに映って、化け物か何かのように動いていた。（中略）\n火事なんだ。おばあさまが一人で消そうとしているんだ。③それがわかるとおばあさま一人ではだめだと思ったから、ぼくはすぐ部屋を飛び出して、おとうさんとおかあさんとが寝ている離れの所へ行って、\n「おとうさん……おかあさん……。」と思いきり大きな声を出した。\nぼくの部屋の外で鳴いていると思ったポチがいつのまにかそこに来ていて、きゃんきゃんとひどく鳴いていた。ぼくが大きな声を出すか出さないかに、おかあさんが寝巻きのままで飛び出してきた。\n「どうしたというの？」とおかあさんはないしょ話のような小さな声で、ぼくの両肩をしっかりおさえてぼくに聞いた。\n「たいへんなの……。」\n④「たいへんなの、ぼくの部屋が火事になったよう。」と言おうとしたが、どうしても「たいへんなの。」きりであとは声が出なかった。\n（有島武郎『火事とポチ』）",
           "passageTranslation": "Tôi tỉnh giấc vì tiếng sủa của con Pochi.\nVì buồn ngủ không chịu nổi nên tôi chưa kịp bực bội vì tiếng sủa ồn ào đó thì một ngọn lửa đỏ rực đã lọt vào mắt. Giật mình mở to cả hai mắt ra nhìn thì thấy bên trong tủ đang bốc cháy rừng rực, thế là tôi giật mình lần thứ hai rồi bật dậy. Lúc đó, bà nội đáng lẽ đang ngủ bên cạnh tôi lại đang dùng thứ gì đó giống mảnh vải đen điên cuồng đập vào ngọn lửa trong tủ. (lược bớt)\nBên trong căn phòng, từ cửa giấy shoji, tường, hốc tokonoma cho đến kệ lệch tầng đều sáng trưng như ban ngày. Cái bóng của bà nội in thật lớn lên đó, chuyển động như một con quái vật hay thứ gì đó. (lược bớt)\nCháy nhà rồi. Bà nội đang cố dập lửa một mình. Hiểu ra điều đó, tôi nghĩ một mình bà thì không ổn nên lập tức lao ra khỏi phòng, chạy đến gian nhà phụ nơi bố mẹ đang ngủ rồi gọi thật to:\n\"Bố ơi... mẹ ơi...!\"\nCon Pochi mà tôi cứ tưởng đang sủa ngoài phòng mình không biết từ lúc nào đã chạy tới đó, sủa ăng ẳng dữ dội. Tôi vừa mới kịp cất tiếng gọi thì mẹ đã mặc nguyên đồ ngủ chạy lao ra.\n\"Có chuyện gì thế con?\" Mẹ ghì chặt hai vai tôi và hỏi bằng giọng nhỏ như thì thầm.\n\"Nguy rồi...\"\nTôi định nói \"Nguy rồi, phòng con bị cháy rồi\", nhưng dù cố thế nào cũng chỉ nói được mỗi câu \"Nguy rồi\" rồi chẳng thốt thêm được lời nào nữa.\n(Arishima Takeo — \"Vụ cháy và Pochi\")",
           "prompt": "①二度はいつといつか。",
           "options": [
@@ -5762,7 +5698,7 @@
           "type": "reading",
           "title": "問題1 - 問2",
           "passageTitle": "火事とポチ（有島武郎）",
-          "passage": "ポチの鳴き声でぼくは目がさめた。\nねむたくてたまらなかったから、うるさいなとその鳴き声をおこっているまもなく、真っ赤な火が目に映ったので、おどろいて両方の目をしっかり開いて見たら、戸だなの中じゅうが火になっているので、①二度おどろいて飛び起きた。そうしたらぼくのそばに寝ているはずのおばあさまが何か黒い布のようなもので、夢中になって戸だなの②火をたたいていた。（中略）\n部屋の中は、障子も、壁も、床の間も、ちがいだなも、昼間のように明るくなっていた。おばあさまの影法師が大きくそれに映って、化け物か何かのように動いていた。（中略）\n火事なんだ。おばあさまが一人で消そうとしているんだ。③それがわかるとおばあさま一人ではだめだと思ったから、ぼくはすぐ部屋を飛び出して、おとうさんとおかあさんとが寝ている離れの所へ行って、\n「おとうさん……おかあさん……。」と思いっきり大きな声を出した。\nぼくの部屋の外で鳴いていると思ったポチがいつのまにかそこに来ていて、きゃんきゃんとひどく鳴いていた。ぼくが大きな声を出すか出さないかに、おかあさんが寝巻きのままで飛び出してきた。\n「どうしたというの？」とおかあさんはないしょ話のような小さな声で、ぼくの両肩をしっかりおさえてぼくに聞いた。\n「たいへんなの……。」\n④「たいへんなの、ぼくの部屋が火事になったよう。」と言おうとしたが、どうしても「たいへんなの。」きりであとは声が出なかった。\n（有島武郎『火事とポチ』）",
+          "passage": "ポチの鳴き声でぼくは目がさめた。\nねむたくてたまらなかったから、うるさいなとその鳴き声をおこっているまもなく、真っ赤な火が目に映ったので、おどろいて両方の目をしっかり開いて見たら、戸だなの中じゅうが火になっているので、①二度おどろいて飛び起きた。そうしたらぼくのそばに寝ているはずのおばあさまが何か黒い布のようなもので、夢中になって戸だなの②火をたたいていた。（中略）\n部屋の中は、障子も、壁も、床の間も、ちがいだなも、昼間のように明るくなっていた。おばあさまの影法師が大きくそれに映って、化け物か何かのように動いていた。（中略）\n火事なんだ。おばあさまが一人で消そうとしているんだ。③それがわかるとおばあさま一人ではだめだと思ったから、ぼくはすぐ部屋を飛び出して、おとうさんとおかあさんとが寝ている離れの所へ行って、\n「おとうさん……おかあさん……。」と思いきり大きな声を出した。\nぼくの部屋の外で鳴いていると思ったポチがいつのまにかそこに来ていて、きゃんきゃんとひどく鳴いていた。ぼくが大きな声を出すか出さないかに、おかあさんが寝巻きのままで飛び出してきた。\n「どうしたというの？」とおかあさんはないしょ話のような小さな声で、ぼくの両肩をしっかりおさえてぼくに聞いた。\n「たいへんなの……。」\n④「たいへんなの、ぼくの部屋が火事になったよう。」と言おうとしたが、どうしても「たいへんなの。」きりであとは声が出なかった。\n（有島武郎『火事とポチ』）",
           "passageTranslation": "Tôi tỉnh giấc vì tiếng sủa của con Pochi.\nVì buồn ngủ không chịu nổi nên tôi chưa kịp bực bội vì tiếng sủa ồn ào đó thì một ngọn lửa đỏ rực đã lọt vào mắt. Giật mình mở to cả hai mắt ra nhìn thì thấy bên trong tủ đang bốc cháy rừng rực, thế là tôi giật mình lần thứ hai rồi bật dậy. Lúc đó, bà nội đáng lẽ đang ngủ bên cạnh tôi lại đang dùng thứ gì đó giống mảnh vải đen điên cuồng đập vào ngọn lửa trong tủ. (lược bớt)\nBên trong căn phòng, từ cửa giấy shoji, tường, hốc tokonoma cho đến kệ lệch tầng đều sáng trưng như ban ngày. Cái bóng của bà nội in thật lớn lên đó, chuyển động như một con quái vật hay thứ gì đó. (lược bớt)\nCháy nhà rồi. Bà nội đang cố dập lửa một mình. Hiểu ra điều đó, tôi nghĩ một mình bà thì không ổn nên lập tức lao ra khỏi phòng, chạy đến gian nhà phụ nơi bố mẹ đang ngủ rồi gọi thật to:\n\"Bố ơi... mẹ ơi...!\"\nCon Pochi mà tôi cứ tưởng đang sủa ngoài phòng mình không biết từ lúc nào đã chạy tới đó, sủa ăng ẳng dữ dội. Tôi vừa mới kịp cất tiếng gọi thì mẹ đã mặc nguyên đồ ngủ chạy lao ra.\n\"Có chuyện gì thế con?\" Mẹ ghì chặt hai vai tôi và hỏi bằng giọng nhỏ như thì thầm.\n\"Nguy rồi...\"\nTôi định nói \"Nguy rồi, phòng con bị cháy rồi\", nhưng dù cố thế nào cũng chỉ nói được mỗi câu \"Nguy rồi\" rồi chẳng thốt thêm được lời nào nữa.\n(Arishima Takeo — \"Vụ cháy và Pochi\")",
           "prompt": "だれが何のために、②火をたたいていたのか。",
           "options": [
@@ -5779,7 +5715,7 @@
           "type": "reading",
           "title": "問題1 - 問3",
           "passageTitle": "火事とポチ（有島武郎）",
-          "passage": "ポチの鳴き声でぼくは目がさめた。\nねむたくてたまらなかったから、うるさいなとその鳴き声をおこっているまもなく、真っ赤な火が目に映ったので、おどろいて両方の目をしっかり開いて見たら、戸だなの中じゅうが火になっているので、①二度おどろいて飛び起きた。そうしたらぼくのそばに寝ているはずのおばあさまが何か黒い布のようなもので、夢中になって戸だなの②火をたたいていた。（中略）\n部屋の中は、障子も、壁も、床の間も、ちがいだなも、昼間のように明るくなっていた。おばあさまの影法師が大きくそれに映って、化け物か何かのように動いていた。（中略）\n火事なんだ。おばあさまが一人で消そうとしているんだ。③それがわかるとおばあさま一人ではだめだと思ったから、ぼくはすぐ部屋を飛び出して、おとうさんとおかあさんとが寝ている離れの所へ行って、\n「おとうさん……おかあさん……。」と思いっきり大きな声を出した。\nぼくの部屋の外で鳴いていると思ったポチがいつのまにかそこに来ていて、きゃんきゃんとひどく鳴いていた。ぼくが大きな声を出すか出さないかに、おかあさんが寝巻きのままで飛び出してきた。\n「どうしたというの？」とおかあさんはないしょ話のような小さな声で、ぼくの両肩をしっかりおさえてぼくに聞いた。\n「たいへんなの……。」\n④「たいへんなの、ぼくの部屋が火事になったよう。」と言おうとしたが、どうしても「たいへんなの。」きりであとは声が出なかった。\n（有島武郎『火事とポチ』）",
+          "passage": "ポチの鳴き声でぼくは目がさめた。\nねむたくてたまらなかったから、うるさいなとその鳴き声をおこっているまもなく、真っ赤な火が目に映ったので、おどろいて両方の目をしっかり開いて見たら、戸だなの中じゅうが火になっているので、①二度おどろいて飛び起きた。そうしたらぼくのそばに寝ているはずのおばあさまが何か黒い布のようなもので、夢中になって戸だなの②火をたたいていた。（中略）\n部屋の中は、障子も、壁も、床の間も、ちがいだなも、昼間のように明るくなっていた。おばあさまの影法師が大きくそれに映って、化け物か何かのように動いていた。（中略）\n火事なんだ。おばあさまが一人で消そうとしているんだ。③それがわかるとおばあさま一人ではだめだと思ったから、ぼくはすぐ部屋を飛び出して、おとうさんとおかあさんとが寝ている離れの所へ行って、\n「おとうさん……おかあさん……。」と思いきり大きな声を出した。\nぼくの部屋の外で鳴いていると思ったポチがいつのまにかそこに来ていて、きゃんきゃんとひどく鳴いていた。ぼくが大きな声を出すか出さないかに、おかあさんが寝巻きのままで飛び出してきた。\n「どうしたというの？」とおかあさんはないしょ話のような小さな声で、ぼくの両肩をしっかりおさえてぼくに聞いた。\n「たいへんなの……。」\n④「たいへんなの、ぼくの部屋が火事になったよう。」と言おうとしたが、どうしても「たいへんなの。」きりであとは声が出なかった。\n（有島武郎『火事とポチ』）",
           "passageTranslation": "Tôi tỉnh giấc vì tiếng sủa của con Pochi.\nVì buồn ngủ không chịu nổi nên tôi chưa kịp bực bội vì tiếng sủa ồn ào đó thì một ngọn lửa đỏ rực đã lọt vào mắt. Giật mình mở to cả hai mắt ra nhìn thì thấy bên trong tủ đang bốc cháy rừng rực, thế là tôi giật mình lần thứ hai rồi bật dậy. Lúc đó, bà nội đáng lẽ đang ngủ bên cạnh tôi lại đang dùng thứ gì đó giống mảnh vải đen điên cuồng đập vào ngọn lửa trong tủ. (lược bớt)\nBên trong căn phòng, từ cửa giấy shoji, tường, hốc tokonoma cho đến kệ lệch tầng đều sáng trưng như ban ngày. Cái bóng của bà nội in thật lớn lên đó, chuyển động như một con quái vật hay thứ gì đó. (lược bớt)\nCháy nhà rồi. Bà nội đang cố dập lửa một mình. Hiểu ra điều đó, tôi nghĩ một mình bà thì không ổn nên lập tức lao ra khỏi phòng, chạy đến gian nhà phụ nơi bố mẹ đang ngủ rồi gọi thật to:\n\"Bố ơi... mẹ ơi...!\"\nCon Pochi mà tôi cứ tưởng đang sủa ngoài phòng mình không biết từ lúc nào đã chạy tới đó, sủa ăng ẳng dữ dội. Tôi vừa mới kịp cất tiếng gọi thì mẹ đã mặc nguyên đồ ngủ chạy lao ra.\n\"Có chuyện gì thế con?\" Mẹ ghì chặt hai vai tôi và hỏi bằng giọng nhỏ như thì thầm.\n\"Nguy rồi...\"\nTôi định nói \"Nguy rồi, phòng con bị cháy rồi\", nhưng dù cố thế nào cũng chỉ nói được mỗi câu \"Nguy rồi\" rồi chẳng thốt thêm được lời nào nữa.\n(Arishima Takeo — \"Vụ cháy và Pochi\")",
           "prompt": "③それがわかるとの「それ」は何をさすか。",
           "options": [
@@ -5796,7 +5732,7 @@
           "type": "reading",
           "title": "問題1 - 問4",
           "passageTitle": "火事とポチ（有島武郎）",
-          "passage": "ポチの鳴き声でぼくは目がさめた。\nねむたくてたまらなかったから、うるさいなとその鳴き声をおこっているまもなく、真っ赤な火が目に映ったので、おどろいて両方の目をしっかり開いて見たら、戸だなの中じゅうが火になっているので、①二度おどろいて飛び起きた。そうしたらぼくのそばに寝ているはずのおばあさまが何か黒い布のようなもので、夢中になって戸だなの②火をたたいていた。（中略）\n部屋の中は、障子も、壁も、床の間も、ちがいだなも、昼間のように明るくなっていた。おばあさまの影法師が大きくそれに映って、化け物か何かのように動いていた。（中略）\n火事なんだ。おばあさまが一人で消そうとしているんだ。③それがわかるとおばあさま一人ではだめだと思ったから、ぼくはすぐ部屋を飛び出して、おとうさんとおかあさんとが寝ている離れの所へ行って、\n「おとうさん……おかあさん……。」と思いっきり大きな声を出した。\nぼくの部屋の外で鳴いていると思ったポチがいつのまにかそこに来ていて、きゃんきゃんとひどく鳴いていた。ぼくが大きな声を出すか出さないかに、おかあさんが寝巻きのままで飛び出してきた。\n「どうしたというの？」とおかあさんはないしょ話のような小さな声で、ぼくの両肩をしっかりおさえてぼくに聞いた。\n「たいへんなの……。」\n④「たいへんなの、ぼくの部屋が火事になったよう。」と言おうとしたが、どうしても「たいへんなの。」きりであとは声が出なかった。\n（有島武郎『火事とポチ』）",
+          "passage": "ポチの鳴き声でぼくは目がさめた。\nねむたくてたまらなかったから、うるさいなとその鳴き声をおこっているまもなく、真っ赤な火が目に映ったので、おどろいて両方の目をしっかり開いて見たら、戸だなの中じゅうが火になっているので、①二度おどろいて飛び起きた。そうしたらぼくのそばに寝ているはずのおばあさまが何か黒い布のようなもので、夢中になって戸だなの②火をたたいていた。（中略）\n部屋の中は、障子も、壁も、床の間も、ちがいだなも、昼間のように明るくなっていた。おばあさまの影法師が大きくそれに映って、化け物か何かのように動いていた。（中略）\n火事なんだ。おばあさまが一人で消そうとしているんだ。③それがわかるとおばあさま一人ではだめだと思ったから、ぼくはすぐ部屋を飛び出して、おとうさんとおかあさんとが寝ている離れの所へ行って、\n「おとうさん……おかあさん……。」と思いきり大きな声を出した。\nぼくの部屋の外で鳴いていると思ったポチがいつのまにかそこに来ていて、きゃんきゃんとひどく鳴いていた。ぼくが大きな声を出すか出さないかに、おかあさんが寝巻きのままで飛び出してきた。\n「どうしたというの？」とおかあさんはないしょ話のような小さな声で、ぼくの両肩をしっかりおさえてぼくに聞いた。\n「たいへんなの……。」\n④「たいへんなの、ぼくの部屋が火事になったよう。」と言おうとしたが、どうしても「たいへんなの。」きりであとは声が出なかった。\n（有島武郎『火事とポチ』）",
           "passageTranslation": "Tôi tỉnh giấc vì tiếng sủa của con Pochi.\nVì buồn ngủ không chịu nổi nên tôi chưa kịp bực bội vì tiếng sủa ồn ào đó thì một ngọn lửa đỏ rực đã lọt vào mắt. Giật mình mở to cả hai mắt ra nhìn thì thấy bên trong tủ đang bốc cháy rừng rực, thế là tôi giật mình lần thứ hai rồi bật dậy. Lúc đó, bà nội đáng lẽ đang ngủ bên cạnh tôi lại đang dùng thứ gì đó giống mảnh vải đen điên cuồng đập vào ngọn lửa trong tủ. (lược bớt)\nBên trong căn phòng, từ cửa giấy shoji, tường, hốc tokonoma cho đến kệ lệch tầng đều sáng trưng như ban ngày. Cái bóng của bà nội in thật lớn lên đó, chuyển động như một con quái vật hay thứ gì đó. (lược bớt)\nCháy nhà rồi. Bà nội đang cố dập lửa một mình. Hiểu ra điều đó, tôi nghĩ một mình bà thì không ổn nên lập tức lao ra khỏi phòng, chạy đến gian nhà phụ nơi bố mẹ đang ngủ rồi gọi thật to:\n\"Bố ơi... mẹ ơi...!\"\nCon Pochi mà tôi cứ tưởng đang sủa ngoài phòng mình không biết từ lúc nào đã chạy tới đó, sủa ăng ẳng dữ dội. Tôi vừa mới kịp cất tiếng gọi thì mẹ đã mặc nguyên đồ ngủ chạy lao ra.\n\"Có chuyện gì thế con?\" Mẹ ghì chặt hai vai tôi và hỏi bằng giọng nhỏ như thì thầm.\n\"Nguy rồi...\"\nTôi định nói \"Nguy rồi, phòng con bị cháy rồi\", nhưng dù cố thế nào cũng chỉ nói được mỗi câu \"Nguy rồi\" rồi chẳng thốt thêm được lời nào nữa.\n(Arishima Takeo — \"Vụ cháy và Pochi\")",
           "prompt": "④…声が出なかったと書いてあるが、ここからぼくのどんなようすがわかるか。",
           "options": [
@@ -5813,7 +5749,7 @@
           "type": "reading",
           "title": "問題2 - 問5",
           "passageTitle": "妻との温泉旅行",
-          "passage": "先日、妻と一泊旅行をしました。温泉までの山道を走っていたとき、突然、妻が「ね、覚えてた？ 今日、私の誕生日なのよ。」と言い出しました。すっかり忘れていた私。「じゃ、これからの温泉旅行がそれだな。」と言ったのですが、初めはなかなか納得してくれませんでした。しかし、いつもよりぜいたくな食事をし、気に入った食器を手に入れた妻は、満足したようでした。私もほっとしました。",
+          "passage": "先日、妻と一泊旅行をしました。温泉までの山道を走っていたとき、突然、妻が「ね、覚えてた？ 今日、私の誕生日なのよ。」と言い出しました。すっかり忘れていた私。「じゃ、これからの温泉旅行がそれだな。」と言ったのですが、初めはなかなか納得してくれませんでした。しかし、いつもよりぜいたくな食事をし、気に入った食器を手に入れた妻は、満足したようすでした。私もほっとしました。",
           "passageTranslation": "Hôm trước, tôi đã đi du lịch 1 đêm cùng vợ. Khi đang lái xe trên con đường núi đến suối nước nóng, đột nhiên vợ tôi nói: \"Này, anh có nhớ không? Hôm nay là sinh nhật em đấy\". Tôi đã quên bẵng mất. Tôi liền bảo \"Vậy thì chuyến đi suối nước nóng này chính là quà sinh nhật đấy nhé\", nhưng lúc đầu cô ấy mãi không chịu chấp nhận. Tuy nhiên, sau khi ăn bữa ăn sang trọng hơn thường ngày và mua được bộ bát đĩa ưng ý, vợ tôi có vẻ đã hài lòng. Tôi cũng thở phào nhẹ nhõm.",
           "prompt": "この文章の内容と合っているものはどれか。",
           "options": [
@@ -5958,44 +5894,32 @@
         {
           "id": "ex-dok-n3-w6-d1-1",
           "type": "reading",
-          "title": "Luyện tập 1: Lời của cậu bé (1)",
+          "title": "Luyện tập: Lời của cậu bé",
           "passageTitle": "れんしゅう：少年の言葉 (Lời của cậu bé)",
           "passage": "少年：ぼくがパソコンを使っていると、お父さんがいつも外で遊べ、って言うんだ。でもね、公園は遠いし、道路は車だらけだし、遊ぶ場所なんてないんだよね。それに、友だちはみんな塾に行ってるし……。自分の部屋でパソコンを使っているのがいちばん楽しいんだよ。インターネットとかゲームとかね。今、携帯電話がほしいんだけど、お父さんもお母さんも中学生になるまではダメって言うんだ。でもさ、クラスの子の半分は持っているんだよ。インターネットとか携帯電話とかすごく便利なのに、なぜいけないって言うのかわかんないよ。",
           "passageTranslation": "Cậu bé: Mỗi khi tớ dùng máy tính, bố lúc nào cũng bảo ra ngoài chơi đi. Nhưng mà công viên thì xa, đường phố thì toàn xe cộ, làm gì có chỗ nào để chơi đâu cơ chứ. Hơn nữa, bạn bè đứa nào cũng đi học thêm cả rồi... Dùng máy tính trong phòng riêng của mình là vui nhất đấy. Chẳng hạn như lướt internet hay chơi game ấy. Bây giờ tớ đang muốn có điện thoại di động, nhưng cả bố lẫn mẹ đều bảo phải đợi đến khi lên cấp 2 mới được. Thế nhưng nửa lớp tớ đã có rồi đấy. Internet hay điện thoại di động tiện lợi thế mà, tớ chẳng hiểu sao bố mẹ lại bảo là không được nữa.",
-          "prompt": "少年の話の内容に合っているものはどれか。",
+          "prompt": "次の少年の言葉を読んで、後の文から正しいものを選ぼう。（複数選択）",
           "options": [
             "この男の子は中学生になったばかりである。",
             "この男の子はパソコンでゲームをしている。",
             "この男の子の父親はパソコンが使えない。",
-            "この男の子は公園で友だちと遊ぶのがいちばん楽しいと思っている。"
+            "この男の子のクラスの子の半数が携帯電話を使用している。",
+            "この男の子の両親はインターネットや携帯電話を便利だとは思っていない。"
           ],
           "correctIndex": 1,
-          "explanation": "Cậu bé nói dùng máy tính trong phòng riêng là vui nhất, như lướt internet hay chơi game (「自分の部屋でパソコンを使っているのがいちばん楽しいんだよ。インターネットとかゲームとかね」) nên đáp án đúng là 2."
+          "explanation": "Đáp án đúng là 2 và 4:\n- 2 đúng: Cậu bé nói thích dùng máy tính trong phòng để lướt internet hay chơi game (「自分の部屋でパソコンを使っているのがいちばん楽しいんだよ。インターネットとかゲームとかね」).\n- 4 đúng: Cậu bé nói một nửa số bạn trong lớp đều có điện thoại di động (「クラスの子の半分は持っているんだよ」).\n- 1 sai vì cậu bé vẫn chưa lên cấp 2 (「中学生になるまではダメ」); 3 và 5 không được đề cập trong bài.",
+          "correctIndices": [
+            1,
+            3
+          ]
         },
         {
           "id": "ex-dok-n3-w6-d1-2",
           "type": "reading",
-          "title": "Luyện tập 2: Lời của cậu bé (2)",
-          "passageTitle": "れんしゅう：少年の言葉 (Lời của cậu bé)",
-          "passage": "少年：ぼくがパソコンを使っていると、お父さんがいつも外で遊べ、って言うんだ。でもね、公園は遠いし、道路は車だらけだし、遊ぶ場所なんてないんだよね。それに、友だちはみんな塾に行ってるし……。自分の部屋でパソコンを使っているのがいちばん楽しいんだよ。インターネットとかゲームとかね。今、携帯電話がほしいんだけど、お父さんもお母さんも中学生になるまではダメって言うんだ。でもさ、クラスの子の半分は持っているんだよ。インターネットとか携帯電話とかすごく便利なのに、なぜいけないって言うのかわかんないよ。",
-          "passageTranslation": "Cậu bé: Mỗi khi tớ dùng máy tính, bố lúc nào cũng bảo ra ngoài chơi đi. Nhưng mà công viên thì xa, đường phố thì toàn xe cộ, làm gì có chỗ nào để chơi đâu cơ chứ. Hơn nữa, bạn bè đứa nào cũng đi học thêm cả rồi... Dùng máy tính trong phòng riêng của mình là vui nhất đấy. Chẳng hạn như lướt internet hay chơi game ấy. Bây giờ tớ đang muốn có điện thoại di động, nhưng cả bố lẫn mẹ đều bảo phải đợi đến khi lên cấp 2 mới được. Thế nhưng nửa lớp tớ đã có rồi đấy. Internet hay điện thoại di động tiện lợi thế mà, tớ chẳng hiểu sao bố mẹ lại bảo là không được nữa.",
-          "prompt": "携帯電話について、少年の話の内容に合っているものはどれか。",
-          "options": [
-            "この男の子のクラスの子の半数が携帯電話を使用している。",
-            "この男の子はもう携帯電話を持っている。",
-            "この男の子はインターネットや携帯電話は不便だと思っている。",
-            "この男の子の両親は中学生になっても携帯電話はダメだと言っている。"
-          ],
-          "correctIndex": 0,
-          "explanation": "Trong bài có câu 「クラスの子の半分は持っているんだよ」 (một nửa số bạn trong lớp đều có điện thoại di động), tương ứng với 「クラスの子の半数が携帯電話を使用している」."
-        },
-        {
-          "id": "ex-dok-n3-w6-d1-3",
-          "type": "reading",
           "title": "Bài tập đọc hiểu - Câu 1",
           "passageTitle": "もんだい：現代科学の発達と子どもたち (Sự phát triển của khoa học hiện đại và trẻ em)",
-          "passage": "現代科学の発達は、私たちの生活を大きく変えた。子どもたちの教育においても、今まででは考えられないような大きな影響がある。\n今から50年ほど前、テレビは一般の家庭ではまだ見ることができなかった。当時の子どもたちの遊ぶ場所は、家の中ではなく、原っぱや空き地、それから今は車が多くなった道路であった。そこで子どもたちは友だちと遊びながら、知らないうちにいわゆる社会勉強もしてきたのだ。\n時がたち、テレビが普及すると、子どもたちはあまり外へ出なくなった。外は多くのビルが建ち、道路は車がひっきりなしに通るようになった。外で遊びたくても遊ぶ場所がない。そしてパソコン時代の今、一日中家の中でインターネットやメールをしている子どもが増えている。\nITの普及によって、私たちの生活は非常に便利になった。しかし、子どもの教育という点で見るとどうだろう。昔のような社会勉強はできなくなってしまった。生まれたときからインターネットや携帯電話のある世界で育つ今の子どもたちがどういう大人になっていくのか、興味深い。それと同時に恐怖を感じるのは私だけだろうか。",
-          "passageTranslation": "Sự phát triển của khoa học hiện đại đã làm thay đổi lớn cuộc sống của chúng ta. Trong việc giáo dục trẻ em, nó cũng mang lại những ảnh hưởng to lớn mà trước đây không thể tưởng tượng được.\nKhoảng 50 năm trước, các gia đình bình thường vẫn chưa thể xem tivi. Nơi vui chơi của trẻ em thời đó không phải trong nhà mà là ở những đồng trống, bãi đất trống và cả những con đường mà nay đã đông đúc xe cộ. Ở đó, trong khi vui chơi cùng bạn bè, trẻ em đã vô tình học hỏi được cái thường gọi là bài học xã hội.\nThời gian trôi qua, khi tivi trở nên phổ biến, trẻ em ít ra ngoài hơn. Bên ngoài có nhiều tòa nhà cao tầng mọc lên, còn đường phố thì xe cộ qua lại không ngớt. Dù muốn ra ngoài chơi cũng không còn chỗ. Và trong thời đại máy tính ngày nay, ngày càng nhiều trẻ em ở lì trong nhà cả ngày để lướt internet và nhắn tin.\nNhờ sự phổ cập của công nghệ thông tin (IT), cuộc sống của chúng ta trở nên vô cùng tiện lợi. Tuy nhiên, nếu xét trên phương diện giáo dục trẻ em thì sao? Trẻ em không còn có thể học hỏi kinh nghiệm xã hội như ngày xưa nữa. Những đứa trẻ ngày nay lớn lên từ khi sinh ra trong một thế giới có sẵn internet và điện thoại di động sẽ trở thành những người lớn như thế nào, điều đó thật đáng chú ý. Nhưng đồng thời cảm thấy lo sợ, liệu có phải chỉ mình tôi hay không?",
+          "passage": "現代科学の発達は、私たちの生活を大きく変えた。子どもたちの教育においても、今まででは考えられないような大きな影響がある。\n今から50年ほど前、テレビは一般の家庭ではまだ見ることができなかった。当時の子どもたちの遊ぶ場所は、家の中ではなく、原っぱや空き地、それから今ほど車が多くなかった道路であった。そこで子どもたちは友だちと遊びながら、知らないうちにいわゆる社会勉強もしてきたのだ。\n時がたち、テレビが普及すると、子どもたちはあまり外へ出なくなった。外は多くのビルが建ち、道路は車がひっきりなしに通るようになった。外で遊びたくても遊ぶ場所がない。そしてパソコン時代の今、一日中家の中でインターネットやメールをしている子どもが増えている。\nITの普及によって、私たちの生活は非常に便利になった。しかし、子どもの教育という点で見るとどうだろう。昔のような社会勉強はできなくなってしまった。生まれたときからインターネットや携帯電話のある世界で育つ今の子どもたちがどういう大人になっていくのか、興味深い。それと同時に恐怖を感じるのは私だけだろうか。",
+          "passageTranslation": "Sự phát triển của khoa học hiện đại đã làm thay đổi lớn cuộc sống của chúng ta. Trong việc giáo dục trẻ em, nó cũng mang lại những ảnh hưởng to lớn mà trước đây không thể tưởng tượng được.\nKhoảng 50 năm trước, các gia đình bình thường vẫn chưa thể xem tivi. Nơi vui chơi của trẻ em thời đó không phải trong nhà mà là ở những đồng trống, bãi đất trống và cả những con đường khi đó chưa có nhiều xe cộ như bây giờ. Ở đó, trong khi vui chơi cùng bạn bè, trẻ em đã vô tình học hỏi được cái thường gọi là bài học xã hội.\nThời gian trôi qua, khi tivi trở nên phổ biến, trẻ em ít ra ngoài hơn. Bên ngoài có nhiều tòa nhà cao tầng mọc lên, còn đường phố thì xe cộ qua lại không ngớt. Dù muốn ra ngoài chơi cũng không còn chỗ. Và trong thời đại máy tính ngày nay, ngày càng nhiều trẻ em ở lì trong nhà cả ngày để lướt internet và nhắn tin.\nNhờ sự phổ cập của công nghệ thông tin (IT), cuộc sống của chúng ta trở nên vô cùng tiện lợi. Tuy nhiên, nếu xét trên phương diện giáo dục trẻ em thì sao? Trẻ em không còn có thể học hỏi kinh nghiệm xã hội như ngày xưa nữa. Những đứa trẻ ngày nay lớn lên từ khi sinh ra trong một thế giới có sẵn internet và điện thoại di động sẽ trở thành những người lớn như thế nào, điều đó thật đáng chú ý. Nhưng đồng thời cảm thấy lo sợ, liệu có phải chỉ mình tôi hay không?",
           "prompt": "問1：筆者によると、現在、子どもたちの教育に大きな影響を与えているのは何か。",
           "options": [
             "テレビの普及",
@@ -6004,15 +5928,15 @@
             "メールや携帯電話で話す内容"
           ],
           "correctIndex": 2,
-          "explanation": "Ở đoạn cuối, tác giả nêu rõ sự phổ cập của IT (ITの普及) giúp cuộc sống tiện lợi hơn nhưng xét về giáo dục trẻ em lại khiến các em không còn học hỏi xã hội như trước nữa."
+          "explanation": "Tuy việc tivi phổ biến trước đây cũng có ảnh hưởng lớn, nhưng bài viết đang đề cập đến hiện tại là sự phổ cập của IT (「ITの普及」) khiến cuộc sống tiện lợi hơn nhưng xét về giáo dục trẻ em lại làm mất đi môi trường học hỏi xã hội như xưa."
         },
         {
-          "id": "ex-dok-n3-w6-d1-4",
+          "id": "ex-dok-n3-w6-d1-3",
           "type": "reading",
           "title": "Bài tập đọc hiểu - Câu 2",
           "passageTitle": "もんだい：現代科学の発達と子どもたち (Sự phát triển của khoa học hiện đại và trẻ em)",
-          "passage": "現代科学の発達は、私たちの生活を大きく変えた。子どもたちの教育においても、今まででは考えられないような大きな影響がある。\n今から50年ほど前、テレビは一般の家庭ではまだ見ることができなかった。当時の子どもたちの遊ぶ場所は、家の中ではなく、原っぱや空き地、それから今は車が多くなった道路であった。そこで子どもたちは友だちと遊びながら、知らないうちにいわゆる社会勉強もしてきたのだ。\n時がたち、テレビが普及すると、子どもたちはあまり外へ出なくなった。外は多くのビルが建ち、道路は車がひっきりなしに通るようになった。外で遊びたくても遊ぶ場所がない。そしてパソコン時代の今、一日中家の中でインターネットやメールをしている子どもが増えている。\nITの普及によって、私たちの生活は非常に便利になった。しかし、子どもの教育という点で見るとどうだろう。昔のような社会勉強はできなくなってしまった。生まれたときからインターネットや携帯電話のある世界で育つ今の子どもたちがどういう大人になっていくのか、興味深い。それと同時に恐怖を感じるのは私だけだろうか。",
-          "passageTranslation": "Sự phát triển của khoa học hiện đại đã làm thay đổi lớn cuộc sống của chúng ta. Trong việc giáo dục trẻ em, nó cũng mang lại những ảnh hưởng to lớn mà trước đây không thể tưởng tượng được.\nKhoảng 50 năm trước, các gia đình bình thường vẫn chưa thể xem tivi. Nơi vui chơi của trẻ em thời đó không phải trong nhà mà là ở những đồng trống, bãi đất trống và cả những con đường mà nay đã đông đúc xe cộ. Ở đó, trong khi vui chơi cùng bạn bè, trẻ em đã vô tình học hỏi được cái thường gọi là bài học xã hội.\nThời gian trôi qua, khi tivi trở nên phổ biến, trẻ em ít ra ngoài hơn. Bên ngoài có nhiều tòa nhà cao tầng mọc lên, còn đường phố thì xe cộ qua lại không ngớt. Dù muốn ra ngoài chơi cũng không còn chỗ. Và trong thời đại máy tính ngày nay, ngày càng nhiều trẻ em ở lì trong nhà cả ngày để lướt internet và nhắn tin.\nNhờ sự phổ cập của công nghệ thông tin (IT), cuộc sống của chúng ta trở nên vô cùng tiện lợi. Tuy nhiên, nếu xét trên phương diện giáo dục trẻ em thì sao? Trẻ em không còn có thể học hỏi kinh nghiệm xã hội như ngày xưa nữa. Những đứa trẻ ngày nay lớn lên từ khi sinh ra trong một thế giới có sẵn internet và điện thoại di động sẽ trở thành những người lớn như thế nào, điều đó thật đáng chú ý. Nhưng đồng thời cảm thấy lo sợ, liệu có phải chỉ mình tôi hay không?",
+          "passage": "現代科学の発達は、私たちの生活を大きく変えた。子どもたちの教育においても、今まででは考えられないような大きな影響がある。\n今から50年ほど前、テレビは一般の家庭ではまだ見ることができなかった。当時の子どもたちの遊ぶ場所は、家の中ではなく、原っぱや空き地、それから今ほど車が多くなかった道路であった。そこで子どもたちは友だちと遊びながら、知らないうちにいわゆる社会勉強もしてきたのだ。\n時がたち、テレビが普及すると、子どもたちはあまり外へ出なくなった。外は多くのビルが建ち、道路は車がひっきりなしに通るようになった。外で遊びたくても遊ぶ場所がない。そしてパソコン時代の今、一日中家の中でインターネットやメールをしている子どもが増えている。\nITの普及によって、私たちの生活は非常に便利になった。しかし、子どもの教育という点で見るとどうだろう。昔のような社会勉強はできなくなってしまった。生まれたときからインターネットや携帯電話のある世界で育つ今の子どもたちがどういう大人になっていくのか、興味深い。それと同時に恐怖を感じるのは私だけだろうか。",
+          "passageTranslation": "Sự phát triển của khoa học hiện đại đã làm thay đổi lớn cuộc sống của chúng ta. Trong việc giáo dục trẻ em, nó cũng mang lại những ảnh hưởng to lớn mà trước đây không thể tưởng tượng được.\nKhoảng 50 năm trước, các gia đình bình thường vẫn chưa thể xem tivi. Nơi vui chơi của trẻ em thời đó không phải trong nhà mà là ở những đồng trống, bãi đất trống và cả những con đường khi đó chưa có nhiều xe cộ như bây giờ. Ở đó, trong khi vui chơi cùng bạn bè, trẻ em đã vô tình học hỏi được cái thường gọi là bài học xã hội.\nThời gian trôi qua, khi tivi trở nên phổ biến, trẻ em ít ra ngoài hơn. Bên ngoài có nhiều tòa nhà cao tầng mọc lên, còn đường phố thì xe cộ qua lại không ngớt. Dù muốn ra ngoài chơi cũng không còn chỗ. Và trong thời đại máy tính ngày nay, ngày càng nhiều trẻ em ở lì trong nhà cả ngày để lướt internet và nhắn tin.\nNhờ sự phổ cập của công nghệ thông tin (IT), cuộc sống của chúng ta trở nên vô cùng tiện lợi. Tuy nhiên, nếu xét trên phương diện giáo dục trẻ em thì sao? Trẻ em không còn có thể học hỏi kinh nghiệm xã hội như ngày xưa nữa. Những đứa trẻ ngày nay lớn lên từ khi sinh ra trong một thế giới có sẵn internet và điện thoại di động sẽ trở thành những người lớn như thế nào, điều đó thật đáng chú ý. Nhưng đồng thời cảm thấy lo sợ, liệu có phải chỉ mình tôi hay không?",
           "prompt": "問2：筆者はITの普及についてどう思っているか。",
           "options": [
             "ITの普及のせいで、子どもたちの遊ぶ場所がなくなったと思っている。",
@@ -6129,39 +6053,27 @@
         {
           "id": "ex-dok-n3-w6-d2-1",
           "type": "reading",
-          "title": "Luyện tập 1: Tuổi thọ trung bình (1)",
+          "title": "Luyện tập: Tuổi thọ trung bình và hai vợ chồng",
           "passageTitle": "れんしゅう：平均寿命と夫婦の会話 (Tuổi thọ trung bình và cuộc trò chuyện của hai vợ chồng)",
           "passage": "夫：また日本人の平均寿命が伸びたんだってね。\n妻：そう、男性は79歳、女性は86歳になったのよ。\n夫：ということは、おれたちが平均寿命まで生きたとしたら、おれはこれから25年、お前は35年もあるっていうことになるよね。\n妻：この先、長いのね。楽しまなきゃ。私、ダンス、習いに行こうかしら。\n夫：おい、50過ぎてからダンスはきついんじゃないの？\n妻：そりゃ若い人には負けるだろうけど、ゆっくりと長くやっていればできるようになるでしょう。だって、私の人生これからまだまだあるんだもの。",
           "passageTranslation": "Chồng: Nghe nói tuổi thọ trung bình của người Nhật lại tăng lên nữa đấy.\nVợ: Đúng vậy, nam giới là 79 tuổi, nữ giới đã lên tới 86 tuổi rồi đấy.\nChồng: Như vậy nghĩa là nếu vợ chồng mình sống đến tuổi thọ trung bình thì anh còn tới 25 năm nữa, còn em thì còn hẳn 35 năm nữa cơ đấy.\nVợ: Quãng đời phía trước còn dài nhỉ. Phải tận hưởng thôi. Hay là em đi học khiêu vũ nhỉ?\nChồng: Này, qua tuổi 50 rồi mà học khiêu vũ thì chẳng mệt lắm sao?\nVợ: Tất nhiên là sẽ thua bọn trẻ, nhưng nếu cứ từ từ tập lâu dài thì chắc sẽ làm được thôi. Vì cuộc đời của em phía trước vẫn còn rất dài mà.",
-          "prompt": "この夫婦について、会話の内容に合っているものはどれか。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。（複数選択）",
           "options": [
             "この夫婦は50代である。",
             "夫より妻のほうが年を取っている。",
             "夫は日本人の平均寿命まで生きたいと思っている。",
-            "妻は夫と一緒にダンスを習いたがっている。"
+            "妻は夫と一緒にダンスを習いたがっている。",
+            "妻は残りの人生を楽しんで生きたいと思っている。"
           ],
           "correctIndex": 0,
-          "explanation": "Tuổi thọ trung bình nam là 79, chồng còn 25 năm → chồng 54 tuổi; nữ là 86, vợ còn 35 năm → vợ 51 tuổi. Do đó cả hai vợ chồng đều ở độ tuổi 50 (50代)."
+          "explanation": "Đáp án đúng là 1 và 5:\n- 1 đúng: Tuổi thọ trung bình nam là 79 (chồng còn 25 năm → 54 tuổi), nữ là 86 (vợ còn 35 năm → 51 tuổi), nên cả hai vợ chồng đều ở độ tuổi 50 (50代).\n- 5 đúng: Người vợ nói 「この先、長いのね。楽しまなきゃ。」 (Quãng đời phía trước còn dài, phải tận hưởng thôi).\n- 2 sai vì chồng (54 tuổi) lớn tuổi hơn vợ (51 tuổi); 3 và 4 không đúng với nội dung hội thoại.",
+          "correctIndices": [
+            0,
+            4
+          ]
         },
         {
           "id": "ex-dok-n3-w6-d2-2",
-          "type": "reading",
-          "title": "Luyện tập 2: Tuổi thọ trung bình (2)",
-          "passageTitle": "れんしゅう：平均寿命と夫婦の会話 (Tuổi thọ trung bình và cuộc trò chuyện của hai vợ chồng)",
-          "passage": "夫：また日本人の平均寿命が伸びたんだってね。\n妻：そう、男性は79歳、女性は86歳になったのよ。\n夫：ということは、おれたちが平均寿命まで生きたとしたら、おれはこれから25年、お前は35年もあるっていうことになるよね。\n妻：この先、長いのね。楽しまなきゃ。私、ダンス、習いに行こうかしら。\n夫：おい、50過ぎてからダンスはきついんじゃないの？\n妻：そりゃ若い人には負けるだろうけど、ゆっくりと長くやっていればできるようになるでしょう。だって、私の人生これからまだまだあるんだもの。",
-          "passageTranslation": "Chồng: Nghe nói tuổi thọ trung bình của người Nhật lại tăng lên nữa đấy.\nVợ: Đúng vậy, nam giới là 79 tuổi, nữ giới đã lên tới 86 tuổi rồi đấy.\nChồng: Như vậy nghĩa là nếu vợ chồng mình sống đến tuổi thọ trung bình thì anh còn tới 25 năm nữa, còn em thì còn hẳn 35 năm nữa cơ đấy.\nVợ: Quãng đời phía trước còn dài nhỉ. Phải tận hưởng thôi. Hay là em đi học khiêu vũ nhỉ?\nChồng: Này, qua tuổi 50 rồi mà học khiêu vũ thì chẳng mệt lắm sao?\nVợ: Tất nhiên là sẽ thua bọn trẻ, nhưng nếu cứ từ từ tập lâu dài thì chắc sẽ làm được thôi. Vì cuộc đời của em phía trước vẫn còn rất dài mà.",
-          "prompt": "妻の考えとして正しいものはどれか。",
-          "options": [
-            "50過ぎてからダンスを始めるのは無理だと思っている。",
-            "若い人に負けないように急いでダンスを覚えたいと思っている。",
-            "残りの人生を楽しんで生きたいと思っている。",
-            "夫と一緒にダンスを習いに行きたいと思っている。"
-          ],
-          "correctIndex": 2,
-          "explanation": "Người vợ nói 「この先、長いのね。楽しまなきゃ。」 (Quãng đời phía trước còn dài, phải tận hưởng thôi), khớp với đáp án 3."
-        },
-        {
-          "id": "ex-dok-n3-w6-d2-3",
           "type": "reading",
           "title": "Bài tập đọc hiểu - Câu 1",
           "passageTitle": "もんだい：人生80年時代の生き方 (Cách sống trong thời đại tuổi thọ 80 năm)",
@@ -6178,7 +6090,7 @@
           "explanation": "Câu văn đối chiếu xưa (人生50年) và nay (sau tuổi 50 còn khoảng 30 năm nữa → 人生80年), ý chỉ ngày xưa tuổi thọ trung bình ngắn, nhiều người qua đời ở khoảng 50 tuổi."
         },
         {
-          "id": "ex-dok-n3-w6-d2-4",
+          "id": "ex-dok-n3-w6-d2-3",
           "type": "reading",
           "title": "Bài tập đọc hiểu - Câu 2",
           "passageTitle": "もんだい：人生80年時代の生き方 (Cách sống trong thời đại tuổi thọ 80 năm)",
@@ -6300,43 +6212,31 @@
         {
           "id": "ex-dok-n3-w6-d3-1",
           "type": "reading",
-          "title": "Luyện tập 1: Trẻ em trang điểm (1)",
+          "title": "Luyện tập: Trẻ em trang điểm",
           "passageTitle": "れんしゅう：小学生・高校生の化粧についての会話 (Cuộc trò chuyện về việc trang điểm của học sinh)",
           "passage": "Aさん：最近、お化粧している高校生が多いですよね。\nBさん：ええ、今は小学生だってお化粧するらしいですよ。姉の子なんてまだ2年生なのに自分の口紅とか持ってますし。\nAさん：時代は変わりましたね。私たちが高校生の頃は、何も持ってなかったですけど。\nBさん：ええ。でも、あんまり早くからお化粧すると肌に悪いだけじゃなくって、よくない行動につながることも多いような気がしますけれどね。",
           "passageTranslation": "Anh/Chị A: Gần đây có nhiều học sinh cấp 3 trang điểm quá nhỉ.\nAnh/Chị B: Vâng, nghe nói bây giờ đến cả học sinh tiểu học cũng trang điểm đấy. Con của chị gái tôi mới học lớp 2 mà đã có son môi riêng rồi.\nAnh/Chị A: Thời đại thay đổi rồi nhỉ. Hồi chúng mình còn học cấp 3 thì chẳng có món mỹ phẩm nào cả.\nAnh/Chị B: Vâng. Nhưng tôi có cảm giác nếu trang điểm quá sớm thì không chỉ có hại cho da mà còn dễ dẫn tới nhiều hành động không tốt nữa.",
-          "prompt": "会話の内容に合っているものはどれか。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。（複数選択）",
           "options": [
             "Aさんの姪は化粧品を持っている。",
             "Bさんは高校生のとき、化粧品を持っていなかった。",
             "Aさんは高校生のとき、化粧をしたかった。",
+            "Bさんは、子どもが化粧をするのは肌のためによくないと思っている。",
             "Bさんは、子どもが化粧をしても悪い影響はないと思っている。"
           ],
           "correctIndex": 1,
-          "explanation": "A nói 「私たちが高校生の頃は、何も持ってなかったですけど」 (Hồi chúng mình học cấp 3 chẳng có gì cả) và B đồng tình 「ええ」, nên B không có mỹ phẩm khi học cấp 3."
+          "explanation": "Đáp án đúng là 2 và 4:\n- 2 đúng: A nói 「私たちが高校生の頃は、何も持ってなかったですけど」 (Hồi chúng mình học cấp 3 chẳng có gì cả) và B đồng tình 「ええ」, nên B không có mỹ phẩm khi học cấp 3.\n- 4 đúng: B nói 「あんまり早くからお化粧すると肌に悪いだけじゃなくって、よくない行動につながることも多いような気がします」 (trang điểm quá sớm không chỉ có hại cho da mà còn dễ dẫn tới hành vi không tốt).\n- 1 sai vì đó là cháu của B (姉の子), không phải cháu của A; 3 không được đề cập; 5 trái ngược với ý kiến của B.",
+          "correctIndices": [
+            1,
+            3
+          ]
         },
         {
           "id": "ex-dok-n3-w6-d3-2",
           "type": "reading",
-          "title": "Luyện tập 2: Trẻ em trang điểm (2)",
-          "passageTitle": "れんしゅう：小学生・高校生の化粧についての会話 (Cuộc trò chuyện về việc trang điểm của học sinh)",
-          "passage": "Aさん：最近、お化粧している高校生が多いですよね。\nBさん：ええ、今は小学生だってお化粧するらしいですよ。姉の子なんてまだ2年生なのに自分の口紅とか持ってますし。\nAさん：時代は変わりましたね。私たちが高校生の頃は、何も持ってなかったですけど。\nBさん：ええ。でも、あんまり早くからお化粧すると肌に悪いだけじゃなくって、よくない行動につながることも多いような気がしますけれどね。",
-          "passageTranslation": "Anh/Chị A: Gần đây có nhiều học sinh cấp 3 trang điểm quá nhỉ.\nAnh/Chị B: Vâng, nghe nói bây giờ đến cả học sinh tiểu học cũng trang điểm đấy. Con của chị gái tôi mới học lớp 2 mà đã có son môi riêng rồi.\nAnh/Chị A: Thời đại thay đổi rồi nhỉ. Hồi chúng mình còn học cấp 3 thì chẳng có món mỹ phẩm nào cả.\nAnh/Chị B: Vâng. Nhưng tôi có cảm giác nếu trang điểm quá sớm thì không chỉ có hại cho da mà còn dễ dẫn tới nhiều hành động không tốt nữa.",
-          "prompt": "Bさんの考えとして正しいものはどれか。",
-          "options": [
-            "小学生が口紅を持つのはよいことだと思っている。",
-            "子どもが化粧をしても悪い影響はないと思っている。",
-            "子どもが化粧をするのは肌のためによくないと思っている。",
-            "自分が高校生の頃から化粧をしていた。"
-          ],
-          "correctIndex": 2,
-          "explanation": "B nói 「あんまり早くからお化粧すると肌に悪いだけじゃなくって、よくない行動につながることも多いような気がします」 (trang điểm quá sớm không chỉ có hại cho da mà còn dễ dẫn đến hành vi không tốt)."
-        },
-        {
-          "id": "ex-dok-n3-w6-d3-3",
-          "type": "reading",
           "title": "Bài tập đọc hiểu - Câu 1",
           "passageTitle": "もんだい：電車の中の女子高生と化粧 (Nữ sinh trung học trang điểm trên tàu điện)",
-          "passage": "先日電車に乗っていたときのことである。制服を着た女子高生が向かいの席に座った。彼女はかばんから大きな鏡を取り出し、それから、次々と化粧道具を取り出して、顔、目、唇と化粧をし始めた。そして、次は大きなヘアブラシを取り出した。降りるまでずっと鏡を離さなかった。いったい、あのかばんに教科書やノートは入っているのだろうか。\n電車の中で化粧をすること自体、いいことだとは思わないが、この日はそういうことよりも、時代の流れに不安を感じた。私が高校生の頃は、顔にファンデーションを塗ったり、唇を紅くしたりするのは不良のすることだと言われていた。私も自分の化粧品をそろえたのは、高校を卒業してからだった。ところが今は、高校生どころか小学生までも化粧道具を持っているという。\n女の子がかわいくなりたいとか、化粧は楽しいとかいうのはわかる。しかし、早すぎる化粧は子どもの肌だけでなく行動においても悪影響を与えるのではないだろうか。",
+          "passage": "先日電車に乗っていたときのことである。制服を着た女子高生が向かいの席に座った。彼女はかばんから大きな鏡を取り出し、それから、次々と化粧道具を取り出して、顔、目、唇と化粧をし始めた。そして、次は大きなヘアブラシを取り出した。降りるまでずっと鏡を離さなかった。いったい、あのかばんに教科書やノートは入っているのだろうか。\n電車の中で化粧をすること自体、いいことだとは思わないが、この日はそういうことよりも、時代の流れに不安を感じた。私が高校生の頃は、顔にファンデーションを塗ったり、唇を紅くしたりするのは不良のすることだと言われていた。私も自分の化粧品をそろえたのは、高校を卒業してからだった。ところが今は、高校生どころか小学生までも化粧道具を持っているという。\n女の子がかわいくなりたいとか、化粧は楽しいとかいうのはわかる。しかし、早すぎる化粧は子どもの肌だけでなく行動においても悪い影響を与えるのではないだろうか。",
           "passageTranslation": "Chuyện xảy ra hôm nọ khi tôi đang đi tàu điện. Một nữ sinh trung học mặc đồng phục ngồi xuống ghế đối diện. Cô bé lấy ra từ cặp một chiếc gương lớn, rồi lần lượt lấy các dụng cụ trang điểm ra, bắt đầu trang điểm mặt, mắt và môi. Tiếp theo đó, cô bé lại lấy ra một chiếc lược chải tóc cỡ lớn. Cho đến tận lúc xuống tàu, cô bé vẫn không rời chiếc gương. Trời đất, trong chiếc cặp đó liệu có đựng sách giáo khoa hay vở không vậy?\nBản thân việc trang điểm trên tàu điện tôi đã không nghĩ là chuyện tốt đẹp gì, nhưng hôm đó hơn cả chuyện ấy, tôi cảm thấy bất an trước dòng chảy của thời đại. Hồi tôi còn học cấp 3, việc đánh kem nền lên mặt hay tô son đỏ lên môi bị coi là chuyện của học sinh hư hỏng. Bản thân tôi cũng chỉ sắm đủ bộ mỹ phẩm cho mình sau khi tốt nghiệp cấp 3. Thế nhưng hiện nay, nghe nói chẳng những học sinh cấp 3 mà đến cả học sinh tiểu học cũng có đồ trang điểm.\nTôi hiểu rằng con gái ai cũng muốn trở nên xinh đẹp hay thấy việc trang điểm rất thú vị. Tuy nhiên, phải chăng việc trang điểm quá sớm sẽ gây ảnh hưởng xấu không chỉ đến làn da mà còn cả hành vi của trẻ em nữa?",
           "prompt": "問1：「時代の流れに不安を感じた」とあるが、筆者はどう思ったか。",
           "options": [
@@ -6349,11 +6249,11 @@
           "explanation": "Tác giả so sánh thời mình học cấp 3 với hiện nay khi ngay cả học sinh tiểu học cũng có đồ trang điểm, từ đó lo lắng rằng việc trẻ con trang điểm liệu có thể coi là điều tốt hay không."
         },
         {
-          "id": "ex-dok-n3-w6-d3-4",
+          "id": "ex-dok-n3-w6-d3-3",
           "type": "reading",
           "title": "Bài tập đọc hiểu - Câu 2",
           "passageTitle": "もんだい：電車の中の女子高生と化粧 (Nữ sinh trung học trang điểm trên tàu điện)",
-          "passage": "先日電車に乗っていたときのことである。制服を着た女子高生が向かいの席に座った。彼女はかばんから大きな鏡を取り出し、それから、次々と化粧道具を取り出して、顔、目、唇と化粧をし始めた。そして、次は大きなヘアブラシを取り出した。降りるまでずっと鏡を離さなかった。いったい、あのかばんに教科書やノートは入っているのだろうか。\n電車の中で化粧をすること自体、いいことだとは思わないが、この日はそういうことよりも、時代の流れに不安を感じた。私が高校生の頃は、顔にファンデーションを塗ったり、唇を紅くしたりするのは不良のすることだと言われていた。私も自分の化粧品をそろえたのは、高校を卒業してからだった。ところが今は、高校生どころか小学生までも化粧道具を持っているという。\n女の子がかわいくなりたいとか、化粧は楽しいとかいうのはわかる。しかし、早すぎる化粧は子どもの肌だけでなく行動においても悪影響を与えるのではないだろうか。",
+          "passage": "先日電車に乗っていたときのことである。制服を着た女子高生が向かいの席に座った。彼女はかばんから大きな鏡を取り出し、それから、次々と化粧道具を取り出して、顔、目、唇と化粧をし始めた。そして、次は大きなヘアブラシを取り出した。降りるまでずっと鏡を離さなかった。いったい、あのかばんに教科書やノートは入っているのだろうか。\n電車の中で化粧をすること自体、いいことだとは思わないが、この日はそういうことよりも、時代の流れに不安を感じた。私が高校生の頃は、顔にファンデーションを塗ったり、唇を紅くしたりするのは不良のすることだと言われていた。私も自分の化粧品をそろえたのは、高校を卒業してからだった。ところが今は、高校生どころか小学生までも化粧道具を持っているという。\n女の子がかわいくなりたいとか、化粧は楽しいとかいうのはわかる。しかし、早すぎる化粧は子どもの肌だけでなく行動においても悪い影響を与えるのではないだろうか。",
           "passageTranslation": "Chuyện xảy ra hôm nọ khi tôi đang đi tàu điện. Một nữ sinh trung học mặc đồng phục ngồi xuống ghế đối diện. Cô bé lấy ra từ cặp một chiếc gương lớn, rồi lần lượt lấy các dụng cụ trang điểm ra, bắt đầu trang điểm mặt, mắt và môi. Tiếp theo đó, cô bé lại lấy ra một chiếc lược chải tóc cỡ lớn. Cho đến tận lúc xuống tàu, cô bé vẫn không rời chiếc gương. Trời đất, trong chiếc cặp đó liệu có đựng sách giáo khoa hay vở không vậy?\nBản thân việc trang điểm trên tàu điện tôi đã không nghĩ là chuyện tốt đẹp gì, nhưng hôm đó hơn cả chuyện ấy, tôi cảm thấy bất an trước dòng chảy của thời đại. Hồi tôi còn học cấp 3, việc đánh kem nền lên mặt hay tô son đỏ lên môi bị coi là chuyện của học sinh hư hỏng. Bản thân tôi cũng chỉ sắm đủ bộ mỹ phẩm cho mình sau khi tốt nghiệp cấp 3. Thế nhưng hiện nay, nghe nói chẳng những học sinh cấp 3 mà đến cả học sinh tiểu học cũng có đồ trang điểm.\nTôi hiểu rằng con gái ai cũng muốn trở nên xinh đẹp hay thấy việc trang điểm rất thú vị. Tuy nhiên, phải chăng việc trang điểm quá sớm sẽ gây ảnh hưởng xấu không chỉ đến làn da mà còn cả hành vi của trẻ em nữa?",
           "prompt": "問2：この文章の中で筆者がいちばん言いたいことはどんなことか。",
           "options": [
@@ -6471,43 +6371,32 @@
         {
           "id": "ex-dok-n3-w6-d4-1",
           "type": "reading",
-          "title": "Luyện tập 1: Tập vé nhiều lượt (1)",
+          "title": "Luyện tập: Giá của tập vé nhiều lượt",
           "passageTitle": "れんしゅう：回数券の値段 (Giá của tập vé nhiều lượt)",
           "passage": "Aさん：あれ、回数券なんか使ってるの？\nBさん：そうだよ。ちょっと面倒だけど、得だから。\nAさん：ふーん、回数券ってどのくらい得なの？\nBさん：ふつうの切符の10枚分の値段で11枚買えるんだ。\nAさん：ということは、これ1枚いくらになるの？\nBさん：えーとね、ふつうの切符が250円だよね。2,500円で11枚だから……えーと、電卓がいるよ。あのね、とにかく、250円の得っていうことだよ。",
           "passageTranslation": "Anh A: Ủa, cậu đang dùng tập vé nhiều lượt à?\nAnh B: Đúng rồi. Hơi phiền một chút nhưng mà lời lắm.\nAnh A: Ồ, tập vé nhiều lượt lời được bao nhiêu thế?\nAnh B: Với giá của 10 vé thường thì mua được hẳn 11 vé đấy.\nAnh A: Thế nghĩa là tính ra mỗi vé này bao nhiêu tiền?\nAnh B: Ừm... vé thường là 250 yên đúng không. 2.500 yên được 11 vé nên... ờ, cần máy tính đấy. Này, tóm lại là lời được 250 yên nhé.",
-          "prompt": "会話の内容に合っているものはどれか。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。（複数選択）",
           "options": [
             "Aさんは、回数券には興味がない。",
             "Bさんは今、回数券を使って電車に乗るつもりである。",
-            "この回数券は10枚2,250円で買える。",
-            "Bさんは回数券を使うのは簡単だと思っている。"
+            "このふつうの切符10枚と回数券11枚の値段は同じである。",
+            "この回数券1枚分はふつうの切符1枚分と同じ価値がある。",
+            "この回数券は10枚2,250円で買える。"
           ],
           "correctIndex": 1,
-          "explanation": "A hỏi 「回数券なんか使ってるの？」 và B xác nhận 「そうだよ」, chứng tỏ B đang định dùng tập vé nhiều lượt để đi tàu."
+          "explanation": "Đáp án đúng là 2, 3 và 4:\n- 2 đúng: A thấy B đang dùng tập vé nhiều lượt (「回数券なんか使ってるの？」) và B xác nhận (「そうだよ」).\n- 3 đúng: B nói với giá của 10 vé thường thì mua được 11 vé (「ふつうの切符の10枚分の値段で11枚買えるんだ」), tức là cả hai đều có giá 2.500 yên.\n- 4 đúng: Mỗi tờ trong tập vé nhiều lượt có giá trị sử dụng tương đương 1 vé thường (250 yên), nên mua 11 tờ trả tiền 10 tờ thì lời được 250 yên.\n- 1 sai vì A tỏ ra quan tâm và hỏi chi tiết; 5 sai vì tập vé gồm 11 tờ giá 2.500 yên.",
+          "correctIndices": [
+            1,
+            2,
+            3
+          ]
         },
         {
           "id": "ex-dok-n3-w6-d4-2",
           "type": "reading",
-          "title": "Luyện tập 2: Tập vé nhiều lượt (2)",
-          "passageTitle": "れんしゅう：回数券の値段 (Giá của tập vé nhiều lượt)",
-          "passage": "Aさん：あれ、回数券なんか使ってるの？\nBさん：そうだよ。ちょっと面倒だけど、得だから。\nAさん：ふーん、回数券ってどのくらい得なの？\nBさん：ふつうの切符の10枚分の値段で11枚買えるんだ。\nAさん：ということは、これ1枚いくらになるの？\nBさん：えーとね、ふつうの切符が250円だよね。2,500円で11枚だから……えーと、電卓がいるよ。あのね、とにかく、250円の得っていうことだよ。",
-          "passageTranslation": "Anh A: Ủa, cậu đang dùng tập vé nhiều lượt à?\nAnh B: Đúng rồi. Hơi phiền một chút nhưng mà lời lắm.\nAnh A: Ồ, tập vé nhiều lượt lời được bao nhiêu thế?\nAnh B: Với giá của 10 vé thường thì mua được hẳn 11 vé đấy.\nAnh A: Thế nghĩa là tính ra mỗi vé này bao nhiêu tiền?\nAnh B: Ừm... vé thường là 250 yên đúng không. 2.500 yên được 11 vé nên... ờ, cần máy tính đấy. Này, tóm lại là lời được 250 yên nhé.",
-          "prompt": "この回数券について、正しいものはどれか。",
-          "options": [
-            "ふつうの切符11枚と回数券10枚の値段は同じである。",
-            "この回数券は10枚2,250円で買える。",
-            "この、ふつうの切符10枚と回数券11枚の値段は同じである。",
-            "この回数券は1枚250円の得になる。"
-          ],
-          "correctIndex": 2,
-          "explanation": "B giải thích 「ふつうの切符の10枚分の値段で11枚買えるんだ」, tức là giá của 10 vé thường bằng giá của 11 vé trong tập vé nhiều lượt (đều là 2.500 yên)."
-        },
-        {
-          "id": "ex-dok-n3-w6-d4-3",
-          "type": "reading",
           "title": "Bài tập đọc hiểu - Câu 1",
           "passageTitle": "もんだい：どちらの回数券が得か (Tập vé nào lời hơn?)",
-          "passage": "回数券というのは、ふつうの切符や券をまとめて買うと得になる券のことです。例えば、1枚100円の券の場合、10枚で900円だったり、あるいは11枚で1,000円だったりします。さて、もし回数券がこの2種類あったとしたら、どちらを買うのが得なのでしょう。一見どちらを買っても変わらないように見えます。\nしかし、実は、①10枚で900円の回数券のほうが得なのです。合計金額では、どちらも100円の得をしたように見えますが、1枚の券の値段を比較するとその違いがわかります。10枚で900円の回数券の1枚の値段は90円、一方、11枚で1,000円の券は1枚が90.9円になります。したがって10枚で900円の回数券のほうが1枚あたり（ ② ）になります。つまり、11枚で1,000円の回数券のほうが、1枚あたりでは割高ということになるのです。",
+          "passage": "回数券というのは、ふつうの切符や券をまとめて買うと得になる券のことです。例えば、1枚100円の券の場合、10枚で900円だったり、あるいは11枚で1,000円だったりします。さて、もし回数券がこの2種類あったとしたら、どちらを買うのが得なのでしょう。一見どちらを買っても変わらないように見えます。\nしかし、実は、①10枚で900円の回数券のほうが得なのです。合計金額では、どちらも100円の得をしたように見えますが、1枚の券の値段を比較するとその違いがわかります。10枚で900円の回数券の券1枚の値段は90円、一方、11枚で1,000円の券は1枚が90.9円になります。したがって10枚で900円の回数券のほうが1枚あたり（ ② ）になります。つまり、11枚で1,000円の回数券のほうが、1枚あたりでは割高ということになるのです。",
           "passageTranslation": "Tập vé nhiều lượt là loại vé mà khi mua gộp vé tàu hay phiếu thông thường cùng một lúc thì sẽ có lợi hơn. Ví dụ, với loại vé 100 yên một tờ, có loại bán 10 tờ giá 900 yên, hoặc 11 tờ giá 1.000 yên. Vậy nếu có 2 loại tập vé như thế này thì mua loại nào sẽ lời hơn? Nhìn sơ qua thì mua loại nào có vẻ cũng như nhau.\nThế nhưng thực ra, tập vé 10 tờ giá 900 yên lại lời hơn. Nếu xét về tổng số tiền thì cả hai đều có vẻ lời được 100 yên, nhưng khi so sánh giá của từng tờ vé thì sẽ thấy sự khác biệt. Giá 1 tờ của tập vé 10 tờ 900 yên là 90 yên, trong khi đó tập vé 11 tờ 1.000 yên có giá 1 tờ là 90,9 yên. Do đó tập vé 10 tờ 900 yên sẽ ( ② ) tính trên mỗi tờ. Tức là tập vé 11 tờ 1.000 yên xét trên mỗi tờ sẽ đắt hơn.",
           "prompt": "問1：どうすれば、①「10枚で900円の回数券のほうが得」とわかるか。",
           "options": [
@@ -6520,11 +6409,11 @@
           "explanation": "Trong bài nêu rõ: 「1枚の券の値段を比較するとその違いがわかります」 (khi so sánh giá của từng tờ vé thì sẽ thấy rõ sự khác biệt)."
         },
         {
-          "id": "ex-dok-n3-w6-d4-4",
+          "id": "ex-dok-n3-w6-d4-3",
           "type": "reading",
           "title": "Bài tập đọc hiểu - Câu 2",
           "passageTitle": "もんだい：どちらの回数券が得か (Tập vé nào lời hơn?)",
-          "passage": "回数券というのは、ふつうの切符や券をまとめて買うと得になる券のことです。例えば、1枚100円の券の場合、10枚で900円だったり、あるいは11枚で1,000円だったりします。さて、もし回数券がこの2種類あったとしたら、どちらを買うのが得なのでしょう。一見どちらを買っても変わらないように見えます。\nしかし、実は、①10枚で900円の回数券のほうが得なのです。合計金額では、どちらも100円の得をしたように見えますが、1枚の券の値段を比較するとその違いがわかります。10枚で900円の回数券の1枚の値段は90円、一方、11枚で1,000円の券は1枚が90.9円になります。したがって10枚で900円の回数券のほうが1枚あたり（ ② ）になります。つまり、11枚で1,000円の回数券のほうが、1枚あたりでは割高ということになるのです。",
+          "passage": "回数券というのは、ふつうの切符や券をまとめて買うと得になる券のことです。例えば、1枚100円の券の場合、10枚で900円だったり、あるいは11枚で1,000円だったりします。さて、もし回数券がこの2種類あったとしたら、どちらを買うのが得なのでしょう。一見どちらを買っても変わらないように見えます。\nしかし、実は、①10枚で900円の回数券のほうが得なのです。合計金額では、どちらも100円の得をしたように見えますが、1枚の券の値段を比較するとその違いがわかります。10枚で900円の回数券の券1枚の値段は90円、一方、11枚で1,000円の券は1枚が90.9円になります。したがって10枚で900円の回数券のほうが1枚あたり（ ② ）になります。つまり、11枚で1,000円の回数券のほうが、1枚あたりでは割高ということになるのです。",
           "passageTranslation": "Tập vé nhiều lượt là loại vé mà khi mua gộp vé tàu hay phiếu thông thường cùng một lúc thì sẽ có lợi hơn. Ví dụ, với loại vé 100 yên một tờ, có loại bán 10 tờ giá 900 yên, hoặc 11 tờ giá 1.000 yên. Vậy nếu có 2 loại tập vé như thế này thì mua loại nào sẽ lời hơn? Nhìn sơ qua thì mua loại nào có vẻ cũng như nhau.\nThế nhưng thực ra, tập vé 10 tờ giá 900 yên lại lời hơn. Nếu xét về tổng số tiền thì cả hai đều có vẻ lời được 100 yên, nhưng khi so sánh giá của từng tờ vé thì sẽ thấy sự khác biệt. Giá 1 tờ của tập vé 10 tờ 900 yên là 90 yên, trong khi đó tập vé 11 tờ 1.000 yên có giá 1 tờ là 90,9 yên. Do đó tập vé 10 tờ 900 yên sẽ ( ② ) tính trên mỗi tờ. Tức là tập vé 11 tờ 1.000 yên xét trên mỗi tờ sẽ đắt hơn.",
           "prompt": "問2：（ ② ）に入る言葉として最も適当なものはどれか。",
           "options": [
@@ -6642,39 +6531,28 @@
         {
           "id": "ex-dok-n3-w6-d5-1",
           "type": "reading",
-          "title": "Luyện tập 1: Bác sĩ và bệnh nhân (1)",
+          "title": "Luyện tập: Bác sĩ và bệnh nhân",
           "passageTitle": "れんしゅう：医者と患者の会話 (Cuộc trò chuyện giữa bác sĩ và bệnh nhân)",
           "passage": "医者：どうしました？\n患者：あの、風邪を引いたみたいで……。熱はそんなにないんですが、咳がひどいんです。\n医者：咳ねー。咳止めを飲むとそのときは止まるんだけど、また出てくるんですよ。それより、うがい薬を出しておくから、よくうがいをするように。熱が下がらなかったら、来週の月曜日にもう一度いらっしゃい。\n患者：はい、わかりました。",
           "passageTranslation": "Bác sĩ: Anh/chị bị làm sao thế?\nBệnh nhân: Dạ, hình như tôi bị cảm rồi... Sốt thì không cao lắm, nhưng ho dữ dội lắm ạ.\nBác sĩ: Ho à. Thuốc giảm ho uống vào thì lúc đó hết ho đấy, nhưng rồi lại bị ho lại thôi. Thay vào đó, tôi kê sẵn nước súc miệng, nhớ súc họng thật kỹ nhé. Nếu không hạ sốt thì thứ Hai tuần sau quay lại khám một lần nữa.\nBệnh nhân: Vâng, tôi hiểu rồi ạ.",
-          "prompt": "患者の状態について、会話の内容に合っているものはどれか。",
+          "prompt": "次の会話文を読んで、後の文から正しいものを選ぼう。（複数選択）",
           "options": [
             "患者は、熱がない。",
             "患者は熱より咳でつらいようだ。",
             "医者は患者に咳止めを出すつもりである。",
-            "患者は来週の月曜日に必ず病院へ行かなければならない。"
+            "咳止めを飲んでも、完全には咳がなくならない。",
+            "医者は患者にうがいを勧めている。"
           ],
           "correctIndex": 1,
-          "explanation": "Bệnh nhân nói 「熱はそんなにないんですが、咳がひどいんです」 (sốt không cao lắm nhưng ho rất nặng), chứng tỏ bệnh nhân khổ sở vì ho hơn là vì sốt."
+          "explanation": "Đáp án đúng là 2, 4 và 5:\n- 2 đúng: Bệnh nhân nói 「熱はそんなにないんですが、咳がひどいんです」 (sốt không cao lắm nhưng ho rất nặng), cho thấy khổ sở vì ho hơn vì sốt.\n- 4 đúng: Bác sĩ nói 「咳止めを飲むとそのときは止まるんだけど、また出てくるんですよ」 (uống thuốc giảm ho thì lúc đó dừng nhưng rồi lại ho lại), tức là không hết hẳn.\n- 5 đúng: Bác sĩ nói 「うがい薬を出しておくから、よくうがいをするように」 (kê nước súc miệng và khuyên súc họng thật kỹ).\n- 1 sai vì bệnh nhân vẫn có sốt nhẹ (không phải không có sốt); 3 sai vì bác sĩ kê nước súc miệng chứ không kê thuốc giảm ho.",
+          "correctIndices": [
+            1,
+            3,
+            4
+          ]
         },
         {
           "id": "ex-dok-n3-w6-d5-2",
-          "type": "reading",
-          "title": "Luyện tập 2: Bác sĩ và bệnh nhân (2)",
-          "passageTitle": "れんしゅう：医者と患者の会話 (Cuộc trò chuyện giữa bác sĩ và bệnh nhân)",
-          "passage": "医者：どうしました？\n患者：あの、風邪を引いたみたいで……。熱はそんなにないんですが、咳がひどいんです。\n医者：咳ねー。咳止めを飲むとそのときは止まるんだけど、また出てくるんですよ。それより、うがい薬を出しておくから、よくうがいをするように。熱が下がらなかったら、来週の月曜日にもう一度いらっしゃい。\n患者：はい、わかりました。",
-          "passageTranslation": "Bác sĩ: Anh/chị bị làm sao thế?\nBệnh nhân: Dạ, hình như tôi bị cảm rồi... Sốt thì không cao lắm, nhưng ho dữ dội lắm ạ.\nBác sĩ: Ho à. Thuốc giảm ho uống vào thì lúc đó hết ho đấy, nhưng rồi lại bị ho lại thôi. Thay vào đó, tôi kê sẵn nước súc miệng, nhớ súc họng thật kỹ nhé. Nếu không hạ sốt thì thứ Hai tuần sau quay lại khám một lần nữa.\nBệnh nhân: Vâng, tôi hiểu rồi ạ.",
-          "prompt": "医者の話の内容に合っているものはどれか。",
-          "options": [
-            "咳止めを飲めば咳は完全に治る。",
-            "医者は患者に咳止めを出すつもりである。",
-            "医者は患者にうがいを勧めている。",
-            "うがいをしても風邪には効果がない。"
-          ],
-          "correctIndex": 2,
-          "explanation": "Bác sĩ nói 「うがい薬を出しておくから、よくうがいをするように」 (tôi kê nước súc miệng, nhớ súc họng kỹ nhé), tức là bác sĩ khuyên bệnh nhân súc họng."
-        },
-        {
-          "id": "ex-dok-n3-w6-d5-3",
           "type": "reading",
           "title": "Bài tập đọc hiểu - Câu 1",
           "passageTitle": "もんだい：風邪の治療に対する考え方 (Quan điểm về việc điều trị cảm cúm)",
@@ -6691,7 +6569,7 @@
           "explanation": "Nếu hạ sốt cưỡng ép, vi-rút cảm cúm (vốn sợ nhiệt) sẽ hoạt động mạnh trở lại (ウイルスは逆に活発になってしまい), dẫn đến hậu quả là bệnh trở nặng hơn (病気がひどくなる)."
         },
         {
-          "id": "ex-dok-n3-w6-d5-4",
+          "id": "ex-dok-n3-w6-d5-3",
           "type": "reading",
           "title": "Bài tập đọc hiểu - Câu 2",
           "passageTitle": "もんだい：風邪の治療に対する考え方 (Quan điểm về việc điều trị cảm cúm)",
@@ -6867,39 +6745,28 @@
         {
           "id": "ex-dok-n3-w6-d6-1",
           "type": "reading",
-          "title": "Luyện tập 1: Tâm sự của người làm nghề tự do (1)",
+          "title": "Luyện tập: Tâm sự của người làm nghề tự do",
           "passageTitle": "れんしゅう：フリーターの男の人の言葉 (Lời tâm sự của một thanh niên làm nghề tự do)",
           "passage": "男の人：ぼくは2年前に大学を卒業したのですが、まだちゃんと就職していません。いわゆるフリーターなんです。友だちにもフリーター、多いですよ。ぼくのようなフリーターが増えると、将来、日本の国が大変なことになるって言われるんですが、ぼくだってできれば正社員になりたいと思っているんです。やっぱりバイトだけでは将来の生活が不安ですからね。でも不況だし、いい会社は雇ってくれないんですよ。",
           "passageTranslation": "Người đàn ông: Tôi đã tốt nghiệp đại học 2 năm trước, nhưng vẫn chưa có việc làm ổn định. Tôi thuộc diện gọi là người làm nghề tự do (freeter). Bạn bè tôi cũng nhiều người làm nghề tự do lắm. Người ta bảo nếu những người như tôi tăng lên thì tương lai nước Nhật sẽ gặp rắc rối lớn, nhưng bản thân tôi nếu có thể cũng muốn trở thành nhân viên chính thức chứ. Dù sao chỉ đi làm thêm thôi thì cuộc sống tương lai bất an lắm. Nhưng kinh tế đang suy thoái nên các công ty tốt chẳng chịu tuyển tôi đâu.",
-          "prompt": "この男の人について、話の内容に合っているものはどれか。",
+          "prompt": "次の男の人の言葉を読んで、後の文から正しいものを選ぼう。（複数選択）",
           "options": [
             "この男の人は今アルバイトをしている。",
+            "この男の人はちゃんと就職したいと思っている。",
+            "フリーターが増えると日本の国にとってよくないと言われている。",
             "この男の人のバイト代は安い。",
-            "この男の人は自分の生活より日本の将来を心配している。",
-            "この男の人は正社員になりたくないと思っている。"
+            "この男の人は自分の生活より日本の将来を心配している。"
           ],
           "correctIndex": 0,
-          "explanation": "Người đàn ông nói mình là freeter và 「やっぱりバイトだけでは将来の生活が不安ですからね」 (chỉ đi làm thêm thôi thì tương lai bất an), chứng tỏ hiện tại anh ấy đang đi làm thêm (アルバイトをしている)."
+          "explanation": "Đáp án đúng là 1, 2 và 3:\n- 1 đúng: Anh ấy là freeter và nói 「やっぱりバイトだけでは将来の生活が不安ですからね」, chứng tỏ hiện tại đang đi làm thêm (アルバイト).\n- 2 đúng: Anh ấy nói 「ぼくだってできれば正社員になりたいと思っているんです」 (nếu có thể tôi cũng muốn trở thành nhân viên chính thức / có việc làm ổn định).\n- 3 đúng: Anh ấy nhắc đến việc người ta nói nếu freeter tăng thì tương lai nước Nhật sẽ gặp rắc rối lớn (「将来、日本の国が大変なことになるって言われるんですが」).\n- 4 không được đề cập; 5 sai vì anh ấy lo lắng cho cuộc sống tương lai của chính mình hơn.",
+          "correctIndices": [
+            0,
+            1,
+            2
+          ]
         },
         {
           "id": "ex-dok-n3-w6-d6-2",
-          "type": "reading",
-          "title": "Luyện tập 2: Tâm sự của người làm nghề tự do (2)",
-          "passageTitle": "れんしゅう：フリーターの男の人の言葉 (Lời tâm sự của một thanh niên làm nghề tự do)",
-          "passage": "男の人：ぼくは2年前に大学を卒業したのですが、まだちゃんと就職していません。いわゆるフリーターなんです。友だちにもフリーター、多いですよ。ぼくのようなフリーターが増えると、将来、日本の国が大変なことになるって言われるんですが、ぼくだってできれば正社員になりたいと思っているんです。やっぱりバイトだけでは将来の生活が不安ですからね。でも不況だし、いい会社は雇ってくれないんですよ。",
-          "passageTranslation": "Người đàn ông: Tôi đã tốt nghiệp đại học 2 năm trước, nhưng vẫn chưa có việc làm ổn định. Tôi thuộc diện gọi là người làm nghề tự do (freeter). Bạn bè tôi cũng nhiều người làm nghề tự do lắm. Người ta bảo nếu những người như tôi tăng lên thì tương lai nước Nhật sẽ gặp rắc rối lớn, nhưng bản thân tôi nếu có thể cũng muốn trở thành nhân viên chính thức chứ. Dù sao chỉ đi làm thêm thôi thì cuộc sống tương lai bất an lắm. Nhưng kinh tế đang suy thoái nên các công ty tốt chẳng chịu tuyển tôi đâu.",
-          "prompt": "この男の人の考えとして正しいものはどれか。",
-          "options": [
-            "バイトだけでも将来の生活は安心だと思っている。",
-            "この男の人はちゃんと就職したいと思っている。",
-            "友だちには正社員しかいないと思っている。",
-            "景気がよくなっても就職は難しいと思っている。"
-          ],
-          "correctIndex": 1,
-          "explanation": "Anh ấy bày tỏ mong muốn: 「ぼくだってできれば正社員になりたいと思っているんです」 (nếu có thể tôi cũng muốn trở thành nhân viên chính thức / có việc làm đàng hoàng)."
-        },
-        {
-          "id": "ex-dok-n3-w6-d6-3",
           "type": "reading",
           "title": "Bài tập đọc hiểu - Câu 1",
           "passageTitle": "もんだい：フリーターの増加とその原因 (Sự gia tăng của người làm nghề tự do và nguyên nhân)",
@@ -6916,7 +6783,7 @@
           "explanation": "Đoạn 2 chỉ rõ nguyên nhân hàng đầu (何といっても): do suy thoái kinh tế kéo dài hơn 10 năm khiến doanh nghiệp cắt giảm tuyển dụng (不況のせいであった。企業は年々採用を減らし…)."
         },
         {
-          "id": "ex-dok-n3-w6-d6-4",
+          "id": "ex-dok-n3-w6-d6-3",
           "type": "reading",
           "title": "Bài tập đọc hiểu - Câu 2",
           "passageTitle": "もんだい：フリーターの増加とその原因 (Sự gia tăng của người làm nghề tự do và nguyên nhân)",

@@ -30,6 +30,7 @@ interface Question {
   dialogue?: DialogueLine[];
   options: string[];
   correctIndex: number;
+  correctIndices?: number[];
   explanation: string;
   isOfficialMondai?: boolean;
 }
@@ -509,7 +510,7 @@ export default function LessonExerciseSection({
 }: Props) {
   const langMeta = useMemo(() => getLanguageMetadata(langCode), [langCode]);
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number[]>>({});
   const [showTranslation, setShowTranslation] = useState<Record<number, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
   const [score, setScore] = useState(0);
@@ -542,6 +543,24 @@ export default function LessonExerciseSection({
         : rawOfficial;
     if (officialExercises.length > 0 || exerciseFilter === "reading") {
       const mapped: Question[] = officialExercises.map((ex, idx) => {
+        const hasMultiCorrect = Array.isArray(ex.correctIndices) && ex.correctIndices.length > 1;
+        // Keep exact printed order for reading comprehension and multi-select questions
+        if (ex.type === "reading" || hasMultiCorrect) {
+          return {
+            id: idx + 1,
+            type: ex.type,
+            title: ex.title,
+            passageTitle: ex.passageTitle,
+            passage: ex.passage,
+            passageTranslation: ex.passageTranslation,
+            prompt: ex.prompt,
+            options: ex.options,
+            correctIndex: ex.correctIndex,
+            correctIndices: hasMultiCorrect ? [...ex.correctIndices!].sort((a, b) => a - b) : undefined,
+            explanation: ex.explanation,
+            isOfficialMondai: true,
+          };
+        }
         // Shuffle options while preserving correctIndex
         const tagged = ex.options.map((text, i) => ({ text, isCorrect: i === ex.correctIndex }));
         const shuffled = [...tagged].sort(() => Math.random() - 0.5);
@@ -659,9 +678,29 @@ export default function LessonExerciseSection({
     generateQuestions();
   }, [generateQuestions]);
 
-  const handleSelectOption = (qId: number, optIdx: number) => {
+  const getExpectedIndices = (q: Question): number[] =>
+    q.correctIndices && q.correctIndices.length > 0 ? q.correctIndices : [q.correctIndex];
+
+  const isMultiSelectQuestion = (q: Question): boolean =>
+    Boolean(q.correctIndices && q.correctIndices.length > 1);
+
+  const isQuestionCorrect = (q: Question, selected: number[] = []): boolean => {
+    const expected = getExpectedIndices(q);
+    return selected.length === expected.length && expected.every((idx) => selected.includes(idx));
+  };
+
+  const handleSelectOption = (q: Question, optIdx: number) => {
     if (submitted) return;
-    setSelectedAnswers((prev) => ({ ...prev, [qId]: optIdx }));
+    setSelectedAnswers((prev) => {
+      if (isMultiSelectQuestion(q)) {
+        const current = prev[q.id] || [];
+        const next = current.includes(optIdx)
+          ? current.filter((i) => i !== optIdx)
+          : [...current, optIdx].sort((a, b) => a - b);
+        return { ...prev, [q.id]: next };
+      }
+      return { ...prev, [q.id]: [optIdx] };
+    });
   };
 
   const handleSubmit = () => {
@@ -669,7 +708,7 @@ export default function LessonExerciseSection({
 
     let correct = 0;
     questions.forEach((q) => {
-      if (selectedAnswers[q.id] === q.correctIndex) {
+      if (isQuestionCorrect(q, selectedAnswers[q.id] || [])) {
         correct++;
       }
     });
@@ -695,7 +734,7 @@ export default function LessonExerciseSection({
     );
   }
 
-  const answeredCount = Object.keys(selectedAnswers).length;
+  const answeredCount = questions.filter((q) => (selectedAnswers[q.id]?.length || 0) > 0).length;
   const isAllAnswered = answeredCount === questions.length;
   const passPercentage = Math.round((score / questions.length) * 100);
   const isPassScore = questions.length > 0 && score === questions.length;
@@ -777,8 +816,11 @@ export default function LessonExerciseSection({
       {/* Questions List */}
       <div className="space-y-4">
         {questions.map((q, idx) => {
-          const selectedOpt = selectedAnswers[q.id];
-          const isAnswered = selectedOpt !== undefined;
+          const selectedOpts = selectedAnswers[q.id] || [];
+          const isAnswered = selectedOpts.length > 0;
+          const isMulti = isMultiSelectQuestion(q);
+          const expectedIndices = getExpectedIndices(q);
+          const questionCorrect = isQuestionCorrect(q, selectedOpts);
           const prevPassage = idx > 0 ? questions[idx - 1].passage : undefined;
           const showFullPassage = Boolean(q.passage && q.passage !== prevPassage);
           const isSharedPassage = Boolean(q.passage && q.passage === prevPassage);
@@ -837,6 +879,11 @@ export default function LessonExerciseSection({
                   }`}>
                     Câu {idx + 1} • {q.title}
                   </span>
+                  {isMulti && (
+                    <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                      Chọn {expectedIndices.length} đáp án đúng
+                    </span>
+                  )}
                   {isSharedPassage && (
                     <span className="text-[11px] font-semibold text-emerald-700">
                       ↑ Dựa vào bài đọc phía trên
@@ -846,9 +893,9 @@ export default function LessonExerciseSection({
 
                 {submitted && (
                   <span className={`text-xs font-black ${
-                    selectedOpt === q.correctIndex ? "text-emerald-600" : "text-rose-600"
+                    questionCorrect ? "text-emerald-600" : "text-rose-600"
                   }`}>
-                    {selectedOpt === q.correctIndex ? "✓ Đúng" : "✕ Sai"}
+                    {questionCorrect ? "✓ Đúng" : "✕ Sai"}
                   </span>
                 )}
               </div>
@@ -931,11 +978,11 @@ export default function LessonExerciseSection({
                 </div>
               )}
 
-              {/* 4 Choices */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {/* Answer Choices (supports 2..N options & multi-select) */}
+              <div className={q.type === "reading" ? "grid grid-cols-1 gap-2.5" : "grid grid-cols-1 sm:grid-cols-2 gap-2.5"}>
                 {q.options.map((opt, optIdx) => {
-                  const isSelected = selectedOpt === optIdx;
-                  const isCorrect = optIdx === q.correctIndex;
+                  const isSelected = selectedOpts.includes(optIdx);
+                  const isCorrect = expectedIndices.includes(optIdx);
 
                   let style = "bg-gray-50/60 border-gray-150 text-gray-800 hover:bg-[#FFF1F3]/40 hover:border-[#FBD5DC] cursor-pointer";
 
@@ -955,12 +1002,16 @@ export default function LessonExerciseSection({
                     <button
                       key={optIdx}
                       disabled={submitted}
-                      onClick={() => handleSelectOption(q.id, optIdx)}
+                      onClick={() => handleSelectOption(q, optIdx)}
                       className={`p-3.5 rounded-2xl border text-left text-xs transition-all flex items-center justify-between gap-2 ${style}`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-6 h-6 rounded-lg bg-black/5 flex items-center justify-center font-bold text-[10px] shrink-0">
-                          {["A", "B", "C", "D"][optIdx]}
+                        <span className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                          isMulti && isSelected && !submitted
+                            ? "bg-[#C81E45] text-white"
+                            : "bg-black/5"
+                        }`}>
+                          {String.fromCharCode(65 + optIdx)}
                         </span>
                         <span className={q.type === "reading" ? "font-semibold leading-relaxed" : "font-semibold truncate"}>{opt}</span>
                       </div>

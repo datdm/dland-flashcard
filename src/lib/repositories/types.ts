@@ -26,6 +26,7 @@ export interface LessonExercise {
   prompt: string;
   options: string[];
   correctIndex: number;
+  correctIndices?: number[];
   explanation: string;
 }
 
