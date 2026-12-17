@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface FullScreenLoadingProps {
   show: boolean;
@@ -17,27 +17,58 @@ export default function FullScreenLoading({
   subtitle = "Hệ thống đang chờ phản hồi từ API Server, quá trình này lâu hơn bình thường.",
   onRetry,
 }: FullScreenLoadingProps) {
-  const [shouldRender, setShouldRender] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
+  const [progress, setProgress] = useState<number>(0);
+  const visibleRef = useRef(false);
+
+  useEffect(() => {
+    visibleRef.current = visible;
+  }, [visible]);
 
   useEffect(() => {
     if (!show) {
-      setShouldRender(false);
+      if (visibleRef.current) {
+        setProgress(100);
+        setFinishing(true);
+        const fadeTimer = setTimeout(() => {
+          setVisible(false);
+          setFinishing(false);
+          setElapsedSeconds(0);
+          setProgress(0);
+        }, 320);
+        return () => clearTimeout(fadeTimer);
+      }
+
+      setVisible(false);
+      setFinishing(false);
       setElapsedSeconds(0);
+      setProgress(0);
       return;
     }
 
+    setFinishing(false);
     const startTime = Date.now();
+    const delaySec = delayMs / 1000;
 
-    // Delay showing full screen loading until delayMs (default 5s) elapses without API response
+    // Only show header progress bar if API takes longer than delayMs (default 5s)
     const delayTimer = setTimeout(() => {
-      setShouldRender(true);
+      setVisible(true);
+      setProgress(35);
     }, delayMs);
 
     const interval = setInterval(() => {
       const elapsed = (Date.now() - startTime) / 1000;
       setElapsedSeconds(Math.round(elapsed * 10) / 10);
-    }, 100);
+
+      if (elapsed >= delaySec) {
+        const extraSeconds = Math.max(0, elapsed - delaySec);
+        // Smoothly ease from 35% toward 94% while waiting
+        const nextProgress = 35 + 59 * (1 - Math.exp(-extraSeconds / 12));
+        setProgress(Math.min(94, nextProgress));
+      }
+    }, 150);
 
     return () => {
       clearTimeout(delayTimer);
@@ -45,45 +76,47 @@ export default function FullScreenLoading({
     };
   }, [show, delayMs]);
 
-  if (!show || !shouldRender) return null;
+  if (!visible) return null;
 
   return (
-    <div className="fixed inset-0 z-[99999] bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-white transition-opacity duration-300 animate-in fade-in">
-      {/* Glow Effect Background */}
-      <div className="absolute w-96 h-96 bg-[#C81E45]/20 rounded-full blur-3xl pointer-events-none animate-pulse" />
-      <div className="absolute w-72 h-72 bg-[#C81E45]/20 rounded-full blur-2xl pointer-events-none animate-pulse delay-700" />
-
-      <div className="relative z-10 flex flex-col items-center text-center max-w-md space-y-6">
-        {/* Animated Rings & Icon */}
-        <div className="relative flex items-center justify-center">
-          <div className="w-24 h-24 rounded-full border-4 border-t-indigo-500 border-r-purple-500 border-b-cyan-400 border-l-transparent animate-spin" />
-          <div className="absolute w-16 h-16 rounded-full border-4 border-dashed border-[#FBD5DC] animate-spin-slow" />
-          <span className="absolute text-3xl animate-bounce">⚡</span>
+    <div
+      role="progressbar"
+      aria-label={title}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(progress)}
+      className={`fixed top-0 left-0 right-0 z-[100000] pointer-events-none transition-opacity duration-300 ${
+        finishing ? "opacity-0" : "opacity-100"
+      }`}
+    >
+      {/* Slim Header Progress Bar */}
+      <div className="h-[3.5px] w-full bg-[#FBD5DC]/60 overflow-hidden">
+        <div
+          className="h-full bg-gradient-to-r from-[#C81E45] via-[#E11D48] to-[#F59E0B] transition-[width] duration-300 ease-out relative shadow-[0_0_8px_rgba(200,30,69,0.55)]"
+          style={{ width: `${progress}%` }}
+        >
+          <div className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-header-progress-shimmer" />
         </div>
+      </div>
 
-        {/* Text Details */}
-        <div className="space-y-2">
-          <h3 className="text-lg font-black tracking-tight text-white">{title}</h3>
-          <p className="text-xs text-gray-300 leading-relaxed font-medium">{subtitle}</p>
-        </div>
-
-        {/* Live Timer Badge */}
-        <div className="flex items-center gap-2 px-3.5 py-1.5 bg-white/10 border border-white/15 rounded-full text-[11px] font-mono font-bold text-amber-300 shadow-inner">
-          <div className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <span>Thời gian chờ API: {elapsedSeconds.toFixed(1)}s</span>
-        </div>
-
-        {/* Delayed Notice & Retry Button */}
-        <div className="pt-2 animate-in fade-in duration-300 space-y-3">
-          <p className="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-4 py-2 font-medium">
-            ⚠️ API chưa phản hồi sau {elapsedSeconds.toFixed(1)}s. Vui lòng không đóng trang hoặc thử lại bên dưới.
-          </p>
+      {/* Compact Non-Blocking Status Pill on Header */}
+      <div className="flex justify-center px-3 pt-2">
+        <div
+          title={subtitle}
+          className="pointer-events-auto inline-flex items-center gap-2 max-w-[92vw] sm:max-w-lg px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-[#FBD5DC] shadow-md text-[11px] font-semibold text-[#111827]"
+        >
+          <span className="w-3 h-3 rounded-full border-2 border-[#FBD5DC] border-t-[#C81E45] animate-spin shrink-0" />
+          <span className="truncate">{title}</span>
+          <span className="shrink-0 font-mono text-[10px] font-bold text-[#C81E45] bg-[#FFF1F3] border border-[#FBD5DC] px-1.5 py-0.5 rounded-full">
+            {elapsedSeconds.toFixed(1)}s
+          </span>
           {onRetry && (
             <button
+              type="button"
               onClick={onRetry}
-              className="px-5 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs rounded-xl shadow-lg transition-all cursor-pointer border border-[#FBD5DC]"
+              className="shrink-0 ml-0.5 px-2 py-0.5 rounded-full bg-[#C81E45] hover:bg-[#A61738] text-white text-[10px] font-bold transition-colors cursor-pointer"
             >
-              🔄 Thử tải lại API
+              Thử lại
             </button>
           )}
         </div>
@@ -91,4 +124,3 @@ export default function FullScreenLoading({
     </div>
   );
 }
-
