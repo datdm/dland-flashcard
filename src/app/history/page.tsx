@@ -1327,13 +1327,18 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-3.5">
-            {filteredPracticeHistory.slice(0, 8).map((entry) => (
+            {filteredPracticeHistory.slice(0, 12).map((entry) => (
               <div key={entry.id} className="p-3 sm:p-3.5 rounded-xl border border-gray-100 bg-gray-50/50 shadow-3xs space-y-2">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-md bg-white border border-gray-200 text-gray-800 shadow-3xs">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-md bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] shadow-3xs">
                       {entry.typeName}
                     </span>
+                    {entry.correctCount !== undefined && entry.totalQuestions !== undefined && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-gray-200 text-gray-700">
+                        Đúng {entry.correctCount}/{entry.totalQuestions} câu
+                      </span>
+                    )}
                     <span className="text-xs font-bold text-gray-900">{entry.topic}</span>
                   </div>
                   <span className={`px-2.5 py-0.5 rounded-full text-xs font-black ${
@@ -1346,13 +1351,13 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
                 <div className="space-y-1.5 text-xs bg-white p-2.5 rounded-lg border border-gray-100/80">
                   {entry.userAnswer && (
                     <div>
-                      <span className="font-bold text-gray-400 text-[10px] uppercase block">Bài làm của bạn:</span>
+                      <span className="font-bold text-gray-400 text-[10px] uppercase block">Kết quả bài làm:</span>
                       <span className="text-gray-900 font-semibold">{entry.userAnswer}</span>
                     </div>
                   )}
                   {entry.correctAnswer && (
                     <div className="pt-1.5 border-t border-gray-100">
-                      <span className="font-bold text-teal-700 text-[10px] uppercase block">Đáp án chuẩn:</span>
+                      <span className="font-bold text-teal-700 text-[10px] uppercase block">Mondai / Đáp án:</span>
                       <span className="text-teal-900 font-bold">{entry.correctAnswer}</span>
                     </div>
                   )}

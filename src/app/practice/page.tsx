@@ -243,11 +243,26 @@ export interface KaiwaData {
 
 export interface PracticeHistoryEntry {
   id: string;
-  type: "shadowing" | "translation" | "reading" | "presentation" | "ipa" | "kaiwa" | "jlpt_vocab" | "jlpt_grammar";
+  type:
+    | "shadowing"
+    | "translation"
+    | "reading"
+    | "listening"
+    | "presentation"
+    | "ipa"
+    | "kaiwa"
+    | "jlpt_vocab"
+    | "jlpt_grammar";
   typeName: string;
   topic: string;
   lang: string;
   score: number; // 0 - 100
+  level?: string;
+  mondaiNumber?: number;
+  mondaiName?: string;
+  mondaiSubtitle?: string;
+  correctCount?: number;
+  totalQuestions?: number;
   userAnswer?: string;
   correctAnswer?: string;
   feedback?: string;
@@ -414,49 +429,97 @@ export default function PracticeHubPage() {
     }
   }, [selectedLevel, selectedLang]);
 
-  // Check JLPT Vocab answer
-  const checkJlptVocabAnswer = (qItem: JLPTVocabQuestionItem) => {
-    const selectedOptId = vocabAnswers[qItem.id];
-    if (!selectedOptId) return;
+  const buildMondaiFeedback = (correctCount: number, totalCount: number): string => {
+    const score = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+    if (score === 100) return `Xuất sắc! Bạn đã trả lời đúng tuyệt đối ${correctCount}/${totalCount} câu trong Mondai này.`;
+    if (score >= 80) return `Rất tốt! Bạn đạt ${correctCount}/${totalCount} câu đúng (${score}%).`;
+    if (score >= 50) return `Khá ổn! Bạn đúng ${correctCount}/${totalCount} câu. Hãy xem lại giải thích các câu sai nhé.`;
+    return `Bạn đúng ${correctCount}/${totalCount} câu. Hãy xem kỹ giải thích chi tiết từng câu để rút kinh nghiệm cho Mondai này.`;
+  };
 
-    setVocabChecked((prev) => ({ ...prev, [qItem.id]: true }));
-    const correctOpt = qItem.options.find((o) => o.isCorrect);
-    const isCorrect = selectedOptId === correctOpt?.id;
-    const score = isCorrect ? 100 : 0;
-    const chosenOpt = qItem.options.find((o) => o.id === selectedOptId);
+  // Submit entire JLPT Vocab Mondai (requires all questions answered)
+  const submitJlptVocabMondai = () => {
+    if (!jlptVocabData || jlptVocabData.questions.length === 0) return;
+    const questions = jlptVocabData.questions;
+    const allAnswered = questions.every((q) => Boolean(vocabAnswers[q.id]));
+    const alreadySubmitted = questions.every((q) => Boolean(vocabChecked[q.id]));
+    if (!allAnswered || alreadySubmitted) return;
+
+    const checkedMap: Record<string, boolean> = {};
+    let correctCount = 0;
+    for (const q of questions) {
+      checkedMap[q.id] = true;
+      const correctOpt = q.options.find((o) => o.isCorrect);
+      if (vocabAnswers[q.id] === correctOpt?.id) {
+        correctCount++;
+      }
+    }
+    setVocabChecked(checkedMap);
+
+    const totalQuestions = questions.length;
+    const score = Math.round((correctCount / totalQuestions) * 100);
+    const mondaiNum = jlptVocabData.mondaiNumber || selectedVocabMondai;
+    const mondaiName = jlptVocabData.mondaiName || `Mondai ${mondaiNum}`;
+    const mondaiSubtitle = jlptVocabData.mondaiSubtitle || "";
 
     recordPracticeHistory({
       type: "jlpt_vocab",
-      typeName: `🈁 Từ vựng JLPT ${selectedLevel} (Mondai ${jlptVocabData?.mondaiNumber || selectedVocabMondai})`,
-      topic: activeTopic,
+      typeName: `🈁 Từ vựng JLPT ${selectedLevel} • Mondai ${mondaiNum}`,
+      topic: mondaiSubtitle ? `${mondaiSubtitle} (${activeTopic})` : activeTopic,
       lang: "ja",
+      level: selectedLevel,
+      mondaiNumber: mondaiNum,
+      mondaiName,
+      mondaiSubtitle,
+      correctCount,
+      totalQuestions,
       score,
-      userAnswer: chosenOpt?.text || selectedOptId,
-      correctAnswer: correctOpt?.text || "Đáp án đúng",
-      feedback: isCorrect ? "Chính xác! Bạn nắm từ vựng rất vững." : (qItem.explanation || "Chưa chính xác. Xem giải thích chi tiết bên dưới."),
+      userAnswer: `Đúng ${correctCount}/${totalQuestions} câu (${score}%)`,
+      correctAnswer: `${mondaiName}${mondaiSubtitle ? `: ${mondaiSubtitle}` : ""}`,
+      feedback: buildMondaiFeedback(correctCount, totalQuestions),
     });
   };
 
-  // Check JLPT Grammar answer
-  const checkJlptGrammarAnswer = (qItem: JLPTGrammarQuestionItem) => {
-    const selectedOptId = grammarAnswers[qItem.id];
-    if (!selectedOptId) return;
+  // Submit entire JLPT Grammar Mondai (requires all questions answered)
+  const submitJlptGrammarMondai = () => {
+    if (!jlptGrammarData || jlptGrammarData.questions.length === 0) return;
+    const questions = jlptGrammarData.questions;
+    const allAnswered = questions.every((q) => Boolean(grammarAnswers[q.id]));
+    const alreadySubmitted = questions.every((q) => Boolean(grammarChecked[q.id]));
+    if (!allAnswered || alreadySubmitted) return;
 
-    setGrammarChecked((prev) => ({ ...prev, [qItem.id]: true }));
-    const correctOpt = qItem.options.find((o) => o.isCorrect);
-    const isCorrect = selectedOptId === correctOpt?.id;
-    const score = isCorrect ? 100 : 0;
-    const chosenOpt = qItem.options.find((o) => o.id === selectedOptId);
+    const checkedMap: Record<string, boolean> = {};
+    let correctCount = 0;
+    for (const q of questions) {
+      checkedMap[q.id] = true;
+      const correctOpt = q.options.find((o) => o.isCorrect);
+      if (grammarAnswers[q.id] === correctOpt?.id) {
+        correctCount++;
+      }
+    }
+    setGrammarChecked(checkedMap);
+
+    const totalQuestions = questions.length;
+    const score = Math.round((correctCount / totalQuestions) * 100);
+    const mondaiNum = jlptGrammarData.mondaiNumber || selectedGrammarMondai;
+    const mondaiName = jlptGrammarData.mondaiName || `Mondai ${mondaiNum}`;
+    const mondaiSubtitle = jlptGrammarData.mondaiSubtitle || "";
 
     recordPracticeHistory({
       type: "jlpt_grammar",
-      typeName: `📐 Ngữ pháp JLPT ${selectedLevel} (Mondai ${jlptGrammarData?.mondaiNumber || selectedGrammarMondai})`,
-      topic: activeTopic,
+      typeName: `📐 Ngữ pháp JLPT ${selectedLevel} • Mondai ${mondaiNum}`,
+      topic: mondaiSubtitle ? `${mondaiSubtitle} (${activeTopic})` : activeTopic,
       lang: "ja",
+      level: selectedLevel,
+      mondaiNumber: mondaiNum,
+      mondaiName,
+      mondaiSubtitle,
+      correctCount,
+      totalQuestions,
       score,
-      userAnswer: chosenOpt?.text || selectedOptId,
-      correctAnswer: correctOpt?.text || "Đáp án đúng",
-      feedback: isCorrect ? "Chính xác! Cấu trúc ngữ pháp hoàn toàn đúng." : (qItem.explanation || "Chưa chính xác. Xem phân tích cấu trúc bên dưới."),
+      userAnswer: `Đúng ${correctCount}/${totalQuestions} câu (${score}%)`,
+      correctAnswer: `${mondaiName}${mondaiSubtitle ? `: ${mondaiSubtitle}` : ""}`,
+      feedback: buildMondaiFeedback(correctCount, totalQuestions),
     });
   };
 
@@ -502,48 +565,105 @@ export default function PracticeHubPage() {
     window.speechSynthesis.speak(utterance);
   };
 
-  // Check generated reading answer
-  const checkGeneratedReadingAnswer = (qItem: ReadingQuestionItem) => {
-    const selectedOptId = readingAnswers[qItem.id];
-    if (!selectedOptId) return;
+  // Submit entire AI-generated Reading Mondai (requires all questions answered)
+  const submitGeneratedReadingMondai = () => {
+    if (!readingData || !readingData.questions || readingData.questions.length === 0) return;
+    const questions = readingData.questions;
+    const allAnswered = questions.every((q) => Boolean(readingAnswers[q.id]));
+    const alreadySubmitted = questions.every((q) => Boolean(readingChecked[q.id]));
+    if (!allAnswered || alreadySubmitted) return;
 
-    setReadingChecked((prev) => ({ ...prev, [qItem.id]: true }));
-    const correctOpt = qItem.options.find((o) => o.isCorrect);
-    const isCorrect = selectedOptId === correctOpt?.id;
-    const score = isCorrect ? 100 : 0;
+    const checkedMap: Record<string, boolean> = {};
+    let correctCount = 0;
+    for (const q of questions) {
+      checkedMap[q.id] = true;
+      const correctOpt = q.options.find((o) => o.isCorrect);
+      if (readingAnswers[q.id] === correctOpt?.id) {
+        correctCount++;
+      }
+    }
+    setReadingChecked(checkedMap);
 
-    const chosenOpt = qItem.options.find((o) => o.id === selectedOptId);
+    const totalQuestions = questions.length;
+    const score = Math.round((correctCount / totalQuestions) * 100);
+    const mondaiNum =
+      readingData.mondaiNumber ||
+      (selectedReadingMondai === "all" ? 10 : Number(selectedReadingMondai));
+    const mondaiName = readingData.mondaiName || `Mondai ${mondaiNum}`;
+    const mondaiSubtitle = readingData.mondaiSubtitle || "";
+
+    const readingTypeName =
+      selectedLang === "en"
+        ? "📚 Đọc hiểu IELTS Reading"
+        : selectedLang === "de"
+        ? "📚 Đọc hiểu Leseverstehen"
+        : `📚 Đọc hiểu JLPT ${selectedLevel} • Mondai ${mondaiNum}`;
 
     recordPracticeHistory({
       type: "reading",
-      typeName: `📚 Đọc hiểu JLPT ${selectedLevel} (Mondai ${readingData?.mondaiNumber || selectedReadingMondai})`,
-      topic: readingData?.title || activeTopic,
-      lang: "ja",
+      typeName: readingTypeName,
+      topic: readingData.title || activeTopic,
+      lang: selectedLang,
+      level: selectedLevel,
+      ...(selectedLang === "ja"
+        ? {
+            mondaiNumber: mondaiNum,
+            mondaiName,
+            mondaiSubtitle,
+          }
+        : {}),
+      correctCount,
+      totalQuestions,
       score,
-      userAnswer: chosenOpt?.text || selectedOptId,
-      correctAnswer: correctOpt?.text || "Đáp án đúng",
-      feedback: isCorrect ? "Chính xác! Bạn phân tích bài đọc rất tốt." : (qItem.explanation || "Chưa chính xác. Hãy đọc lại dẫn chứng trong bài."),
+      userAnswer: `Đúng ${correctCount}/${totalQuestions} câu (${score}%)`,
+      correctAnswer:
+        selectedLang === "ja"
+          ? `${mondaiName}${mondaiSubtitle ? `: ${mondaiSubtitle}` : ""}`
+          : readingData.title || activeTopic,
+      feedback: buildMondaiFeedback(correctCount, totalQuestions),
     });
   };
 
-  // Check generated listening answer
-  const checkGeneratedListeningAnswer = (qItem: GeneratedListeningQuestion) => {
-    const selectedIdx = genListeningAnswers[qItem.id];
-    if (selectedIdx === undefined) return;
+  // Submit entire AI-generated Listening Mondai (requires all questions answered)
+  const submitGeneratedListeningMondai = (genQuestions: GeneratedListeningQuestion[]) => {
+    if (!generatedListeningData || genQuestions.length === 0) return;
+    const allAnswered = genQuestions.every((q) => genListeningAnswers[q.id] !== undefined);
+    const alreadySubmitted = genQuestions.every((q) => Boolean(genListeningChecked[q.id]));
+    if (!allAnswered || alreadySubmitted) return;
 
-    setGenListeningChecked((prev) => ({ ...prev, [qItem.id]: true }));
-    const isCorrect = selectedIdx === qItem.correctAnswer;
-    const score = isCorrect ? 100 : 0;
+    const checkedMap: Record<string, boolean> = {};
+    let correctCount = 0;
+    for (const q of genQuestions) {
+      checkedMap[q.id] = true;
+      if (genListeningAnswers[q.id] === q.correctAnswer) {
+        correctCount++;
+      }
+    }
+    setGenListeningChecked(checkedMap);
+
+    const totalQuestions = genQuestions.length;
+    const score = Math.round((correctCount / totalQuestions) * 100);
+    const mondaiNum =
+      generatedListeningData.mondaiNumber ||
+      (selectedListeningMondai === "all" ? 1 : Number(selectedListeningMondai));
+    const mondaiName = generatedListeningData.mondaiName || `Mondai ${mondaiNum}`;
+    const mondaiSubtitle = generatedListeningData.mondaiSubtitle || "";
 
     recordPracticeHistory({
-      type: "shadowing",
-      typeName: `🎧 Nghe hiểu JLPT ${selectedLevel} (Mondai ${generatedListeningData?.mondaiNumber || selectedListeningMondai})`,
-      topic: generatedListeningData?.title || activeTopic,
+      type: "listening",
+      typeName: `🎧 Nghe hiểu JLPT ${selectedLevel} • Mondai ${mondaiNum}`,
+      topic: generatedListeningData.title || activeTopic,
       lang: "ja",
+      level: selectedLevel,
+      mondaiNumber: mondaiNum,
+      mondaiName,
+      mondaiSubtitle,
+      correctCount,
+      totalQuestions,
       score,
-      userAnswer: qItem.options[selectedIdx] || `Lựa chọn ${selectedIdx + 1}`,
-      correctAnswer: qItem.options[qItem.correctAnswer] || `Lựa chọn ${qItem.correctAnswer + 1}`,
-      feedback: isCorrect ? "Chính xác! Bạn nghe bắt thông tin rất chuẩn." : (qItem.explanation || "Chưa chính xác. Hãy mở kịch bản (Script) để nghe lại kỹ."),
+      userAnswer: `Đúng ${correctCount}/${totalQuestions} câu (${score}%)`,
+      correctAnswer: `${mondaiName}${mondaiSubtitle ? `: ${mondaiSubtitle}` : ""}`,
+      feedback: buildMondaiFeedback(correctCount, totalQuestions),
     });
   };
 
@@ -625,6 +745,7 @@ export default function PracticeHubPage() {
   // Practice History & Scoring States
   const [practiceHistory, setPracticeHistory] = useState<PracticeHistoryEntry[]>([]);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [historyViewMode, setHistoryViewMode] = useState<"recent" | "mondai">("mondai");
   const [translationScores, setTranslationScores] = useState<Record<number, { score: number; checked: boolean }>>({});
   const [shadowingScores, setShadowingScores] = useState<Record<number, { score: number; transcript: string }>>({});
   const [readingScore, setReadingScore] = useState<{ score: number; optionId: string } | null>(null);
@@ -747,45 +868,97 @@ ${item.audioScript}。
     window.speechSynthesis.speak(utterance);
   };
 
-  // Check JLPT Reading Exam question answer
-  const checkExamReadingAnswer = (qId: number, correctAnswers: number[], questionText: string, explanation?: string) => {
-    const selectedIdx = examReadingAnswers[qId];
-    if (selectedIdx === undefined) return;
+  // Submit entire Extracted JLPT Reading Mondai (requires all questions in current Mondai answered)
+  const submitExamReadingMondai = () => {
+    const allQuestions = filteredReadingPassages.flatMap((p) => p.questions);
+    if (allQuestions.length === 0) return;
+    const allAnswered = allQuestions.every((q) => examReadingAnswers[q.id] !== undefined);
+    const alreadySubmitted = allQuestions.every((q) => Boolean(examReadingChecked[q.id]));
+    if (!allAnswered || alreadySubmitted) return;
 
-    setExamReadingChecked((prev) => ({ ...prev, [qId]: true }));
-    const isCorrect = correctAnswers.includes(selectedIdx);
-    const score = isCorrect ? 100 : 0;
+    const checkedUpdates: Record<number, boolean> = {};
+    let correctCount = 0;
+    for (const q of allQuestions) {
+      checkedUpdates[q.id] = true;
+      const ans = examReadingAnswers[q.id];
+      if (ans !== undefined && q.answers.includes(ans)) {
+        correctCount++;
+      }
+    }
+    setExamReadingChecked((prev) => ({ ...prev, ...checkedUpdates }));
+
+    const firstPassage = filteredReadingPassages[0];
+    const mondaiNum =
+      firstPassage?.mondaiNumber ||
+      (selectedReadingMondai === "all" ? 10 : Number(selectedReadingMondai));
+    const mondaiName = firstPassage?.mondaiName || `Mondai ${mondaiNum}`;
+    const mondaiSubtitle = firstPassage?.mondaiSubtitle || "";
+    const totalQuestions = allQuestions.length;
+    const score = Math.round((correctCount / totalQuestions) * 100);
 
     recordPracticeHistory({
       type: "reading",
-      typeName: `📚 Đọc hiểu JLPT ${selectedLevel}`,
-      topic: `Câu hỏi ${qId}`,
+      typeName: `📚 Đọc hiểu JLPT ${selectedLevel} • Mondai ${mondaiNum}`,
+      topic: `${mondaiSubtitle || "Đề thi thật"} (${filteredReadingPassages.length} bài đọc)`,
       lang: "ja",
+      level: selectedLevel,
+      mondaiNumber: mondaiNum,
+      mondaiName,
+      mondaiSubtitle,
+      correctCount,
+      totalQuestions,
       score,
-      userAnswer: `Lựa chọn ${selectedIdx + 1}`,
-      correctAnswer: `Đáp án ${correctAnswers.map((a) => a + 1).join(", ")}`,
-      feedback: isCorrect ? "Chính xác!" : (explanation || "Chưa chính xác. Hãy đọc kỹ lại đoạn văn."),
+      userAnswer: `Đúng ${correctCount}/${totalQuestions} câu (${score}%)`,
+      correctAnswer: `${mondaiName}${mondaiSubtitle ? `: ${mondaiSubtitle}` : ""}`,
+      feedback: buildMondaiFeedback(correctCount, totalQuestions),
     });
   };
 
-  // Check JLPT Listening question answer
-  const checkListeningAnswer = (item: JLPTListeningQuestion) => {
-    const selectedIdx = listeningAnswers[item.id];
-    if (selectedIdx === undefined) return;
+  // Submit entire Extracted JLPT Listening Mondai (requires all questions in current Mondai answered)
+  const submitExamListeningMondai = () => {
+    if (filteredListeningQuestions.length === 0) return;
+    const allAnswered = filteredListeningQuestions.every(
+      (item) => listeningAnswers[item.id] !== undefined
+    );
+    const alreadySubmitted = filteredListeningQuestions.every((item) =>
+      Boolean(listeningChecked[item.id])
+    );
+    if (!allAnswered || alreadySubmitted) return;
 
-    setListeningChecked((prev) => ({ ...prev, [item.id]: true }));
-    const isCorrect = selectedIdx === item.correctAnswer;
-    const score = isCorrect ? 100 : 0;
+    const checkedUpdates: Record<string, boolean> = {};
+    let correctCount = 0;
+    for (const item of filteredListeningQuestions) {
+      checkedUpdates[item.id] = true;
+      if (listeningAnswers[item.id] === item.correctAnswer) {
+        correctCount++;
+      }
+    }
+    setListeningChecked((prev) => ({ ...prev, ...checkedUpdates }));
+
+    const firstItem = filteredListeningQuestions[0];
+    const mondaiNum =
+      firstItem?.mondaiNumber ||
+      (selectedListeningMondai === "all" ? 1 : Number(selectedListeningMondai));
+    const mondaiName = firstItem?.mondaiName || `Mondai ${mondaiNum}`;
+    const mondaiSubtitle = firstItem?.mondaiSubtitle || "";
+    const totalQuestions = filteredListeningQuestions.length;
+    const score = Math.round((correctCount / totalQuestions) * 100);
 
     recordPracticeHistory({
-      type: "shadowing",
-      typeName: `🎧 Nghe hiểu JLPT ${item.level} (${item.mondaiName})`,
-      topic: item.title,
+      type: "listening",
+      typeName: `🎧 Nghe hiểu JLPT ${firstItem?.level || selectedLevel} • Mondai ${mondaiNum}`,
+      topic: mondaiSubtitle ? `${mondaiSubtitle} (Kho đề thi)` : "Kho đề thi JLPT",
       lang: "ja",
+      level: firstItem?.level || selectedLevel,
+      mondaiNumber: mondaiNum,
+      mondaiName,
+      mondaiSubtitle,
+      correctCount,
+      totalQuestions,
       score,
-      userAnswer: item.options[selectedIdx] || `Lựa chọn ${selectedIdx + 1}`,
-      correctAnswer: item.options[item.correctAnswer] || `Lựa chọn ${item.correctAnswer + 1}`,
-      feedback: isCorrect ? "Chính xác! Bạn nghe bắt thông tin rất tốt." : (item.explanation || "Chưa chính xác. Hãy xem kịch bản (Script) để nghe lại."),
+      userAnswer: `Đúng ${correctCount}/${totalQuestions} câu (${score}%)`,
+      correctAnswer: `${mondaiName}${mondaiSubtitle ? `: ${mondaiSubtitle}` : ""}`,
+      feedback: buildMondaiFeedback(correctCount, totalQuestions),
     });
   };
 
@@ -796,6 +969,62 @@ ${item.audioScript}。
   const modalFilteredHistory = useMemo(() => {
     return practiceHistory.filter((i) => (i.lang || "ja") === selectedLang);
   }, [practiceHistory, selectedLang]);
+
+  const mondaiGroupedHistory = useMemo(() => {
+    const groups = new Map<
+      string,
+      {
+        key: string;
+        label: string;
+        subtitle: string;
+        type: PracticeHistoryEntry["type"];
+        level?: string;
+        mondaiNumber?: number;
+        entries: PracticeHistoryEntry[];
+        avgScore: number;
+        bestScore: number;
+      }
+    >();
+
+    for (const entry of modalFilteredHistory) {
+      const mNum =
+        entry.mondaiNumber ??
+        (() => {
+          const match = entry.typeName?.match(/Mondai\s+(\d+)/i);
+          return match ? Number(match[1]) : undefined;
+        })();
+      const hasMondai = mNum !== undefined || Boolean(entry.mondaiName);
+      const groupKey = hasMondai
+        ? `${entry.type}::${entry.level || ""}::mondai-${mNum ?? entry.mondaiName}`
+        : `${entry.type}::other`;
+      const existing = groups.get(groupKey);
+      if (existing) {
+        existing.entries.push(entry);
+      } else {
+        groups.set(groupKey, {
+          key: groupKey,
+          label: hasMondai ? entry.typeName : entry.typeName,
+          subtitle: entry.mondaiSubtitle || "",
+          type: entry.type,
+          level: entry.level,
+          mondaiNumber: mNum,
+          entries: [entry],
+          avgScore: entry.score || 0,
+          bestScore: entry.score || 0,
+        });
+      }
+    }
+
+    return Array.from(groups.values()).map((g) => {
+      const total = g.entries.reduce((sum, e) => sum + (e.score || 0), 0);
+      const best = g.entries.reduce((max, e) => Math.max(max, e.score || 0), 0);
+      return {
+        ...g,
+        avgScore: g.entries.length > 0 ? Math.round(total / g.entries.length) : 0,
+        bestScore: best,
+      };
+    });
+  }, [modalFilteredHistory]);
 
   // Load history from localStorage
   useEffect(() => {
@@ -916,6 +1145,7 @@ ${item.audioScript}。
     setGenerating(true);
     setError(null);
     setSelectedOptionId(null);
+    setReadingScore(null);
     setShowAnswerIdx({});
     setTranslationInputs({});
     setShowPassageTranslation(false);
@@ -1355,30 +1585,50 @@ ${item.audioScript}。
     });
   };
 
-  // Grade and record reading choice
+  // Select reading choice (fallback single-question reading: submit explicitly via Mondai submit button)
   const handleSelectReadingOption = (opt: ReadingOption) => {
+    if (readingScore) return;
     setSelectedOptionId(opt.id);
-    const score = opt.isCorrect ? 100 : 0;
-    setReadingScore({ score, optionId: opt.id });
+  };
 
-    const readingTypeName = selectedLang === "en"
-      ? "📚 Đọc hiểu IELTS Reading"
-      : selectedLang === "de"
-      ? "📚 Đọc hiểu Leseverstehen"
-      : `📚 Đọc hiểu JLPT ${selectedLevel}`;
+  const submitFallbackSingleReadingMondai = () => {
+    if (!readingData || !readingData.options || !selectedOptionId || readingScore) return;
+    const chosenOpt = readingData.options.find((o) => o.id === selectedOptionId);
+    if (!chosenOpt) return;
+    const isCorrect = Boolean(chosenOpt.isCorrect);
+    const score = isCorrect ? 100 : 0;
+    setReadingScore({ score, optionId: chosenOpt.id });
 
-    if (readingData) {
-      recordPracticeHistory({
-        type: "reading",
-        typeName: readingTypeName,
-        topic: activeTopic,
-        lang: selectedLang,
-        score: score,
-        userAnswer: opt.text,
-        correctAnswer: readingData.options?.find((o) => o.isCorrect)?.text || opt.text,
-        feedback: readingData.explanation || (opt.isCorrect ? "Trả lời chính xác!" : "Đáp án chưa chính xác, hãy xem lại phần giải thích."),
-      });
-    }
+    const mondaiNum =
+      readingData.mondaiNumber ||
+      (selectedReadingMondai === "all" ? 10 : Number(selectedReadingMondai));
+    const readingTypeName =
+      selectedLang === "en"
+        ? "📚 Đọc hiểu IELTS Reading"
+        : selectedLang === "de"
+        ? "📚 Đọc hiểu Leseverstehen"
+        : `📚 Đọc hiểu JLPT ${selectedLevel} • Mondai ${mondaiNum}`;
+
+    recordPracticeHistory({
+      type: "reading",
+      typeName: readingTypeName,
+      topic: readingData.title || activeTopic,
+      lang: selectedLang,
+      level: selectedLevel,
+      ...(selectedLang === "ja"
+        ? {
+            mondaiNumber: mondaiNum,
+            mondaiName: readingData.mondaiName || `Mondai ${mondaiNum}`,
+            mondaiSubtitle: readingData.mondaiSubtitle || "",
+          }
+        : {}),
+      correctCount: isCorrect ? 1 : 0,
+      totalQuestions: 1,
+      score,
+      userAnswer: `Đúng ${isCorrect ? 1 : 0}/1 câu (${score}%)`,
+      correctAnswer: readingData.options.find((o) => o.isCorrect)?.text || chosenOpt.text,
+      feedback: buildMondaiFeedback(isCorrect ? 1 : 0, 1),
+    });
   };
 
   // Submit presentation to AI for evaluation
@@ -1586,6 +1836,141 @@ ${item.audioScript}。
       initialFurigana: hiragana,
       initialMeaning: meaning,
     });
+  };
+
+  const renderMondaiSubmitBar = (params: {
+    mondaiLabel: string;
+    answeredCount: number;
+    totalCount: number;
+    correctCount: number;
+    isSubmitted: boolean;
+    onSubmit: () => void;
+    onRetry: () => void;
+    onRegenerate?: () => void;
+    accent?: "rose" | "amber";
+  }) => {
+    const {
+      mondaiLabel,
+      answeredCount,
+      totalCount,
+      correctCount,
+      isSubmitted,
+      onSubmit,
+      onRetry,
+      onRegenerate,
+      accent = "rose",
+    } = params;
+    if (totalCount <= 0) return null;
+
+    const remaining = Math.max(0, totalCount - answeredCount);
+    const canSubmit = remaining === 0;
+    const progressPct = Math.round((answeredCount / totalCount) * 100);
+    const score = Math.round((correctCount / totalCount) * 100);
+    const isAmber = accent === "amber";
+
+    if (isSubmitted) {
+      return (
+        <div className="p-5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-black">
+                  ✓ Đã nộp {mondaiLabel}
+                </span>
+                <span className="text-[11px] font-bold text-emerald-700">
+                  Đã lưu lịch sử theo Mondai
+                </span>
+              </div>
+              <div className="text-base font-black text-emerald-950">
+                Kết quả: Đúng {correctCount}/{totalCount} câu ({score}/100 điểm)
+              </div>
+              <p className="text-xs text-emerald-800/90">
+                {buildMondaiFeedback(correctCount, totalCount)}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap shrink-0">
+              <button
+                type="button"
+                onClick={onRetry}
+                className="px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold transition-all cursor-pointer shadow-3xs"
+              >
+                🔄 Làm lại Mondai này
+              </button>
+              {onRegenerate && (
+                <button
+                  type="button"
+                  onClick={onRegenerate}
+                  disabled={generating}
+                  className={`px-4 py-2.5 rounded-xl text-white text-xs font-bold transition-all cursor-pointer shadow-xs disabled:opacity-50 ${
+                    isAmber
+                      ? "bg-amber-600 hover:bg-amber-700"
+                      : "bg-[#C81E45] hover:bg-[#A61738]"
+                  }`}
+                >
+                  ✨ Tạo bài mới
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div
+        className={`p-5 rounded-2xl border space-y-3 ${
+          isAmber
+            ? "bg-amber-50/50 border-amber-200"
+            : "bg-[#FFF1F3]/50 border-[#FBD5DC]"
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1 flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 text-xs font-bold">
+              <span className={isAmber ? "text-amber-900" : "text-[#881337]"}>
+                Tiến độ {mondaiLabel}: {answeredCount}/{totalCount} câu đã chọn
+              </span>
+              <span className={isAmber ? "text-amber-700" : "text-[#C81E45]"}>
+                {progressPct}%
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-white/80 overflow-hidden border border-black/5">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  canSubmit
+                    ? "bg-emerald-500"
+                    : isAmber
+                    ? "bg-amber-500"
+                    : "bg-[#C81E45]"
+                }`}
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            <p className="text-[11px] text-gray-600">
+              {canSubmit
+                ? "Bạn đã trả lời đủ tất cả câu hỏi trong Mondai này. Nhấn Nộp bài để chấm điểm và lưu lịch sử!"
+                : `Còn ${remaining} câu chưa chọn đáp án — hãy hoàn thành toàn bộ Mondai để mở khóa nút nộp bài.`}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={!canSubmit}
+            onClick={onSubmit}
+            className={`px-5 py-3 rounded-xl text-xs font-extrabold text-white transition-all shrink-0 shadow-xs ${
+              canSubmit
+                ? isAmber
+                  ? "bg-amber-600 hover:bg-amber-700 cursor-pointer"
+                  : "bg-[#C81E45] hover:bg-[#A61738] cursor-pointer"
+                : "bg-gray-300 text-gray-500 cursor-not-allowed shadow-none"
+            }`}
+          >
+            {canSubmit
+              ? `✅ Nộp bài ${mondaiLabel} (${totalCount}/${totalCount})`
+              : `Nộp bài (${answeredCount}/${totalCount})`}
+          </button>
+        </div>
+      </div>
+    );
   };
 
   const renderQuestionCountModeToggle = (
@@ -2832,18 +3217,9 @@ ${item.audioScript}。
                                       })}
                                     </div>
 
-                                    {/* Check button & Feedback */}
-                                    <div className="pt-2">
-                                      {!isChecked ? (
-                                        <button
-                                          type="button"
-                                          disabled={!userAnsId}
-                                          onClick={() => checkGeneratedReadingAnswer(q)}
-                                          className="px-5 py-2.5 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
-                                        >
-                                          Kiểm tra đáp án
-                                        </button>
-                                      ) : (
+                                    {/* Feedback after Mondai submission */}
+                                    {isChecked && (
+                                      <div className="pt-2">
                                         <div className={`p-4 rounded-xl border text-xs leading-relaxed space-y-1.5 ${
                                           isCorrect ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"
                                         }`}>
@@ -2873,8 +3249,8 @@ ${item.audioScript}。
                                             </div>
                                           )}
                                         </div>
-                                      )}
-                                    </div>
+                                      </div>
+                                    )}
                                   </div>
                                 );
                               })
@@ -2886,10 +3262,10 @@ ${item.audioScript}。
                                 </div>
                                 <div className="grid grid-cols-1 gap-2">
                                   {readingData.options.map((opt, optIdx) => {
-                                    const isAnswered = selectedOptionId !== null;
+                                    const isSubmittedSingle = readingScore !== null;
                                     const isThisSelected = selectedOptionId === opt.id;
                                     let btnStyle = "border-gray-200 bg-white hover:bg-gray-50 text-gray-700 cursor-pointer";
-                                    if (isAnswered) {
+                                    if (isSubmittedSingle) {
                                       if (opt.isCorrect) {
                                         btnStyle = "border-emerald-500 bg-emerald-50 text-emerald-800 font-bold ring-2 ring-emerald-300";
                                       } else if (isThisSelected) {
@@ -2897,28 +3273,73 @@ ${item.audioScript}。
                                       } else {
                                         btnStyle = "border-gray-100 bg-gray-50/50 text-gray-400 opacity-60";
                                       }
+                                    } else if (isThisSelected) {
+                                      btnStyle = "border-[#C81E45] bg-[#FFF1F3] text-[#881337] font-bold ring-2 ring-[#FBD5DC]";
                                     }
                                     return (
                                       <button
                                         key={opt.id}
-                                        disabled={isAnswered}
+                                        type="button"
+                                        disabled={isSubmittedSingle}
                                         onClick={() => handleSelectReadingOption(opt)}
                                         className={`w-full p-4 rounded-xl border text-left text-xs transition-all flex items-center justify-between ${btnStyle}`}
                                       >
                                         <span>{optIdx + 1}. {opt.text}</span>
-                                        {isAnswered && opt.isCorrect && <span className="text-emerald-600 font-extrabold text-sm">✓</span>}
-                                        {isAnswered && isThisSelected && !opt.isCorrect && <span className="text-red-600 font-extrabold text-sm">✕</span>}
+                                        {isSubmittedSingle && opt.isCorrect && <span className="text-emerald-600 font-extrabold text-sm">✓</span>}
+                                        {isSubmittedSingle && isThisSelected && !opt.isCorrect && <span className="text-red-600 font-extrabold text-sm">✕</span>}
                                       </button>
                                     );
                                   })}
                                 </div>
-                                {selectedOptionId && readingData.explanation && (
+                                {readingScore && readingData.explanation && (
                                   <div className="mt-3 p-4 bg-[#FFF1F3]/40 rounded-xl border border-[#FBD5DC] text-xs text-gray-700 leading-relaxed">
                                     <strong>💡 Giải thích:</strong> {readingData.explanation}
                                   </div>
                                 )}
+                                {renderMondaiSubmitBar({
+                                  mondaiLabel:
+                                    selectedLang === "ja"
+                                      ? readingData.mondaiName || `Mondai ${readingData.mondaiNumber || selectedReadingMondai}`
+                                      : "bài đọc hiểu",
+                                  answeredCount: selectedOptionId ? 1 : 0,
+                                  totalCount: 1,
+                                  correctCount: readingScore?.score === 100 ? 1 : 0,
+                                  isSubmitted: readingScore !== null,
+                                  onSubmit: submitFallbackSingleReadingMondai,
+                                  onRetry: () => {
+                                    setSelectedOptionId(null);
+                                    setReadingScore(null);
+                                  },
+                                  onRegenerate: handleGenerate,
+                                })}
                               </div>
                             ) : null}
+
+                            {readingData.questions && readingData.questions.length > 0 && (() => {
+                              const rQuestions = readingData.questions;
+                              const answeredCount = rQuestions.filter((q) => Boolean(readingAnswers[q.id])).length;
+                              const isSubmitted = rQuestions.every((q) => Boolean(readingChecked[q.id]));
+                              const correctCount = rQuestions.filter((q) => {
+                                const correctOpt = q.options.find((o) => o.isCorrect);
+                                return readingAnswers[q.id] === correctOpt?.id;
+                              }).length;
+                              return renderMondaiSubmitBar({
+                                mondaiLabel:
+                                  selectedLang === "ja"
+                                    ? readingData.mondaiName || `Mondai ${readingData.mondaiNumber || selectedReadingMondai}`
+                                    : "bài đọc hiểu",
+                                answeredCount,
+                                totalCount: rQuestions.length,
+                                correctCount,
+                                isSubmitted,
+                                onSubmit: submitGeneratedReadingMondai,
+                                onRetry: () => {
+                                  setReadingAnswers({});
+                                  setReadingChecked({});
+                                },
+                                onRegenerate: handleGenerate,
+                              });
+                            })()}
                           </div>
                         </div>
                       ) : (
@@ -3048,17 +3469,8 @@ ${item.audioScript}。
                                           );
                                         })}
                                       </div>
-                                      <div className="pt-2">
-                                        {!isChecked ? (
-                                          <button
-                                            type="button"
-                                            disabled={userAns === undefined}
-                                            onClick={() => checkExamReadingAnswer(q.id, q.answers, q.question, q.explanation)}
-                                            className="px-5 py-2.5 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
-                                          >
-                                            Kiểm tra đáp án
-                                          </button>
-                                        ) : (
+                                      {isChecked && (
+                                        <div className="pt-2">
                                           <div className={`p-4 rounded-xl border text-xs leading-relaxed space-y-1.5 ${
                                             isCorrect ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"
                                           }`}>
@@ -3088,14 +3500,46 @@ ${item.audioScript}。
                                               </div>
                                             )}
                                           </div>
-                                        )}
-                                      </div>
+                                        </div>
+                                      )}
                                     </div>
                                   );
                                 })}
                               </div>
                             </div>
                           ))}
+
+                          {(() => {
+                            const allQuestions = filteredReadingPassages.flatMap((p) => p.questions);
+                            const answeredCount = allQuestions.filter((q) => examReadingAnswers[q.id] !== undefined).length;
+                            const isSubmitted = allQuestions.length > 0 && allQuestions.every((q) => Boolean(examReadingChecked[q.id]));
+                            const correctCount = allQuestions.filter((q) => {
+                              const ans = examReadingAnswers[q.id];
+                              return ans !== undefined && q.answers.includes(ans);
+                            }).length;
+                            const firstPassage = filteredReadingPassages[0];
+                            const mondaiLabel = firstPassage?.mondaiName || `Mondai ${selectedReadingMondai}`;
+                            return renderMondaiSubmitBar({
+                              mondaiLabel,
+                              answeredCount,
+                              totalCount: allQuestions.length,
+                              correctCount,
+                              isSubmitted,
+                              onSubmit: submitExamReadingMondai,
+                              onRetry: () => {
+                                setExamReadingAnswers((prev) => {
+                                  const next = { ...prev };
+                                  for (const q of allQuestions) delete next[q.id];
+                                  return next;
+                                });
+                                setExamReadingChecked((prev) => {
+                                  const next = { ...prev };
+                                  for (const q of allQuestions) delete next[q.id];
+                                  return next;
+                                });
+                              },
+                            });
+                          })()}
                         </div>
                       )}
                     </div>
@@ -3671,28 +4115,17 @@ ${item.audioScript}。
                                         })}
                                       </div>
 
-                                      {/* Check button & Feedback */}
-                                      <div className="pt-2 flex items-center justify-between flex-wrap gap-2">
-                                        {!isChecked ? (
-                                          <button
-                                            type="button"
-                                            disabled={userAns === undefined}
-                                            onClick={() => checkGeneratedListeningAnswer(qItem)}
-                                            className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
-                                          >
-                                            Kiểm tra đáp án
-                                          </button>
-                                        ) : (
+                                      {/* Feedback after Mondai submission */}
+                                      {isChecked && (
+                                        <div className="pt-2 flex items-center justify-between flex-wrap gap-2">
                                           <div className="flex items-center gap-2">
                                             <span className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
                                               isCorrect ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
                                             }`}>
-                                              {isCorrect ? "🎉 Chính xác! (+100 điểm)" : `❌ Chưa chính xác (Đáp án đúng: Lựa chọn ${qItem.correctAnswer + 1})`}
+                                              {isCorrect ? "🎉 Chính xác!" : `❌ Chưa chính xác (Đáp án đúng: Lựa chọn ${qItem.correctAnswer + 1})`}
                                             </span>
                                           </div>
-                                        )}
 
-                                        {isChecked && (
                                           <button
                                             type="button"
                                             onClick={() => {
@@ -3711,8 +4144,8 @@ ${item.audioScript}。
                                           >
                                             <span>🤖 Hỏi Gia sư AI về câu này</span>
                                           </button>
-                                        )}
-                                      </div>
+                                        </div>
+                                      )}
 
                                       {/* Explanation */}
                                       {isChecked && (qItem.explanation || generatedListeningData.explanation) && (
@@ -3724,6 +4157,26 @@ ${item.audioScript}。
                                     </div>
                                   );
                                 })}
+
+                                {(() => {
+                                  const answeredCount = genQuestions.filter((q) => genListeningAnswers[q.id] !== undefined).length;
+                                  const isSubmitted = genQuestions.length > 0 && genQuestions.every((q) => Boolean(genListeningChecked[q.id]));
+                                  const correctCount = genQuestions.filter((q) => genListeningAnswers[q.id] === q.correctAnswer).length;
+                                  return renderMondaiSubmitBar({
+                                    mondaiLabel: generatedListeningData.mondaiName || `Mondai ${generatedListeningData.mondaiNumber || selectedListeningMondai}`,
+                                    answeredCount,
+                                    totalCount: genQuestions.length,
+                                    correctCount,
+                                    isSubmitted,
+                                    onSubmit: () => submitGeneratedListeningMondai(genQuestions),
+                                    onRetry: () => {
+                                      setGenListeningAnswers({});
+                                      setGenListeningChecked({});
+                                    },
+                                    onRegenerate: handleGenerate,
+                                    accent: "amber",
+                                  });
+                                })()}
                               </div>
                             );
                           })()}
@@ -3969,23 +4422,14 @@ ${item.audioScript}。
                                   })}
                                 </div>
 
-                                {/* Check Answer Button & Explanation */}
-                                <div className="pt-2">
-                                  {!isChecked ? (
-                                    <button
-                                      type="button"
-                                      disabled={userAns === undefined}
-                                      onClick={() => checkListeningAnswer(item)}
-                                      className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
-                                    >
-                                      Kiểm tra đáp án
-                                    </button>
-                                  ) : (
+                                {/* Explanation after Mondai submission */}
+                                {isChecked && (
+                                  <div className="pt-2">
                                     <div className={`p-4 rounded-xl border text-xs leading-relaxed space-y-1.5 ${
                                       isCorrect ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"
                                     }`}>
                                       <div className="font-extrabold flex items-center gap-1.5 text-sm">
-                                        <span>{isCorrect ? "✓ Chính xác! (+100 điểm)" : "✕ Chưa chính xác"}</span>
+                                        <span>{isCorrect ? "✓ Chính xác!" : "✕ Chưa chính xác"}</span>
                                         {!isCorrect && (
                                           <span className="text-xs font-semibold">
                                             (Đáp án đúng: Lựa chọn {item.correctAnswer + 1})
@@ -4009,11 +4453,39 @@ ${item.audioScript}。
                                         </button>
                                       </div>
                                     </div>
-                                  )}
-                                </div>
+                                  </div>
+                                )}
                               </div>
                             );
                           })}
+
+                          {(() => {
+                            const answeredCount = filteredListeningQuestions.filter((item) => listeningAnswers[item.id] !== undefined).length;
+                            const isSubmitted = filteredListeningQuestions.length > 0 && filteredListeningQuestions.every((item) => Boolean(listeningChecked[item.id]));
+                            const correctCount = filteredListeningQuestions.filter((item) => listeningAnswers[item.id] === item.correctAnswer).length;
+                            const firstItem = filteredListeningQuestions[0];
+                            return renderMondaiSubmitBar({
+                              mondaiLabel: firstItem?.mondaiName || `Mondai ${selectedListeningMondai}`,
+                              answeredCount,
+                              totalCount: filteredListeningQuestions.length,
+                              correctCount,
+                              isSubmitted,
+                              onSubmit: submitExamListeningMondai,
+                              onRetry: () => {
+                                setListeningAnswers((prev) => {
+                                  const next = { ...prev };
+                                  for (const item of filteredListeningQuestions) delete next[item.id];
+                                  return next;
+                                });
+                                setListeningChecked((prev) => {
+                                  const next = { ...prev };
+                                  for (const item of filteredListeningQuestions) delete next[item.id];
+                                  return next;
+                                });
+                              },
+                              accent: "amber",
+                            });
+                          })()}
                         </div>
                       )}
                     </div>
@@ -4105,41 +4577,53 @@ ${item.audioScript}。
                                 })}
                               </div>
 
-                              {/* Check action & Feedback */}
-                              <div>
-                                {!isChecked ? (
-                                  <button
-                                    type="button"
-                                    disabled={!userAnsId}
-                                    onClick={() => checkJlptVocabAnswer(q)}
-                                    className="px-5 py-2.5 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
-                                  >
-                                    Kiểm tra đáp án
-                                  </button>
-                                ) : (
-                                  <div className={`p-4 rounded-xl border text-xs leading-relaxed space-y-1.5 ${
-                                    isCorrect ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"
-                                  }`}>
-                                    <div className="font-extrabold flex items-center gap-1.5 text-sm">
-                                      <span>{isCorrect ? "✓ Chính xác!" : "✕ Chưa chính xác"}</span>
-                                      {!isCorrect && (
-                                        <span className="text-xs font-semibold">
-                                          (Đáp án đúng: {correctOpt?.text})
-                                        </span>
-                                      )}
-                                    </div>
-                                    {q.explanation && (
-                                      <div className="text-[11px] text-gray-700 pt-1 border-t border-black/10">
-                                        <strong>💡 Giải thích:</strong> {q.explanation}
-                                      </div>
+                              {/* Feedback after Mondai submission */}
+                              {isChecked && (
+                                <div className={`p-4 rounded-xl border text-xs leading-relaxed space-y-1.5 ${
+                                  isCorrect ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"
+                                }`}>
+                                  <div className="font-extrabold flex items-center gap-1.5 text-sm">
+                                    <span>{isCorrect ? "✓ Chính xác!" : "✕ Chưa chính xác"}</span>
+                                    {!isCorrect && (
+                                      <span className="text-xs font-semibold">
+                                        (Đáp án đúng: {correctOpt?.text})
+                                      </span>
                                     )}
                                   </div>
-                                )}
-                              </div>
+                                  {q.explanation && (
+                                    <div className="text-[11px] text-gray-700 pt-1 border-t border-black/10">
+                                      <strong>💡 Giải thích:</strong> {q.explanation}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           );
                         })}
                       </div>
+
+                      {(() => {
+                        const vQuestions = jlptVocabData.questions;
+                        const answeredCount = vQuestions.filter((q) => Boolean(vocabAnswers[q.id])).length;
+                        const isSubmitted = vQuestions.length > 0 && vQuestions.every((q) => Boolean(vocabChecked[q.id]));
+                        const correctCount = vQuestions.filter((q) => {
+                          const correctOpt = q.options.find((o) => o.isCorrect);
+                          return vocabAnswers[q.id] === correctOpt?.id;
+                        }).length;
+                        return renderMondaiSubmitBar({
+                          mondaiLabel: jlptVocabData.mondaiName || `Mondai ${jlptVocabData.mondaiNumber || selectedVocabMondai}`,
+                          answeredCount,
+                          totalCount: vQuestions.length,
+                          correctCount,
+                          isSubmitted,
+                          onSubmit: submitJlptVocabMondai,
+                          onRetry: () => {
+                            setVocabAnswers({});
+                            setVocabChecked({});
+                          },
+                          onRegenerate: handleGenerate,
+                        });
+                      })()}
 
                       {/* Vocabulary list at bottom */}
                       {jlptVocabData.vocabulary && jlptVocabData.vocabulary.length > 0 && (
@@ -4303,53 +4787,65 @@ ${item.audioScript}。
                                 })}
                               </div>
 
-                              {/* Check action & Feedback */}
-                              <div>
-                                {!isChecked ? (
-                                  <button
-                                    type="button"
-                                    disabled={!userAnsId}
-                                    onClick={() => checkJlptGrammarAnswer(q)}
-                                    className="px-5 py-2.5 bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
-                                  >
-                                    Kiểm tra đáp án
-                                  </button>
-                                ) : (
-                                  <div className={`p-4 rounded-xl border text-xs leading-relaxed space-y-1.5 ${
-                                    isCorrect ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"
-                                  }`}>
-                                    <div className="font-extrabold flex items-center gap-1.5 text-sm">
-                                      <span>{isCorrect ? "✓ Chính xác!" : "✕ Chưa chính xác"}</span>
-                                      {!isCorrect && (
-                                        <span className="text-xs font-semibold">
-                                          (Cụm từ ở vị trí ★: {correctOpt?.text})
-                                        </span>
-                                      )}
-                                    </div>
-                                    {q.explanation && (
-                                      <div className="text-[11px] text-gray-700 pt-1 border-t border-black/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                        <div><strong>💡 Phân tích ngữ pháp:</strong> {q.explanation}</div>
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            const userOpt = q.options.find((o) => o.id === userAnsId);
-                                            const fullSent = q.fullSentence ? `\nCâu hoàn chỉnh: ${q.fullSentence}` : "";
-                                            const prompt = `Nhờ Gia sư AI giải thích chi tiết câu hỏi Ngữ pháp JLPT ${selectedLevel} (${jlptGrammarData.mondaiName}):\n\nCâu hỏi: ${q.question} (${q.question_vietnamese || ""})${fullSent}\nCác lựa chọn:\n${q.options.map((o, idx) => `${idx + 1}. ${o.text}${o.isCorrect ? " (Đáp án đúng)" : ""}`).join("\n")}\n\nLựa chọn của tôi: ${userOpt?.text || "Chưa chọn"}\nĐáp án đúng: ${correctOpt?.text || ""}\nPhân tích có sẵn: ${q.explanation}\n\nNhờ Gia sư AI giải thích chi tiết cấu trúc ngữ pháp này, lý do vị trí sắp xếp câu và đưa ra thêm ví dụ tương tự.`;
-                                            handleAiTutorReview(prompt);
-                                          }}
-                                          className="px-3 py-1.5 bg-white hover:bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 shadow-3xs"
-                                        >
-                                          <span>🤖 Hỏi Gia sư AI về câu này</span>
-                                        </button>
-                                      </div>
+                              {/* Feedback after Mondai submission */}
+                              {isChecked && (
+                                <div className={`p-4 rounded-xl border text-xs leading-relaxed space-y-1.5 ${
+                                  isCorrect ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"
+                                }`}>
+                                  <div className="font-extrabold flex items-center gap-1.5 text-sm">
+                                    <span>{isCorrect ? "✓ Chính xác!" : "✕ Chưa chính xác"}</span>
+                                    {!isCorrect && (
+                                      <span className="text-xs font-semibold">
+                                        (Cụm từ ở vị trí ★: {correctOpt?.text})
+                                      </span>
                                     )}
                                   </div>
-                                )}
-                              </div>
+                                  {q.explanation && (
+                                    <div className="text-[11px] text-gray-700 pt-1 border-t border-black/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                      <div><strong>💡 Phân tích ngữ pháp:</strong> {q.explanation}</div>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const userOpt = q.options.find((o) => o.id === userAnsId);
+                                          const fullSent = q.fullSentence ? `\nCâu hoàn chỉnh: ${q.fullSentence}` : "";
+                                          const prompt = `Nhờ Gia sư AI giải thích chi tiết câu hỏi Ngữ pháp JLPT ${selectedLevel} (${jlptGrammarData.mondaiName}):\n\nCâu hỏi: ${q.question} (${q.question_vietnamese || ""})${fullSent}\nCác lựa chọn:\n${q.options.map((o, idx) => `${idx + 1}. ${o.text}${o.isCorrect ? " (Đáp án đúng)" : ""}`).join("\n")}\n\nLựa chọn của tôi: ${userOpt?.text || "Chưa chọn"}\nĐáp án đúng: ${correctOpt?.text || ""}\nPhân tích có sẵn: ${q.explanation}\n\nNhờ Gia sư AI giải thích chi tiết cấu trúc ngữ pháp này, lý do vị trí sắp xếp câu và đưa ra thêm ví dụ tương tự.`;
+                                          handleAiTutorReview(prompt);
+                                        }}
+                                        className="px-3 py-1.5 bg-white hover:bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 shadow-3xs"
+                                      >
+                                        <span>🤖 Hỏi Gia sư AI về câu này</span>
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           );
                         })}
                       </div>
+
+                      {(() => {
+                        const gQuestions = jlptGrammarData.questions;
+                        const answeredCount = gQuestions.filter((q) => Boolean(grammarAnswers[q.id])).length;
+                        const isSubmitted = gQuestions.length > 0 && gQuestions.every((q) => Boolean(grammarChecked[q.id]));
+                        const correctCount = gQuestions.filter((q) => {
+                          const correctOpt = q.options.find((o) => o.isCorrect);
+                          return grammarAnswers[q.id] === correctOpt?.id;
+                        }).length;
+                        return renderMondaiSubmitBar({
+                          mondaiLabel: jlptGrammarData.mondaiName || `Mondai ${jlptGrammarData.mondaiNumber || selectedGrammarMondai}`,
+                          answeredCount,
+                          totalCount: gQuestions.length,
+                          correctCount,
+                          isSubmitted,
+                          onSubmit: submitJlptGrammarMondai,
+                          onRetry: () => {
+                            setGrammarAnswers({});
+                            setGrammarChecked({});
+                          },
+                          onRegenerate: handleGenerate,
+                        });
+                      })()}
 
                       {/* Vocabulary list at bottom */}
                       {jlptGrammarData.vocabulary && jlptGrammarData.vocabulary.length > 0 && (
@@ -4496,34 +4992,63 @@ ${item.audioScript}。
             </div>
 
             {/* Score Summary Stats */}
-            <div className="p-6 border-b border-gray-100 bg-gray-50/50">
+            <div className="p-6 border-b border-gray-100 bg-gray-50/50 space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-3xs text-center">
-                  <div className="text-[10px] text-gray-400 font-bold uppercase">Tổng bài luyện</div>
+                  <div className="text-[10px] text-gray-400 font-bold uppercase">Tổng lượt nộp</div>
                   <div className="text-2xl font-black text-gray-900 mt-1">{modalFilteredHistory.length}</div>
                 </div>
                 <div className="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-3xs text-center">
                   <div className="text-[10px] text-gray-400 font-bold uppercase">Điểm trung bình</div>
                   <div className="text-2xl font-black text-[#C81E45] mt-1">
-                    {modalFilteredHistory.length > 0 
-                      ? Math.round(modalFilteredHistory.reduce((sum: number, item: PracticeHistoryEntry) => sum + (item.score || 0), 0) / modalFilteredHistory.length) 
+                    {modalFilteredHistory.length > 0
+                      ? Math.round(modalFilteredHistory.reduce((sum: number, item: PracticeHistoryEntry) => sum + (item.score || 0), 0) / modalFilteredHistory.length)
                       : 0}
                     <span className="text-xs font-normal text-gray-400">/100</span>
                   </div>
                 </div>
                 <div className="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-3xs text-center">
-                  <div className="text-[10px] text-gray-400 font-bold uppercase">🗣️ Shadowing / ✍️ Dịch</div>
+                  <div className="text-[10px] text-gray-400 font-bold uppercase">Số Mondai đã luyện</div>
                   <div className="text-2xl font-black text-[#C81E45] mt-1">
-                    {modalFilteredHistory.filter((i: PracticeHistoryEntry) => i.type === "shadowing" || i.type === "translation").length}
+                    {mondaiGroupedHistory.filter((g) => g.mondaiNumber !== undefined).length}
                   </div>
                 </div>
                 <div className="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-3xs text-center">
-                  <div className="text-[10px] text-gray-400 font-bold uppercase">💬 Kaiwa / 📚 Đọc / 🎤 Thuyết trình</div>
+                  <div className="text-[10px] text-gray-400 font-bold uppercase">📚 Đọc / 🎧 Nghe / 🈁 Từ / 📐 NP</div>
                   <div className="text-2xl font-black text-[#C81E45] mt-1">
-                    {modalFilteredHistory.filter((i: PracticeHistoryEntry) => i.type === "kaiwa" || i.type === "reading" || i.type === "presentation").length}
+                    {modalFilteredHistory.filter((i: PracticeHistoryEntry) =>
+                      i.type === "reading" || i.type === "listening" || i.type === "jlpt_vocab" || i.type === "jlpt_grammar"
+                    ).length}
                   </div>
                 </div>
               </div>
+
+              {modalFilteredHistory.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setHistoryViewMode("mondai")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      historyViewMode === "mondai"
+                        ? "bg-[#C81E45] text-white shadow-xs"
+                        : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+                    }`}
+                  >
+                    🗂️ Nhóm theo Mondai ({mondaiGroupedHistory.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHistoryViewMode("recent")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      historyViewMode === "recent"
+                        ? "bg-[#C81E45] text-white shadow-xs"
+                        : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+                    }`}
+                  >
+                    📋 Danh sách gần đây ({modalFilteredHistory.length})
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* History List */}
@@ -4532,16 +5057,77 @@ ${item.audioScript}。
                 <div className="text-center py-12 space-y-2 text-gray-400">
                   <span className="text-3xl">📝</span>
                   <p className="text-xs font-bold text-gray-600">Chưa có lượt luyện tập nào cho {activeLanguage.name}</p>
-                  <p className="text-[10px]">Hãy thực hiện bài tập Kaiwa, Shadowing, Dịch thuật, Đọc hiểu hoặc Thuyết trình để tích lũy điểm số!</p>
+                  <p className="text-[10px]">Hãy hoàn thành và nộp bài 1 Mondai để lưu kết quả vào lịch sử nhé!</p>
                 </div>
+              ) : historyViewMode === "mondai" ? (
+                mondaiGroupedHistory.map((group) => (
+                  <div key={group.key} className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-3xs space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-gray-100">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="px-2.5 py-1 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] text-[11px] font-black rounded-lg">
+                            {group.label}
+                          </span>
+                          {group.subtitle && (
+                            <span className="text-xs font-bold text-gray-700">{group.subtitle}</span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 text-[11px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700">
+                          {group.entries.length} lượt
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                          Cao nhất: {group.bestScore}/100
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1F3] text-[#C81E45]">
+                          TB: {group.avgScore}/100
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      {group.entries.map((entry) => (
+                        <div key={entry.id} className="flex items-center justify-between flex-wrap gap-2 p-3 rounded-xl bg-gray-50/80 border border-gray-100 text-xs">
+                          <div className="space-y-0.5 min-w-0">
+                            <div className="font-bold text-gray-900 truncate">{entry.topic}</div>
+                            <div className="text-[11px] text-gray-600 flex items-center gap-2 flex-wrap">
+                              {entry.totalQuestions !== undefined && entry.correctCount !== undefined ? (
+                                <span className="font-semibold text-gray-800">
+                                  Đúng {entry.correctCount}/{entry.totalQuestions} câu
+                                </span>
+                              ) : entry.userAnswer ? (
+                                <span>{entry.userAnswer}</span>
+                              ) : null}
+                              <span className="text-gray-400">•</span>
+                              <span className="text-gray-400">
+                                {new Date(entry.completedAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}
+                              </span>
+                            </div>
+                          </div>
+                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-black shrink-0 ${
+                            entry.score >= 80 ? "bg-emerald-100 text-emerald-800" : entry.score >= 50 ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"
+                          }`}>
+                            🎯 {entry.score}/100
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))
               ) : (
                 modalFilteredHistory.map((entry: PracticeHistoryEntry) => (
                   <div key={entry.id} className="bg-white p-4 rounded-2xl border border-gray-100 shadow-3xs space-y-2.5">
                     <div className="flex items-center justify-between flex-wrap gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-1 bg-gray-100 text-gray-800 text-[10px] font-extrabold rounded-lg">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="px-2.5 py-1 bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] text-[10px] font-extrabold rounded-lg">
                           {entry.typeName}
                         </span>
+                        {entry.correctCount !== undefined && entry.totalQuestions !== undefined && (
+                          <span className="px-2 py-0.5 bg-gray-100 text-gray-700 text-[10px] font-bold rounded-md">
+                            Đúng {entry.correctCount}/{entry.totalQuestions} câu
+                          </span>
+                        )}
                         <span className="text-xs font-bold text-gray-900">{entry.topic}</span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -4560,13 +5146,13 @@ ${item.audioScript}。
                     <div className="space-y-1.5 text-xs bg-gray-50/70 p-3 rounded-xl border border-gray-100">
                       {entry.userAnswer && (
                         <div>
-                          <span className="font-bold text-gray-500 text-[10px] uppercase block">Câu trả lời / Giọng nói của bạn:</span>
+                          <span className="font-bold text-gray-500 text-[10px] uppercase block">Kết quả bài làm:</span>
                           <span className="text-gray-900 font-semibold">{entry.userAnswer}</span>
                         </div>
                       )}
                       {entry.correctAnswer && (
                         <div className="pt-1.5 border-t border-gray-200/60">
-                          <span className="font-bold text-[#C81E45] text-[10px] uppercase block">Đáp án chuẩn / Câu gốc:</span>
+                          <span className="font-bold text-[#C81E45] text-[10px] uppercase block">Phần luyện tập / Đáp án:</span>
                           <span className="text-[#881337] font-bold">{entry.correctAnswer}</span>
                         </div>
                       )}
