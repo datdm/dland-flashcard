@@ -109,19 +109,25 @@ export function computeLessonProgress(
 
   const hasReadingSection = readingExercises.length > 0;
   const readingQuestionCount = readingExercises.length;
+  const passedReadingIdSet = new Set(exProg?.readingPassedIds || []);
+  const passedReadingByIdCount = hasReadingSection
+    ? readingExercises.filter((e) => passedReadingIdSet.has(e.id)).length
+    : 0;
   const isReadingPassed = hasReadingSection
-    ? exProg?.readingCorrectCount !== undefined &&
+    ? passedReadingByIdCount >= readingQuestionCount ||
+      (exProg?.readingCorrectCount !== undefined &&
       exProg?.readingTotalCount !== undefined &&
       exProg.readingTotalCount > 0
-      ? exProg.readingCorrectCount >= exProg.readingTotalCount
-      : Boolean(exProg?.readingPassed)
+        ? exProg.readingCorrectCount >= exProg.readingTotalCount
+        : Boolean(exProg?.readingPassed))
     : false;
   const readingCorrectCount = hasReadingSection
-    ? exProg?.readingCorrectCount !== undefined
-      ? Math.min(exProg.readingCorrectCount, readingQuestionCount)
-      : isReadingPassed
+    ? isReadingPassed
       ? readingQuestionCount
-      : 0
+      : Math.min(
+          readingQuestionCount,
+          Math.max(passedReadingByIdCount, exProg?.readingCorrectCount || 0)
+        )
     : 0;
 
   const hasTestSection = vocabCount > 0 || grammarCount > 0;

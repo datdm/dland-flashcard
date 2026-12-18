@@ -13,6 +13,7 @@ export interface ExerciseProgress {
   readingPassedAt?: string;
   readingCorrectCount?: number;
   readingTotalCount?: number;
+  readingPassedIds?: string[];
   testPassed?: boolean;
   testPassedAt?: string;
   testBestScore?: number;
@@ -84,11 +85,38 @@ export function useExerciseProgress() {
         const serverExercise = serverData?.exercise;
         if (serverExercise && typeof serverExercise === "object") {
           const localMap = readExerciseProgressFromStorage();
-          // Merge so any locally passed exercises not yet migrated aren't lost
+          const serverMap = serverExercise as ExerciseProgressMap;
+          // Merge so any locally passed exercises / reading passages not yet synced aren't lost
           const merged: ExerciseProgressMap = {
             ...localMap,
-            ...(serverExercise as ExerciseProgressMap),
+            ...serverMap,
           };
+          for (const lessonId of Object.keys(localMap)) {
+            const localRec = localMap[lessonId];
+            const serverRec = serverMap[lessonId];
+            if (localRec && serverRec) {
+              const unionReadingIds = Array.from(
+                new Set([
+                  ...(localRec.readingPassedIds || []),
+                  ...(serverRec.readingPassedIds || []),
+                ])
+              );
+              merged[lessonId] = {
+                ...localRec,
+                ...serverRec,
+                passed: Boolean(localRec.passed || serverRec.passed),
+                readingPassed: Boolean(localRec.readingPassed || serverRec.readingPassed),
+                readingCorrectCount: Math.max(
+                  localRec.readingCorrectCount || 0,
+                  serverRec.readingCorrectCount || 0,
+                  unionReadingIds.length
+                ),
+                readingTotalCount: serverRec.readingTotalCount || localRec.readingTotalCount,
+                readingPassedIds: unionReadingIds.length > 0 ? unionReadingIds : undefined,
+                testPassed: Boolean(localRec.testPassed || serverRec.testPassed),
+              };
+            }
+          }
           setProgress(merged);
           setItem(StorageKeys.EXERCISE_PROGRESS, merged);
         }
@@ -277,6 +305,47 @@ export function useExerciseProgress() {
     []
   );
 
+  const recordReadingPassagePassed = useCallback(
+    (lessonId: string, exerciseIds: string[], totalReadingQuestions: number) => {
+      if (!lessonId || exerciseIds.length === 0 || totalReadingQuestions <= 0) return;
+      const now = new Date().toISOString();
+      setProgress((prev) => {
+        const base = readExerciseProgressFromStorage();
+        const existing = base[lessonId] || prev[lessonId];
+        const mergedIds = Array.from(
+          new Set([...(existing?.readingPassedIds || []), ...exerciseIds.filter(Boolean)])
+        );
+        const passedAll = mergedIds.length >= totalReadingQuestions;
+        const nextReadingPassed = Boolean(existing?.readingPassed) || passedAll;
+        const nextReadingCorrect = Math.min(
+          totalReadingQuestions,
+          Math.max(mergedIds.length, existing?.readingCorrectCount || 0)
+        );
+        const updated: ExerciseProgressMap = {
+          ...prev,
+          ...base,
+          [lessonId]: {
+            ...existing,
+            passed: Boolean(existing?.passed),
+            readingPassed: nextReadingPassed,
+            readingPassedAt: passedAll ? now : existing?.readingPassedAt,
+            readingCorrectCount: nextReadingPassed ? totalReadingQuestions : nextReadingCorrect,
+            readingTotalCount: totalReadingQuestions,
+            readingPassedIds: mergedIds,
+          },
+        };
+        setItem(StorageKeys.EXERCISE_PROGRESS, updated);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("progress-updated"));
+        }
+        updateStreak();
+        autoSync(StorageKeys.EXERCISE_PROGRESS);
+        return updated;
+      });
+    },
+    []
+  );
+
   const isExercisePassed = useCallback(
     (lessonId: string): boolean => {
       const rec = progress[lessonId];
@@ -299,6 +368,7 @@ export function useExerciseProgress() {
     markExercisePassed,
     recordExerciseResult,
     recordReadingResult,
+    recordReadingPassagePassed,
     isExercisePassed,
     markTestPassed,
     recordTestResult,

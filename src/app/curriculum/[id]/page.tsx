@@ -45,6 +45,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
     markExercisePassed,
     recordExerciseResult,
     recordReadingResult,
+    recordReadingPassagePassed,
     markTestPassed,
     recordTestResult,
   } = useExerciseProgress();
@@ -588,7 +589,11 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
             lesson={lesson}
             exerciseFilter="reading"
             isPassed={isReadingPassed}
+            passedReadingIds={exerciseProgress[lesson.id]?.readingPassedIds}
             onPass={() => recordReadingResult(lesson.id, readingTotalQuestions, readingTotalQuestions)}
+            onPassReadingPassage={(exerciseIds, total) =>
+              recordReadingPassagePassed(lesson.id, exerciseIds, total)
+            }
             onResult={(correct, total) => recordReadingResult(lesson.id, correct, total)}
             langCode={langCode}
           />

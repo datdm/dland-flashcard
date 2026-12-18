@@ -9,6 +9,8 @@ interface Props {
   isPassed: boolean;
   onPass: () => void;
   onResult?: (correct: number, total: number, passed: boolean) => void;
+  passedReadingIds?: string[];
+  onPassReadingPassage?: (exerciseIds: string[], totalReadingQuestions: number) => void;
   langCode?: string;
   exerciseFilter?: "all" | "non-reading" | "reading";
 }
@@ -21,6 +23,7 @@ export interface DialogueLine {
 
 interface Question {
   id: number;
+  exerciseId?: string;
   type: "vocab" | "grammar" | "particle" | "conjugation" | "reading";
   title: string;
   passageTitle?: string;
@@ -33,6 +36,15 @@ interface Question {
   correctIndices?: number[];
   explanation: string;
   isOfficialMondai?: boolean;
+}
+
+interface ReadingPassageGroup {
+  index: number;
+  key: string;
+  title: string;
+  passage: string;
+  passageTranslation?: string;
+  questions: Question[];
 }
 
 export function generateVocabDialogue(v: Vocabulary, langCode: string = "ja"): DialogueLine[] {
@@ -505,6 +517,8 @@ export default function LessonExerciseSection({
   isPassed,
   onPass,
   onResult,
+  passedReadingIds = [],
+  onPassReadingPassage,
   langCode = "ja",
   exerciseFilter = "all",
 }: Props) {
@@ -514,6 +528,12 @@ export default function LessonExerciseSection({
   const [showTranslation, setShowTranslation] = useState<Record<number, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
   const [score, setScore] = useState(0);
+
+  // Per-passage states for Reading Comprehension (exerciseFilter === "reading")
+  const [activePassageIdx, setActivePassageIdx] = useState(0);
+  const [passageSubmitted, setPassageSubmitted] = useState<Record<string, boolean>>({});
+  const [passageScores, setPassageScores] = useState<Record<string, number>>({});
+  const [localPassedPassages, setLocalPassedPassages] = useState<Record<string, boolean>>({});
 
   const toggleTranslation = (qId: number) => {
     setShowTranslation((prev) => ({
@@ -548,6 +568,7 @@ export default function LessonExerciseSection({
         if (ex.type === "reading" || hasMultiCorrect) {
           return {
             id: idx + 1,
+            exerciseId: ex.id,
             type: ex.type,
             title: ex.title,
             passageTitle: ex.passageTitle,
@@ -567,6 +588,7 @@ export default function LessonExerciseSection({
         const newCorrectIdx = shuffled.findIndex((o) => o.isCorrect);
         return {
           id: idx + 1,
+          exerciseId: ex.id,
           type: ex.type,
           title: ex.title,
           passageTitle: ex.passageTitle,
@@ -584,6 +606,10 @@ export default function LessonExerciseSection({
       setShowTranslation({});
       setSubmitted(false);
       setScore(0);
+      setActivePassageIdx(0);
+      setPassageSubmitted({});
+      setPassageScores({});
+      setLocalPassedPassages({});
       return;
     }
 
@@ -689,8 +715,8 @@ export default function LessonExerciseSection({
     return selected.length === expected.length && expected.every((idx) => selected.includes(idx));
   };
 
-  const handleSelectOption = (q: Question, optIdx: number) => {
-    if (submitted) return;
+  const handleSelectOption = (q: Question, optIdx: number, locked: boolean = submitted) => {
+    if (locked) return;
     setSelectedAnswers((prev) => {
       if (isMultiSelectQuestion(q)) {
         const current = prev[q.id] || [];
@@ -726,10 +752,518 @@ export default function LessonExerciseSection({
     }
   };
 
+  // Group consecutive reading questions sharing the same passage into independent reading items
+  const readingPassages = useMemo<ReadingPassageGroup[]>(() => {
+    if (exerciseFilter !== "reading") return [];
+    const groups: ReadingPassageGroup[] = [];
+    for (const q of questions) {
+      const last = groups[groups.length - 1];
+      if (last && q.passage && last.passage === q.passage) {
+        last.questions.push(q);
+      } else {
+        const idx = groups.length;
+        groups.push({
+          index: idx,
+          key: `passage-${idx}-${q.exerciseId || q.id}`,
+          title: q.passageTitle || `Bài đọc ${idx + 1}`,
+          passage: q.passage || "",
+          passageTranslation: q.passageTranslation,
+          questions: [q],
+        });
+      }
+    }
+    return groups;
+  }, [exerciseFilter, questions]);
+
+  const passedReadingSet = useMemo(() => new Set(passedReadingIds || []), [passedReadingIds]);
+
+  const isPassageCompleted = useCallback(
+    (p: ReadingPassageGroup): boolean => {
+      if (isPassed || localPassedPassages[p.key]) return true;
+      if (p.questions.length === 0) return false;
+      return p.questions.every((q) => Boolean(q.exerciseId && passedReadingSet.has(q.exerciseId)));
+    },
+    [isPassed, localPassedPassages, passedReadingSet]
+  );
+
+  const handleSubmitPassage = (passage: ReadingPassageGroup) => {
+    if (passage.questions.length === 0) return;
+
+    let correct = 0;
+    passage.questions.forEach((q) => {
+      if (isQuestionCorrect(q, selectedAnswers[q.id] || [])) {
+        correct++;
+      }
+    });
+
+    setPassageScores((prev) => ({ ...prev, [passage.key]: correct }));
+    setPassageSubmitted((prev) => ({ ...prev, [passage.key]: true }));
+
+    const passedPassage = correct === passage.questions.length;
+    if (passedPassage) {
+      setLocalPassedPassages((prev) => ({ ...prev, [passage.key]: true }));
+      const exerciseIds = passage.questions
+        .map((q) => q.exerciseId)
+        .filter((eid): eid is string => Boolean(eid));
+      if (onPassReadingPassage && exerciseIds.length > 0) {
+        onPassReadingPassage(exerciseIds, questions.length);
+      } else if (onResult) {
+        const completedQuestionsCount = readingPassages.reduce((acc, g) => {
+          const done = g.key === passage.key || isPassageCompleted(g);
+          return acc + (done ? g.questions.length : 0);
+        }, 0);
+        const allDone = completedQuestionsCount >= questions.length;
+        onResult(completedQuestionsCount, questions.length, allDone);
+        if (allDone) onPass();
+      }
+    }
+  };
+
+  const handleRetryPassage = (passage: ReadingPassageGroup) => {
+    setSelectedAnswers((prev) => {
+      const next = { ...prev };
+      passage.questions.forEach((q) => {
+        delete next[q.id];
+      });
+      return next;
+    });
+    setPassageSubmitted((prev) => ({ ...prev, [passage.key]: false }));
+    setPassageScores((prev) => ({ ...prev, [passage.key]: 0 }));
+  };
+
   if (questions.length === 0) {
     return (
       <div className="bg-white rounded-3xl p-8 border border-gray-100 text-center text-gray-400 text-xs">
         Bài học này không có câu hỏi bài tập tự động.
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // READING COMPREHENSION MODE: COMPLETE EACH PASSAGE INDEPENDENTLY
+  // =========================================================================
+  if (exerciseFilter === "reading" && readingPassages.length > 0) {
+    const safeIdx = Math.min(activePassageIdx, readingPassages.length - 1);
+    const activePassage = readingPassages[safeIdx];
+    const completedPassagesCount = readingPassages.filter((p) => isPassageCompleted(p)).length;
+    const allPassagesCompleted = isPassed || completedPassagesCount >= readingPassages.length;
+    const passageProgressPct = Math.round((completedPassagesCount / readingPassages.length) * 100);
+
+    const isActiveSubmitted = Boolean(passageSubmitted[activePassage.key]);
+    const activeScore = passageScores[activePassage.key] || 0;
+    const isActivePassScore =
+      isActiveSubmitted && activeScore === activePassage.questions.length;
+    const isActiveAlreadyCompleted = isPassageCompleted(activePassage);
+    const activeAnsweredCount = activePassage.questions.filter(
+      (q) => (selectedAnswers[q.id]?.length || 0) > 0
+    ).length;
+
+    const nextUncompletedIdx = readingPassages.findIndex(
+      (p, idx) => idx !== safeIdx && !isPassageCompleted(p)
+    );
+    const nextPassageTargetIdx =
+      safeIdx + 1 < readingPassages.length
+        ? safeIdx + 1
+        : nextUncompletedIdx >= 0
+        ? nextUncompletedIdx
+        : null;
+
+    const passageTranslationKey = activePassage.questions[0]?.id ?? activePassage.index;
+
+    return (
+      <div className="space-y-5 max-w-4xl mx-auto">
+        {/* Reading Banner */}
+        <div className="rounded-3xl p-5 sm:p-6 text-white shadow-xl bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 border border-emerald-300/60 text-emerald-100">
+                📖 LUYỆN ĐỌC HIỂU (DOKKAI)
+              </span>
+              <h2 className="text-xl font-black mt-2">Bài Đọc Hiểu & Câu Hỏi</h2>
+              <p className="text-xs text-gray-300 mt-1 max-w-xl leading-relaxed">
+                Hoàn thành riêng từng bài đọc bên dưới (trả lời đúng <strong>100%</strong> câu hỏi của mỗi bài). Đạt đủ{" "}
+                <strong>{readingPassages.length}/{readingPassages.length} bài đọc</strong> để hoàn thành phần Đọc hiểu.
+              </p>
+            </div>
+
+            <div className="shrink-0 text-left sm:text-right">
+              {allPassagesCompleted ? (
+                <span className="px-4 py-2 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 rounded-2xl font-black text-xs inline-flex items-center gap-1.5 shadow-md">
+                  ✓ ĐÃ ĐẠT ĐỌC HIỂU ({completedPassagesCount}/{readingPassages.length})
+                </span>
+              ) : (
+                <span className="px-4 py-2 bg-amber-500/20 border border-amber-400/40 text-amber-300 rounded-2xl font-black text-xs inline-flex items-center gap-1.5 tabular-nums">
+                  ⏳ {completedPassagesCount}/{readingPassages.length} BÀI ĐÃ ĐẠT
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-100/90 tabular-nums">
+              <span>Tiến độ hoàn thành bài đọc</span>
+              <span>
+                {completedPassagesCount}/{readingPassages.length} bài ({passageProgressPct}%)
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-white/15 overflow-hidden">
+              <div
+                className="h-full bg-emerald-400 rounded-full transition-all duration-300"
+                style={{ width: `${passageProgressPct}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Independent Reading Passage Selector */}
+        <div className="bg-white rounded-3xl p-4 sm:p-5 border border-[#EAECEF] shadow-2xs space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-extrabold text-[#111827]">
+              Chọn bài đọc ({readingPassages.length} bài riêng biệt)
+            </span>
+            <span className="text-[11px] font-semibold text-[#6B7280] tabular-nums">
+              Đã hoàn thành {completedPassagesCount}/{readingPassages.length}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {readingPassages.map((p, idx) => {
+              const done = isPassageCompleted(p);
+              const isSelected = idx === safeIdx;
+              return (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => setActivePassageIdx(idx)}
+                  className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
+                    isSelected
+                      ? "bg-emerald-50 border-emerald-500 ring-2 ring-emerald-200/80"
+                      : done
+                      ? "bg-emerald-50/40 border-emerald-200/80 hover:border-emerald-400"
+                      : "bg-[#FAFAFB] border-[#EAECEF] hover:border-emerald-300 hover:bg-white"
+                  }`}
+                >
+                  <span
+                    className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${
+                      done
+                        ? "bg-emerald-600 text-white"
+                        : isSelected
+                        ? "bg-emerald-800 text-white"
+                        : "bg-white border border-[#E5E7EB] text-[#4B5563]"
+                    }`}
+                  >
+                    {done ? "✓" : idx + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span
+                        className={`text-xs font-extrabold truncate ${
+                          isSelected ? "text-emerald-950" : "text-[#111827]"
+                        }`}
+                      >
+                        Bài đọc {idx + 1}
+                      </span>
+                      <span className="text-[10px] font-bold text-[#6B7280] shrink-0 tabular-nums">
+                        {p.questions.length} câu
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#6B7280] truncate mt-0.5">{p.title}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Active Reading Passage Card */}
+        <div className="bg-emerald-50/50 border border-emerald-200/80 rounded-3xl p-5 sm:p-6 space-y-3 shadow-2xs">
+          <div className="flex items-center justify-between gap-2 flex-wrap border-b border-emerald-200/60 pb-3">
+            <div className="flex items-center gap-2 min-w-0 flex-wrap">
+              <span className="px-2.5 py-0.5 rounded-lg bg-emerald-700 text-white text-[10px] font-black uppercase tracking-wider shrink-0">
+                Bài đọc {safeIdx + 1}/{readingPassages.length}
+              </span>
+              <span className="text-xs sm:text-sm font-black text-emerald-950 tracking-wide">
+                {activePassage.title}
+              </span>
+              {isActiveAlreadyCompleted ? (
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold shrink-0">
+                  ✓ Đã hoàn thành
+                </span>
+              ) : (
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold shrink-0">
+                  Chưa hoàn thành
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {activePassage.passage && (
+                <button
+                  type="button"
+                  onClick={() => playSpeech(activePassage.passage)}
+                  className="px-2.5 py-1 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                  title="Nghe bài đọc"
+                >
+                  <span>🔊</span>
+                  <span>Nghe</span>
+                </button>
+              )}
+              {activePassage.passageTranslation && (
+                <button
+                  type="button"
+                  onClick={() => toggleTranslation(passageTranslationKey)}
+                  className={`px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
+                    showTranslation[passageTranslationKey]
+                      ? "bg-emerald-700 text-white border-emerald-700 hover:bg-emerald-800"
+                      : "bg-white text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+                  }`}
+                >
+                  <span>{showTranslation[passageTranslationKey] ? "🇯🇵" : "🌐"}</span>
+                  <span>
+                    {showTranslation[passageTranslationKey] ? "Xem bản gốc" : "Dịch tiếng Việt"}
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="text-sm sm:text-[15px] text-gray-900 leading-relaxed whitespace-pre-line font-medium bg-white/85 rounded-2xl p-4 sm:p-5 border border-emerald-100 font-jp">
+            {showTranslation[passageTranslationKey] && activePassage.passageTranslation
+              ? activePassage.passageTranslation
+              : activePassage.passage}
+          </div>
+        </div>
+
+        {/* Per-Passage Result Banner (when THIS passage has been submitted) */}
+        {isActiveSubmitted && (
+          <div
+            className={`p-5 sm:p-6 rounded-3xl border shadow-sm space-y-3 text-center ${
+              isActivePassScore
+                ? "bg-emerald-50 border-emerald-200 text-emerald-950"
+                : "bg-rose-50 border-rose-200 text-rose-950"
+            }`}
+          >
+            <div className="text-3xl">{isActivePassScore ? "🎉" : "⚠️"}</div>
+            <h3 className="text-base sm:text-lg font-black">
+              {isActivePassScore
+                ? `Hoàn thành Bài đọc ${safeIdx + 1}!`
+                : `Chưa đạt Bài đọc ${safeIdx + 1}`}
+            </h3>
+            <p className="text-xs font-medium leading-relaxed">
+              Bạn trả lời đúng{" "}
+              <strong className="text-sm font-black">
+                {activeScore} / {activePassage.questions.length}
+              </strong>{" "}
+              câu.{" "}
+              {isActivePassScore
+                ? allPassagesCompleted
+                  ? "Bạn đã hoàn thành tất cả các bài đọc trong phần Đọc hiểu này!"
+                  : `Bài đọc ${safeIdx + 1} đã được lưu hoàn thành. Hãy tiếp tục hoàn thành các bài đọc còn lại.`
+                : `Cần trả lời đúng 100% (${activePassage.questions.length}/${activePassage.questions.length} câu) để hoàn thành bài đọc này.`}
+            </p>
+            <div className="pt-1 flex flex-wrap justify-center gap-2.5">
+              {isActivePassScore && nextPassageTargetIdx !== null && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActivePassageIdx(nextPassageTargetIdx);
+                    if (typeof window !== "undefined") {
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
+                  }}
+                  className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
+                >
+                  Sang Bài đọc {nextPassageTargetIdx + 1} →
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => handleRetryPassage(activePassage)}
+                className={`px-5 py-2.5 font-extrabold text-xs rounded-xl transition-colors cursor-pointer ${
+                  isActivePassScore
+                    ? "bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300"
+                    : "bg-[#C81E45] hover:bg-[#A61738] text-white shadow-sm"
+                }`}
+              >
+                🔄 Làm lại bài đọc này
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Questions belonging ONLY to the active reading passage */}
+        <div className="space-y-4">
+          {activePassage.questions.map((q, qIdx) => {
+            const selectedOpts = selectedAnswers[q.id] || [];
+            const isMulti = isMultiSelectQuestion(q);
+            const expectedIndices = getExpectedIndices(q);
+            const questionCorrect = isQuestionCorrect(q, selectedOpts);
+
+            return (
+              <div
+                key={q.id}
+                className="bg-white rounded-3xl p-5 sm:p-6 border border-gray-100 shadow-2xs space-y-4"
+              >
+                <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      Câu {qIdx + 1} • {q.title}
+                    </span>
+                    {isMulti && (
+                      <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                        Chọn {expectedIndices.length} đáp án đúng
+                      </span>
+                    )}
+                  </div>
+
+                  {isActiveSubmitted && (
+                    <span
+                      className={`text-xs font-black ${
+                        questionCorrect ? "text-emerald-600" : "text-rose-600"
+                      }`}
+                    >
+                      {questionCorrect ? "✓ Đúng" : "✕ Sai"}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-start justify-between gap-3">
+                  <h4 className="text-sm font-extrabold text-gray-900 leading-relaxed whitespace-pre-line flex-1">
+                    {q.prompt}
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => playSpeech(q.prompt.replace(/（\s*___\s*）/g, "、"))}
+                    className="w-8 h-8 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] flex items-center justify-center text-xs transition-colors border border-[#FBD5DC] shrink-0 cursor-pointer"
+                    title="Nghe câu hỏi"
+                  >
+                    🔊
+                  </button>
+                </div>
+
+                {/* Answer Choices */}
+                <div className="grid grid-cols-1 gap-2.5">
+                  {q.options.map((opt, optIdx) => {
+                    const isSelected = selectedOpts.includes(optIdx);
+                    const isCorrect = expectedIndices.includes(optIdx);
+
+                    let style =
+                      "bg-gray-50/60 border-gray-150 text-gray-800 hover:bg-[#FFF1F3]/40 hover:border-[#FBD5DC] cursor-pointer";
+
+                    if (isActiveSubmitted) {
+                      if (isCorrect) {
+                        style =
+                          "bg-emerald-50 border-emerald-400 text-emerald-950 font-bold ring-2 ring-emerald-200";
+                      } else if (isSelected) {
+                        style =
+                          "bg-rose-50 border-rose-400 text-rose-950 font-bold ring-2 ring-rose-200";
+                      } else {
+                        style = "bg-gray-50 border-gray-100 text-gray-400 opacity-60";
+                      }
+                    } else if (isSelected) {
+                      style =
+                        "bg-[#FFF1F3] border-[#C81E45] text-[#881337] font-bold ring-2 ring-[#FBD5DC]";
+                    }
+
+                    return (
+                      <button
+                        key={optIdx}
+                        type="button"
+                        disabled={isActiveSubmitted}
+                        onClick={() => handleSelectOption(q, optIdx, isActiveSubmitted)}
+                        className={`p-3.5 rounded-2xl border text-left text-xs transition-all flex items-center justify-between gap-2 ${style}`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                              isMulti && isSelected && !isActiveSubmitted
+                                ? "bg-[#C81E45] text-white"
+                                : "bg-black/5"
+                            }`}
+                          >
+                            {String.fromCharCode(65 + optIdx)}
+                          </span>
+                          <span className="font-semibold leading-relaxed">{opt}</span>
+                        </div>
+                        {isActiveSubmitted && isCorrect && (
+                          <span className="text-emerald-600 font-black shrink-0">✓</span>
+                        )}
+                        {isActiveSubmitted && isSelected && !isCorrect && (
+                          <span className="text-rose-600 font-black shrink-0">✕</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Explanation on submit */}
+                {isActiveSubmitted && (
+                  <div className="pt-2 text-xs text-gray-600 bg-gray-50 p-3.5 rounded-2xl border border-gray-100 leading-relaxed whitespace-pre-line">
+                    <span className="font-bold text-[#C81E45]">💡 Giải thích:</span> {q.explanation}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Per-Passage Submit Button */}
+        {!isActiveSubmitted && (
+          <div className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <span className="text-xs text-gray-500 font-medium">
+              Bài đọc {safeIdx + 1}: Đã chọn{" "}
+              <strong className="text-[#C81E45] font-extrabold">
+                {activeAnsweredCount} / {activePassage.questions.length}
+              </strong>{" "}
+              câu
+            </span>
+
+            <button
+              type="button"
+              onClick={() => handleSubmitPassage(activePassage)}
+              className="px-7 py-3 bg-gradient-to-r from-emerald-700 to-teal-700 hover:opacity-95 text-white font-black text-xs rounded-2xl shadow-md transition-all cursor-pointer"
+            >
+              ✓ Kiểm tra Bài đọc {safeIdx + 1}
+            </button>
+          </div>
+        )}
+
+        {/* Prev / Next Passage Navigation */}
+        {readingPassages.length > 1 && (
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <button
+              type="button"
+              disabled={safeIdx === 0}
+              onClick={() => {
+                setActivePassageIdx(Math.max(0, safeIdx - 1));
+                if (typeof window !== "undefined") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
+              className="px-4 py-2 rounded-xl bg-white border border-[#EAECEF] text-xs font-bold text-[#374151] hover:border-emerald-300 hover:text-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            >
+              ← Bài đọc trước
+            </button>
+
+            <span className="text-xs font-bold text-[#6B7280] tabular-nums">
+              Bài đọc {safeIdx + 1} / {readingPassages.length}
+            </span>
+
+            <button
+              type="button"
+              disabled={safeIdx >= readingPassages.length - 1}
+              onClick={() => {
+                setActivePassageIdx(Math.min(readingPassages.length - 1, safeIdx + 1));
+                if (typeof window !== "undefined") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
+              className="px-4 py-2 rounded-xl bg-white border border-[#EAECEF] text-xs font-bold text-[#374151] hover:border-emerald-300 hover:text-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            >
+              Bài đọc tiếp theo →
+            </button>
+          </div>
+        )}
       </div>
     );
   }
