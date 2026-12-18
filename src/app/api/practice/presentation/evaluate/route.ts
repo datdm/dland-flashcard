@@ -86,7 +86,7 @@ Hãy đánh giá bài thuyết trình và trả về kết quả dưới dạng 
     const text = await generateGeminiText({
       input: prompt,
       json: true,
-      speed: "balanced",
+      speed: "fast",
       label: "presentation-evaluate",
     });
 

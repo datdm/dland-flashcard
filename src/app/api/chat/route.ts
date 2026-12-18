@@ -163,17 +163,19 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const stream = await createGeminiTextStream({
+    const { stream, model } = await createGeminiTextStream({
       input: turns,
       systemInstruction,
-      speed: mode === "live" ? "fast" : "balanced",
+      speed: "fast",
       label: mode === "live" ? "chat-live" : "chat",
     });
 
     return new Response(stream, {
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
-        "Transfer-Encoding": "chunked",
+        "Cache-Control": "no-cache, no-transform",
+        "X-Accel-Buffering": "no",
+        "X-Gemini-Model": model,
       },
     });
 

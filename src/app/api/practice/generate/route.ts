@@ -514,12 +514,10 @@ Yêu cầu đầu ra là một đối tượng JSON duy nhất (không bọc tro
       }
     }
 
-    const isHeavyReadingOrListening =
-      type === "reading" || type === "listening" || type === "presentation";
     const text = await generateGeminiText({
       input: prompt,
       json: true,
-      speed: isHeavyReadingOrListening && questionCountMode !== "full" ? "balanced" : "fast",
+      speed: "fast",
       label: `practice-${type || "general"}`,
     });
 

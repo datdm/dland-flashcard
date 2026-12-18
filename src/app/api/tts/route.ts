@@ -106,21 +106,24 @@ async function generateTtsBuffer(rawText: string, lang: string): Promise<Buffer>
   }
   if (current.trim()) chunks.push(current.trim());
 
-  const buffers: Buffer[] = [];
-  for (const chunk of chunks) {
-    if (!chunk) continue;
-    const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${lang}&client=tw-ob&q=${encodeURIComponent(chunk)}`;
-    const res = await fetch(url, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-      },
-    });
-    if (!res.ok) {
-      throw new Error(`Google TTS request failed with status ${res.status}`);
-    }
-    const ab = await res.arrayBuffer();
-    buffers.push(Buffer.from(ab));
-  }
+  const buffers = await Promise.all(
+    chunks
+      .filter(Boolean)
+      .map(async (chunk) => {
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${lang}&client=tw-ob&q=${encodeURIComponent(chunk)}`;
+        const res = await fetch(url, {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+          },
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!res.ok) {
+          throw new Error(`Google TTS request failed with status ${res.status}`);
+        }
+        const ab = await res.arrayBuffer();
+        return Buffer.from(ab);
+      })
+  );
 
   return Buffer.concat(buffers);
 }
