@@ -18,7 +18,7 @@ import {
   RefreshIcon,
   HomeIcon,
   BookOpenIcon,
-  LayersIcon,
+  BarChartIcon,
   BookmarkIcon,
 } from "./NavIcons";
 
@@ -1200,13 +1200,13 @@ export default function Navbar() {
         </Link>
 
         <Link
-          href="/flashcard/all"
+          href="/history"
           className={`flex-1 flex flex-col items-center justify-center py-1 rounded-xl transition-colors ${
-            pathname.startsWith("/flashcard") ? "text-[#C81E45] font-bold" : "text-[#6B7280] hover:text-[#111827]"
+            pathname.startsWith("/history") ? "text-[#C81E45] font-bold" : "text-[#6B7280] hover:text-[#111827]"
           }`}
         >
-          <LayersIcon className="w-5 h-5" />
-          <span className="text-[10px] mt-0.5 font-medium">Flashcard</span>
+          <BarChartIcon className="w-5 h-5" />
+          <span className="text-[10px] mt-0.5 font-medium">Lịch sử</span>
         </Link>
 
         <Link

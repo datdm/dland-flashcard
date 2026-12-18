@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { enforceNextApiRateLimit } from "@/lib/apiSecurity";
-
-const apiKey = process.env.GEMINI_API_KEY;
-const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
+import { cleanJsonOutput, generateGeminiText, getGeminiApiKey } from "@/lib/geminiClient";
 
 export async function POST(req: NextRequest) {
   const rateLimited = enforceNextApiRateLimit(req, {
@@ -12,7 +9,7 @@ export async function POST(req: NextRequest) {
     windowMs: 60 * 1000,
   });
   if (rateLimited) return rateLimited;
-  if (!genAI) {
+  if (!getGeminiApiKey()) {
     return NextResponse.json(
       { error: "Tính năng AI chưa được cấu hình. Vui lòng thêm GEMINI_API_KEY." },
       { status: 500 }
@@ -86,59 +83,14 @@ Hãy đánh giá bài thuyết trình và trả về kết quả dưới dạng 
   ]
 }`;
 
-    const candidateModels = [
-      "gemini-3.8-flash",
-      "gemini-3-flash-preview",
-      "gemini-3.7-flash",
-      "gemini-flash-lite-latest",
-      "gemini-3.1-flash-lite",
-      "gemini-3.5-flash",
-    ];
-    let text = "";
-    let lastError: any = null;
+    const text = await generateGeminiText({
+      input: prompt,
+      json: true,
+      speed: "balanced",
+      label: "presentation-evaluate",
+    });
 
-    for (const modelName of candidateModels) {
-      try {
-        const model = genAI.getGenerativeModel({
-          model: modelName,
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.8
-          }
-        });
-
-        const result = await model.generateContent(prompt);
-        text = result.response.text();
-        if (text) break;
-      } catch (err: any) {
-        lastError = err;
-        console.warn(`Model ${modelName} failed for presentation evaluate:`, err?.message);
-        const errMsg = (err?.message || "").toLowerCase();
-        if (err?.status === 503 || err?.status === 429 || errMsg.includes("503") || errMsg.includes("high demand") || errMsg.includes("quota")) {
-          await new Promise((resolve) => setTimeout(resolve, 800));
-        }
-      }
-    }
-
-    if (!text) {
-      const isOverloaded = lastError?.status === 503 || (lastError?.message || "").includes("503") || (lastError?.message || "").includes("high demand");
-      throw new Error(
-        isOverloaded
-          ? "Hệ thống AI của Google đang bị quá tải tạm thời (503 High Demand). Vui lòng thử lại sau giây lát!"
-          : (lastError?.message || "Không thể đánh giá bài thuyết trình từ AI.")
-      );
-    }
-
-    let cleaned = text.trim();
-    if (cleaned.startsWith("```")) {
-      cleaned = cleaned.replace(/^```[a-z]*\n?/, "").replace(/\n?```$/, "").trim();
-    }
-    const startIdx = cleaned.indexOf("{");
-    const endIdx = cleaned.lastIndexOf("}");
-    if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
-      cleaned = cleaned.substring(startIdx, endIdx + 1);
-    }
-    const data = JSON.parse(cleaned);
+    const data = JSON.parse(cleanJsonOutput(text, "object"));
 
     return NextResponse.json({ success: true, data });
   } catch (error: any) {

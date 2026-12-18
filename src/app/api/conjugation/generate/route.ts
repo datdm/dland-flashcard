@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { enforceNextApiRateLimit } from "@/lib/apiSecurity";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { cleanJsonOutput, generateGeminiText, getGeminiApiKey } from "@/lib/geminiClient";
 import {
   buildCompleteVerbItem,
   JapaneseVerbItem,
@@ -456,11 +456,10 @@ export async function POST(req: NextRequest) {
         : []
     );
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = getGeminiApiKey();
     const generatedItems: JapaneseVerbItem[] = [];
 
     if (apiKey) {
-      const genAI = new GoogleGenerativeAI(apiKey);
       const excludePreview = Array.from(excludedSet).slice(-120).join(", ");
 
       const groupInstruction =
@@ -516,112 +515,89 @@ Chỉ trả về JSON hợp lệ theo đúng cấu trúc mảng (không kèm mar
   }
 ]`;
 
-      const candidateModels = [
-        "gemini-3.8-flash",
-        "gemini-3-flash-preview",
-        "gemini-3.7-flash",
-        "gemini-flash-lite-latest",
-        "gemini-3.1-flash-lite",
-        "gemini-3.5-flash",
-      ];
+      try {
+        const responseText = await generateGeminiText({
+          input: prompt,
+          json: true,
+          speed: "fast",
+          label: "conjugation-generate",
+        });
+        const parsed = JSON.parse(cleanJsonOutput(responseText, "any"));
+        const rawList = Array.isArray(parsed)
+          ? parsed
+          : Array.isArray(parsed?.verbs)
+          ? parsed.verbs
+          : [];
 
-      for (const modelName of candidateModels) {
-        try {
-          const model = genAI.getGenerativeModel({
-            model: modelName,
-            generationConfig: {
-              responseMimeType: "application/json",
-              temperature: 0.85,
-            },
+        for (const raw of rawList) {
+          if (!raw?.kanji || !raw?.hiragana || !raw?.meaning) continue;
+          const k = String(raw.kanji).trim();
+          const h = String(raw.hiragana).trim();
+          const keyK = k.toLowerCase();
+          const keyH = h.toLowerCase();
+          const comboKey = `${keyK}|${keyH}`;
+
+          if (
+            excludedSet.has(keyK) ||
+            excludedSet.has(keyH) ||
+            excludedSet.has(comboKey)
+          ) {
+            continue;
+          }
+
+          const { group, isException, exceptionNote } = normalizeAndVerifyGroup(
+            k,
+            h,
+            Number(raw.group) || 1
+          );
+
+          if (
+            groupFilter !== "ALL" &&
+            String(group) !== String(groupFilter)
+          ) {
+            continue;
+          }
+
+          const validLevel = ["N5", "N4", "N3", "N2", "N1"].includes(
+            String(raw.jlptLevel).toUpperCase()
+          )
+            ? (String(raw.jlptLevel).toUpperCase() as
+                | "N5"
+                | "N4"
+                | "N3"
+                | "N2"
+                | "N1")
+            : "N4";
+
+          const completeVerb = buildCompleteVerbItem({
+            id: `ai-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            kanji: k,
+            hiragana: h,
+            meaning: String(raw.meaning).trim(),
+            group,
+            jlptLevel: validLevel,
+            isException,
+            exceptionNote,
+            exampleJa: raw.exampleJa ? String(raw.exampleJa).trim() : undefined,
+            exampleReading: raw.exampleReading
+              ? String(raw.exampleReading).trim()
+              : undefined,
+            exampleVi: raw.exampleVi ? String(raw.exampleVi).trim() : undefined,
+            source: "ai",
           });
 
-          const result = await model.generateContent(prompt);
-          const responseText = result.response.text();
-          const cleaned = responseText
-            .replace(/```json\n?/gi, "")
-            .replace(/```\n?/g, "")
-            .trim();
-          const parsed = JSON.parse(cleaned);
-          const rawList = Array.isArray(parsed)
-            ? parsed
-            : Array.isArray(parsed?.verbs)
-            ? parsed.verbs
-            : [];
+          generatedItems.push(completeVerb);
+          excludedSet.add(keyK);
+          excludedSet.add(keyH);
+          excludedSet.add(comboKey);
 
-          for (const raw of rawList) {
-            if (!raw?.kanji || !raw?.hiragana || !raw?.meaning) continue;
-            const k = String(raw.kanji).trim();
-            const h = String(raw.hiragana).trim();
-            const keyK = k.toLowerCase();
-            const keyH = h.toLowerCase();
-            const comboKey = `${keyK}|${keyH}`;
-
-            if (
-              excludedSet.has(keyK) ||
-              excludedSet.has(keyH) ||
-              excludedSet.has(comboKey)
-            ) {
-              continue;
-            }
-
-            const { group, isException, exceptionNote } = normalizeAndVerifyGroup(
-              k,
-              h,
-              Number(raw.group) || 1
-            );
-
-            if (
-              groupFilter !== "ALL" &&
-              String(group) !== String(groupFilter)
-            ) {
-              continue;
-            }
-
-            const validLevel = ["N5", "N4", "N3", "N2", "N1"].includes(
-              String(raw.jlptLevel).toUpperCase()
-            )
-              ? (String(raw.jlptLevel).toUpperCase() as
-                  | "N5"
-                  | "N4"
-                  | "N3"
-                  | "N2"
-                  | "N1")
-              : "N4";
-
-            const completeVerb = buildCompleteVerbItem({
-              id: `ai-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-              kanji: k,
-              hiragana: h,
-              meaning: String(raw.meaning).trim(),
-              group,
-              jlptLevel: validLevel,
-              isException,
-              exceptionNote,
-              exampleJa: raw.exampleJa ? String(raw.exampleJa).trim() : undefined,
-              exampleReading: raw.exampleReading
-                ? String(raw.exampleReading).trim()
-                : undefined,
-              exampleVi: raw.exampleVi ? String(raw.exampleVi).trim() : undefined,
-              source: "ai",
-            });
-
-            generatedItems.push(completeVerb);
-            excludedSet.add(keyK);
-            excludedSet.add(keyH);
-            excludedSet.add(comboKey);
-
-            if (generatedItems.length >= requestedCount) break;
-          }
-
-          if (generatedItems.length > 0) {
-            break;
-          }
-        } catch (modelErr: any) {
-          console.warn(
-            `[Conjugation AI] Model ${modelName} failed:`,
-            modelErr?.message || modelErr
-          );
+          if (generatedItems.length >= requestedCount) break;
         }
+      } catch (modelErr: any) {
+        console.warn(
+          "[Conjugation AI] Generation failed:",
+          modelErr?.message || modelErr
+        );
       }
     }
 

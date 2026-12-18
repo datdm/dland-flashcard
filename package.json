@@ -9,6 +9,7 @@
     "db:migrate": "npm --prefix server run migrate"
   },
   "dependencies": {
+    "@google/genai": "^3.11.1",
     "@google/generative-ai": "^0.24.1",
     "@tailwindcss/typography": "^0.5.20",
     "@types/three": "^0.187.0",

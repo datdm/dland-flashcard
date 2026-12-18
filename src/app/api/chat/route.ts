@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { enforceNextApiRateLimit } from "@/lib/apiSecurity";
+import {
+  createGeminiTextStream,
+  GeminiContentBlock,
+  GeminiTurnStep,
+  getGeminiApiKey,
+} from "@/lib/geminiClient";
 
-const apiKey = process.env.GEMINI_API_KEY;
-
-if (!apiKey) {
+if (!getGeminiApiKey()) {
   console.warn("GEMINI_API_KEY is not set in environment variables");
 }
-
-const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
 const INSTRUCTIONS: Record<string, string> = {
   ja: `Bạn là một gia sư Tiếng Nhật thân thiện, nhiệt tình và chuyên nghiệp trong ứng dụng Dland Language.
@@ -79,7 +80,7 @@ export async function POST(req: NextRequest) {
         ? message.trim().slice(0, 4000)
         : "Phân tích và giải thích chi tiết nội dung trong hình ảnh này giúp tôi.";
 
-    if (!genAI) {
+    if (!getGeminiApiKey()) {
       // Friendly fallback responses if API key is not yet set
       const fallbackReplies: Record<string, string> = {
         ja: `こんにちは！「${userPrompt}」についてですね。日本語の学習を一緒に頑張りましょう！何か質問があれば何でも聞いてくださいね。`,
@@ -92,116 +93,89 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Prepare multimodal user message parts
-    const userParts: any[] = [];
+    // Prepare multimodal user message content blocks
+    const userContent: GeminiContentBlock[] = [];
 
     if (images && Array.isArray(images) && images.length > 0) {
       images.slice(0, 4).forEach((img: { data: string; mimeType?: string }) => {
         const rawData = img.data || "";
-        const base64Data = rawData.replace(/^data:image\/\w+;base64,/, "");
-        const extractedMime = rawData.match(/^data:(image\/\w+);base64,/)?.[1];
+        const base64Data = rawData.replace(/^data:image\/[\w.+-]+;base64,/, "");
+        const extractedMime = rawData.match(/^data:(image\/[\w.+-]+);base64,/)?.[1];
         const mimeType = img.mimeType || extractedMime || "image/png";
-        userParts.push({
-          inlineData: {
+        if (base64Data) {
+          userContent.push({
+            type: "image",
             data: base64Data,
-            mimeType: mimeType,
-          },
-        });
+            mime_type: mimeType,
+          });
+        }
       });
     }
 
-    userParts.push({ text: userPrompt });
+    userContent.push({ type: "text", text: userPrompt });
 
-    // Clean up history to build valid contents array for generateContentStream
-    const cleanedContents: any[] = [];
+    // Clean up recent history into Interactions API turn steps (cap at 20 turns for lower latency)
+    const turns: GeminiTurnStep[] = [];
 
     if (history && Array.isArray(history)) {
-      history.slice(-30).forEach((h: any) => {
-        const role = h.role === "model" ? "model" : "user";
-        let parts: any[] = [];
+      history.slice(-20).forEach((h: { role?: string; parts?: unknown; text?: string }) => {
+        const stepType: "user_input" | "model_output" =
+          h.role === "model" ? "model_output" : "user_input";
+        const textBlocks: GeminiContentBlock[] = [];
+
         if (Array.isArray(h.parts)) {
-          parts = h.parts.map((p: any) => (typeof p === "string" ? { text: p } : p));
-        } else if (typeof h.parts === "string") {
-          parts = [{ text: h.parts }];
-        } else if (h.text) {
-          parts = [{ text: h.text }];
+          for (const p of h.parts) {
+            if (typeof p === "string" && p.trim()) {
+              textBlocks.push({ type: "text", text: p });
+            } else if (p && typeof p === "object" && "text" in p && typeof (p as { text?: unknown }).text === "string") {
+              const t = (p as { text: string }).text;
+              if (t.trim()) textBlocks.push({ type: "text", text: t });
+            }
+          }
+        } else if (typeof h.parts === "string" && h.parts.trim()) {
+          textBlocks.push({ type: "text", text: h.parts });
+        } else if (typeof h.text === "string" && h.text.trim()) {
+          textBlocks.push({ type: "text", text: h.text });
         }
-        if (parts.length > 0 && parts[0].text) {
-          cleanedContents.push({ role, parts });
+
+        if (textBlocks.length > 0) {
+          const prev = turns[turns.length - 1];
+          if (prev && prev.type === stepType) {
+            prev.content.push(...textBlocks);
+          } else {
+            turns.push({ type: stepType, content: textBlocks });
+          }
         }
       });
     }
 
-    // Ensure contents starts with 'user' role if history starts with 'model'
-    while (cleanedContents.length > 0 && cleanedContents[0].role === "model") {
-      cleanedContents.shift();
+    while (turns.length > 0 && turns[0].type === "model_output") {
+      turns.shift();
     }
 
-    // Append current user message turn
-    cleanedContents.push({
-      role: "user",
-      parts: userParts,
+    const lastTurn = turns[turns.length - 1];
+    if (lastTurn && lastTurn.type === "user_input") {
+      lastTurn.content.push(...userContent);
+    } else {
+      turns.push({
+        type: "user_input",
+        content: userContent,
+      });
+    }
+
+    const stream = await createGeminiTextStream({
+      input: turns,
+      systemInstruction,
+      speed: mode === "live" ? "fast" : "balanced",
+      label: mode === "live" ? "chat-live" : "chat",
     });
 
-    // Use Gemini 3.8 Flash model with reliable fallbacks
-    const candidateModels = [
-      "gemini-3.8-flash",
-      "gemini-3-flash-preview",
-      "gemini-3.7-flash",
-      "gemini-flash-lite-latest",
-      "gemini-3.1-flash-lite",
-      "gemini-3.5-flash",
-    ];
-    let lastError: any = null;
-
-    for (const modelName of candidateModels) {
-      try {
-        const model = genAI.getGenerativeModel({
-          model: modelName,
-          systemInstruction: systemInstruction,
-        });
-
-        const result = await model.generateContentStream({
-          contents: cleanedContents,
-        });
-
-        const stream = new ReadableStream({
-          async start(controller) {
-            try {
-              for await (const chunk of result.stream) {
-                const chunkText = chunk.text();
-                controller.enqueue(new TextEncoder().encode(chunkText));
-              }
-              controller.close();
-            } catch (err) {
-              console.error("Stream error:", err);
-              controller.error(err);
-            }
-          },
-        });
-
-        return new Response(stream, {
-          headers: {
-            "Content-Type": "text/plain; charset=utf-8",
-            "Transfer-Encoding": "chunked",
-          },
-        });
-      } catch (err: any) {
-        lastError = err;
-        console.warn(`Model ${modelName} failed for chat stream, trying next candidate...`, err?.message || err);
-        const errMsg = (err?.message || "").toLowerCase();
-        if (err?.status === 503 || err?.status === 429 || errMsg.includes("503") || errMsg.includes("high demand") || errMsg.includes("quota")) {
-          await new Promise((resolve) => setTimeout(resolve, 800));
-        }
-      }
-    }
-
-    const isOverloaded = lastError?.status === 503 || (lastError?.message || "").includes("503") || (lastError?.message || "").includes("high demand");
-    throw new Error(
-      isOverloaded
-        ? "Hệ thống AI của Google đang bị quá tải tạm thời (503 High Demand). Vui lòng thử lại sau giây lát!"
-        : (lastError?.message || "Không thể kết nối tới các mô hình Gemini AI.")
-    );
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Transfer-Encoding": "chunked",
+      },
+    });
 
   } catch (error: any) {
     console.error("Chat API Error:", error);

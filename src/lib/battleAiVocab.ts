@@ -1,7 +1,7 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { BattleLevel, BattleScriptMode, BattleWord } from "@/types/battle";
 import { cleanBattleAnswer } from "./japaneseRomaji";
 import { sampleBattleWords } from "./battleVocabLoader";
+import { generateGeminiText, getGeminiApiKey } from "./geminiClient";
 
 export interface BattleBasicTopic {
   id: string;
@@ -35,13 +35,7 @@ export function resolveBasicTopicName(topicId: string, customTopicName?: string)
   return BATTLE_BASIC_TOPICS[0].name;
 }
 
-// Fast, reliable Gemini models prioritized first
-const CANDIDATE_MODELS = [
-  "gemini-2.5-flash",
-  "gemini-2.0-flash",
-  "gemini-flash-lite-latest",
-  "gemini-3-flash-preview",
-];
+
 
 // Concrete micro-scenarios per preset topic to force genuine lexical variety every generation
 const TOPIC_MICRO_SCENARIOS: Record<string, string[]> = {
@@ -236,7 +230,7 @@ export async function generateBattleWordsWithAI(params: {
   const targetCount = Math.max(5, Math.min(100, Math.round(params.wordCount) || 20));
   // Request extra candidate words so after strict filtering + shuffling we still have a fresh full set
   const requestCount = Math.min(80, Math.max(targetCount + 16, Math.round(targetCount * 1.7)));
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  const apiKey = getGeminiApiKey();
 
   const cacheKey = `${params.level}::${params.topicName.trim().toLowerCase()}`;
   const recentCache = getRecentCache();
@@ -276,7 +270,6 @@ export async function generateBattleWordsWithAI(params: {
   let aiWords: BattleWord[] = [];
 
   if (apiKey) {
-    const genAI = new GoogleGenerativeAI(apiKey);
     const prompt = `Bạn là giáo viên tiếng Nhật chuyên luyện thi JLPT.
 [PHIÊN SINH NGẪU NHIÊN #${randomSeed}]
 Hãy tạo đúng ${requestCount} từ vựng tiếng Nhật HOÀN TOÀN MỚI, KHÔNG TRÙNG LẶP thuộc chủ đề: "${params.topicName}", trình độ ${levelDesc}.
@@ -299,21 +292,15 @@ ${excludePromptBlock}
   ]
 }`;
 
-    for (const modelName of CANDIDATE_MODELS) {
-      try {
-        const model = genAI.getGenerativeModel({
-          model: modelName,
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 1.35,
-            topP: 0.95,
-            topK: 64,
-          },
-        });
-        const result = await model.generateContent(prompt);
-        const text = result.response.text();
-        if (!text) continue;
+    try {
+      const text = await generateGeminiText({
+        input: prompt,
+        json: true,
+        speed: "fast",
+        label: "battle-vocab",
+      });
 
+      if (text) {
         const parsed = parseAiWordArray(text);
         const seen = new Set<string>();
         const freshList: BattleWord[] = [];
@@ -345,12 +332,11 @@ ${excludePromptBlock}
         const combined = [...shuffleArray(freshList), ...shuffleArray(repeatedList)];
         if (combined.length >= Math.min(5, targetCount)) {
           aiWords = combined.slice(0, targetCount);
-          break;
         }
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : String(err);
-        console.warn(`[Battle AI] Model ${modelName} failed:`, message);
       }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.warn("[Battle AI] Generation failed:", message);
     }
   }
 
