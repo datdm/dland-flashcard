@@ -4,15 +4,18 @@ import { useEffect, useState } from "react";
 import FullScreenLoading from "./FullScreenLoading";
 
 /**
- * Theo dõi mọi lần gọi `fetch` tới API (route nội bộ `/api/*` và server) và
- * tự hiển thị loading toàn màn hình nếu có request chờ quá 5 giây.
+ * Thanh loading thống nhất cho mọi request API (`/api/*`) và sự kiện đồng bộ
+ * (`sync-loading-start` / `sync-loading-stop`). Hiển thị ngay khi kết nối & tải dữ liệu,
+ * và tự thêm nút tải lại trang bên cạnh số giây nếu chờ quá 5 giây.
  * Thêm header `X-Silent-Loading: 1` vào request để bỏ qua (request nền).
  */
 export default function GlobalApiLoading() {
   const [pending, setPending] = useState(0);
+  const [syncLoading, setSyncLoading] = useState(false);
 
   useEffect(() => {
     const originalFetch = window.fetch;
+    let syncSafetyTimer: ReturnType<typeof setTimeout> | null = null;
 
     const isTracked = (input: RequestInfo | URL, init?: RequestInit): boolean => {
       try {
@@ -53,17 +56,37 @@ export default function GlobalApiLoading() {
       }
     };
 
+    const handleSyncStart = () => {
+      setSyncLoading(true);
+      if (syncSafetyTimer) clearTimeout(syncSafetyTimer);
+      syncSafetyTimer = setTimeout(() => {
+        setSyncLoading(false);
+      }, 30000);
+    };
+
+    const handleSyncStop = () => {
+      if (syncSafetyTimer) clearTimeout(syncSafetyTimer);
+      setSyncLoading(false);
+    };
+
+    window.addEventListener("sync-loading-start", handleSyncStart);
+    window.addEventListener("sync-loading-stop", handleSyncStop);
+
     return () => {
       window.fetch = originalFetch;
+      if (syncSafetyTimer) clearTimeout(syncSafetyTimer);
+      window.removeEventListener("sync-loading-start", handleSyncStart);
+      window.removeEventListener("sync-loading-stop", handleSyncStop);
     };
   }, []);
 
   return (
     <FullScreenLoading
-      show={pending > 0}
-      delayMs={5000}
-      title="Đang chờ phản hồi từ máy chủ..."
-      subtitle="Yêu cầu đã vượt quá 5 giây và vẫn chưa hoàn tất, vui lòng kiên nhẫn chờ trong giây lát."
+      show={pending > 0 || syncLoading}
+      delayMs={150}
+      reloadAfterMs={5000}
+      title="Đang kết nối & tải dữ liệu..."
+      subtitle="Hệ thống đang kết nối và tải dữ liệu từ máy chủ."
     />
   );
 }

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 interface FullScreenLoadingProps {
   show: boolean;
   delayMs?: number;
+  reloadAfterMs?: number;
   title?: string;
   subtitle?: string;
   onRetry?: () => void;
@@ -13,8 +14,9 @@ interface FullScreenLoadingProps {
 export default function FullScreenLoading({
   show,
   delayMs = 5000,
-  title = "Đang kết nối Server & tải dữ liệu...",
-  subtitle = "Hệ thống đang chờ phản hồi từ API Server, quá trình này lâu hơn bình thường.",
+  reloadAfterMs = 5000,
+  title = "Đang kết nối & tải dữ liệu...",
+  subtitle = "Hệ thống đang chờ phản hồi từ máy chủ.",
   onRetry,
 }: FullScreenLoadingProps) {
   const [visible, setVisible] = useState(false);
@@ -51,11 +53,11 @@ export default function FullScreenLoading({
     setFinishing(false);
     const startTime = Date.now();
     const delaySec = delayMs / 1000;
+    const initialProgress = delayMs >= 3000 ? 35 : 18;
 
-    // Only show header progress bar if API takes longer than delayMs (default 5s)
     const delayTimer = setTimeout(() => {
       setVisible(true);
-      setProgress(35);
+      setProgress(initialProgress);
     }, delayMs);
 
     const interval = setInterval(() => {
@@ -64,8 +66,9 @@ export default function FullScreenLoading({
 
       if (elapsed >= delaySec) {
         const extraSeconds = Math.max(0, elapsed - delaySec);
-        // Smoothly ease from 35% toward 94% while waiting
-        const nextProgress = 35 + 59 * (1 - Math.exp(-extraSeconds / 12));
+        // Smoothly ease from initialProgress toward 94% while waiting
+        const nextProgress =
+          initialProgress + (94 - initialProgress) * (1 - Math.exp(-extraSeconds / 8));
         setProgress(Math.min(94, nextProgress));
       }
     }, 150);
@@ -77,6 +80,8 @@ export default function FullScreenLoading({
   }, [show, delayMs]);
 
   if (!visible) return null;
+
+  const showReloadIcon = elapsedSeconds >= reloadAfterMs / 1000;
 
   return (
     <div
@@ -107,9 +112,32 @@ export default function FullScreenLoading({
         >
           <span className="w-3 h-3 rounded-full border-2 border-[#FBD5DC] border-t-[#C81E45] animate-spin shrink-0" />
           <span className="truncate">{title}</span>
-          <span className="shrink-0 font-mono text-[10px] font-bold text-[#C81E45] bg-[#FFF1F3] border border-[#FBD5DC] px-1.5 py-0.5 rounded-full">
+          <span className="shrink-0 font-mono text-[10px] font-bold text-[#C81E45] bg-[#FFF1F3] border border-[#FBD5DC] px-1.5 py-0.5 rounded-full tabular-nums">
             {elapsedSeconds.toFixed(1)}s
           </span>
+          {showReloadIcon && (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              title="Tải lại trang"
+              aria-label="Tải lại trang"
+              className="shrink-0 w-5 h-5 rounded-full bg-[#FFF1F3] hover:bg-[#C81E45] text-[#C81E45] hover:text-white border border-[#FBD5DC] hover:border-[#C81E45] flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-3 h-3"
+              >
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v6h-6" />
+              </svg>
+            </button>
+          )}
           {onRetry && (
             <button
               type="button"
