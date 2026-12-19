@@ -14,12 +14,20 @@ import {
 } from "@/lib/shiritori";
 
 const ALLOWED_LEVELS = new Set<ShiritoriLevel>(["N5", "N4", "N3", "N2"]);
+const ALLOWED_WORD_LEVELS = new Set(["N5", "N4", "N3", "N2", "N1", "Phổ thông"]);
 
 function sanitizeLevel(raw: unknown): ShiritoriLevel {
   if (typeof raw === "string" && ALLOWED_LEVELS.has(raw as ShiritoriLevel)) {
     return raw as ShiritoriLevel;
   }
   return "N5";
+}
+
+function sanitizeWordLevel(raw: unknown, fallback: ShiritoriLevel): ShiritoriLevel | "N1" | "Phổ thông" {
+  if (typeof raw === "string" && ALLOWED_WORD_LEVELS.has(raw)) {
+    return raw as ShiritoriLevel | "N1" | "Phổ thông";
+  }
+  return fallback;
 }
 
 function normalizeUsedList(raw: unknown): Set<string> {
@@ -75,7 +83,7 @@ export async function POST(req: NextRequest) {
 
       try {
         const hintPrompt = `Bạn là trợ lý học tiếng Nhật cho game nối chữ Shiritori (しりとり).
-Hãy gợi ý đúng 3 danh từ tiếng Nhật phổ biến ở trình độ ${level} (hoặc dễ hơn) hợp lệ cho lượt nối chữ:
+Hãy gợi ý đúng 3 từ tiếng Nhật quen thuộc, hữu ích ở trình độ ${level} (hoặc dễ hơn) hợp lệ cho lượt nối chữ:
 - BẮT BUỘC bắt đầu bằng âm Hiragana: ${requiredForPlayer.alternatives.join(" hoặc ")}.
 - KHÔNG ĐƯỢC kết thúc bằng 「ん」.
 - Có ít nhất 2 âm tiết Kana.
@@ -110,8 +118,8 @@ Trả về duy nhất JSON hợp lệ theo cấu trúc:
             aiHints.push({
               kanji: (item.kanji || hira).trim(),
               hiragana: hira,
-              meaning: (item.meaning || "danh từ tiếng Nhật").trim(),
-              level: sanitizeLevel(item.level || level),
+              meaning: (item.meaning || "từ vựng tiếng Nhật").trim(),
+              level: sanitizeWordLevel(item.level, level),
               firstKana: chars[0] || requiredForPlayer.primary,
               kanaLength: chars.length,
             });
@@ -140,7 +148,6 @@ Trả về duy nhất JSON hợp lệ theo cấu trúc:
           return NextResponse.json({ success: true, hints: aiHints });
         }
       } catch (err) {
-        // If we have local curated hints available, return them seamlessly; otherwise surface error
         if (localMatches.length > 0) {
           const fallbackHints: ShiritoriHintItem[] = localMatches.slice(0, 3).map((loc) => {
             const hira = extractPureKana(loc.hiragana);
@@ -167,7 +174,8 @@ Trả về duy nhất JSON hợp lệ theo cấu trúc:
     }
 
     // -------------------------------------------------------------------------
-    // ACTION: TURN — Validate player's word & generate AI's Shiritori reply
+    // ACTION: TURN — Validate ANY real Japanese word from player & generate
+    // level-scoped counter-word from AI
     // -------------------------------------------------------------------------
     const rawUserInput = typeof body?.word === "string" ? body.word.trim() : "";
     if (!rawUserInput) {
@@ -181,7 +189,7 @@ Trả về duy nhất JSON hợp lệ theo cấu trúc:
     const recentUsedList = Array.from(usedReadings).slice(-80);
     const localHit = findWordInLocalBank(rawUserInput);
 
-    // Quick local duplicate pre-check when user typed exact kana already used
+    // Quick local duplicate/link pre-check when user typed pure kana
     const directKana = extractPureKana(rawUserInput);
     if (directKana && !/[\u4e00-\u9faf\u3400-\u4dbfa-zA-Z]/.test(rawUserInput)) {
       if (usedReadings.has(directKana)) {
@@ -206,23 +214,24 @@ THÔNG TIN LƯỢT HIỆN TẠI:
 - Từ ngay trước đó: ${prevHiragana}
 - Âm bắt đầu BẮT BUỘC cho người chơi: ${requiredForPlayer.alternatives.join(" hoặc ")}
 - Người chơi vừa nhập: "${rawUserInput}"
-- Trình độ AI đang đấu: ${level}
+- Trình độ khuôn khổ của AI: ${level}
 - Các từ ĐÃ DÙNG (cấm lặp lại): [${recentUsedList.join(", ")}]
 
 NHIỆM VỤ CỦA BẠN (trả về JSON gọn, chính xác):
-1. Kiểm tra từ của người chơi "${rawUserInput}":
-   - Chấp nhận Kanji, Hiragana, Katakana hoặc Romaji nếu là từ vựng tiếng Nhật CÓ THẬT (ưu tiên danh từ / 名詞, từ vay mượn Katakana phổ biến, tên địa danh/động vật/đồ vật quen thuộc; KHÔNG chấp nhận chuỗi gõ bừa, tên bịa, động từ chia thì hay cụm câu dài).
+1. Kiểm tra từ của NGƯỜI CHƠI "${rawUserInput}" (THOÁNG VÀ RỘNG RÃI — người chơi được dùng MỌI từ tiếng Nhật có thật mà họ nhớ!):
+   - KHÔNG giới hạn trình độ JLPT của người chơi: chấp nhận mọi từ vựng tiếng Nhật có thật từ N5 đến N1, từ đời sống, từ mượn Katakana, đồ ăn, địa danh, động vật, văn hóa Nhật, danh từ, tính từ hoặc động từ thể từ điển miễn là từ tiếng Nhật CÓ THẬT trong từ điển / đời sống Nhật Bản.
+   - Chấp nhận gõ bằng Kanji, Hiragana, Katakana hoặc Romaji.
+   - CHỈ từ chối ("valid": false) khi: chuỗi ký tự vô nghĩa/gõ bừa không phải từ tiếng Nhật, không bắt đầu bằng 「${requiredForPlayer.alternatives.join(" hoặc ")}」, ngắn hơn 2 ký tự Kana, hoặc trùng danh sách đã dùng.
    - Chuyển cách đọc về thuần Hiragana (ví dụ: りんご, かめら, たいよう, コーヒー -> こーひー).
-   - Nếu từ KHÔNG tồn tại, không phải danh từ hợp lệ, không bắt đầu bằng 「${requiredForPlayer.alternatives.join(" hoặc ")}」, hoặc trùng danh sách đã dùng -> đặt "valid": false và giải thích ngắn gọn bằng tiếng Việt trong "reason".
-   - Nếu từ hợp lệ (kể cả khi kết thúc bằng 「ん」) -> đặt "valid": true, điền đầy đủ playerWord (kanji, hiragana, meaning tiếng Việt ngắn gọn, level N5/N4/N3/N2, exampleJa 1 câu ví dụ tiếng Nhật ngắn tự nhiên, exampleVi dịch nghĩa tiếng Việt).
+   - Nếu hợp lệ (kể cả khi kết thúc bằng 「ん」) -> đặt "valid": true, điền đầy đủ playerWord (kanji, hiragana, meaning tiếng Việt ngắn gọn, level là 1 trong: "N5"|"N4"|"N3"|"N2"|"N1"|"Phổ thông", exampleJa 1 câu ví dụ tiếng Nhật ngắn tự nhiên, exampleVi dịch nghĩa tiếng Việt).
 2. Nếu từ người chơi hợp lệ VÀ KHÔNG kết thúc bằng 「ん」:
    - Tính âm cuối theo luật Shiritori (bỏ dấu 「ー」 ở cuối, đổi ゃ/ゅ/ょ nhỏ thành や/ゆ/よ).
-   - Hãy chọn 1 danh từ tiếng Nhật ĐỐI ĐÁP cho AI ở khoảng trình độ ${level}:
+   - Chọn 1 danh từ tiếng Nhật ĐỐI ĐÁP cho AI TRONG KHUÔN KHỔ trình độ ${level} (ưu tiên từ vựng chuẩn JLPT ${level} hoặc dễ hơn, phổ biến, hữu ích cho người học):
      * BẮT BUỘC bắt đầu bằng đúng âm cuối từ của người chơi.
      * KHÔNG ĐƯỢC trùng với từ người chơi vừa nhập hay danh sách đã dùng.
      * KHÔNG ĐƯỢC kết thúc bằng 「ん」.
      * Có ít nhất 2 âm tiết Kana.
-     * Điền đầy đủ aiWord (kanji, hiragana, meaning tiếng Việt, level, exampleJa, exampleVi).
+     * Điền đầy đủ aiWord (kanji, hiragana, meaning tiếng Việt, level trong phạm vi ${level}, exampleJa, exampleVi).
 
 CHỈ TRẢ VỀ JSON HỢP LỆ THEO ĐÚNG CẤU TRÚC SAU:
 {
@@ -240,7 +249,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ THEO ĐÚNG CẤU TRÚC SAU:
     "kanji": "ご飯",
     "hiragana": "ごはん",
     "meaning": "cơm",
-    "level": "N5",
+    "level": "${level}",
     "exampleJa": "朝ご飯を食べました。",
     "exampleVi": "Tôi đã ăn sáng rồi."
   }
@@ -270,7 +279,6 @@ CHỈ TRẢ VỀ JSON HỢP LỆ THEO ĐÚNG CẤU TRÚC SAU:
     }
 
     if (!parsed.valid) {
-      // Double-check against curated local bank in case AI was overly strict on a common word
       if (localHit) {
         const locHira = extractPureKana(localHit.hiragana);
         if (!usedReadings.has(locHira) && matchesRequiredKana(locHira, requiredForPlayer)) {
@@ -284,7 +292,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ THEO ĐÚNG CẤU TRÚC SAU:
           valid: false,
           reason:
             parsed.reason?.trim() ||
-            `「${rawUserInput}」 chưa phải là danh từ tiếng Nhật hợp lệ cho lượt này.`,
+            `「${rawUserInput}」 chưa phải là từ tiếng Nhật hợp lệ cho lượt này.`,
         });
       }
     }
@@ -322,8 +330,8 @@ CHỈ TRẢ VỀ JSON HỢP LỆ THEO ĐÚNG CẤU TRÚC SAU:
     const playerWord: ShiritoriWordEntry = {
       kanji: (parsed.playerWord?.kanji || localHit?.kanji || rawUserInput).trim(),
       hiragana: purePlayerHira,
-      meaning: (parsed.playerWord?.meaning || localHit?.meaning || "danh từ tiếng Nhật").trim(),
-      level: sanitizeLevel(parsed.playerWord?.level || localHit?.level || level),
+      meaning: (parsed.playerWord?.meaning || localHit?.meaning || "từ vựng tiếng Nhật").trim(),
+      level: sanitizeWordLevel(parsed.playerWord?.level || localHit?.level, level),
       exampleJa: (parsed.playerWord?.exampleJa || localHit?.exampleJa || "").trim() || undefined,
       exampleVi: (parsed.playerWord?.exampleVi || localHit?.exampleVi || "").trim() || undefined,
     };

@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import Link from "next/link";
-import BreadcrumbNav from "@/components/BreadcrumbNav";
 import AddToNotebookModal from "@/components/AddToNotebookModal";
 import {
   BookmarkIcon,
@@ -12,10 +11,7 @@ import {
   RefreshIcon,
   VolumeIcon,
 } from "@/components/NavIcons";
-import {
-  convertRomajiLive,
-  finalizeRomaji,
-} from "@/lib/japaneseRomaji";
+import { convertRomajiLive, finalizeRomaji } from "@/lib/japaneseRomaji";
 import {
   endsWithN,
   extractPureKana,
@@ -28,10 +24,15 @@ import {
   ShiritoriWordEntry,
 } from "@/lib/shiritori";
 
+import arenaBgImg from "@/assets/images/shiritori_arena_bg_1797672380040.jpg";
+import aiKitsuneImg from "@/assets/images/shiritori_ai_kitsune_1797672380713.jpg";
+import playerAvatarImg from "@/assets/images/shiritori_player_avatar_1797672383399.jpg";
+
 type GamePhase = "TITLE_MENU" | "PLAYING" | "GAME_OVER";
 type MatchMode = "endless" | "target15";
 type TimerOption = 0 | 30 | 20 | 12;
 type GameEndOutcome = "victory" | "defeat" | "ended";
+type MobileSheet = "none" | "hints" | "chain" | "rules";
 
 interface ShiritoriRecentMatch {
   id: string;
@@ -64,18 +65,18 @@ const DEFAULT_STATS: ShiritoriStats = {
   recentMatches: [],
 };
 
-const LEVEL_OPTIONS: Array<{ value: ShiritoriLevel; label: string; desc: string }> = [
-  { value: "N5", label: "N5 · Dễ", desc: "Từ vựng cơ bản hằng ngày" },
-  { value: "N4", label: "N4 · Trung bình", desc: "Từ thông dụng đời sống" },
-  { value: "N3", label: "N3 · Khó", desc: "Mở rộng từ ghép Kanji" },
-  { value: "N2", label: "N2 · Cao thủ", desc: "Từ vựng học thuật & báo chí" },
+const LEVEL_OPTIONS: Array<{ value: ShiritoriLevel; short: string; label: string; desc: string }> = [
+  { value: "N5", short: "N5", label: "N5 · Dễ", desc: "Từ cơ bản" },
+  { value: "N4", short: "N4", label: "N4 · Vừa", desc: "Đời sống" },
+  { value: "N3", short: "N3", label: "N3 · Khó", desc: "Từ ghép Kanji" },
+  { value: "N2", short: "N2", label: "N2 · Cao thủ", desc: "Học thuật" },
 ];
 
 const TIMER_OPTIONS: Array<{ value: TimerOption; label: string }> = [
-  { value: 0, label: "Không giới hạn" },
-  { value: 30, label: "30 giây" },
-  { value: 20, label: "20 giây" },
-  { value: 12, label: "12 giây" },
+  { value: 0, label: "Tự do" },
+  { value: 30, label: "30s" },
+  { value: 20, label: "20s" },
+  { value: 12, label: "12s" },
 ];
 
 function loadStats(): ShiritoriStats {
@@ -105,16 +106,24 @@ function saveStats(stats: ShiritoriStats) {
   }
 }
 
-/** Synthesize crisp Web Audio API sound effects (zero external audio dependencies) */
+/** Synthesize crisp wooden Karuta & chime Web Audio API sound effects */
 function playSfx(type: "valid" | "ai" | "invalid" | "tick" | "victory" | "defeat", muted: boolean) {
   if (muted || typeof window === "undefined") return;
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     const now = ctx.currentTime;
 
-    const tone = (freq: number, startOffset: number, duration: number, oscType: OscillatorType = "sine", gainPeak = 0.08) => {
+    const tone = (
+      freq: number,
+      startOffset: number,
+      duration: number,
+      oscType: OscillatorType = "sine",
+      gainPeak = 0.08
+    ) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = oscType;
@@ -132,7 +141,7 @@ function playSfx(type: "valid" | "ai" | "invalid" | "tick" | "victory" | "defeat
       tone(587.33, 0, 0.11, "triangle", 0.09);
       tone(880, 0.07, 0.16, "triangle", 0.08);
     } else if (type === "ai") {
-      tone(440, 0, 0.1, "sine", 0.06);
+      tone(440, 0, 0.09, "sine", 0.06);
       tone(523.25, 0.06, 0.12, "sine", 0.06);
     } else if (type === "invalid") {
       tone(220, 0, 0.14, "sawtooth", 0.05);
@@ -154,11 +163,11 @@ function playSfx(type: "valid" | "ai" | "invalid" | "tick" | "victory" | "defeat
       ctx.close().catch(() => {});
     }, 800);
   } catch {
-    // Ignore audio context block
+    // Ignore audio context restriction
   }
 }
 
-/** Render hiragana with first & last kana highlighted for instant Shiritori scanning */
+/** Render hiragana with first & last kana visually emphasized for Shiritori linking */
 function HighlightedHiragana({
   hiragana,
   highlightFirst = false,
@@ -173,7 +182,6 @@ function HighlightedHiragana({
   const chars = Array.from(hiragana);
   if (chars.length === 0) return null;
 
-  // Determine effective last kana index (skip trailing ー)
   let lastIdx = chars.length - 1;
   while (lastIdx > 0 && chars[lastIdx] === "ー") {
     lastIdx--;
@@ -188,7 +196,7 @@ function HighlightedHiragana({
           return (
             <span
               key={idx}
-              className="text-[#C81E45] font-extrabold underline decoration-[#FBD5DC] decoration-2 underline-offset-4"
+              className="text-[#C81E45] font-extrabold underline decoration-[#F59E0B] decoration-2 underline-offset-4"
             >
               {ch}
             </span>
@@ -196,7 +204,7 @@ function HighlightedHiragana({
         }
         if (isFirst) {
           return (
-            <span key={idx} className="text-[#111827] font-extrabold">
+            <span key={idx} className="text-[#1F2937] font-extrabold">
               {ch}
             </span>
           );
@@ -207,8 +215,53 @@ function HighlightedHiragana({
   );
 }
 
+/** Circular SVG Timer Gauge for Desktop Dojo HUD */
+function TimerGauge({ timeLeft, total }: { timeLeft: number; total: number }) {
+  const pct = total > 0 ? Math.max(0, Math.min(1, timeLeft / total)) : 1;
+  const radius = 26;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - pct);
+  const urgent = total > 0 && timeLeft <= 5;
+
+  return (
+    <div className="relative w-16 h-16 flex items-center justify-center shrink-0">
+      <svg viewBox="0 0 64 64" className="w-16 h-16 -rotate-90">
+        <circle
+          cx="32"
+          cy="32"
+          r={radius}
+          fill="none"
+          stroke="rgba(255,255,255,0.12)"
+          strokeWidth="5"
+        />
+        <circle
+          cx="32"
+          cy="32"
+          r={radius}
+          fill="none"
+          stroke={urgent ? "#EF4444" : "#F59E0B"}
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+          className="transition-all duration-300"
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span
+          className={`font-mono text-base font-extrabold tabular-nums leading-none ${
+            urgent ? "text-red-400" : "text-[#FFFBF2]"
+          }`}
+        >
+          {total > 0 ? `${timeLeft}s` : "∞"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function ShiritoriGamePage() {
-  // Settings & Menu State
+  // Game Phase & Setup State
   const [phase, setPhase] = useState<GamePhase>("TITLE_MENU");
   const [level, setLevel] = useState<ShiritoriLevel>("N5");
   const [timerSeconds, setTimerSeconds] = useState<TimerOption>(30);
@@ -225,6 +278,7 @@ export default function ShiritoriGamePage() {
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState<number>(30);
+  const [activeSheet, setActiveSheet] = useState<MobileSheet>("none");
 
   // Hint State
   const [hintsRemaining, setHintsRemaining] = useState(MAX_HINTS);
@@ -238,17 +292,24 @@ export default function ShiritoriGamePage() {
   const [endReason, setEndReason] = useState("");
   const [isNewRecord, setIsNewRecord] = useState(false);
   const [reviewFilter, setReviewFilter] = useState<"all" | "ai" | "player">("all");
+  const [stuckKanaLabel, setStuckKanaLabel] = useState<string>("");
+  const [lossSuggestions, setLossSuggestions] = useState<ShiritoriHintItem[]>([]);
+  const [loadingLossSuggestions, setLoadingLossSuggestions] = useState(false);
 
-  // Audio TTS & Notebook Modal State
+  // TTS, Notebook Modal & Image Fallbacks
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [selectedWordForNotebook, setSelectedWordForNotebook] = useState<ShiritoriWordEntry | null>(null);
   const [savedToast, setSavedToast] = useState<string | null>(null);
+  const [bgFailed, setBgFailed] = useState(false);
+  const [aiImgFailed, setAiImgFailed] = useState(false);
+  const [playerImgFailed, setPlayerImgFailed] = useState(false);
 
   // Persistent Stats
   const [stats, setStats] = useState<ShiritoriStats>(DEFAULT_STATS);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const chainEndRef = useRef<HTMLDivElement | null>(null);
+  const ribbonEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const matchSavedRef = useRef(false);
 
@@ -256,7 +317,6 @@ export default function ShiritoriGamePage() {
     setStats(loadStats());
   }, []);
 
-  // Cleanup audio on unmount
   useEffect(() => {
     return () => {
       if (audioRef.current) {
@@ -268,6 +328,20 @@ export default function ShiritoriGamePage() {
       }
     };
   }, []);
+
+  // Lock background body scroll on mobile during active full-screen play
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (phase === "PLAYING") {
+      const prevOverflow = document.body.style.overflow;
+      if (window.innerWidth < 768) {
+        document.body.style.overflow = "hidden";
+      }
+      return () => {
+        document.body.style.overflow = prevOverflow;
+      };
+    }
+  }, [phase]);
 
   const latestWord = chain.length > 0 ? chain[chain.length - 1] : null;
 
@@ -285,7 +359,6 @@ export default function ShiritoriGamePage() {
     return set;
   }, [chain]);
 
-  // Live preview of user input converted from Romaji -> Hiragana
   const liveKanaPreview = useMemo(() => {
     if (!inputValue.trim()) return "";
     if (!autoRomaji) return inputValue.trim();
@@ -299,44 +372,106 @@ export default function ShiritoriGamePage() {
     const hasKanji = /[\u4e00-\u9faf\u3400-\u4dbf]/.test(candidate);
 
     if (hasKanji) {
-      return { kind: "neutral" as const, text: "Hỗ trợ Kanji — AI sẽ tự kiểm tra cách đọc Hiragana" };
+      return { kind: "neutral" as const, text: "Hỗ trợ Kanji · AI sẽ tự kiểm tra cách đọc" };
     }
     if (!pureKana) {
       return { kind: "neutral" as const, text: "Tiếp tục gõ tiếng Nhật hoặc Romaji..." };
     }
     if (usedReadings.has(pureKana)) {
-      return { kind: "warn" as const, text: `Từ 「${pureKana}」 đã được dùng trong ván này` };
+      return { kind: "warn" as const, text: `Từ 「${pureKana}」 đã dùng trong ván này` };
     }
     if (endsWithN(pureKana)) {
-      return { kind: "danger" as const, text: "Cảnh báo: Từ đang kết thúc bằng 「ん」 — gửi sẽ thua ngay!" };
+      return { kind: "danger" as const, text: "Cảnh báo: kết thúc bằng 「ん」 sẽ thua ngay!" };
     }
     if (!matchesRequiredKana(pureKana, requiredKanaInfo)) {
       const first = Array.from(pureKana)[0];
       if (pureKana.length >= 1 && !requiredKanaInfo.alternatives.some((alt) => alt.startsWith(first))) {
-        return { kind: "warn" as const, text: `Cần bắt đầu bằng 「${requiredKanaInfo.displayLabel}」` };
+        return { kind: "warn" as const, text: `Phải bắt đầu bằng 「${requiredKanaInfo.displayLabel}」` };
       }
     }
     if (pureKana.length >= 2 && matchesRequiredKana(pureKana, requiredKanaInfo)) {
-      return { kind: "ok" as const, text: `Khớp âm đầu 「${requiredKanaInfo.primary}」 · Nhấn Enter để gửi` };
+      return { kind: "ok" as const, text: `Khớp âm 「${requiredKanaInfo.primary}」 · Nhấn Gửi` };
     }
     return null;
   }, [inputValue, autoRomaji, requiredKanaInfo, usedReadings]);
 
-  // Smooth scroll chain to newest word
+  // Auto-scroll desktop chain & mobile horizontal ribbon to latest tile
   useEffect(() => {
     if (phase === "PLAYING" && chain.length > 0) {
       chainEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      ribbonEndRef.current?.scrollIntoView({ behavior: "smooth", inline: "end", block: "nearest" });
     }
   }, [chain.length, phase]);
 
-  // Finish match & persist local stats cleanly once
+  const fetchLossSuggestions = useCallback(
+    async (prevHiragana: string, usedList: string[], reuseHints?: ShiritoriHintItem[]) => {
+      const nextInfo = getNextKanaInfo(prevHiragana);
+      if (nextInfo.endedWithN) return;
+
+      setStuckKanaLabel(nextInfo.displayLabel);
+
+      if (reuseHints && reuseHints.length > 0) {
+        setLossSuggestions(reuseHints.slice(0, 3));
+        setLoadingLossSuggestions(false);
+        return;
+      }
+
+      setLoadingLossSuggestions(true);
+      setLossSuggestions([]);
+      try {
+        const res = await fetch("/api/shiritori/turn", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Silent-Loading": "1",
+          },
+          body: JSON.stringify({
+            action: "hint",
+            prevHiragana,
+            usedReadings: usedList,
+            level,
+          }),
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data?.success && Array.isArray(data.hints)) {
+          setLossSuggestions((data.hints as ShiritoriHintItem[]).slice(0, 3));
+        }
+      } catch {
+        // Silent fallback: keep Game Over summary clean
+      } finally {
+        setLoadingLossSuggestions(false);
+      }
+    },
+    [level]
+  );
+
   const finishGame = useCallback(
-    (outcome: GameEndOutcome, reason: string, finalTurns: number, finalScore: number, totalWords: number) => {
+    (
+      outcome: GameEndOutcome,
+      reason: string,
+      finalTurns: number,
+      finalScore: number,
+      totalWords: number,
+      stuckContext?: { prevHiragana: string; usedList: string[]; reuseHints?: ShiritoriHintItem[] }
+    ) => {
+      setActiveSheet("none");
       setEndOutcome(outcome);
       setEndReason(reason);
       setPhase("GAME_OVER");
       setReviewFilter("all");
       playSfx(outcome === "victory" ? "victory" : "defeat", muted);
+
+      if (outcome !== "victory" && stuckContext?.prevHiragana) {
+        void fetchLossSuggestions(
+          stuckContext.prevHiragana,
+          stuckContext.usedList,
+          stuckContext.reuseHints
+        );
+      } else {
+        setStuckKanaLabel("");
+        setLossSuggestions([]);
+        setLoadingLossSuggestions(false);
+      }
 
       if (matchSavedRef.current) return;
       matchSavedRef.current = true;
@@ -368,10 +503,10 @@ export default function ShiritoriGamePage() {
         return nextStats;
       });
     },
-    [level, matchMode, muted]
+    [level, matchMode, muted, fetchLossSuggestions]
   );
 
-  // Turn countdown timer
+  // Countdown timer
   useEffect(() => {
     if (phase !== "PLAYING" || timerSeconds === 0 || submitting) return;
 
@@ -391,7 +526,6 @@ export default function ShiritoriGamePage() {
     return () => window.clearInterval(interval);
   }, [phase, timerSeconds, submitting, muted]);
 
-  // Handle timer reaching 0
   useEffect(() => {
     if (phase === "PLAYING" && timerSeconds > 0 && timeLeft === 0 && !submitting) {
       finishGame(
@@ -399,12 +533,31 @@ export default function ShiritoriGamePage() {
         `Đã hết ${timerSeconds} giây cho lượt nối âm 「${requiredKanaInfo?.displayLabel || ""}」.`,
         playerTurns,
         score,
-        chain.length
+        chain.length,
+        latestWord
+          ? {
+              prevHiragana: latestWord.hiragana,
+              usedList: Array.from(usedReadings),
+              reuseHints: activeHints.length > 0 ? activeHints : undefined,
+            }
+          : undefined
       );
     }
-  }, [phase, timerSeconds, timeLeft, submitting, finishGame, requiredKanaInfo, playerTurns, score, chain.length]);
+  }, [
+    phase,
+    timerSeconds,
+    timeLeft,
+    submitting,
+    finishGame,
+    requiredKanaInfo,
+    playerTurns,
+    score,
+    chain.length,
+    latestWord,
+    usedReadings,
+    activeHints,
+  ]);
 
-  // Start or Restart Match
   const startNewGame = useCallback(() => {
     const starter = pickStarterWord(level);
     const starterNext = getNextKanaInfo(starter.hiragana);
@@ -429,8 +582,12 @@ export default function ShiritoriGamePage() {
     setActiveHints([]);
     setRevealedHintIndexes({});
     setHintError(null);
+    setActiveSheet("none");
     setTimeLeft(timerSeconds || 30);
     setIsNewRecord(false);
+    setStuckKanaLabel("");
+    setLossSuggestions([]);
+    setLoadingLossSuggestions(false);
     setPhase("PLAYING");
 
     setTimeout(() => {
@@ -438,7 +595,6 @@ export default function ShiritoriGamePage() {
     }, 80);
   }, [level, timerSeconds]);
 
-  // TTS Pronunciation (calls /api/tts with Web Speech fallback)
   const speakJapanese = useCallback(async (text: string, id: string) => {
     if (typeof window === "undefined") return;
     if (audioRef.current) {
@@ -473,7 +629,7 @@ export default function ShiritoriGamePage() {
         return;
       }
     } catch {
-      // Fallback to browser SpeechSynthesis below
+      // Fallback below
     }
 
     if ("speechSynthesis" in window) {
@@ -488,7 +644,6 @@ export default function ShiritoriGamePage() {
     }
   }, []);
 
-  // Handle user typing with optional live Romaji -> Hiragana conversion
   const handleInputChange = (raw: string) => {
     setFeedbackError(null);
     setNetworkError(null);
@@ -499,7 +654,6 @@ export default function ShiritoriGamePage() {
     }
   };
 
-  // Submit Player Word
   const handleSubmitWord = async (overrideWord?: string) => {
     if (phase !== "PLAYING" || submitting || !latestWord || !requiredKanaInfo) return;
 
@@ -559,13 +713,11 @@ export default function ShiritoriGamePage() {
         timestamp: Date.now(),
       };
 
-      // Clear active hints for next turn
       setActiveHints([]);
       setRevealedHintIndexes({});
       setHintError(null);
       setInputValue("");
 
-      // Case 1: Player ended in 「ん」 -> Lose immediately
       if (data.playerLostByN) {
         const nextChain = [...chain, playerItem];
         setChain(nextChain);
@@ -575,7 +727,11 @@ export default function ShiritoriGamePage() {
           `Từ 「${playerWord.kanji}」 (${playerWord.hiragana}) kết thúc bằng 「ん」! Trong Shiritori không có từ bắt đầu bằng 「ん」.`,
           playerTurns,
           score,
-          nextChain.length
+          nextChain.length,
+          {
+            prevHiragana: latestWord.hiragana,
+            usedList: [...Array.from(usedReadings), playerWord.hiragana],
+          }
         );
         return;
       }
@@ -585,14 +741,13 @@ export default function ShiritoriGamePage() {
       setPlayerTurns(nextTurnNumber);
       setScore(updatedScore);
 
-      // Case 2: Reached Target 15 Turns -> Victory!
       if (matchMode === "target15" && nextTurnNumber >= TARGET_TURNS) {
         const nextChain = [...chain, playerItem];
         setChain(nextChain);
         setSubmitting(false);
         finishGame(
           "victory",
-          `Xuất sắc! Bạn đã hoàn thành đủ ${TARGET_TURNS} lượt nối chữ liên tiếp và đánh bại AI cấp độ ${level}.`,
+          `Xuất sắc! Bạn đã hoàn thành đủ ${TARGET_TURNS} lượt nối chữ liên tiếp và thắng Kitsune AI (${level}).`,
           nextTurnNumber,
           updatedScore,
           nextChain.length
@@ -600,14 +755,13 @@ export default function ShiritoriGamePage() {
         return;
       }
 
-      // Case 3: AI conceded (ran out of words) -> Victory!
       if (data.aiConceded || !data.aiWord) {
         const nextChain = [...chain, playerItem];
         setChain(nextChain);
         setSubmitting(false);
         finishGame(
           "victory",
-          `AI không tìm được từ nối tiếp cho âm 「${playerNextInfo.displayLabel}」 — Bạn đã chiến thắng!`,
+          `Kitsune AI không tìm được từ nối tiếp cho âm 「${playerNextInfo.displayLabel}」 — Bạn đã chiến thắng!`,
           nextTurnNumber,
           updatedScore + 30,
           nextChain.length
@@ -615,7 +769,6 @@ export default function ShiritoriGamePage() {
         return;
       }
 
-      // Case 4: Normal flow — show player's word, then AI plays its counter-word smoothly
       const aiWord = data.aiWord as ShiritoriWordEntry;
       const aiNextInfo = getNextKanaInfo(aiWord.hiragana);
       const aiItem: ShiritoriChainItem = {
@@ -629,8 +782,7 @@ export default function ShiritoriGamePage() {
 
       setChain((prev) => [...prev, playerItem]);
 
-      // Short natural pacing pause before AI places its tile (420ms)
-      await new Promise((r) => setTimeout(r, 420));
+      await new Promise((r) => setTimeout(r, 380));
 
       setChain((prev) => [...prev, aiItem]);
       playSfx("ai", muted);
@@ -648,10 +800,9 @@ export default function ShiritoriGamePage() {
     }
   };
 
-  // Request AI Hints
   const handleRequestHints = async () => {
     if (phase !== "PLAYING" || !latestWord || loadingHints || hintsRemaining <= 0) return;
-    if (activeHints.length > 0) return; // Already loaded hints for this turn
+    if (activeHints.length > 0) return;
 
     setLoadingHints(true);
     setHintError(null);
@@ -685,6 +836,13 @@ export default function ShiritoriGamePage() {
     }
   };
 
+  const openMobileHints = () => {
+    setActiveSheet("hints");
+    if (activeHints.length === 0 && hintsRemaining > 0 && !loadingHints) {
+      handleRequestHints();
+    }
+  };
+
   const reviewItems = useMemo(() => {
     if (reviewFilter === "ai") {
       return chain.filter((item) => item.speaker === "ai" || item.speaker === "starter");
@@ -702,284 +860,364 @@ export default function ShiritoriGamePage() {
     }, 2600);
   };
 
-  return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#111827] pb-20">
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-        {/* Breadcrumb & Header */}
-        <div className="space-y-2">
-          <BreadcrumbNav
-            items={[
-              { label: "Giải trí", href: "/entertainment" },
-              { label: "Nối chữ Shiritori" },
-            ]}
-          />
+  const kitsuneLine = submitting
+    ? "Kitsune đang kiểm tra & đối đáp..."
+    : feedbackError
+    ? "Hmm, từ đó chưa hợp lệ rồi!"
+    : requiredKanaInfo
+    ? `Nối tiếp bằng âm 「${requiredKanaInfo.primary}」 nào!`
+    : "Sẵn sàng chưa?";
 
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] flex items-center justify-center shrink-0">
-                  <LinkChainIcon className="w-5 h-5" />
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
-                  Nối chữ Shiritori <span className="text-[#C81E45] font-bold">(しりとり)</span>
-                </h1>
-              </div>
-              <p className="text-sm text-[#4B5563] max-w-2xl leading-relaxed">
-                Đấu trí nối từ tiếng Nhật cùng AI. Dùng âm cuối của từ trước để gọi từ mới, học ngay nghĩa tiếng Việt, câu ví dụ và lưu nhanh vào Sổ tay.
-              </p>
-            </div>
+  const renderHintCards = (closeSheetOnFill = false) => (
+    <div className="space-y-2.5">
+      {hintError && <p className="text-xs text-red-400 font-medium">{hintError}</p>}
 
-            <div className="flex items-center gap-2 shrink-0">
-              {phase === "PLAYING" && (
-                <button
-                  type="button"
-                  onClick={() => setMuted((m) => !m)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#EAECEF] text-[#374151] hover:border-[#D1D5DB] transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {muted ? "Âm thanh: Tắt" : "Âm thanh: Bật"}
-                </button>
-              )}
-              <Link
-                href="/entertainment"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#EAECEF] text-[#374151] hover:text-[#111827] hover:border-[#D1D5DB] transition-colors whitespace-nowrap"
-              >
-                <ChevronLeftIcon className="w-3.5 h-3.5" />
-                <span>Giải trí</span>
-              </Link>
-            </div>
-          </div>
+      {loadingHints ? (
+        <div className="py-6 flex flex-col items-center justify-center gap-2 text-xs text-[#CBD5E1]">
+          <span className="w-5 h-5 border-2 border-[#F59E0B]/40 border-t-[#F59E0B] rounded-full animate-spin" />
+          <span>Đang tìm gợi ý cho âm 「{requiredKanaInfo?.primary}」...</span>
         </div>
-
-        {/* Saved-to-notebook toast */}
-        {savedToast && (
-          <div className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 bg-[#111827] text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg">
-            {savedToast}
-          </div>
-        )}
-
-        {/* ================================================================= */}
-        {/* PHASE 1: TITLE MENU & SETUP                                       */}
-        {/* ================================================================= */}
-        {phase === "TITLE_MENU" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left: Match Setup Card */}
-            <section className="lg:col-span-8 bg-white rounded-2xl border border-[#EAECEF] overflow-hidden">
-              <div className="p-6 sm:p-8 space-y-6">
-                <div className="space-y-1">
-                  <h2 className="text-lg sm:text-xl font-bold text-[#111827]">
-                    Thiết lập trận đấu
-                  </h2>
-                  <p className="text-xs text-[#6B7280]">
-                    Chọn trình độ AI, thời gian suy nghĩ và chế độ chơi phù hợp với mục tiêu ôn từ của bạn.
-                  </p>
-                </div>
-
-                {/* Difficulty Level */}
-                <div className="space-y-2.5">
-                  <label className="block text-xs font-bold text-[#374151]">
-                    Trình độ từ vựng AI
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {LEVEL_OPTIONS.map((opt) => {
-                      const active = level === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setLevel(opt.value)}
-                          className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
-                            active
-                              ? "bg-[#FFF1F3] border-[#C81E45] text-[#C81E45]"
-                              : "bg-white border-[#EAECEF] text-[#374151] hover:border-[#D1D5DB]"
-                          }`}
-                        >
-                          <div className="text-xs font-bold whitespace-nowrap">{opt.label}</div>
-                          <div className={`text-[11px] mt-0.5 leading-snug ${active ? "text-[#9F1239]" : "text-[#6B7280]"}`}>
-                            {opt.desc}
-                          </div>
-                        </button>
-                      );
-                    })}
+      ) : activeHints.length > 0 ? (
+        activeHints.map((hint, idx) => {
+          const revealed = !!revealedHintIndexes[idx];
+          return (
+            <div
+              key={`${hint.hiragana}-${idx}`}
+              className="p-3 rounded-xl bg-[#FFFBF2] border border-[#D8C7A0] text-[#111827] space-y-2"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-xs font-extrabold text-[#111827]">{hint.meaning}</div>
+                  <div className="text-[11px] text-[#6B7280] mt-0.5 tabular-nums">
+                    Bắt đầu: <strong className="text-[#C81E45]">{hint.firstKana}</strong> · {hint.kanaLength} âm · {hint.level}
                   </div>
                 </div>
+                {!revealed && (
+                  <button
+                    type="button"
+                    onClick={() => setRevealedHintIndexes((prev) => ({ ...prev, [idx]: true }))}
+                    className="min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold bg-[#1B243B] hover:bg-[#273352] text-[#FFFBF2] cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    Xem từ
+                  </button>
+                )}
+              </div>
 
-                {/* Mode & Timer */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div className="space-y-2.5">
-                    <label className="block text-xs font-bold text-[#374151]">
-                      Chế độ chơi
-                    </label>
-                    <div className="grid grid-cols-2 gap-2 p-1 bg-[#F3F4F6] rounded-xl">
-                      <button
-                        type="button"
-                        onClick={() => setMatchMode("endless")}
-                        className={`px-3 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                          matchMode === "endless"
-                            ? "bg-white text-[#111827] shadow-2xs"
-                            : "text-[#6B7280] hover:text-[#111827]"
-                        }`}
-                      >
-                        Vô tận (Kỷ lục)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setMatchMode("target15")}
-                        className={`px-3 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                          matchMode === "target15"
-                            ? "bg-white text-[#111827] shadow-2xs"
-                            : "text-[#6B7280] hover:text-[#111827]"
-                        }`}
-                      >
-                        Thử thách 15 lượt
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    <label className="block text-xs font-bold text-[#374151]">
-                      Thời gian mỗi lượt
-                    </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-[#F3F4F6] rounded-xl">
-                      {TIMER_OPTIONS.map((t) => (
-                        <button
-                          key={t.value}
-                          type="button"
-                          onClick={() => setTimerSeconds(t.value)}
-                          className={`px-2 py-2 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                            timerSeconds === t.value
-                              ? "bg-white text-[#111827] shadow-2xs"
-                              : "text-[#6B7280] hover:text-[#111827]"
-                          }`}
-                        >
-                          {t.value === 0 ? "Tự do" : `${t.value}s`}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Input Helper Toggle */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EAECEF]">
-                  <div className="space-y-0.5">
-                    <div className="text-xs font-bold text-[#111827]">
-                      Tự động đổi Romaji → Hiragana khi gõ
-                    </div>
-                    <p className="text-xs text-[#6B7280]">
-                      Gõ trực tiếp kiểu <span className="font-mono text-[#111827]">ringo → りんご</span> mà không cần bật bàn phím tiếng Nhật. Tắt nếu muốn gõ Kanji bằng bộ gõ IME.
-                    </p>
+              {revealed && (
+                <div className="pt-2 border-t border-[#E5D8B8] flex items-center justify-between gap-2">
+                  <div className="text-xs truncate">
+                    <strong className="text-sm text-[#111827]">{hint.kanji}</strong>{" "}
+                    <span className="text-[#6B7280]">({hint.hiragana})</span>
                   </div>
                   <button
                     type="button"
-                    onClick={() => setAutoRomaji((v) => !v)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      autoRomaji
-                        ? "bg-[#FFF1F3] border-[#FBD5DC] text-[#C81E45]"
-                        : "bg-white border-[#EAECEF] text-[#4B5563]"
-                    }`}
+                    onClick={() => {
+                      setInputValue(hint.hiragana);
+                      if (closeSheetOnFill) setActiveSheet("none");
+                      setTimeout(() => inputRef.current?.focus(), 60);
+                    }}
+                    className="min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold bg-[#C81E45] hover:bg-[#A61738] text-white cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    {autoRomaji ? "Romaji → Kana: Bật" : "Romaji → Kana: Tắt"}
+                    Điền từ
                   </button>
                 </div>
+              )}
+            </div>
+          );
+        })
+      ) : (
+        <p className="text-xs text-[#CBD5E1] leading-relaxed">
+          Bí từ bắt đầu bằng <strong className="text-[#FDE68A]">「{requiredKanaInfo?.primary}」</strong>? Mở gợi ý để xem nghĩa tiếng Việt và số âm tiết trước khi xem đáp án.
+        </p>
+      )}
+    </div>
+  );
 
-                {/* Start CTA */}
-                <div className="pt-2 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={startNewGame}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
+  return (
+    <div
+      className={
+        phase === "PLAYING"
+          ? "fixed inset-0 z-40 h-[100dvh] w-full flex flex-col overflow-hidden bg-[#101626] md:static md:inset-auto md:z-auto md:h-auto md:min-h-[calc(100vh-64px)] md:bg-[#F4F2EC] md:py-5 md:px-6 lg:px-8"
+          : "min-h-[calc(100dvh-112px)] md:min-h-screen bg-[#F4F2EC] text-[#111827] px-3 py-3 sm:px-6 sm:py-6 lg:px-8"
+      }
+    >
+      {/* Saved-to-notebook toast */}
+      {savedToast && (
+        <div className="fixed top-14 md:top-auto md:bottom-6 right-4 z-[60] bg-[#111827] text-[#FFFBF2] border border-[#D4A65A]/40 text-xs font-bold px-4 py-2.5 rounded-xl shadow-xl">
+          {savedToast}
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* PHASE 1: GRAPHICAL KYOTO DOJO TITLE MENU (COMPACT ON MOBILE)        */}
+      {/* =================================================================== */}
+      {phase === "TITLE_MENU" && (
+        <div className="w-full max-w-6xl mx-auto space-y-3 sm:space-y-5">
+          {/* Illustrated Kyoto Karuta Stage Banner */}
+          <section className="relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#7C5A2B]/60 bg-[#12192B] text-[#FFFBF2] shadow-xl">
+            {!bgFailed && (
+              <img
+                src={arenaBgImg.src}
+                alt="Bàn chơi Karuta Shiritori phong cách Nhật Bản"
+                referrerPolicy="no-referrer"
+                onError={() => setBgFailed(true)}
+                className="absolute inset-0 w-full h-full object-cover opacity-55"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0F1525]/92 via-[#0F1525]/75 to-[#0F1525]/90" />
+
+            <div className="relative p-4 sm:p-6 lg:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-1.5 sm:space-y-2.5 max-w-xl">
+                <div className="flex items-center justify-between md:justify-start gap-3">
+                  <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-[#FDE68A]">
+                    <LinkChainIcon className="w-4 h-4" />
+                    <span>Võ đài nối chữ tiếng Nhật</span>
+                    <span aria-hidden="true">·</span>
+                    <span>JLPT N5–N2</span>
+                  </div>
+                  <Link
+                    href="/entertainment"
+                    className="md:hidden inline-flex items-center gap-1 text-[11px] font-bold text-[#E2E8F0] hover:text-white"
                   >
-                    <span>Bắt đầu nối chữ</span>
-                    <ChevronRightIcon className="w-4 h-4" />
-                  </button>
-                  <span className="text-xs text-[#6B7280]">
-                    Mỗi ván có {MAX_HINTS} lượt gợi ý thông minh · Lưu từ trực tiếp vào Sổ tay
+                    <ChevronLeftIcon className="w-3.5 h-3.5" />
+                    <span>Giải trí</span>
+                  </Link>
+                </div>
+
+                <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+                  Shiritori <span className="text-[#FDE68A]">しりとり</span> Đấu AI
+                </h1>
+
+                <p className="text-xs sm:text-sm text-[#E2E8F0] leading-relaxed hidden sm:block">
+                  So tài nối từ vựng tiếng Nhật cùng Kitsune Sensei trên bàn Karuta. Gọi từ nhanh, tránh chữ 「ん」, nghe phát âm chuẩn và lưu từ mới vào Sổ tay.
+                </p>
+
+                {/* Unboxed tabular stats strip */}
+                <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs text-[#CBD5E1] tabular-nums">
+                  <span>
+                    Kỷ lục: <strong className="text-[#FDE68A] font-extrabold">{stats.bestStreak} lượt</strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Điểm cao: <strong className="text-white font-extrabold">{stats.bestScore}</strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Đã gặp: <strong className="text-white font-extrabold">{stats.totalWordsPlayed} từ</strong>
                   </span>
                 </div>
               </div>
 
-              {/* Personal Records Strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EAECEF] border-t border-[#EAECEF] bg-[#FAFAFB]">
-                <div className="px-5 py-4">
-                  <div className="text-[11px] font-medium text-[#6B7280]">Chuỗi dài nhất</div>
-                  <div className="text-lg font-extrabold text-[#111827] tabular-nums mt-0.5">
-                    {stats.bestStreak} <span className="text-xs font-semibold text-[#6B7280]">lượt</span>
+              {/* Duel Portraits Face-Off */}
+              <div className="flex items-center justify-center md:justify-end gap-3 sm:gap-4 shrink-0">
+                <div className="flex items-center gap-2 sm:flex-col sm:gap-1.5">
+                  <div className="w-12 h-12 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-[#D4A65A] bg-[#1B243B] shadow-lg shrink-0">
+                    {!aiImgFailed ? (
+                      <img
+                        src={aiKitsuneImg.src}
+                        alt="Kitsune Sensei AI"
+                        referrerPolicy="no-referrer"
+                        onError={() => setAiImgFailed(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-sm font-bold text-[#FDE68A]">AI</div>
+                    )}
+                  </div>
+                  <div className="text-left sm:text-center">
+                    <div className="text-xs font-extrabold text-[#FDE68A]">Kitsune AI</div>
+                    <div className="text-[10px] text-[#CBD5E1]">Cấp {level}</div>
                   </div>
                 </div>
-                <div className="px-5 py-4">
-                  <div className="text-[11px] font-medium text-[#6B7280]">Điểm cao nhất</div>
-                  <div className="text-lg font-extrabold text-[#C81E45] tabular-nums mt-0.5">
-                    {stats.bestScore}
-                  </div>
+
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#C81E45] border-2 border-[#FDE68A] flex items-center justify-center font-extrabold text-xs sm:text-sm text-white shadow-md shrink-0">
+                  VS
                 </div>
-                <div className="px-5 py-4">
-                  <div className="text-[11px] font-medium text-[#6B7280]">Tổng từ đã gặp</div>
-                  <div className="text-lg font-extrabold text-[#111827] tabular-nums mt-0.5">
-                    {stats.totalWordsPlayed}
+
+                <div className="flex items-center gap-2 sm:flex-col sm:gap-1.5">
+                  <div className="w-12 h-12 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-[#E11D48] bg-[#2D1420] shadow-lg shrink-0">
+                    {!playerImgFailed ? (
+                      <img
+                        src={playerAvatarImg.src}
+                        alt="Người chơi"
+                        referrerPolicy="no-referrer"
+                        onError={() => setPlayerImgFailed(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-sm font-bold text-white">Bạn</div>
+                    )}
                   </div>
-                </div>
-                <div className="px-5 py-4">
-                  <div className="text-[11px] font-medium text-[#6B7280]">Số ván đã chơi</div>
-                  <div className="text-lg font-extrabold text-[#111827] tabular-nums mt-0.5">
-                    {stats.totalGames}
+                  <div className="text-left sm:text-center">
+                    <div className="text-xs font-extrabold text-white">Bạn</div>
+                    <div className="text-[10px] text-[#CBD5E1]">Thách đấu</div>
                   </div>
                 </div>
               </div>
+            </div>
+          </section>
+
+          {/* Setup Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+            {/* Compact Interactive Setup Card */}
+            <section className="lg:col-span-8 bg-[#FFFBF2] rounded-2xl border-2 border-[#DFD2B5] p-4 sm:p-6 space-y-4 shadow-sm">
+              {/* Level Selector */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-extrabold text-[#1F2937]">Trình độ Kitsune AI</span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSheet("rules")}
+                    className="lg:hidden text-xs font-bold text-[#C81E45] underline underline-offset-4 cursor-pointer"
+                  >
+                    Xem luật chơi
+                  </button>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {LEVEL_OPTIONS.map((opt) => {
+                    const active = level === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setLevel(opt.value)}
+                        className={`min-h-[44px] px-2 py-2 rounded-xl border-2 text-center transition-all cursor-pointer ${
+                          active
+                            ? "bg-[#C81E45] border-[#9F1239] text-white shadow-[0_3px_0_#7F102B]"
+                            : "bg-white border-[#E5D8B8] text-[#1F2937] hover:border-[#C9A86A]"
+                        }`}
+                      >
+                        <div className="text-xs sm:text-sm font-extrabold whitespace-nowrap">{opt.short}</div>
+                        <div className={`text-[10px] truncate ${active ? "text-[#FFE4E8]" : "text-[#6B7280]"}`}>
+                          {opt.desc}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Mode + Timer Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1.5">
+                  <span className="block text-xs font-extrabold text-[#1F2937]">Chế độ chơi</span>
+                  <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#EFE7D6] rounded-xl">
+                    <button
+                      type="button"
+                      onClick={() => setMatchMode("endless")}
+                      className={`min-h-[40px] px-2.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                        matchMode === "endless"
+                          ? "bg-[#161F36] text-[#FDE68A] shadow-sm"
+                          : "text-[#4B5563] hover:text-[#111827]"
+                      }`}
+                    >
+                      Vô tận
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMatchMode("target15")}
+                      className={`min-h-[40px] px-2.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                        matchMode === "target15"
+                          ? "bg-[#161F36] text-[#FDE68A] shadow-sm"
+                          : "text-[#4B5563] hover:text-[#111827]"
+                      }`}
+                    >
+                      Đấu 15 lượt
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="block text-xs font-extrabold text-[#1F2937]">Thời gian mỗi lượt</span>
+                  <div className="grid grid-cols-4 gap-1 p-1 bg-[#EFE7D6] rounded-xl">
+                    {TIMER_OPTIONS.map((t) => (
+                      <button
+                        key={t.value}
+                        type="button"
+                        onClick={() => setTimerSeconds(t.value)}
+                        className={`min-h-[40px] px-1 rounded-lg text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                          timerSeconds === t.value
+                            ? "bg-[#161F36] text-[#FDE68A] shadow-sm"
+                            : "text-[#4B5563] hover:text-[#111827]"
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Romaji Helper + Start CTA */}
+              <div className="pt-2 border-t border-[#E5D8B8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setAutoRomaji((v) => !v)}
+                  className="inline-flex items-center justify-between sm:justify-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-white border border-[#E5D8B8] text-xs font-bold text-[#1F2937] hover:border-[#C9A86A] cursor-pointer"
+                >
+                  <span>Gõ Romaji tự đổi Hiragana</span>
+                  <span
+                    className={`font-extrabold ${
+                      autoRomaji ? "text-emerald-700" : "text-[#6B7280]"
+                    }`}
+                  >
+                    {autoRomaji ? "Bật" : "Tắt"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={startNewGame}
+                  className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm font-extrabold shadow-[0_4px_0_#7F102B] active:translate-y-[2px] active:shadow-[0_2px_0_#7F102B] transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <span>Vào bàn đấu ngay</span>
+                  <ChevronRightIcon className="w-4 h-4" />
+                </button>
+              </div>
             </section>
 
-            {/* Right: Authentic Shiritori Rules & Recent History */}
-            <aside className="lg:col-span-4 space-y-5">
-              <div className="bg-white rounded-2xl border border-[#EAECEF] p-6 space-y-4">
-                <h2 className="text-base font-bold text-[#111827]">Luật chơi Shiritori chuẩn Nhật</h2>
-                <ol className="space-y-3 text-xs text-[#4B5563] leading-relaxed">
-                  <li className="flex gap-2.5">
-                    <span className="font-mono font-bold text-[#C81E45] shrink-0">01.</span>
+            {/* Desktop Rules & Recent History Panel */}
+            <aside className="hidden lg:block lg:col-span-4 space-y-4">
+              <div className="bg-[#FFFBF2] rounded-2xl border-2 border-[#DFD2B5] p-5 space-y-3">
+                <h2 className="text-sm font-extrabold text-[#1F2937]">Luật chơi Shiritori chuẩn Nhật</h2>
+                <ol className="space-y-2.5 text-xs text-[#4B5563] leading-relaxed">
+                  <li className="flex gap-2">
+                    <span className="font-mono font-extrabold text-[#C81E45]">01.</span>
                     <span>
-                      Từ của bạn phải là <strong className="text-[#111827]">danh từ tiếng Nhật có thật</strong> (ít nhất 2 ký tự Kana), bắt đầu bằng đúng âm Kana cuối của từ trước. Ví dụ: <strong className="text-[#111827]">さく<span className="text-[#C81E45]">ら</span> → <span className="text-[#C81E45]">ら</span>いしゅう</strong>.
+                      Kitsune AI dùng từ trong trình độ <strong className="text-[#111827]">{level}</strong>, còn <strong className="text-[#111827]">bạn có thể dùng mọi từ tiếng Nhật bạn nhớ</strong> (N5–N1, từ đời sống, Katakana...) bắt đầu bằng âm cuối của từ trước.
                     </span>
                   </li>
-                  <li className="flex gap-2.5">
-                    <span className="font-mono font-bold text-[#C81E45] shrink-0">02.</span>
+                  <li className="flex gap-2">
+                    <span className="font-mono font-extrabold text-[#C81E45]">02.</span>
                     <span>
-                      <strong className="text-[#111827]">Cấm kết thúc bằng 「ん」</strong>: nếu bạn nối một từ kết thúc bằng 「ん」 (như みかん, ラーメン), bạn sẽ thua ngay lập tức.
+                      <strong className="text-[#111827]">Cấm kết thúc bằng 「ん」</strong> và không lặp lại từ đã dùng trong cùng ván.
                     </span>
                   </li>
-                  <li className="flex gap-2.5">
-                    <span className="font-mono font-bold text-[#C81E45] shrink-0">03.</span>
+                  <li className="flex gap-2">
+                    <span className="font-mono font-extrabold text-[#C81E45]">03.</span>
                     <span>
-                      <strong className="text-[#111827]">Không lặp lại từ cũ</strong> đã xuất hiện trong cùng ván đấu.
-                    </span>
-                  </li>
-                  <li className="flex gap-2.5">
-                    <span className="font-mono font-bold text-[#C81E45] shrink-0">04.</span>
-                    <span>
-                      <strong className="text-[#111827]">Quy tắc âm kéo dài &amp; âm nhỏ</strong>: bỏ dấu 「ー」 ở cuối (コーヒー → <strong className="text-[#C81E45]">ひ</strong>); âm nhỏ ゃ/ゅ/ょ nối theo âm lớn hoặc ghép (医者 いしゃ → <strong className="text-[#C81E45]">や</strong> hoặc <strong className="text-[#C81E45]">しゃ</strong>).
+                      Dấu kéo dài 「ー」 ở cuối được bỏ qua (コーヒー → <strong className="text-[#C81E45]">ひ</strong>); âm nhỏ ゃ/ゅ/ょ nối theo âm lớn hoặc ghép (いしゃ → <strong className="text-[#C81E45]">や / しゃ</strong>).
                     </span>
                   </li>
                 </ol>
               </div>
 
               {stats.recentMatches.length > 0 && (
-                <div className="bg-white rounded-2xl border border-[#EAECEF] p-6 space-y-3">
-                  <h2 className="text-sm font-bold text-[#111827]">Ván đấu gần đây</h2>
-                  <div className="divide-y divide-[#EAECEF]">
-                    {stats.recentMatches.slice(0, 5).map((m) => (
-                      <div key={m.id} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2 text-xs">
-                        <div className="min-w-0">
-                          <div className="font-semibold text-[#111827] truncate">
-                            {m.outcome === "victory"
-                              ? "Chiến thắng"
-                              : m.outcome === "defeat"
-                              ? "Thua cuộc"
-                              : "Kết thúc"}
-                            <span className="text-[#9CA3AF] font-normal"> · {m.level}</span>
+                <div className="bg-[#FFFBF2] rounded-2xl border-2 border-[#DFD2B5] p-5 space-y-2.5">
+                  <h2 className="text-sm font-extrabold text-[#1F2937]">Ván đấu gần đây</h2>
+                  <div className="divide-y divide-[#E5D8B8]">
+                    {stats.recentMatches.slice(0, 4).map((m) => (
+                      <div key={m.id} className="py-2 first:pt-0 last:pb-0 flex items-center justify-between text-xs">
+                        <div>
+                          <div className="font-bold text-[#111827]">
+                            {m.outcome === "victory" ? "Chiến thắng" : m.outcome === "defeat" ? "Thua cuộc" : "Hoàn thành"}{" "}
+                            <span className="text-[#6B7280] font-normal">· {m.level}</span>
                           </div>
                           <div className="text-[11px] text-[#6B7280] tabular-nums">
                             {m.turns} lượt · {m.wordCount} từ · {m.date}
                           </div>
                         </div>
-                        <div className="font-bold text-[#C81E45] tabular-nums shrink-0">
-                          {m.score} đ
-                        </div>
+                        <span className="font-extrabold text-[#C81E45] tabular-nums">{m.score}đ</span>
                       </div>
                     ))}
                   </div>
@@ -987,177 +1225,469 @@ export default function ShiritoriGamePage() {
               )}
             </aside>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* ================================================================= */}
-        {/* PHASE 2: ACTIVE PLAY ARENA                                        */}
-        {/* ================================================================= */}
-        {phase === "PLAYING" && latestWord && requiredKanaInfo && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Main Arena Column */}
-            <section className="lg:col-span-8 flex flex-col gap-4">
-              {/* Dominant Anchor: Current Active Word & Required Next Kana */}
-              <div className="bg-white rounded-2xl border border-[#EAECEF] p-5 sm:p-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex items-center gap-2 text-xs text-[#6B7280]">
-                      <span className="font-semibold text-[#111827]">
-                        {latestWord.speaker === "starter"
-                          ? "Từ mở màn"
-                          : latestWord.speaker === "ai"
-                          ? "AI vừa nối"
-                          : "Bạn vừa nối"}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{latestWord.level}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">Từ thứ {chain.length}</span>
-                    </div>
+      {/* =================================================================== */}
+      {/* PHASE 2: ZERO-SCROLL GRAPHICAL KYOTO KARUTA DUEL ARENA              */}
+      {/* =================================================================== */}
+      {phase === "PLAYING" && latestWord && requiredKanaInfo && (
+        <div className="relative flex-1 min-h-0 flex flex-col w-full max-w-6xl mx-auto md:rounded-3xl md:border-2 md:border-[#7C5A2B]/70 md:shadow-2xl overflow-hidden bg-[#101626] text-[#FFFBF2]">
+          {/* Kyoto Karuta Tabletop Illustrated Background */}
+          {!bgFailed && (
+            <img
+              src={arenaBgImg.src}
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              onError={() => setBgFailed(true)}
+              className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none select-none"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0E1424]/85 via-[#131C32]/75 to-[#0C1220]/95 pointer-events-none" />
 
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span className="text-3xl sm:text-4xl font-extrabold text-[#111827] tracking-tight">
-                        {latestWord.kanji}
-                      </span>
-                      <HighlightedHiragana
-                        hiragana={latestWord.hiragana}
-                        highlightLast
-                        className="text-lg sm:text-xl text-[#4B5563]"
+          {/* TOP GAME HUD BAR (Ultra-compact 48px on Mobile, Spacious on Desktop) */}
+          <header className="relative z-10 h-12 sm:h-14 shrink-0 px-2.5 sm:px-5 border-b border-[#D4A65A]/25 bg-[#0C1220]/85 backdrop-blur-md flex items-center justify-between gap-2">
+            {/* Left: Back + Level */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setPhase("TITLE_MENU")}
+                title="Quay lại cài đặt"
+                aria-label="Quay lại cài đặt"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-white/15 text-[#FFFBF2] flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+              >
+                <ChevronLeftIcon className="w-4 h-4" />
+              </button>
+              <div className="leading-tight min-w-0">
+                <div className="text-xs sm:text-sm font-extrabold text-white truncate">
+                  Shiritori <span className="text-[#FDE68A]">{level}</span>
+                </div>
+                <div className="text-[10px] text-[#CBD5E1] hidden sm:block">
+                  {matchMode === "target15" ? `Mục tiêu ${TARGET_TURNS} lượt` : "Chế độ vô tận"}
+                </div>
+              </div>
+            </div>
+
+            {/* Center: Live Compact Score / Streak / Timer (Mobile + Desktop) */}
+            <div className="flex items-center gap-2.5 sm:gap-4 text-xs sm:text-sm font-extrabold tabular-nums">
+              <div className="flex items-center gap-1">
+                <span className="text-[10px] sm:text-xs font-medium text-[#CBD5E1]">Điểm</span>
+                <span className="text-[#FDE68A]">{score}</span>
+              </div>
+              <span aria-hidden="true" className="text-white/20">·</span>
+              <div className="flex items-center gap-1">
+                <span className="text-[10px] sm:text-xs font-medium text-[#CBD5E1]">Lượt</span>
+                <span className="text-white">
+                  {matchMode === "target15" ? `${playerTurns}/${TARGET_TURNS}` : playerTurns}
+                </span>
+              </div>
+              {timerSeconds > 0 && (
+                <>
+                  <span aria-hidden="true" className="text-white/20 md:hidden">·</span>
+                  <span
+                    className={`md:hidden font-mono text-xs font-extrabold px-2 py-0.5 rounded-lg ${
+                      timeLeft <= 5
+                        ? "bg-red-600 text-white"
+                        : "bg-white/10 text-[#FDE68A]"
+                    }`}
+                  >
+                    {timeLeft}s
+                  </span>
+                </>
+              )}
+            </div>
+
+            {/* Right: Mobile Quick Sheet Triggers + Mute + End */}
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              {/* Mobile Hints Trigger */}
+              <button
+                type="button"
+                onClick={openMobileHints}
+                className="lg:hidden min-h-[36px] px-2.5 rounded-xl bg-[#F59E0B]/20 hover:bg-[#F59E0B]/30 border border-[#F59E0B]/40 text-[#FDE68A] text-[11px] font-extrabold cursor-pointer whitespace-nowrap"
+              >
+                Gợi ý ({hintsRemaining})
+              </button>
+
+              {/* Mobile Chain Drawer Trigger */}
+              <button
+                type="button"
+                onClick={() => setActiveSheet("chain")}
+                className="lg:hidden min-h-[36px] px-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-[11px] font-bold cursor-pointer whitespace-nowrap tabular-nums"
+              >
+                Chuỗi {chain.length}
+              </button>
+
+              {/* Mute Button */}
+              <button
+                type="button"
+                onClick={() => setMuted((m) => !m)}
+                title={muted ? "Bật âm thanh" : "Tắt âm thanh"}
+                aria-label={muted ? "Bật âm thanh" : "Tắt âm thanh"}
+                className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-[#FFFBF2] flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <VolumeIcon className={`w-4 h-4 ${muted ? "opacity-40" : "text-[#FDE68A]"}`} />
+              </button>
+
+              {/* Mobile End Match Button */}
+              <button
+                type="button"
+                onClick={() =>
+                  finishGame(
+                    "ended",
+                    `Bạn đã dừng trận đấu sau ${playerTurns} lượt nối chữ hợp lệ.`,
+                    playerTurns,
+                    score,
+                    chain.length,
+                    latestWord
+                      ? {
+                          prevHiragana: latestWord.hiragana,
+                          usedList: Array.from(usedReadings),
+                          reuseHints: activeHints.length > 0 ? activeHints : undefined,
+                        }
+                      : undefined
+                  )
+                }
+                disabled={submitting}
+                className="lg:hidden min-h-[36px] px-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/35 text-red-200 text-[11px] font-bold cursor-pointer whitespace-nowrap"
+              >
+                Dừng
+              </button>
+            </div>
+          </header>
+
+          {/* Timer thin progress bar on Mobile right under HUD */}
+          {timerSeconds > 0 && (
+            <div className="relative z-10 h-1 w-full bg-white/10 md:hidden shrink-0">
+              <div
+                className={`h-full transition-all duration-300 ${
+                  timeLeft <= 5 ? "bg-red-500" : "bg-[#F59E0B]"
+                }`}
+                style={{ width: `${Math.max(0, Math.min(100, (timeLeft / timerSeconds) * 100))}%` }}
+              />
+            </div>
+          )}
+
+          {/* MAIN CONTENT GRID: Mobile = Zero-Scroll Single Column | Desktop = 12-Col Graphical Dojo */}
+          <div className="relative z-10 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+            {/* LEFT / MAIN DUEL TABLETOP (8 cols on Desktop, full height flex-col on Mobile) */}
+            <div className="lg:col-span-8 flex flex-col min-h-0 h-full justify-between">
+              {/* 1. Duelist Face-Off Strip (Kitsune AI vs Player) */}
+              <div className="shrink-0 px-3 sm:px-5 pt-2.5 sm:pt-4 pb-1 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden border-2 shrink-0 transition-transform ${
+                      submitting
+                        ? "border-[#FDE68A] scale-105"
+                        : "border-[#D4A65A]"
+                    }`}
+                  >
+                    {!aiImgFailed ? (
+                      <img
+                        src={aiKitsuneImg.src}
+                        alt="Kitsune AI"
+                        referrerPolicy="no-referrer"
+                        onError={() => setAiImgFailed(true)}
+                        className="w-full h-full object-cover"
                       />
-                    </div>
-
-                    <p className="text-sm font-medium text-[#374151]">
-                      Nghĩa: <strong className="text-[#111827]">{latestWord.meaning}</strong>
-                    </p>
-
-                    {latestWord.exampleJa && (
-                      <p className="text-xs text-[#6B7280] leading-relaxed pt-0.5">
-                        {latestWord.exampleJa}
-                        {latestWord.exampleVi ? ` — ${latestWord.exampleVi}` : ""}
-                      </p>
+                    ) : (
+                      <div className="w-full h-full bg-[#1B243B] flex items-center justify-center text-xs font-bold text-[#FDE68A]">
+                        AI
+                      </div>
                     )}
-
-                    <div className="pt-2 flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => speakJapanese(latestWord.kanji || latestWord.hiragana, `active-${latestWord.id}`)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F8F9FA] hover:bg-[#F3F4F6] text-[#374151] border border-[#EAECEF] transition-colors cursor-pointer"
-                      >
-                        <VolumeIcon className={`w-3.5 h-3.5 ${speakingId === `active-${latestWord.id}` ? "text-[#C81E45]" : ""}`} />
-                        <span>{speakingId === `active-${latestWord.id}` ? "Đang đọc..." : "Nghe phát âm"}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedWordForNotebook(latestWord)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC] transition-colors cursor-pointer"
-                      >
-                        <BookmarkIcon className="w-3.5 h-3.5" />
-                        <span>Lưu sổ tay</span>
-                      </button>
+                  </div>
+                  <div className="min-w-0 bg-[#1B243B]/90 border border-[#D4A65A]/35 rounded-xl rounded-tl-sm px-3 py-1.5">
+                    <div className="text-[10px] font-bold text-[#FDE68A] leading-none">
+                      Kitsune Sensei
+                    </div>
+                    <div className="text-xs font-semibold text-white truncate mt-0.5">
+                      {kitsuneLine}
                     </div>
                   </div>
+                </div>
 
-                  {/* Next Required Kana Target Tile */}
-                  <div className="shrink-0 sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#EAECEF]">
-                    <span className="text-xs font-semibold text-[#6B7280]">
-                      Nối bắt đầu bằng âm
-                    </span>
-                    <div className="flex items-center justify-center min-w-[76px] h-[76px] px-4 rounded-2xl bg-[#FFF1F3] border border-[#FBD5DC]">
-                      <span className="text-4xl font-extrabold text-[#C81E45]">
-                        {requiredKanaInfo.primary}
-                      </span>
+                {/* Player Avatar Chip */}
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="text-right hidden sm:block">
+                    <div className="text-xs font-extrabold text-white">Bạn</div>
+                    <div className="text-[10px] text-[#CBD5E1] tabular-nums">
+                      Kỷ lục {stats.bestStreak} lượt
                     </div>
-                    {requiredKanaInfo.alternatives.length > 1 && (
-                      <span className="text-[11px] font-medium text-[#6B7280]">
-                        Hoặc: <strong className="text-[#111827]">{requiredKanaInfo.alternatives[1]}</strong>
-                      </span>
+                  </div>
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden border-2 border-[#E11D48] shrink-0">
+                    {!playerImgFailed ? (
+                      <img
+                        src={playerAvatarImg.src}
+                        alt="Người chơi"
+                        referrerPolicy="no-referrer"
+                        onError={() => setPlayerImgFailed(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-[#2D1420] flex items-center justify-center text-xs font-bold text-white">
+                        Bạn
+                      </div>
                     )}
                   </div>
                 </div>
               </div>
 
-              {/* Input Dock (Always immediately reachable without scrolling) */}
-              <div className="bg-white rounded-2xl border border-[#EAECEF] p-4 sm:p-5 space-y-3">
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleSubmitWord();
-                  }}
-                  className="flex flex-col sm:flex-row gap-2.5"
-                >
-                  <div className="relative flex-1">
-                    <input
-                      ref={inputRef}
-                      type="text"
-                      value={inputValue}
-                      onChange={(e) => handleInputChange(e.target.value)}
-                      disabled={submitting}
-                      autoComplete="off"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      placeholder={
-                        autoRomaji
-                          ? `Nhập từ bắt đầu bằng 「${requiredKanaInfo.primary}」 (gõ Romaji hoặc Kana)...`
-                          : `Nhập Kanji hoặc Kana bắt đầu bằng 「${requiredKanaInfo.primary}」...`
-                      }
-                      className="w-full h-12 rounded-xl border border-[#D1D5DB] bg-white px-4 text-base font-medium text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45] focus:ring-2 focus:ring-[#C81E45]/15 disabled:bg-[#F9FAFB]"
-                    />
-                    {autoRomaji && inputValue.trim() && liveKanaPreview !== inputValue.trim() && (
-                      <div className="mt-1.5 text-xs text-[#6B7280]">
-                        Chuyển đổi: <strong className="text-[#111827]">{liveKanaPreview}</strong>
-                      </div>
-                    )}
+              {/* 2. CENTERPIECE: Tactile Washi Karuta Card + Crimson Hanko Seal */}
+              <div className="flex-1 min-h-0 flex flex-col justify-center px-3 sm:px-5 py-1.5 sm:py-3 gap-2 sm:gap-3 overflow-hidden">
+                <div className="w-full bg-[#FFFBF2] text-[#111827] rounded-2xl border-2 border-[#C9A86A] shadow-[0_5px_0_#7C5A2B] p-3.5 sm:p-5 relative">
+                  {/* Card Top Meta + Quick Audio/Bookmark Actions */}
+                  <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#E8DEC5]">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#6B7280] truncate">
+                      <span className="text-[#C81E45]">
+                        {latestWord.speaker === "starter"
+                          ? "Thẻ mở màn"
+                          : latestWord.speaker === "ai"
+                          ? "Kitsune vừa đánh"
+                          : "Bạn vừa đánh"}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{latestWord.level}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums">#{chain.length}</span>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => speakJapanese(latestWord.kanji || latestWord.hiragana, `active-${latestWord.id}`)}
+                        title="Nghe phát âm"
+                        aria-label="Nghe phát âm"
+                        className="min-h-[34px] px-2.5 rounded-lg bg-[#F5EFE0] hover:bg-[#EAE0C8] text-[#1F2937] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <VolumeIcon
+                          className={`w-3.5 h-3.5 ${
+                            speakingId === `active-${latestWord.id}` ? "text-[#C81E45]" : ""
+                          }`}
+                        />
+                        <span className="hidden sm:inline">Nghe</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedWordForNotebook(latestWord)}
+                        title="Lưu vào Sổ tay"
+                        aria-label="Lưu vào Sổ tay"
+                        className="min-h-[34px] px-2.5 rounded-lg bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <BookmarkIcon className="w-3.5 h-3.5" />
+                        <span>Lưu</span>
+                      </button>
+                    </div>
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={submitting || !inputValue.trim()}
-                    className="h-12 px-6 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0 flex items-center justify-center gap-2"
-                  >
-                    {submitting ? (
-                      <>
-                        <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                        <span>AI đang kiểm tra...</span>
-                      </>
-                    ) : (
-                      <span>Gửi từ</span>
-                    )}
-                  </button>
-                </form>
+                  {/* Card Main Content: Word Left + Hanko Next-Kana Seal Right */}
+                  <div className="flex items-center justify-between gap-3 sm:gap-5">
+                    <div className="min-w-0 space-y-0.5 sm:space-y-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                        <span className="text-2xl sm:text-4xl font-extrabold text-[#111827] tracking-tight leading-tight">
+                          {latestWord.kanji}
+                        </span>
+                        <HighlightedHiragana
+                          hiragana={latestWord.hiragana}
+                          highlightLast
+                          className="text-base sm:text-xl text-[#4B5563]"
+                        />
+                      </div>
 
-                {/* Live Kana Helper + Romaji Toggle Row */}
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="min-h-[18px]">
+                      <div className="text-xs sm:text-base font-bold text-[#1F2937] truncate sm:whitespace-normal">
+                        {latestWord.meaning}
+                      </div>
+
+                      {latestWord.exampleJa && (
+                        <p className="text-[11px] sm:text-xs text-[#6B7280] leading-snug line-clamp-1 sm:line-clamp-2 max-[620px]:hidden">
+                          {latestWord.exampleJa}
+                          {latestWord.exampleVi ? ` — ${latestWord.exampleVi}` : ""}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Connecting Arrow + Crimson Hanko Seal */}
+                    <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#C9A86A"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
+                        aria-hidden="true"
+                      >
+                        <path d="M5 12h14" />
+                        <path d="m13 6 6 6-6 6" />
+                      </svg>
+
+                      <div className="flex flex-col items-center">
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#C81E45] border-2 border-[#FDE68A] shadow-[0_4px_0_#7F102B] flex flex-col items-center justify-center px-1">
+                          <span className="text-[9px] sm:text-[10px] font-bold text-[#FFE4E8] leading-none">
+                            Nối âm
+                          </span>
+                          <span className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+                            {requiredKanaInfo.primary}
+                          </span>
+                        </div>
+                        {requiredKanaInfo.alternatives.length > 1 && (
+                          <span className="text-[10px] font-bold text-[#6B7280] mt-1">
+                            hoặc {requiredKanaInfo.alternatives[1]}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Horizontal Karuta Chain Strip (Mobile: Single-Row Scrollable Strip, Zero Vertical Scroll!) */}
+                <div className="shrink-0">
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                    {chain.map((item, idx) => {
+                      const isPlayer = item.speaker === "player";
+                      const isLast = idx === chain.length - 1;
+                      return (
+                        <div key={item.id} className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => speakJapanese(item.kanji || item.hiragana, `strip-${item.id}`)}
+                            title={`${item.kanji} (${item.hiragana}) — ${item.meaning}. Bấm để nghe phát âm`}
+                            className={`px-2.5 py-1.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                              isLast
+                                ? "bg-[#FDE68A] border-[#D4A65A] text-[#111827]"
+                                : isPlayer
+                                ? "bg-[#C81E45]/25 border-[#E11D48]/50 text-[#FFE4E8]"
+                                : "bg-white/10 border-white/15 text-[#E2E8F0]"
+                            }`}
+                          >
+                            <div className="text-xs font-extrabold leading-none whitespace-nowrap">
+                              {item.kanji}
+                            </div>
+                            <div
+                              className={`text-[10px] mt-0.5 leading-none whitespace-nowrap ${
+                                isLast ? "text-[#4B5563]" : "text-[#CBD5E1]"
+                              }`}
+                            >
+                              {item.hiragana}
+                            </div>
+                          </button>
+                          {!isLast && (
+                            <span className="text-[11px] font-bold text-[#D4A65A]" aria-hidden="true">
+                              →
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                    <div ref={ribbonEndRef} />
+                  </div>
+                </div>
+
+                {/* Desktop Only: Expanded Scrollable Karuta Duel Log */}
+                <div className="hidden lg:flex flex-col flex-1 min-h-0 bg-[#0D1322]/70 rounded-2xl border border-[#D4A65A]/20 overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between text-xs">
+                    <span className="font-bold text-[#FDE68A]">
+                      Lịch sử chuỗi từ ({chain.length})
+                    </span>
+                    <span className="text-[#94A3B8]">
+                      Bấm loa để nghe · Lưu từ vào Sổ tay
+                    </span>
+                  </div>
+                  <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5 max-h-[240px]">
+                    {chain.map((item, idx) => {
+                      const isPlayer = item.speaker === "player";
+                      return (
+                        <div
+                          key={item.id}
+                          className={`flex ${isPlayer ? "justify-end" : "justify-start"}`}
+                        >
+                          <div
+                            className={`max-w-[85%] rounded-xl px-3.5 py-2.5 border ${
+                              isPlayer
+                                ? "bg-[#C81E45]/20 border-[#E11D48]/45 text-white"
+                                : "bg-[#1A243C]/90 border-white/10 text-[#F8FAFC]"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-3 text-[10px] text-[#CBD5E1] mb-0.5">
+                              <span className="font-bold">
+                                {item.speaker === "starter"
+                                  ? "Mở màn"
+                                  : isPlayer
+                                  ? `Bạn · +${item.points || 0}đ`
+                                  : `Kitsune (${item.level})`}
+                              </span>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => speakJapanese(item.kanji || item.hiragana, item.id)}
+                                  aria-label={`Nghe ${item.kanji}`}
+                                  className="p-1 rounded hover:bg-white/10 text-[#FDE68A] cursor-pointer"
+                                >
+                                  <VolumeIcon className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedWordForNotebook(item)}
+                                  aria-label={`Lưu ${item.kanji}`}
+                                  className="p-1 rounded hover:bg-white/10 text-[#FDA4AF] cursor-pointer"
+                                >
+                                  <BookmarkIcon className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap items-baseline gap-2">
+                              <span className="text-base font-extrabold">{item.kanji}</span>
+                              <span className="text-xs text-[#FDE68A]">{item.hiragana}</span>
+                              <span className="text-xs text-[#CBD5E1]">— {item.meaning}</span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    <div ref={chainEndRef} />
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. BOTTOM THUMB-ZONE INPUT DOCK (Pinned inside 100dvh, zero scroll!) */}
+              <div className="shrink-0 px-3 sm:px-5 pt-2 pb-[max(10px,env(safe-area-inset-bottom))] sm:pb-4 bg-[#0C1220]/95 border-t border-[#D4A65A]/25 space-y-1.5">
+                {/* Compact Live Feedback + Romaji Toggle Row */}
+                <div className="flex items-center justify-between gap-2 min-h-[20px] text-[11px] sm:text-xs">
+                  <div className="truncate min-w-0">
                     {feedbackError ? (
-                      <span className="font-semibold text-red-600">{feedbackError}</span>
+                      <span className="font-bold text-red-400">{feedbackError}</span>
                     ) : networkError ? (
-                      <div className="flex flex-wrap items-center gap-2 text-red-600 font-semibold">
-                        <span>{networkError}</span>
+                      <span className="inline-flex items-center gap-2 font-bold text-red-400">
+                        <span className="truncate">{networkError}</span>
                         <button
                           type="button"
                           onClick={() => handleSubmitWord()}
-                          className="inline-flex items-center gap-1 text-[#C81E45] underline hover:no-underline cursor-pointer"
+                          className="text-[#FDE68A] underline cursor-pointer shrink-0"
                         >
-                          <RefreshIcon className="w-3.5 h-3.5" />
-                          <span>Thử gửi lại</span>
+                          Thử lại
                         </button>
-                      </div>
+                      </span>
                     ) : liveInputStatus ? (
                       <span
                         className={
                           liveInputStatus.kind === "danger"
-                            ? "font-bold text-red-600"
+                            ? "font-extrabold text-red-400"
                             : liveInputStatus.kind === "warn"
-                            ? "font-semibold text-amber-700"
+                            ? "font-bold text-[#FDE68A]"
                             : liveInputStatus.kind === "ok"
-                            ? "font-semibold text-emerald-700"
-                            : "text-[#6B7280]"
+                            ? "font-bold text-emerald-400"
+                            : "text-[#CBD5E1]"
                         }
                       >
                         {liveInputStatus.text}
                       </span>
+                    ) : autoRomaji && inputValue.trim() && liveKanaPreview !== inputValue.trim() ? (
+                      <span className="text-[#CBD5E1]">
+                        Đổi thành: <strong className="text-[#FDE68A]">{liveKanaPreview}</strong>
+                      </span>
                     ) : (
-                      <span className="text-[#6B7280]">
-                        Gõ từ rồi nhấn <strong className="text-[#374151]">Enter</strong> để đối đáp với AI.
+                      <span className="text-[#94A3B8]">
+                        Gõ từ bắt đầu bằng <strong className="text-[#FDE68A]">「{requiredKanaInfo.primary}」</strong>
                       </span>
                     )}
                   </div>
@@ -1165,266 +1695,102 @@ export default function ShiritoriGamePage() {
                   <button
                     type="button"
                     onClick={() => setAutoRomaji((v) => !v)}
-                    className="text-xs font-semibold text-[#4B5563] hover:text-[#111827] underline decoration-[#D1D5DB] underline-offset-4 cursor-pointer whitespace-nowrap"
+                    className="text-[11px] font-bold text-[#FDE68A] hover:text-white cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    {autoRomaji ? "Đang bật Romaji → Kana" : "Đang dùng bộ gõ IME"}
+                    {autoRomaji ? "Romaji: Bật" : "IME: Nhật"}
                   </button>
                 </div>
-              </div>
 
-              {/* Word Chain Timeline */}
-              <div className="bg-white rounded-2xl border border-[#EAECEF] overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-[#EAECEF] flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-[#111827]">
-                    Chuỗi nối chữ <span className="text-[#6B7280] font-normal tabular-nums">({chain.length} từ)</span>
-                  </h2>
-                  <span className="text-xs text-[#6B7280]">
-                    Bấm loa để nghe · Lưu từ hay vào Sổ tay
-                  </span>
-                </div>
-
-                <div className="max-h-[420px] overflow-y-auto p-4 sm:p-5 space-y-3">
-                  {chain.map((item, idx) => {
-                    const isPlayer = item.speaker === "player";
-                    const isLatest = idx === chain.length - 1;
-                    return (
-                      <div
-                        key={item.id}
-                        className={`flex ${isPlayer ? "justify-end" : "justify-start"}`}
-                      >
-                        <div
-                          className={`w-full sm:max-w-[82%] rounded-xl p-3.5 border transition-colors ${
-                            isPlayer
-                              ? "bg-[#FFF1F3]/60 border-[#FBD5DC]"
-                              : isLatest
-                              ? "bg-[#FAFAFB] border-[#D1D5DB]"
-                              : "bg-[#FAFAFB] border-[#EAECEF]"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2 text-[11px] text-[#6B7280] mb-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className={`font-bold ${isPlayer ? "text-[#C81E45]" : "text-[#111827]"}`}>
-                                {item.speaker === "starter"
-                                  ? "Mở màn"
-                                  : isPlayer
-                                  ? "Bạn"
-                                  : `AI (${item.level})`}
-                              </span>
-                              <span aria-hidden="true">·</span>
-                              <span className="tabular-nums">#{idx + 1}</span>
-                              {item.points ? (
-                                <>
-                                  <span aria-hidden="true">·</span>
-                                  <span className="font-semibold text-emerald-700 tabular-nums">
-                                    +{item.points} đ
-                                  </span>
-                                </>
-                              ) : null}
-                            </div>
-
-                            <div className="flex items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={() => speakJapanese(item.kanji || item.hiragana, item.id)}
-                                title="Nghe phát âm"
-                                aria-label={`Nghe phát âm ${item.kanji}`}
-                                className="p-1.5 rounded-lg text-[#4B5563] hover:text-[#C81E45] hover:bg-white transition-colors cursor-pointer"
-                              >
-                                <VolumeIcon className={`w-3.5 h-3.5 ${speakingId === item.id ? "text-[#C81E45]" : ""}`} />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setSelectedWordForNotebook(item)}
-                                title="Lưu vào Sổ tay"
-                                aria-label={`Lưu ${item.kanji} vào Sổ tay`}
-                                className="p-1.5 rounded-lg text-[#4B5563] hover:text-[#C81E45] hover:bg-white transition-colors cursor-pointer"
-                              >
-                                <BookmarkIcon className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                            <span className="text-lg font-extrabold text-[#111827]">
-                              {item.kanji}
-                            </span>
-                            <HighlightedHiragana
-                              hiragana={item.hiragana}
-                              highlightFirst={idx > 0}
-                              highlightLast
-                              className="text-sm text-[#4B5563]"
-                            />
-                            <span className="text-xs text-[#374151]">
-                              — {item.meaning}
-                            </span>
-                          </div>
-
-                          {item.exampleJa && (
-                            <p className="text-[11px] text-[#6B7280] mt-1.5 leading-relaxed">
-                              {item.exampleJa}
-                              {item.exampleVi ? ` (${item.exampleVi})` : ""}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                  <div ref={chainEndRef} />
-                </div>
-              </div>
-            </section>
-
-            {/* Right Sidebar: Match HUD & Progressive Hint System */}
-            <aside className="lg:col-span-4 space-y-4">
-              {/* Match Metrics Card */}
-              <div className="bg-white rounded-2xl border border-[#EAECEF] overflow-hidden">
-                <div className="p-5 grid grid-cols-2 gap-4">
-                  <div>
-                    <div className="text-[11px] font-medium text-[#6B7280]">Điểm trận này</div>
-                    <div className="text-2xl font-extrabold text-[#C81E45] tabular-nums mt-0.5">
-                      {score}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-medium text-[#6B7280]">
-                      {matchMode === "target15" ? "Tiến độ mục tiêu" : "Chuỗi nối đúng"}
-                    </div>
-                    <div className="text-2xl font-extrabold text-[#111827] tabular-nums mt-0.5">
-                      {matchMode === "target15" ? `${playerTurns}/${TARGET_TURNS}` : playerTurns}
-                    </div>
-                  </div>
-                </div>
-
-                {timerSeconds > 0 && (
-                  <div className="px-5 py-4 border-t border-[#EAECEF] space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#374151]">Thời gian còn lại</span>
-                      <span
-                        className={`font-mono font-extrabold tabular-nums ${
-                          timeLeft <= 5 ? "text-red-600" : "text-[#111827]"
-                        }`}
-                      >
-                        {timeLeft}s {timeLeft <= 5 ? "· Sắp hết giờ" : ""}
-                      </span>
-                    </div>
-                    <div className="w-full h-2 rounded-full bg-[#F3F4F6] overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-300 ${
-                          timeLeft <= 5 ? "bg-red-600" : "bg-[#C81E45]"
-                        }`}
-                        style={{ width: `${Math.max(0, Math.min(100, (timeLeft / timerSeconds) * 100))}%` }}
-                      />
-                    </div>
-                  </div>
-                )}
-
-                <div className="px-5 py-3.5 border-t border-[#EAECEF] bg-[#FAFAFB] flex items-center justify-between text-xs text-[#6B7280]">
-                  <span>
-                    Cấp độ: <strong className="text-[#111827]">{level}</strong>
-                  </span>
-                  <span>
-                    Kỷ lục: <strong className="text-[#111827] tabular-nums">{stats.bestStreak} lượt</strong>
-                  </span>
-                </div>
-              </div>
-
-              {/* Progressive Hint Card */}
-              <div className="bg-white rounded-2xl border border-[#EAECEF] p-5 space-y-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-bold text-[#111827]">Gợi ý học từ</h3>
-                    <p className="text-[11px] text-[#6B7280] tabular-nums">
-                      Còn {hintsRemaining}/{MAX_HINTS} lượt gợi ý trong ván này
-                    </p>
-                  </div>
+                {/* Input + Chunky Tactile Submit Button */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleSubmitWord();
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    value={inputValue}
+                    onChange={(e) => handleInputChange(e.target.value)}
+                    disabled={submitting}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    placeholder={
+                      autoRomaji
+                        ? `Gõ Romaji/Kana bắt đầu bằng 「${requiredKanaInfo.primary}」...`
+                        : `Nhập Kanji/Kana bắt đầu bằng 「${requiredKanaInfo.primary}」...`
+                    }
+                    className="flex-1 min-w-0 h-11 sm:h-12 rounded-xl bg-[#FFFBF2] border-2 border-[#C9A86A] px-3.5 text-sm sm:text-base font-bold text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#F59E0B] focus:ring-2 focus:ring-[#F59E0B]/25 disabled:opacity-70"
+                  />
 
                   <button
-                    type="button"
-                    onClick={handleRequestHints}
-                    disabled={loadingHints || hintsRemaining <= 0 || activeHints.length > 0 || submitting}
-                    className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC] transition-colors cursor-pointer disabled:opacity-45 whitespace-nowrap"
+                    type="submit"
+                    disabled={submitting || !inputValue.trim()}
+                    className="h-11 sm:h-12 px-4 sm:px-6 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm font-extrabold shadow-[0_3px_0_#7F102B] active:translate-y-[2px] active:shadow-[0_1px_0_#7F102B] transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5"
                   >
-                    {loadingHints
-                      ? "Đang tìm..."
-                      : activeHints.length > 0
-                      ? "Đã mở gợi ý"
-                      : "Mở gợi ý"}
+                    {submitting ? (
+                      <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                    ) : (
+                      <span>Gửi</span>
+                    )}
                   </button>
+                </form>
+              </div>
+            </div>
+
+            {/* RIGHT SIDEBAR (Desktop Only — Mobile uses zero-scroll HUD + Bottom Sheets) */}
+            <aside className="hidden lg:flex lg:col-span-4 flex-col justify-between gap-4 p-5 border-l border-[#D4A65A]/20 bg-[#0D1322]/75">
+              <div className="space-y-4">
+                {/* Circular Timer + Score Card */}
+                <div className="p-4 rounded-2xl bg-[#161F36]/90 border border-[#D4A65A]/30 flex items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="text-[11px] font-semibold text-[#CBD5E1]">Thời gian lượt</div>
+                    <div className="text-sm font-extrabold text-white">
+                      {timerSeconds === 0
+                        ? "Không giới hạn"
+                        : timeLeft <= 5
+                        ? "Sắp hết giờ!"
+                        : `Còn ${timeLeft} giây`}
+                    </div>
+                    <div className="text-[11px] text-[#FDE68A] tabular-nums">
+                      Kỷ lục: {stats.bestStreak} lượt · {stats.bestScore}đ
+                    </div>
+                  </div>
+                  <TimerGauge timeLeft={timeLeft} total={timerSeconds} />
                 </div>
 
-                {hintError && (
-                  <p className="text-xs text-red-600 font-medium">{hintError}</p>
-                )}
-
-                {activeHints.length > 0 ? (
-                  <div className="space-y-2.5">
-                    <p className="text-[11px] text-[#6B7280]">
-                      Gợi ý nghĩa trước để bạn tự nhớ. Nếu vẫn bí, bấm <strong className="text-[#111827]">Xem từ</strong> để học và điền nhanh:
-                    </p>
-                    {activeHints.map((hint, idx) => {
-                      const revealed = !!revealedHintIndexes[idx];
-                      return (
-                        <div
-                          key={`${hint.hiragana}-${idx}`}
-                          className="p-3 rounded-xl bg-[#FAFAFB] border border-[#EAECEF] space-y-1.5"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="text-xs">
-                              <span className="font-bold text-[#111827]">{hint.meaning}</span>
-                              <div className="text-[11px] text-[#6B7280] mt-0.5 tabular-nums">
-                                Bắt đầu: <strong className="text-[#C81E45]">{hint.firstKana}</strong> · {hint.kanaLength} âm Kana · {hint.level}
-                              </div>
-                            </div>
-
-                            {!revealed && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setRevealedHintIndexes((prev) => ({ ...prev, [idx]: true }))
-                                }
-                                className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-[#F3F4F6] text-[#374151] border border-[#EAECEF] cursor-pointer whitespace-nowrap shrink-0"
-                              >
-                                Xem từ
-                              </button>
-                            )}
-                          </div>
-
-                          {revealed && (
-                            <div className="pt-2 border-t border-[#EAECEF] flex items-center justify-between gap-2">
-                              <div className="text-xs">
-                                <strong className="text-sm text-[#111827]">{hint.kanji}</strong>{" "}
-                                <span className="text-[#6B7280]">({hint.hiragana})</span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setInputValue(hint.hiragana);
-                                  inputRef.current?.focus();
-                                }}
-                                className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#C81E45] hover:bg-[#A61738] text-white cursor-pointer whitespace-nowrap shrink-0"
-                              >
-                                Điền từ này
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                {/* Inline Progressive Hints Panel */}
+                <div className="p-4 rounded-2xl bg-[#161F36]/90 border border-[#D4A65A]/30 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[#FDE68A]">Gợi ý học từ</h3>
+                      <p className="text-[11px] text-[#CBD5E1] tabular-nums">
+                        Còn {hintsRemaining}/{MAX_HINTS} lượt
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleRequestHints}
+                      disabled={loadingHints || hintsRemaining <= 0 || activeHints.length > 0 || submitting}
+                      className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#F59E0B] hover:bg-[#D97706] text-[#111827] transition-colors cursor-pointer disabled:opacity-40 whitespace-nowrap"
+                    >
+                      {loadingHints ? "Đang tìm..." : activeHints.length > 0 ? "Đã mở" : "Mở gợi ý"}
+                    </button>
                   </div>
-                ) : (
-                  <p className="text-xs text-[#6B7280] leading-relaxed">
-                    Bí từ bắt đầu bằng <strong className="text-[#C81E45]">「{requiredKanaInfo.primary}」</strong>? Dùng gợi ý để xem nghĩa tiếng Việt và số âm tiết trước khi xem đáp án.
-                  </p>
-                )}
+                  {renderHintCards(false)}
+                </div>
               </div>
 
-              {/* Match Control Actions */}
-              <div className="bg-white rounded-2xl border border-[#EAECEF] p-4 flex items-center justify-between gap-2">
+              {/* Desktop Bottom Controls */}
+              <div className="grid grid-cols-2 gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={startNewGame}
                   disabled={submitting}
-                  className="flex-1 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#F8F9FA] hover:bg-[#F3F4F6] text-[#374151] border border-[#EAECEF] transition-colors cursor-pointer whitespace-nowrap"
+                  className="min-h-[42px] px-3 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/15 text-white border border-white/15 cursor-pointer transition-colors whitespace-nowrap"
                 >
                   Đổi từ mở màn
                 </button>
@@ -1436,198 +1802,424 @@ export default function ShiritoriGamePage() {
                       `Bạn đã dừng trận đấu sau ${playerTurns} lượt nối chữ hợp lệ.`,
                       playerTurns,
                       score,
-                      chain.length
+                      chain.length,
+                      latestWord
+                        ? {
+                            prevHiragana: latestWord.hiragana,
+                            usedList: Array.from(usedReadings),
+                            reuseHints: activeHints.length > 0 ? activeHints : undefined,
+                          }
+                        : undefined
                     )
                   }
                   disabled={submitting}
-                  className="flex-1 px-3 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-red-50 text-red-700 border border-red-200 transition-colors cursor-pointer whitespace-nowrap"
+                  className="min-h-[42px] px-3 rounded-xl text-xs font-extrabold bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/35 cursor-pointer transition-colors whitespace-nowrap"
                 >
                   Kết thúc &amp; Ôn từ
                 </button>
               </div>
             </aside>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* ================================================================= */}
-        {/* PHASE 3: GAME OVER & VOCABULARY REVIEW                            */}
-        {/* ================================================================= */}
-        {phase === "GAME_OVER" && (
-          <div className="space-y-6">
-            {/* Summary Banner */}
-            <section className="bg-white rounded-2xl border border-[#EAECEF] overflow-hidden">
-              <div className="p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div className="space-y-2 max-w-2xl">
-                  <div className="flex items-center gap-2 text-xs font-semibold">
+      {/* =================================================================== */}
+      {/* PHASE 3: GAME OVER & VOCABULARY REVIEW                              */}
+      {/* =================================================================== */}
+      {phase === "GAME_OVER" && (
+        <div className="w-full max-w-6xl mx-auto space-y-5">
+          {/* Illustrated Result Banner */}
+          <section className="relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#7C5A2B]/60 bg-[#12192B] text-[#FFFBF2] shadow-xl">
+            {!bgFailed && (
+              <img
+                src={arenaBgImg.src}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                onError={() => setBgFailed(true)}
+                className="absolute inset-0 w-full h-full object-cover opacity-40"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0F1525]/92 via-[#0F1525]/82 to-[#0F1525]/92" />
+
+            <div className="relative p-5 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div className="flex items-start gap-4 max-w-2xl">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-[#D4A65A] shrink-0">
+                  <img
+                    src={endOutcome === "victory" ? playerAvatarImg.src : aiKitsuneImg.src}
+                    alt={endOutcome === "victory" ? "Người chơi chiến thắng" : "Kitsune Sensei"}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
                     <span
                       className={
                         endOutcome === "victory"
-                          ? "text-emerald-700"
+                          ? "text-emerald-400"
                           : endOutcome === "defeat"
-                          ? "text-red-700"
-                          : "text-[#C81E45]"
+                          ? "text-red-400"
+                          : "text-[#FDE68A]"
                       }
                     >
                       {endOutcome === "victory"
-                        ? "Chiến thắng AI"
+                        ? "Chiến thắng Kitsune AI"
                         : endOutcome === "defeat"
-                        ? "Kết thúc lượt đấu"
-                        : "Tổng kết ván chơi"}
+                        ? "Kết thúc ván đấu"
+                        : "Hoàn thành phiên luyện"}
                     </span>
-                    <span aria-hidden="true" className="text-[#9CA3AF]">·</span>
-                    <span className="text-[#6B7280]">Cấp độ {level}</span>
+                    <span aria-hidden="true" className="text-white/30">·</span>
+                    <span className="text-[#CBD5E1]">Cấp {level}</span>
                     {isNewRecord && (
                       <>
-                        <span aria-hidden="true" className="text-[#9CA3AF]">·</span>
-                        <span className="text-[#C81E45] font-bold">Kỷ lục mới</span>
+                        <span aria-hidden="true" className="text-white/30">·</span>
+                        <span className="text-[#FDE68A]">Kỷ lục mới!</span>
                       </>
                     )}
                   </div>
-
-                  <h2 className="text-2xl font-extrabold text-[#111827]">
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-white">
                     {endOutcome === "victory"
-                      ? "Chúc mừng bạn đã thắng AI!"
+                      ? "Xuất sắc! Bạn đã thắng trận!"
                       : endOutcome === "defeat"
-                      ? "Trận đấu kết thúc!"
-                      : "Hoàn thành phiên luyện nối chữ"}
+                      ? "Hẹn phục thù ván sau nhé!"
+                      : "Tổng kết chuỗi từ của bạn"}
                   </h2>
-                  <p className="text-sm text-[#4B5563] leading-relaxed">{endReason}</p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={startNewGame}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <RefreshIcon className="w-4 h-4" />
-                    <span>Chơi lại ngay</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPhase("TITLE_MENU")}
-                    className="px-4 py-3 rounded-xl bg-white hover:bg-[#F8F9FA] text-[#374151] border border-[#EAECEF] text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    Đổi cài đặt
-                  </button>
+                  <p className="text-xs sm:text-sm text-[#E2E8F0] leading-relaxed">{endReason}</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EAECEF] border-t border-[#EAECEF] bg-[#FAFAFB]">
-                <div className="px-6 py-4">
-                  <div className="text-[11px] font-medium text-[#6B7280]">Điểm đạt được</div>
-                  <div className="text-xl font-extrabold text-[#C81E45] tabular-nums mt-0.5">{score}</div>
-                </div>
-                <div className="px-6 py-4">
-                  <div className="text-[11px] font-medium text-[#6B7280]">Số lượt nối đúng</div>
-                  <div className="text-xl font-extrabold text-[#111827] tabular-nums mt-0.5">{playerTurns}</div>
-                </div>
-                <div className="px-6 py-4">
-                  <div className="text-[11px] font-medium text-[#6B7280]">Tổng từ trong ván</div>
-                  <div className="text-xl font-extrabold text-[#111827] tabular-nums mt-0.5">{chain.length}</div>
-                </div>
-                <div className="px-6 py-4">
-                  <div className="text-[11px] font-medium text-[#6B7280]">Kỷ lục chuỗi</div>
-                  <div className="text-xl font-extrabold text-[#111827] tabular-nums mt-0.5">
-                    {stats.bestStreak} lượt
-                  </div>
-                </div>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={startNewGame}
+                  className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm font-extrabold shadow-[0_3px_0_#7F102B] active:translate-y-[2px] transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <RefreshIcon className="w-4 h-4" />
+                  <span>Chơi lại ngay</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPhase("TITLE_MENU")}
+                  className="min-h-[46px] px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/20 text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Đổi cài đặt
+                </button>
               </div>
-            </section>
+            </div>
 
-            {/* Full Vocabulary Review Table from the Match */}
-            <section className="bg-white rounded-2xl border border-[#EAECEF] overflow-hidden">
-              <div className="p-5 sm:p-6 border-b border-[#EAECEF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="relative grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 border-t border-white/10 bg-[#0B101E]/75">
+              <div className="px-5 py-3.5">
+                <div className="text-[11px] text-[#CBD5E1]">Điểm đạt được</div>
+                <div className="text-xl font-extrabold text-[#FDE68A] tabular-nums">{score}</div>
+              </div>
+              <div className="px-5 py-3.5">
+                <div className="text-[11px] text-[#CBD5E1]">Lượt nối đúng</div>
+                <div className="text-xl font-extrabold text-white tabular-nums">{playerTurns}</div>
+              </div>
+              <div className="px-5 py-3.5">
+                <div className="text-[11px] text-[#CBD5E1]">Tổng từ ván này</div>
+                <div className="text-xl font-extrabold text-white tabular-nums">{chain.length}</div>
+              </div>
+              <div className="px-5 py-3.5">
+                <div className="text-[11px] text-[#CBD5E1]">Kỷ lục chuỗi</div>
+                <div className="text-xl font-extrabold text-white tabular-nums">{stats.bestStreak} lượt</div>
+              </div>
+            </div>
+          </section>
+
+          {/* Suggested 3 Words When Player Couldn't Answer / Lost */}
+          {endOutcome !== "victory" && stuckKanaLabel && (loadingLossSuggestions || lossSuggestions.length > 0) && (
+            <section className="bg-[#FFFBF2] rounded-2xl border-2 border-[#C9A86A] overflow-hidden shadow-sm">
+              <div className="px-4 sm:px-6 py-4 border-b border-[#E5D8B8] bg-[#F7EFE0] flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-base font-bold text-[#111827]">
-                    Ôn tập từ vựng trong ván đấu ({reviewItems.length} từ)
+                  <h3 className="text-sm sm:text-base font-extrabold text-[#111827]">
+                    Gợi ý 3 từ nối cho âm <span className="text-[#C81E45]">「{stuckKanaLabel}」</span>
                   </h3>
                   <p className="text-xs text-[#6B7280] mt-0.5">
-                    Nghe lại phát âm và lưu các từ mới AI vừa đưa ra vào Sổ tay cá nhân để ôn bằng Flashcard.
+                    Những từ hợp lệ bạn có thể dùng ở lượt vừa rồi để ghi nhớ cho lần sau.
                   </p>
                 </div>
+                <span className="text-xs font-extrabold text-[#C81E45]">
+                  Học thêm từ mới
+                </span>
+              </div>
 
-                <div className="flex items-center gap-1 p-1 bg-[#F3F4F6] rounded-xl shrink-0 self-start">
-                  {(
-                    [
-                      { key: "all", label: "Tất cả" },
-                      { key: "ai", label: "Từ của AI" },
-                      { key: "player", label: "Từ của bạn" },
-                    ] as const
-                  ).map((tab) => (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => setReviewFilter(tab.key)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                        reviewFilter === tab.key
-                          ? "bg-white text-[#111827] shadow-2xs"
-                          : "text-[#6B7280] hover:text-[#111827]"
-                      }`}
+              {loadingLossSuggestions ? (
+                <div className="p-6 flex items-center justify-center gap-2.5 text-xs font-semibold text-[#6B7280]">
+                  <span className="w-4 h-4 border-2 border-[#C81E45]/30 border-t-[#C81E45] rounded-full animate-spin" />
+                  <span>Đang tìm 3 từ gợi ý cho âm 「{stuckKanaLabel}」...</span>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E8DEC5]">
+                  {lossSuggestions.map((sug, idx) => (
+                    <div
+                      key={`${sug.hiragana}-${idx}`}
+                      className="p-4 sm:p-5 flex flex-col justify-between gap-3 bg-[#FFFBF2] hover:bg-white/70 transition-colors"
                     >
-                      {tab.label}
-                    </button>
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[11px] text-[#6B7280]">
+                          <span className="font-mono font-bold text-[#C81E45]">Gợi ý 0{idx + 1}</span>
+                          <span className="font-semibold">{sug.level} · {sug.kanaLength} âm</span>
+                        </div>
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <span className="text-xl font-extrabold text-[#111827]">{sug.kanji}</span>
+                          <HighlightedHiragana
+                            hiragana={sug.hiragana}
+                            highlightFirst
+                            highlightLast
+                            className="text-sm text-[#4B5563]"
+                          />
+                        </div>
+                        <div className="text-sm font-semibold text-[#1F2937]">{sug.meaning}</div>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => speakJapanese(sug.kanji || sug.hiragana, `sug-${idx}-${sug.hiragana}`)}
+                          className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-white hover:bg-[#F5EFE0] text-[#1F2937] border border-[#E5D8B8] cursor-pointer whitespace-nowrap"
+                        >
+                          <VolumeIcon
+                            className={`w-3.5 h-3.5 ${
+                              speakingId === `sug-${idx}-${sug.hiragana}` ? "text-[#C81E45]" : ""
+                            }`}
+                          />
+                          <span>Nghe</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedWordForNotebook({
+                              kanji: sug.kanji,
+                              hiragana: sug.hiragana,
+                              meaning: sug.meaning,
+                              level: sug.level,
+                            })
+                          }
+                          className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC] cursor-pointer whitespace-nowrap"
+                        >
+                          <BookmarkIcon className="w-3.5 h-3.5" />
+                          <span>Lưu sổ tay</span>
+                        </button>
+                      </div>
+                    </div>
                   ))}
                 </div>
+              )}
+            </section>
+          )}
+
+          {/* Vocabulary Review Card */}
+          <section className="bg-[#FFFBF2] rounded-2xl border-2 border-[#DFD2B5] overflow-hidden">
+            <div className="p-4 sm:p-6 border-b border-[#E5D8B8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-extrabold text-[#111827]">
+                  Ôn tập từ vựng trong ván ({reviewItems.length} từ)
+                </h3>
+                <p className="text-xs text-[#6B7280] mt-0.5">
+                  Nghe lại phát âm và lưu các từ mới vào Sổ tay để ôn Flashcard.
+                </p>
               </div>
 
-              <div className="divide-y divide-[#EAECEF]">
-                {reviewItems.map((item, idx) => (
-                  <div
-                    key={item.id}
-                    className="px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FAFAFB] transition-colors"
+              <div className="flex items-center gap-1 p-1 bg-[#EFE7D6] rounded-xl shrink-0 self-start">
+                {(
+                  [
+                    { key: "all", label: "Tất cả" },
+                    { key: "ai", label: "Từ của AI" },
+                    { key: "player", label: "Từ của bạn" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setReviewFilter(tab.key)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                      reviewFilter === tab.key
+                        ? "bg-[#161F36] text-[#FDE68A]"
+                        : "text-[#4B5563] hover:text-[#111827]"
+                    }`}
                   >
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                        <span className="text-xs font-mono text-[#9CA3AF] tabular-nums">
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <span className="text-base font-extrabold text-[#111827]">
-                          {item.kanji}
-                        </span>
-                        <HighlightedHiragana
-                          hiragana={item.hiragana}
-                          highlightLast
-                          className="text-sm text-[#4B5563]"
-                        />
-                        <span className="text-xs text-[#6B7280]">
-                          · {item.speaker === "player" ? "Bạn" : "AI"} · {item.level}
-                        </span>
-                      </div>
-                      <div className="text-sm font-medium text-[#374151]">{item.meaning}</div>
-                      {item.exampleJa && (
-                        <p className="text-xs text-[#6B7280]">
-                          {item.exampleJa}
-                          {item.exampleVi ? ` — ${item.exampleVi}` : ""}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => speakJapanese(item.kanji || item.hiragana, `rev-${item.id}`)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-[#F3F4F6] text-[#374151] border border-[#EAECEF] transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <VolumeIcon className={`w-3.5 h-3.5 ${speakingId === `rev-${item.id}` ? "text-[#C81E45]" : ""}`} />
-                        <span>Nghe</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedWordForNotebook(item)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC] transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <BookmarkIcon className="w-3.5 h-3.5" />
-                        <span>Lưu sổ tay</span>
-                      </button>
-                    </div>
-                  </div>
+                    {tab.label}
+                  </button>
                 ))}
               </div>
-            </section>
+            </div>
+
+            <div className="divide-y divide-[#E8DEC5]">
+              {reviewItems.map((item, idx) => (
+                <div
+                  key={item.id}
+                  className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-white/60 transition-colors"
+                >
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                      <span className="text-xs font-mono text-[#9CA3AF] tabular-nums">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-base font-extrabold text-[#111827]">{item.kanji}</span>
+                      <HighlightedHiragana
+                        hiragana={item.hiragana}
+                        highlightLast
+                        className="text-sm text-[#4B5563]"
+                      />
+                      <span className="text-xs text-[#6B7280]">
+                        · {item.speaker === "player" ? "Bạn" : "Kitsune"} · {item.level}
+                      </span>
+                    </div>
+                    <div className="text-sm font-semibold text-[#1F2937]">{item.meaning}</div>
+                    {item.exampleJa && (
+                      <p className="text-xs text-[#6B7280]">
+                        {item.exampleJa}
+                        {item.exampleVi ? ` — ${item.exampleVi}` : ""}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => speakJapanese(item.kanji || item.hiragana, `rev-${item.id}`)}
+                      className="min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-white hover:bg-[#F5EFE0] text-[#1F2937] border border-[#E5D8B8] cursor-pointer whitespace-nowrap"
+                    >
+                      <VolumeIcon
+                        className={`w-3.5 h-3.5 ${speakingId === `rev-${item.id}` ? "text-[#C81E45]" : ""}`}
+                      />
+                      <span>Nghe</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedWordForNotebook(item)}
+                      className="min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC] cursor-pointer whitespace-nowrap"
+                    >
+                      <BookmarkIcon className="w-3.5 h-3.5" />
+                      <span>Lưu sổ tay</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* MOBILE BOTTOM SHEETS (HINTS / CHAIN HISTORY / RULES)                */}
+      {/* =================================================================== */}
+      {activeSheet !== "none" && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end justify-center"
+          onClick={() => setActiveSheet("none")}
+        >
+          <div
+            className="w-full max-w-lg bg-[#141C30] text-[#FFFBF2] rounded-t-3xl border-t-2 border-[#D4A65A]/50 max-h-[78dvh] flex flex-col overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-10 h-1.5 bg-white/25 rounded-full mx-auto mt-3 mb-2 shrink-0" />
+
+            <div className="px-5 pb-3 border-b border-white/10 flex items-center justify-between">
+              <h3 className="text-sm font-extrabold text-[#FDE68A]">
+                {activeSheet === "hints"
+                  ? `Gợi ý cho âm 「${requiredKanaInfo?.primary || ""}」 (còn ${hintsRemaining}/${MAX_HINTS})`
+                  : activeSheet === "chain"
+                  ? `Chuỗi nối chữ hiện tại (${chain.length} từ)`
+                  : "Luật chơi Shiritori chuẩn Nhật"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setActiveSheet("none")}
+                className="min-h-[36px] px-3 rounded-lg bg-white/10 text-xs font-bold text-white cursor-pointer"
+              >
+                Đóng
+              </button>
+            </div>
+
+            <div className="p-4 overflow-y-auto space-y-3 pb-[max(20px,env(safe-area-inset-bottom))]">
+              {activeSheet === "hints" && renderHintCards(true)}
+
+              {activeSheet === "chain" && (
+                <div className="space-y-2">
+                  {[...chain].reverse().map((item, revIdx) => {
+                    const realIdx = chain.length - revIdx;
+                    const isPlayer = item.speaker === "player";
+                    return (
+                      <div
+                        key={item.id}
+                        className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
+                          isPlayer
+                            ? "bg-[#C81E45]/20 border-[#E11D48]/45"
+                            : "bg-white/5 border-white/10"
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[10px] text-[#CBD5E1]">
+                            #{realIdx} · {isPlayer ? "Bạn" : "Kitsune"} · {item.level}
+                          </div>
+                          <div className="flex flex-wrap items-baseline gap-2">
+                            <span className="text-base font-extrabold text-white">{item.kanji}</span>
+                            <span className="text-xs text-[#FDE68A]">{item.hiragana}</span>
+                          </div>
+                          <div className="text-xs text-[#E2E8F0]">{item.meaning}</div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => speakJapanese(item.kanji || item.hiragana, `sh-${item.id}`)}
+                            aria-label="Nghe"
+                            className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-[#FDE68A] cursor-pointer"
+                          >
+                            <VolumeIcon className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveSheet("none");
+                              setSelectedWordForNotebook(item);
+                            }}
+                            aria-label="Lưu sổ tay"
+                            className="w-9 h-9 rounded-lg bg-[#C81E45]/30 flex items-center justify-center text-[#FFE4E8] cursor-pointer"
+                          >
+                            <BookmarkIcon className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {activeSheet === "rules" && (
+                <ol className="space-y-3 text-xs text-[#E2E8F0] leading-relaxed">
+                  <li className="flex gap-2">
+                    <span className="font-mono font-extrabold text-[#FDE68A]">01.</span>
+                    <span>
+                      Kitsune AI chơi trong khuôn khổ trình độ <strong className="text-white">{level}</strong>, còn <strong className="text-white">bạn có thể dùng mọi từ tiếng Nhật bạn nhớ</strong> (N5–N1, từ đời sống, Katakana...) bắt đầu bằng âm Kana cuối của từ trước.
+                    </span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="font-mono font-extrabold text-[#FDE68A]">02.</span>
+                    <span>
+                      <strong className="text-white">Cấm kết thúc bằng 「ん」</strong>: nếu từ kết thúc bằng 「ん」 (như みかん, ラーメン), bạn sẽ thua ngay lập tức.
+                    </span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="font-mono font-extrabold text-[#FDE68A]">03.</span>
+                    <span>
+                      <strong className="text-white">Không lặp lại từ đã dùng</strong> trong cùng ván đấu.
+                    </span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="font-mono font-extrabold text-[#FDE68A]">04.</span>
+                    <span>
+                      <strong className="text-white">Âm kéo dài &amp; âm nhỏ</strong>: bỏ dấu 「ー」 ở cuối (コーヒー → <strong className="text-[#FDE68A]">ひ</strong>); âm nhỏ ゃ/ゅ/ょ nối theo âm lớn hoặc ghép (いしゃ → <strong className="text-[#FDE68A]">や / しゃ</strong>).
+                    </span>
+                  </li>
+                </ol>
+              )}
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Add to Notebook Modal */}
       {selectedWordForNotebook && (

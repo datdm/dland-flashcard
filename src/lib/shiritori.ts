@@ -1,12 +1,13 @@
 import { katakanaToHiragana } from "@/lib/japaneseRomaji";
 
 export type ShiritoriLevel = "N5" | "N4" | "N3" | "N2";
+export type ShiritoriWordLevel = ShiritoriLevel | "N1" | "Phổ thông";
 
 export interface ShiritoriWordEntry {
   kanji: string;
   hiragana: string;
   meaning: string;
-  level: ShiritoriLevel;
+  level: ShiritoriWordLevel;
   exampleJa?: string;
   exampleVi?: string;
 }
@@ -24,7 +25,7 @@ export interface ShiritoriHintItem {
   kanji: string;
   hiragana: string;
   meaning: string;
-  level: ShiritoriLevel;
+  level: ShiritoriWordLevel;
   firstKana: string;
   kanaLength: number;
 }
@@ -301,11 +302,13 @@ export const SHIRITORI_WORD_BANK: ShiritoriWordEntry[] = [
   { kanji: "話題", hiragana: "わだい", meaning: "chủ đề nói chuyện", level: "N3", exampleJa: "その映画は今とても話題です。", exampleVi: "Bộ phim đó hiện đang là chủ đề bàn tán sôi nổi." },
 ];
 
-const LEVEL_WEIGHT: Record<ShiritoriLevel, number> = {
+const LEVEL_WEIGHT: Record<ShiritoriWordLevel, number> = {
   N5: 1,
   N4: 2,
   N3: 3,
   N2: 4,
+  N1: 5,
+  "Phổ thông": 2,
 };
 
 /**

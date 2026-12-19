@@ -140,39 +140,35 @@ function ExamTakingPageContent({ params }: Props) {
     }
   }, [id, router, urlSections]);
 
-  // Periodic auto-save progress every 10 seconds
-  useEffect(() => {
-    if (!exam || submitted) return;
-    const interval = setInterval(() => {
-      saveExamProgress({
-        examId: id,
-        answers: answersRef.current,
-        startedAt: Date.now(),
-        timeRemaining: timeRef.current,
-        selectedSectionIds: selectedSectionIdsRef.current,
-      });
-    }, 10000);
-    return () => clearInterval(interval);
-  }, [exam, id, submitted]);
-
-  // Warn before leaving page if unsubmitted
+  // Warn before leaving page if user has unsaved answers
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!submitted && !isLeavingRef.current) {
-        saveExamProgress({
-          examId: id,
-          answers: answersRef.current,
-          startedAt: Date.now(),
-          timeRemaining: timeRef.current,
-          selectedSectionIds: selectedSectionIdsRef.current,
-        });
+      if (!submitted && !isLeavingRef.current && Object.keys(answersRef.current).length > 0) {
         e.preventDefault();
         e.returnValue = "";
       }
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [submitted, id]);
+  }, [submitted]);
+
+  const handleSaveDraft = useCallback(() => {
+    saveExamProgress({
+      examId: id,
+      answers: answersRef.current,
+      startedAt: Date.now(),
+      timeRemaining: timeRef.current,
+      selectedSectionIds: selectedSectionIdsRef.current,
+    });
+    const savedCount = Object.values(answersRef.current).filter((v) => v && v.length > 0).length;
+    setIsRestoredDraft(true);
+    setSaveSuccessMsg(`Đã lưu tiến độ bài thi (${savedCount} câu đã chọn)!`);
+    setTimeout(() => {
+      setSaveSuccessMsg((curr) =>
+        curr && curr.startsWith("Đã lưu tiến độ bài thi") ? null : curr
+      );
+    }, 2800);
+  }, [id]);
 
   const handleSaveAndExit = useCallback(() => {
     isLeavingRef.current = true;
@@ -183,7 +179,6 @@ function ExamTakingPageContent({ params }: Props) {
       timeRemaining: timeRef.current,
       selectedSectionIds: selectedSectionIdsRef.current,
     });
-    alert("✅ Đã lưu tạm bài làm thành công! Bạn có thể quay lại làm bài tiếp bất kỳ lúc nào.");
     router.push("/exam");
   }, [id, router]);
 
@@ -238,16 +233,9 @@ function ExamTakingPageContent({ params }: Props) {
     setAnswers((prev) => {
       const next = { ...prev, [qid]: selected };
       answersRef.current = next;
-      // Auto-save immediately on answer change
-      saveExamProgress({
-        examId: id,
-        answers: next,
-        startedAt: Date.now(),
-        timeRemaining: timeRef.current,
-      });
       return next;
     });
-  }, [id]);
+  }, []);
 
   const navigateToQuestion = (qid: number) => {
     setIsDrawerOpen(false);
@@ -311,16 +299,8 @@ function ExamTakingPageContent({ params }: Props) {
       timeRef.current = nextRemaining;
       setTimerSeedSeconds(nextRemaining);
       setTimerResetKey((k) => k + 1);
-
-      saveExamProgress({
-        examId: id,
-        answers: answersRef.current,
-        startedAt: Date.now(),
-        timeRemaining: nextRemaining,
-        selectedSectionIds: newSelectedIds,
-      });
     },
-    [exam, id]
+    [exam]
   );
 
   const selectAllSections = () => {
@@ -617,11 +597,11 @@ function ExamTakingPageContent({ params }: Props) {
 
               <button
                 type="button"
-                onClick={() => setShowExitModal(true)}
-                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#FAFAFB] hover:bg-amber-50 border border-[#EAECEF] hover:border-amber-200 text-[#374151] hover:text-amber-800 font-bold text-xs transition-colors cursor-pointer"
-                title="Lưu nháp hoặc thoát"
+                onClick={handleSaveDraft}
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#FAFAFB] hover:bg-amber-50 border border-[#EAECEF] hover:border-amber-200 text-[#374151] hover:text-amber-800 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+                title="Lưu tiến độ bài làm hiện tại"
               >
-                <span className="hidden sm:inline">Lưu / Thoát</span>
+                <span className="hidden sm:inline">Lưu bài</span>
                 <span className="sm:hidden">Lưu</span>
               </button>
 
