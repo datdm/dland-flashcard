@@ -127,6 +127,13 @@ const JA_ENTERTAINMENT_CHILDREN: NavItem[] = [
     icon: "🎯",
     shortTag: "10 màn",
   },
+  {
+    id: "entertainment-shiritori",
+    href: "/shiritori",
+    label: "Nối chữ Shiritori",
+    icon: "🔗",
+    shortTag: "Đấu AI",
+  },
 ];
 
 function SearchParamsSync({ onChange }: { onChange: (search: string) => void }) {
@@ -213,6 +220,7 @@ function inferNavGroup(item: NavItem): NavGroupKey {
     href.startsWith("/entertainment") ||
     href.startsWith("/battle") ||
     href.startsWith("/monster-shooter") ||
+    href.startsWith("/shiritori") ||
     href === "/conjugation" ||
     href === "/translate" ||
     href.startsWith("/flashcard") ||

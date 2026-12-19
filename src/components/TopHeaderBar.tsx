@@ -30,6 +30,7 @@ function resolvePageMeta(pathname: string, langName: string): PageMeta {
   if (pathname.startsWith("/entertainment")) return { section: "Luyện tập", title: "Giải trí" };
   if (pathname.startsWith("/battle")) return { section: "Giải trí", title: "Đấu trường online" };
   if (pathname.startsWith("/monster-shooter")) return { section: "Giải trí", title: "Bắn Quái Vật" };
+  if (pathname.startsWith("/shiritori")) return { section: "Giải trí", title: "Nối chữ Shiritori" };
   if (pathname.startsWith("/conjugation")) return { section: "Luyện tập", title: "Luyện chia 13 thể" };
   if (pathname.startsWith("/translate")) return { section: "Luyện tập", title: "Dịch văn bản" };
   if (pathname.startsWith("/flashcard")) return { section: "Luyện tập", title: "Ôn tập Flashcard" };

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BATTLE_API_BASE } from "@/lib/battleApi";
 import { BattleRoomSummary } from "@/types/battle";
-import { SwordsIcon, TargetIcon, ChevronRightIcon } from "@/components/NavIcons";
+import { SwordsIcon, TargetIcon, LinkChainIcon, ChevronRightIcon } from "@/components/NavIcons";
 
 export default function EntertainmentPage() {
   const [rooms, setRooms] = useState<BattleRoomSummary[]>([]);
@@ -179,6 +179,65 @@ export default function EntertainmentPage() {
               <div className="text-xs font-bold text-[#111827]">2 chế độ bắn quái</div>
               <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
                 Hỗ trợ chọn nhanh trắc nghiệm 4 đáp án (phím 1–4) hoặc gõ trực tiếp vào từng ô Kanji/Kana.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Featured Activity 3: Nối chữ Shiritori (しりとり) đấu AI */}
+        <section className="bg-white rounded-2xl border border-[#EAECEF] overflow-hidden">
+          <div className="p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-3 max-w-2xl">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#6B7280]">
+                <span className="font-semibold text-[#C81E45]">Chơi đơn đấu AI</span>
+                <span aria-hidden="true">·</span>
+                <span>JLPT N5–N2</span>
+                <span aria-hidden="true">·</span>
+                <span>Hỗ trợ gõ Romaji, Kana &amp; Kanji</span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] flex items-center justify-center shrink-0">
+                  <LinkChainIcon className="w-5 h-5" />
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111827]">
+                  Nối chữ Shiritori (しりとり)
+                </h2>
+              </div>
+
+              <p className="text-sm text-[#4B5563] leading-relaxed">
+                Trò chơi nối chữ truyền thống của Nhật Bản cùng đối thủ AI thông minh. Gọi từ mới bắt đầu bằng âm Kana cuối của từ trước, tránh kết thúc bằng 「ん」, nghe phát âm chuẩn và lưu ngay từ mới vào Sổ tay.
+              </p>
+            </div>
+
+            <div className="shrink-0 flex items-center">
+              <Link
+                href="/shiritori"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm font-bold transition-colors whitespace-nowrap"
+              >
+                <span>Chơi Shiritori đấu AI</span>
+                <ChevronRightIcon className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#EAECEF] border-t border-[#EAECEF] bg-[#FAFAFB]">
+            <div className="px-6 py-4">
+              <div className="text-xs font-bold text-[#111827]">Luật Shiritori chuẩn Nhật</div>
+              <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                Tự động xử lý âm kéo dài 「ー」, âm nhỏ ゃ/ゅ/ょ, kiểm tra trùng từ và luật cấm kết thúc bằng 「ん」.
+              </p>
+            </div>
+            <div className="px-6 py-4">
+              <div className="text-xs font-bold text-[#111827]">Gợi ý theo nghĩa thông minh</div>
+              <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                Khi bí từ, mở gợi ý theo nghĩa tiếng Việt và số âm tiết để tự nhớ lại trước khi xem đáp án.
+              </p>
+            </div>
+            <div className="px-6 py-4">
+              <div className="text-xs font-bold text-[#111827]">Học &amp; lưu từ ngay trong trận</div>
+              <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                Mỗi lượt nối đều hiển thị Kanji, Hiragana, nghĩa, câu ví dụ, nút phát âm và lưu nhanh vào Sổ tay.
               </p>
             </div>
           </div>

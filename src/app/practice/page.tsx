@@ -361,6 +361,7 @@ export default function PracticeHubPage() {
   const [customTopic, setCustomTopic] = useState("");
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastFailedAction, setLastFailedAction] = useState<"generate" | "evaluate_presentation" | null>(null);
 
   // Sync and reset data when global language changes
   useEffect(() => {
@@ -1144,6 +1145,7 @@ ${item.audioScript}。
     stopAllAudio();
     setGenerating(true);
     setError(null);
+    setLastFailedAction(null);
     setSelectedOptionId(null);
     setReadingScore(null);
     setShowAnswerIdx({});
@@ -1243,6 +1245,7 @@ ${item.audioScript}。
       }
     } catch (err: any) {
       console.error(err);
+      setLastFailedAction("generate");
       setError(err.message || "Đã xảy ra lỗi khi tạo bài học.");
     } finally {
       setGenerating(false);
@@ -1635,6 +1638,7 @@ ${item.audioScript}。
   const handleEvaluatePresentation = async () => {
     setIsEvaluating(true);
     setError(null);
+    setLastFailedAction(null);
     setExerciseAnswers({});
     setExerciseChecked(false);
 
@@ -1688,6 +1692,7 @@ ${item.audioScript}。
       }
     } catch (err: any) {
       console.error(err);
+      setLastFailedAction("evaluate_presentation");
       setError(err.message || "Đã xảy ra lỗi khi gửi bài thuyết trình cho AI chấm điểm.");
     } finally {
       setIsEvaluating(false);
@@ -2236,9 +2241,34 @@ ${item.audioScript}。
               </p>
             </div>
           ) : error ? (
-            <div className="bg-red-50 text-red-700 p-6 rounded-2xl border border-red-200 text-center">
-              <p className="font-bold text-sm">Đã xảy ra lỗi</p>
-              <p className="text-xs mt-1">{error}</p>
+            <div className="bg-red-50 text-red-700 p-6 rounded-2xl border border-red-200 text-center flex flex-col items-center gap-3">
+              <div>
+                <p className="font-bold text-sm">Đã xảy ra lỗi</p>
+                <p className="text-xs mt-1">{error}</p>
+              </div>
+              <button
+                type="button"
+                onClick={lastFailedAction === "evaluate_presentation" ? handleEvaluatePresentation : handleGenerate}
+                disabled={generating || isEvaluating}
+                title={lastFailedAction === "evaluate_presentation" ? "Gửi chấm lại" : "Tải lại & tạo bài mới"}
+                aria-label={lastFailedAction === "evaluate_presentation" ? "Gửi chấm lại" : "Tải lại & tạo bài mới"}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-[#C81E45] text-[#C81E45] hover:text-white border border-red-200 hover:border-[#C81E45] shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-3.5 h-3.5"
+                >
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <path d="M21 3v6h-6" />
+                </svg>
+                <span>{lastFailedAction === "evaluate_presentation" ? "Thử chấm lại" : "Tạo lại bài"}</span>
+              </button>
             </div>
           ) : (
             <>

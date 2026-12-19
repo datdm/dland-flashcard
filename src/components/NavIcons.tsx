@@ -291,6 +291,15 @@ export function TargetIcon({ className = "w-[17px] h-[17px]" }: IconProps) {
   );
 }
 
+export function LinkChainIcon({ className = "w-[17px] h-[17px]" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...baseProps}>
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </svg>
+  );
+}
+
 export function NavHrefIcon({ href, className = "w-[17px] h-[17px]" }: { href: string; className?: string }) {
   if (href === "/") return <HomeIcon className={className} />;
   if (href === "/search") return <SearchIcon className={className} />;
@@ -299,6 +308,7 @@ export function NavHrefIcon({ href, className = "w-[17px] h-[17px]" }: { href: s
   if (href.startsWith("/entertainment")) return <GamepadIcon className={className} />;
   if (href.startsWith("/battle")) return <SwordsIcon className={className} />;
   if (href.startsWith("/monster-shooter")) return <TargetIcon className={className} />;
+  if (href.startsWith("/shiritori")) return <LinkChainIcon className={className} />;
   if (href === "/practice") return <StarIcon className={className} />;
   if (href === "/conjugation") return <ShuffleIcon className={className} />;
   if (href === "/translate") return <GlobeIcon className={className} />;
