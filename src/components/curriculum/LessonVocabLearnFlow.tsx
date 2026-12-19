@@ -1022,29 +1022,13 @@ export default function LessonVocabLearnFlow({
     const unlearnedWords = vocabulary.filter((v) => !getVocabProgress(v.id).learned);
     const unlearnedCount = unlearnedWords.length;
     const previewTargetCount = Math.min(MAX_WORDS_PER_SESSION, unlearnedCount);
-    const previewSampleTargets = unlearnedWords.slice(0, previewTargetCount);
-    const previewPools = buildPhase1Pools(
-      vocabulary,
-      extendedVocabulary,
-      previewSampleTargets,
-      getVocabProgress,
-      isJa
-    );
-    const hasOtherNew =
-      previewPools.currentOtherNew.length + previewPools.broaderOtherNew.length > 0;
-    const hasOldReview =
-      previewPools.currentLearned.length + previewPools.broaderLearned.length > 0;
-    const previewTotalQuiz =
-      (previewPools.eligibleTargets.length > 0 ? QUIZ_TARGET_WORD_SLOTS : 0) +
-      (hasOtherNew ? QUIZ_OTHER_NEW_SLOTS : 0) +
-      (hasOldReview ? QUIZ_OLD_REVIEW_SLOTS : 0);
 
     return (
       <div className="max-w-xl lg:max-w-2xl mx-auto">
         <div className="bg-white rounded-2xl border border-[#EAECEF] p-8 sm:p-10 md:p-12 text-center space-y-6 shadow-xs">
           {unlearnedCount > 0 ? (
             <>
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <h3 className="text-lg sm:text-xl md:text-2xl font-extrabold text-[#111827]">
                   Học từ vựng bài học
                 </h3>
@@ -1053,22 +1037,6 @@ export default function LessonVocabLearnFlow({
                   <strong>{previewTargetCount} từ chưa học</strong>{" "}
                   (còn {unlearnedCount} từ chưa học trong bài).
                 </p>
-                <div className="pt-1 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-[#4B5563] tabular-nums">
-                  <span className="font-bold text-[#111827]">Vòng 1 ({previewTotalQuiz} câu):</span>
-                  <span>{QUIZ_TARGET_WORD_SLOTS} từ đang học</span>
-                  {hasOtherNew && (
-                    <>
-                      <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
-                      <span>{QUIZ_OTHER_NEW_SLOTS} từ mới mở rộng</span>
-                    </>
-                  )}
-                  <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
-                  <span>
-                    {hasOldReview
-                      ? `${QUIZ_OLD_REVIEW_SLOTS} ôn từ cũ`
-                      : "Ôn từ cũ (mở khi đã học ≥ 1 từ)"}
-                  </span>
-                </div>
               </div>
 
               <button
@@ -1115,12 +1083,6 @@ export default function LessonVocabLearnFlow({
     const progressPct =
       quizTotalTarget > 0 ? Math.min(100, Math.round((quizCorrect / quizTotalTarget) * 100)) : 0;
     const quizLivesLeft = Math.max(0, QUIZ_MAX_MISTAKES - quizWrong);
-    const slotKindMeta =
-      currentQuiz.slotKind === "old_review"
-        ? { label: "Ôn từ cũ", tone: "text-emerald-700" }
-        : currentQuiz.slotKind === "other_new"
-        ? { label: "Từ mới mở rộng", tone: "text-blue-700" }
-        : { label: "Từ đang học", tone: "text-[#C81E45]" };
 
     return (
       <div className="max-w-2xl lg:max-w-3xl mx-auto space-y-4">
@@ -1131,10 +1093,6 @@ export default function LessonVocabLearnFlow({
               <div className="flex items-center gap-2.5 flex-wrap">
                 <span className="text-xs md:text-sm font-extrabold text-[#111827] tabular-nums">
                   Vòng 1/2 · {quizCorrect}/{quizTotalTarget}
-                </span>
-                <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
-                <span className={`text-xs md:text-sm font-extrabold ${slotKindMeta.tone}`}>
-                  {slotKindMeta.label}
                 </span>
                 <div
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#FAFAFB] border border-[#EAECEF]"
