@@ -1,15 +1,23 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
 import { useAuth } from "@/context/AuthContext";
-import { BattleWord, BattleWordPrompt } from "@/types/battle";
+import { Vocabulary } from "@/types";
+import {
+  BattleAnswerMode,
+  BattleLevel,
+  BattleWord,
+  BattleWordPrompt,
+} from "@/types/battle";
 import {
   ActiveMonster,
   SHOOTER_STAGES,
   ShooterLane,
   ShooterRoomConfig,
   ShooterRunRecord,
+  ShooterSourceMode,
   ShooterWordReview,
   TOTAL_CAMPAIGN_WORDS,
   TOTAL_SHOOTER_STAGES,
@@ -28,24 +36,65 @@ import {
   saveMonsterShooterRunToServer,
 } from "@/lib/syncService";
 import { generateBattleWordsForRoom } from "@/lib/battleApi";
+import { getCurriculumRepository } from "@/lib/repositories";
+import { CurriculumBook } from "@/lib/repositories/types";
+import { useNotebooks } from "@/hooks/useNotebooks";
 import { shooterAudio } from "@/lib/shooterAudio";
 import { formatDurationSec } from "@/lib/battleClient";
-import CreateShooterModal from "@/components/shooter/CreateShooterModal";
 import MonsterShooterCanvas, {
   ShooterActionEvent,
 } from "@/components/shooter/MonsterShooterCanvas";
 import JapaneseSlotInput from "@/components/battle/JapaneseSlotInput";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  RefreshIcon,
+  TargetIcon,
+  VolumeIcon,
+} from "@/components/NavIcons";
+
+import arenaBgImg from "@/assets/images/game_cover_monster_shooter_1797680700409.jpg";
+import mikoDefenderImg from "@/assets/images/shooter_miko_defender_1797680863964.jpg";
+import yokaiBossImg from "@/assets/images/shooter_yokai_boss_1797680865000.jpg";
 
 type GamePhase = "lobby" | "playing" | "stage_clear" | "victory" | "gameover";
+type LobbySheet = "none" | "roadmap" | "history";
 
 const WRONG_DAMAGE = 10;
 const BREACH_DAMAGE = 15;
 const SKIP_DAMAGE = 10;
 const STAGE_CLEAR_HEAL = 25;
 
+const LEVEL_OPTIONS: Array<{ value: BattleLevel; short: string; desc: string }> = [
+  { value: "N5", short: "N5", desc: "Cơ bản" },
+  { value: "N4", short: "N4", desc: "Đời sống" },
+  { value: "N3", short: "N3", desc: "Trung cấp" },
+  { value: "N2", short: "N2", desc: "Cao thủ" },
+  { value: "ALL", short: "Tổng hợp", desc: "N5–N2" },
+];
+
+const BASIC_TOPIC_OPTIONS = [
+  {
+    id: "daily-life",
+    name: "Giao tiếp & Đời sống",
+    desc: "Gia đình, chào hỏi, sinh hoạt",
+  },
+  {
+    id: "work-office",
+    name: "Công việc & Công sở",
+    desc: "Văn phòng, họp hành, nghề nghiệp",
+  },
+  {
+    id: "travel-food",
+    name: "Du lịch & Ẩm thực",
+    desc: "Đi lại, nhà hàng, món ăn",
+  },
+] as const;
+
+const HP_PRESETS = [100, 150, 200, 300] as const;
+
 function pickRandomLane(lastLane: ShooterLane | null): ShooterLane {
   const lanes: ShooterLane[] = [0, 1, 2];
-  // 80% chance to pick a different lane than the immediately previous spawn so monsters spread nicely
   if (lastLane !== null && Math.random() < 0.8) {
     const others = lanes.filter((l) => l !== lastLane);
     return others[Math.floor(Math.random() * others.length)];
@@ -53,18 +102,80 @@ function pickRandomLane(lastLane: ShooterLane | null): ShooterLane {
   return lanes[Math.floor(Math.random() * lanes.length)];
 }
 
+function normalizeToBattleWords(
+  vocabList: Vocabulary[],
+  meta: { level: string; topicId: string; topicName: string }
+): BattleWord[] {
+  const seen = new Set<string>();
+  const result: BattleWord[] = [];
+
+  for (const v of vocabList) {
+    const meaning = (v.meaning || "").trim();
+    const rawKanji = (v.kanji || "").trim();
+    const rawHira = (v.hiragana || "").trim();
+    if (!meaning || (!rawKanji && !rawHira)) continue;
+
+    const kanji = rawKanji || rawHira;
+    const hiragana = rawHira || rawKanji;
+    const dedupKey = `${kanji}::${hiragana}`;
+    if (seen.has(dedupKey)) continue;
+    seen.add(dedupKey);
+
+    result.push({
+      id: v.id || `shooter-${result.length}-${Date.now()}`,
+      kanji,
+      hiragana,
+      meaning,
+      level: meta.level,
+      topicId: meta.topicId,
+      topicName: meta.topicName,
+      phonetic: v.phonetic,
+    });
+  }
+
+  return result;
+}
+
+function toBattleLevel(raw?: string): BattleLevel {
+  const up = (raw || "").toUpperCase();
+  if (up === "N5" || up === "N4" || up === "N3" || up === "N2") return up;
+  return "ALL";
+}
+
 function MonsterShooterContent() {
   const { user } = useAuth();
+  const { notebooks } = useNotebooks();
   const userKey = user?.username || "guest";
 
-  // Lobby & modal states
+  // Lobby & Inline Setup states (Kyoto Dojo style matching Shiritori)
   const [phase, setPhase] = useState<GamePhase>("lobby");
-  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [activeSheet, setActiveSheet] = useState<LobbySheet>("none");
   const [history, setHistory] = useState<ShooterRunRecord[]>([]);
+
+  // Inline campaign builder states
+  const [roomName, setRoomName] = useState("");
+  const [sourceMode, setSourceMode] = useState<ShooterSourceMode>("ai");
+  const [level, setLevel] = useState<BattleLevel>("N5");
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(BASIC_TOPIC_OPTIONS[0].id);
+  const [customTopic, setCustomTopic] = useState<string>("");
+  const [curriculumBooks, setCurriculumBooks] = useState<CurriculumBook[]>([]);
+  const [loadingCurriculums, setLoadingCurriculums] = useState(false);
+  const [selectedBookId, setSelectedBookId] = useState<string>("");
+  const [selectedLessonId, setSelectedLessonId] = useState<string>("all");
+  const [selectedNotebookId, setSelectedNotebookId] = useState<string>("all");
+  const [maxHp, setMaxHp] = useState<number>(150);
+  const [answerMode, setAnswerMode] = useState<BattleAnswerMode>("quiz");
+  const [startingCampaign, setStartingCampaign] = useState(false);
+  const [setupError, setSetupError] = useState<string | null>(null);
+
+  // Image fallback states
+  const [bgFailed, setBgFailed] = useState(false);
+  const [mikoFailed, setMikoFailed] = useState(false);
+  const [yokaiFailed, setYokaiFailed] = useState(false);
 
   // Active campaign config & continuous wave states
   const [config, setConfig] = useState<ShooterRoomConfig | null>(null);
-  const [stageIndex, setStageIndex] = useState(0); // 0..9
+  const [stageIndex, setStageIndex] = useState(0);
   const [stageWords, setStageWords] = useState<BattleWord[]>([]);
   const [activeMonsters, setActiveMonsters] = useState<ActiveMonster[]>([]);
   const [lockedMonsterUid, setLockedMonsterUid] = useState<string | null>(null);
@@ -106,6 +217,7 @@ function MonsterShooterContent() {
   });
   const [mobileVisualHeight, setMobileVisualHeight] = useState<number | null>(null);
 
+  const loadedCurriculumsRef = useRef(false);
   const arenaContainerRef = useRef<HTMLDivElement | null>(null);
   const topHudRef = useRef<HTMLDivElement | null>(null);
   const bottomPanelRef = useRef<HTMLDivElement | null>(null);
@@ -117,7 +229,7 @@ function MonsterShooterContent() {
   const savedRunRef = useRef<boolean>(false);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Wave spawner refs (avoid stale closures in interval & breach callbacks)
+  // Wave spawner refs
   const stageWordsRef = useRef<BattleWord[]>([]);
   const nextSpawnIdxRef = useRef<number>(0);
   const lastSpawnAtRef = useRef<number>(0);
@@ -139,7 +251,7 @@ function MonsterShooterContent() {
   wrongCountRef.current = wrongCount;
   maxComboRef.current = maxCombo;
 
-  // Load history for current user (local cache first, then sync with PostgreSQL)
+  // Load history for current user
   useEffect(() => {
     let active = true;
     const localList = loadShooterHistory(userKey);
@@ -163,6 +275,80 @@ function MonsterShooterContent() {
       active = false;
     };
   }, [user, userKey]);
+
+  // Load Japanese curriculum books when user selects Curriculum source
+  useEffect(() => {
+    if (sourceMode !== "curriculum" || loadedCurriculumsRef.current) return;
+    let active = true;
+    setLoadingCurriculums(true);
+    const repo = getCurriculumRepository();
+    repo
+      .getCurriculums("ja")
+      .then((groups) => {
+        if (!active) return;
+        const books = groups
+          .flatMap((g) => g.books || [])
+          .filter(
+            (b) =>
+              b.status !== "updating" &&
+              (b.lessons || []).some((l) => (l.vocabulary?.length || 0) > 0)
+          );
+        loadedCurriculumsRef.current = true;
+        setCurriculumBooks(books);
+        if (books.length > 0) {
+          setSelectedBookId((prev) => prev || books[0].id);
+        }
+        setLoadingCurriculums(false);
+      })
+      .catch(() => {
+        if (active) setLoadingCurriculums(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [sourceMode]);
+
+  const jaNotebooks = useMemo(() => {
+    return notebooks.filter(
+      (nb) => (!nb.lang || nb.lang === "ja") && (nb.vocabulary?.length || 0) > 0
+    );
+  }, [notebooks]);
+
+  useEffect(() => {
+    if (
+      selectedNotebookId !== "all" &&
+      !jaNotebooks.some((nb) => nb.id === selectedNotebookId)
+    ) {
+      setSelectedNotebookId(jaNotebooks.length === 1 ? jaNotebooks[0].id : "all");
+    }
+  }, [jaNotebooks, selectedNotebookId]);
+
+  const selectedBook = useMemo(
+    () => curriculumBooks.find((b) => b.id === selectedBookId) || curriculumBooks[0] || null,
+    [curriculumBooks, selectedBookId]
+  );
+
+  const selectedBookLessons = useMemo(
+    () => (selectedBook?.lessons || []).filter((l) => (l.vocabulary?.length || 0) > 0),
+    [selectedBook]
+  );
+
+  const curriculumVocabPool = useMemo(() => {
+    if (!selectedBook) return [];
+    if (selectedLessonId === "all") {
+      return selectedBookLessons.flatMap((l) => l.vocabulary || []);
+    }
+    const lesson = selectedBookLessons.find((l) => l.id === selectedLessonId);
+    return lesson?.vocabulary || [];
+  }, [selectedBook, selectedBookLessons, selectedLessonId]);
+
+  const notebookVocabPool = useMemo(() => {
+    if (selectedNotebookId === "all") {
+      return jaNotebooks.flatMap((nb) => nb.vocabulary || []);
+    }
+    const nb = jaNotebooks.find((n) => n.id === selectedNotebookId);
+    return nb?.vocabulary || [];
+  }, [jaNotebooks, selectedNotebookId]);
 
   // Fullscreen listener
   useEffect(() => {
@@ -204,7 +390,6 @@ function MonsterShooterContent() {
         setMobileVisualHeight(null);
         return;
       }
-      // Shrink arena cleanly above the mobile virtual keyboard when open (iOS Safari / Android Chrome)
       if (vv.height > 260 && vv.height < window.innerHeight - 60) {
         setMobileVisualHeight(Math.floor(vv.height));
       } else {
@@ -222,7 +407,7 @@ function MonsterShooterContent() {
     };
   }, [phase, config]);
 
-  // Dynamically measure top HUD & bottom input panel heights so canvas lanes never overlap UI on mobile or desktop
+  // Dynamically measure top HUD & bottom input panel heights
   useEffect(() => {
     if (phase === "lobby" || !config) return;
     const updateInsets = () => {
@@ -245,7 +430,6 @@ function MonsterShooterContent() {
 
   const currentStageConfig = SHOOTER_STAGES[stageIndex] || SHOOTER_STAGES[0];
 
-  // Resolve currently locked monster (auto-fallback to oldest/closest active monster)
   const lockedMonster = useMemo(() => {
     if (activeMonsters.length === 0) return null;
     if (lockedMonsterUid) {
@@ -255,7 +439,6 @@ function MonsterShooterContent() {
     return activeMonsters[0];
   }, [activeMonsters, lockedMonsterUid]);
 
-  // Keep lockedMonsterUid synced when auto-fallback happens
   useEffect(() => {
     if (lockedMonster && lockedMonster.uid !== lockedMonsterUid) {
       setLockedMonsterUid(lockedMonster.uid);
@@ -264,7 +447,6 @@ function MonsterShooterContent() {
     }
   }, [lockedMonster, lockedMonsterUid]);
 
-  // Build distractor pool from current stage + config pool
   const distractorPool = useMemo(() => {
     const combined: BattleWord[] = [];
     if (stageWords.length > 0) combined.push(...stageWords);
@@ -272,7 +454,6 @@ function MonsterShooterContent() {
     return combined;
   }, [stageWords, config]);
 
-  // Stable prompt cached per monster UID so spawning new monsters in other lanes NEVER resets user's typing!
   const currentWordPrompt = useMemo(() => {
     if (!lockedMonster || !config) return null;
     const cached = promptCacheRef.current.get(lockedMonster.uid);
@@ -309,7 +490,6 @@ function MonsterShooterContent() {
     setActionEvent({ ...ev, seq: actionSeqRef.current });
   }, []);
 
-  // Spawn 1 monster on a random lane (Hàng 1, 2, or 3)
   const spawnNextMonster = useCallback((stageNum: number): ActiveMonster | null => {
     const words = stageWordsRef.current;
     const idx = nextSpawnIdxRef.current;
@@ -333,7 +513,6 @@ function MonsterShooterContent() {
     return monster;
   }, []);
 
-  // Prefetch next stage AI words in background
   const prefetchNextAiStage = useCallback(
     (activeConfig: ShooterRoomConfig, targetStageIdx: number) => {
       if (activeConfig.sourceMode !== "ai") return;
@@ -374,7 +553,7 @@ function MonsterShooterContent() {
     []
   );
 
-  // Continuous wave spawner loop (spawns monsters across Hàng 1, 2, 3 continuously!)
+  // Continuous wave spawner loop
   useEffect(() => {
     if (phase !== "playing" || isPaused || showExitConfirm) return;
 
@@ -389,7 +568,6 @@ function MonsterShooterContent() {
       const currentCount = activeMonstersRef.current.length;
       const elapsed = Date.now() - lastSpawnAtRef.current;
 
-      // Spawn immediately if field is empty, otherwise spawn continuously every spawnIntervalSec up to maxConcurrent
       if (currentCount === 0 || (currentCount < maxConcurrent && elapsed >= intervalMs)) {
         spawnNextMonster(stageNum);
       }
@@ -398,7 +576,6 @@ function MonsterShooterContent() {
     return () => clearInterval(timer);
   }, [phase, isPaused, showExitConfirm, currentStageConfig, spawnNextMonster]);
 
-  // Persist finished run record once
   const finalizeRun = useCallback(
     (
       finalPhase: "victory" | "gameover",
@@ -432,7 +609,6 @@ function MonsterShooterContent() {
       const updated = saveShooterHistoryRecord(record, userKey);
       setHistory(updated);
 
-      // Persist directly to PostgreSQL database for logged-in user
       if (user) {
         saveMonsterShooterRunToServer(record as unknown as Record<string, unknown>)
           .then((res) => {
@@ -451,7 +627,6 @@ function MonsterShooterContent() {
     [config, user, userKey]
   );
 
-  // Initialize a stage's wave with first 2 monsters staggered across random lanes
   const beginStageWave = useCallback((words: BattleWord[], stageIdx: number) => {
     promptCacheRef.current.clear();
     stageWordsRef.current = words;
@@ -484,7 +659,6 @@ function MonsterShooterContent() {
     setPhase("playing");
   }, []);
 
-  // Start a fresh campaign from Stage 1
   const startCampaign = useCallback(
     (newConfig: ShooterRoomConfig) => {
       usedWordKeysRef.current = new Set();
@@ -509,7 +683,7 @@ function MonsterShooterContent() {
       setWrongCount(0);
       setWordReviews([]);
       setNextStageError(null);
-      setShowCreateModal(false);
+      setActiveSheet("none");
 
       beginStageWave(firstWords, 0);
       prefetchNextAiStage(newConfig, 1);
@@ -517,7 +691,113 @@ function MonsterShooterContent() {
     [beginStageWave, prefetchNextAiStage]
   );
 
-  // Check if stage is cleared or player died after resolving a monster
+  // Resolved setup metadata for inline builder
+  const trimmedCustom = customTopic.trim();
+  const activePreset =
+    BASIC_TOPIC_OPTIONS.find((t) => t.id === selectedPresetId) || BASIC_TOPIC_OPTIONS[0];
+
+  let resolvedLevel: BattleLevel = level;
+  let resolvedTopicId = trimmedCustom ? "custom" : activePreset.id;
+  let resolvedTopicName = trimmedCustom || activePreset.name;
+
+  if (sourceMode === "curriculum" && selectedBook) {
+    resolvedLevel = toBattleLevel(selectedBook.level);
+    const chosenLesson =
+      selectedLessonId !== "all"
+        ? selectedBookLessons.find((l) => l.id === selectedLessonId)
+        : null;
+    resolvedTopicId = chosenLesson
+      ? `curriculum:${selectedBook.id}:${chosenLesson.id}`
+      : `curriculum:${selectedBook.id}`;
+    resolvedTopicName = chosenLesson
+      ? `${selectedBook.name} · ${chosenLesson.name}`
+      : selectedBook.name;
+  } else if (sourceMode === "notebook") {
+    resolvedLevel = "ALL";
+    const chosenNb =
+      selectedNotebookId !== "all"
+        ? jaNotebooks.find((n) => n.id === selectedNotebookId)
+        : null;
+    resolvedTopicId = chosenNb ? `notebook:${chosenNb.id}` : "notebook:all";
+    resolvedTopicName = chosenNb
+      ? `Sổ tay: ${chosenNb.name}`
+      : "Tất cả sổ tay Tiếng Nhật";
+  }
+
+  // Launch campaign directly from inline Kyoto Setup card
+  const handleStartFromSetup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (startingCampaign) return;
+    setSetupError(null);
+    setStartingCampaign(true);
+
+    try {
+      const clampedHp = Math.max(20, Math.min(1000, Number(maxHp) || 150));
+      let initialPool: BattleWord[] = [];
+      let finalTopicName = resolvedTopicName;
+
+      if (sourceMode === "ai") {
+        const stage1Count = SHOOTER_STAGES[0].wordCount;
+        const generated = await generateBattleWordsForRoom({
+          level: resolvedLevel,
+          topicId: resolvedTopicId,
+          topicName: resolvedTopicName,
+          wordCount: stage1Count + 4,
+          scriptMode: "auto",
+        });
+        if (!generated.words || generated.words.length < 4) {
+          setSetupError("Không thể sinh bộ từ vựng cho Màn 1. Vui lòng thử lại.");
+          setStartingCampaign(false);
+          return;
+        }
+        initialPool = generated.words;
+        finalTopicName = generated.topicName;
+      } else if (sourceMode === "curriculum") {
+        const normalized = normalizeToBattleWords(curriculumVocabPool, {
+          level: resolvedLevel,
+          topicId: resolvedTopicId,
+          topicName: resolvedTopicName,
+        });
+        if (normalized.length < 4) {
+          setSetupError("Giáo trình hoặc bài học đã chọn cần ít nhất 4 từ vựng hợp lệ để bắt đầu.");
+          setStartingCampaign(false);
+          return;
+        }
+        initialPool = normalized;
+      } else {
+        const normalized = normalizeToBattleWords(notebookVocabPool, {
+          level: "ALL",
+          topicId: resolvedTopicId,
+          topicName: resolvedTopicName,
+        });
+        if (normalized.length < 4) {
+          setSetupError("Sổ tay đã chọn cần ít nhất 4 từ vựng hợp lệ để bắt đầu.");
+          setStartingCampaign(false);
+          return;
+        }
+        initialPool = normalized;
+      }
+
+      const finalRoomName =
+        roomName.trim() || `Chiến dịch ${resolvedLevel} · ${finalTopicName}`;
+
+      startCampaign({
+        roomName: finalRoomName,
+        sourceMode,
+        level: resolvedLevel,
+        topicId: resolvedTopicId,
+        topicName: finalTopicName,
+        maxHp: clampedHp,
+        answerMode,
+        initialPool,
+      });
+      setStartingCampaign(false);
+    } catch {
+      setSetupError("Có lỗi xảy ra khi khởi tạo màn chơi. Vui lòng thử lại.");
+      setStartingCampaign(false);
+    }
+  };
+
   const checkPostResolution = useCallback(
     (
       nextHp: number,
@@ -564,7 +844,6 @@ function MonsterShooterContent() {
         return;
       }
 
-      // If no monsters remain on screen, spawn next one immediately so action never stalls
       if (remainingCountOnField === 0 && nextSpawnIdxRef.current < stageWordsRef.current.length) {
         const spawned = spawnNextMonster(stageIndex + 1);
         if (spawned) {
@@ -575,7 +854,6 @@ function MonsterShooterContent() {
     [stageIndex, config, finalizeRun, prefetchNextAiStage, spawnNextMonster]
   );
 
-  // Handle player submitting an answer for the locked monster
   const handleSubmitAnswer = useCallback(
     async (answer: string): Promise<boolean> => {
       if (phase !== "playing" || isPaused || !lockedMonster || !config) return false;
@@ -619,7 +897,6 @@ function MonsterShooterContent() {
           damageText: isCrit ? `CRIT +${points}!` : `+${points}`,
         });
 
-        // Remove killed monster & auto-lock next oldest monster
         const remaining = activeMonstersRef.current.filter((m) => m.uid !== target.uid);
         promptCacheRef.current.delete(target.uid);
         setActiveMonsters(remaining);
@@ -643,7 +920,6 @@ function MonsterShooterContent() {
         return true;
       }
 
-      // Wrong answer -> monster counter-attacks
       shooterAudio.playPlayerHit();
       const nextHp = Math.max(0, hpRef.current - WRONG_DAMAGE);
       const nextWrong = wrongCountRef.current + 1;
@@ -688,7 +964,6 @@ function MonsterShooterContent() {
     ]
   );
 
-  // Handle ANY monster reaching the defense line on Hàng 1, 2, or 3
   const handleMonsterBreach = useCallback(
     (monsterUid: string) => {
       if (phase !== "playing" || isPaused) return;
@@ -762,7 +1037,6 @@ function MonsterShooterContent() {
     ]
   );
 
-  // Handle skipping the currently locked monster
   const handleSkipWord = useCallback(() => {
     if (phase !== "playing" || isPaused || !lockedMonster) return;
     const target = lockedMonster;
@@ -801,15 +1075,11 @@ function MonsterShooterContent() {
     setActiveMonsters(remaining);
     setLockedMonsterUid(remaining[0]?.uid ?? null);
 
-    showBanner(
-      "skip",
-      `Bỏ qua (-${SKIP_DAMAGE} HP)`,
-      {
-        meaning: target.word.meaning,
-        kanji: target.word.kanji,
-        hiragana: target.word.hiragana,
-      }
-    );
+    showBanner("skip", `Bỏ qua (-${SKIP_DAMAGE} HP)`, {
+      meaning: target.word.meaning,
+      kanji: target.word.kanji,
+      hiragana: target.word.hiragana,
+    });
 
     checkPostResolution(
       nextHp,
@@ -830,7 +1100,6 @@ function MonsterShooterContent() {
     checkPostResolution,
   ]);
 
-  // Proceed to next stage (Stage 2..10)
   const handleProceedNextStage = async () => {
     if (!config) return;
     const nextStageIdx = stageIndex + 1;
@@ -940,218 +1209,679 @@ function MonsterShooterContent() {
   }, [history]);
 
   // =========================================================================
-  // LOBBY VIEW
+  // PHASE 1: KYOTO DOJO LOBBY & INLINE CAMPAIGN SETUP (MATCHING SHIRITORI UI)
   // =========================================================================
   if (phase === "lobby" || !config) {
     return (
-      <div className="min-h-screen bg-[#F8F9FA] text-[#111827] pb-20">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
-          <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#C81E45]">
-                Chế độ chơi đơn · 3 hàng quái vật liên tục
-              </p>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827] mt-1">
-                Bắn Quái Vật
-              </h1>
-              <p className="text-sm text-[#4B5563] mt-1 max-w-2xl">
-                Quái vật xuất hiện liên tục ngẫu nhiên trên 3 hàng (Hàng 1, 2, 3) qua 10 màn chiến dịch (Màn 1: 20 từ, Màn 2: 25 từ ... Màn 10: 65 từ). Trả lời trắc nghiệm hoặc gõ ô ký tự để bắn hạ trước khi chúng vượt chiến tuyến!
-              </p>
-            </div>
+      <div className="min-h-[calc(100dvh-112px)] md:min-h-screen bg-[#F4F2EC] text-[#111827] px-3 py-3 sm:px-6 sm:py-6 lg:px-8 pb-20">
+        <div className="w-full max-w-6xl mx-auto space-y-3 sm:space-y-5">
+          {/* Illustrated Kyoto Shrine Defense Banner */}
+          <section className="relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#7C5A2B]/60 bg-[#12192B] text-[#FFFBF2] shadow-xl">
+            {!bgFailed && (
+              <img
+                src={arenaBgImg.src}
+                alt="Trận địa Bắn Quái Vật phong cách đền thần Nhật Bản"
+                referrerPolicy="no-referrer"
+                onError={() => setBgFailed(true)}
+                className="absolute inset-0 w-full h-full object-cover opacity-55"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0F1525]/92 via-[#0F1525]/78 to-[#0F1525]/90" />
 
-            <div className="flex items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(true)}
-                className="px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-sm font-bold shadow-xs cursor-pointer transition-colors inline-flex items-center gap-2"
-              >
-                <span>🎯</span>
-                <span>Tạo phòng &amp; Bắt đầu</span>
-              </button>
-            </div>
-          </header>
-
-          {/* Stats Strip */}
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="bg-white rounded-2xl border border-[#EAECEF] p-4">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-                Điểm cao nhất
-              </div>
-              <div className="text-2xl font-extrabold text-[#C81E45] mt-1 tabular-nums">
-                {lobbyStats.bestScore.toLocaleString()}
-              </div>
-            </div>
-            <div className="bg-white rounded-2xl border border-[#EAECEF] p-4">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-                Màn cao nhất
-              </div>
-              <div className="text-2xl font-extrabold text-[#111827] mt-1 tabular-nums">
-                {lobbyStats.bestStage} / {TOTAL_SHOOTER_STAGES}
-              </div>
-            </div>
-            <div className="bg-white rounded-2xl border border-[#EAECEF] p-4">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-                Quái đã tiêu diệt
-              </div>
-              <div className="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">
-                {lobbyStats.totalKills.toLocaleString()}
-              </div>
-            </div>
-            <div className="bg-white rounded-2xl border border-[#EAECEF] p-4">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-                Số lượt chinh phục
-              </div>
-              <div className="text-2xl font-extrabold text-[#111827] mt-1 tabular-nums">
-                {lobbyStats.runs}
-              </div>
-            </div>
-          </section>
-
-          {/* 10-Stage Campaign Roadmap */}
-          <section className="bg-white rounded-2xl border border-[#EAECEF] p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-extrabold text-[#111827]">
-                  Lộ trình 10 màn Bắn Quái Vật (3 hàng ngẫu nhiên)
-                </h2>
-                <p className="text-xs text-[#6B7280] mt-0.5">
-                  Quái vật ra liên tục · Tổng {TOTAL_CAMPAIGN_WORDS} từ vựng · Hồi +{STAGE_CLEAR_HEAL} HP sau mỗi màn vượt qua
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(true)}
-                className="px-3.5 py-1.5 rounded-lg bg-[#FFF1F3] hover:bg-[#FFE4E8] border border-[#FBD5DC] text-[#C81E45] text-xs font-bold cursor-pointer transition-colors"
-              >
-                Chọn chủ đề &amp; Chơi ngay →
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-              {SHOOTER_STAGES.map((st) => (
-                <div
-                  key={st.stage}
-                  className={`rounded-xl border p-3 transition-colors ${
-                    st.isBossStage
-                      ? "bg-[#FFF5F6] border-[#FBD5DC]"
-                      : "bg-[#FAFAFB] border-[#EAECEF]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1">
-                    <span
-                      className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md ${
-                        st.isBossStage
-                          ? "bg-[#C81E45] text-white"
-                          : "bg-white border border-[#EAECEF] text-[#374151]"
-                      }`}
-                    >
-                      Màn {st.stage}
-                    </span>
-                    <span className="text-xs font-extrabold text-[#111827] tabular-nums">
-                      {st.wordCount} từ
-                    </span>
-                  </div>
-                  <div className="mt-2 flex items-center gap-1.5">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: st.primaryColor }}
-                    />
-                    <span className="text-xs font-bold text-[#111827] truncate">
-                      {st.monsterName}
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-[#6B7280] mt-0.5 truncate">
-                    {st.monsterTitle}
+            <div className="relative p-4 sm:p-6 lg:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-1.5 sm:space-y-2.5 max-w-xl">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <Link
+                    href="/entertainment"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-[#FFFBF2] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <ChevronLeftIcon className="w-3.5 h-3.5" />
+                    <span>Quay lại Giải trí</span>
+                  </Link>
+                  <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-[#FDE68A]">
+                    <TargetIcon className="w-4 h-4" />
+                    <span>Chiến dịch 10 màn</span>
+                    <span aria-hidden="true">·</span>
+                    <span>3 hàng liên tục</span>
                   </div>
                 </div>
-              ))}
+
+                <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+                  Bắn Quái Vật <span className="text-[#FDE68A]">妖怪ハンター</span>
+                </h1>
+
+                <p className="text-xs sm:text-sm text-[#E2E8F0] leading-relaxed hidden sm:block">
+                  Phòng thủ 3 hàng chiến tuyến qua 10 màn từ vựng tăng dần độ khó (20 → 65 từ/màn). Chọn nguồn từ AI, Giáo trình JLPT hoặc Sổ tay để bắn hạ yêu quái trước khi chúng áp sát!
+                </p>
+
+                {/* Unboxed tabular stats strip */}
+                <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs text-[#CBD5E1] tabular-nums">
+                  <span>
+                    Điểm cao: <strong className="text-[#FDE68A] font-extrabold">{lobbyStats.bestScore.toLocaleString()}</strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Màn cao nhất: <strong className="text-white font-extrabold">{lobbyStats.bestStage}/{TOTAL_SHOOTER_STAGES}</strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Đã diệt: <strong className="text-white font-extrabold">{lobbyStats.totalKills.toLocaleString()} quái</strong>
+                  </span>
+                </div>
+              </div>
+
+              {/* Duel Portraits Face-Off: Miko Defender vs Oni Yokai */}
+              <div className="flex items-center justify-center md:justify-end gap-3 sm:gap-4 shrink-0">
+                <div className="flex items-center gap-2 sm:flex-col sm:gap-1.5">
+                  <div className="w-12 h-12 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-[#E11D48] bg-[#2D1420] shadow-lg shrink-0">
+                    {!mikoFailed ? (
+                      <img
+                        src={mikoDefenderImg.src}
+                        alt="Miko Thủ Thành"
+                        referrerPolicy="no-referrer"
+                        onError={() => setMikoFailed(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-sm font-bold text-white">
+                        Bạn
+                      </div>
+                    )}
+                  </div>
+                  <div className="text-left sm:text-center">
+                    <div className="text-xs font-extrabold text-white">Miko Thủ Thành</div>
+                    <div className="text-[10px] text-[#CBD5E1] tabular-nums">{maxHp} HP</div>
+                  </div>
+                </div>
+
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#C81E45] border-2 border-[#FDE68A] flex items-center justify-center font-extrabold text-xs sm:text-sm text-white shadow-md shrink-0">
+                  VS
+                </div>
+
+                <div className="flex items-center gap-2 sm:flex-col sm:gap-1.5">
+                  <div className="w-12 h-12 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-[#D4A65A] bg-[#1B243B] shadow-lg shrink-0">
+                    {!yokaiFailed ? (
+                      <img
+                        src={yokaiBossImg.src}
+                        alt="Quân đoàn Yêu Quái 10 màn"
+                        referrerPolicy="no-referrer"
+                        onError={() => setYokaiFailed(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-sm font-bold text-[#FDE68A]">
+                        Boss
+                      </div>
+                    )}
+                  </div>
+                  <div className="text-left sm:text-center">
+                    <div className="text-xs font-extrabold text-[#FDE68A]">10 Màn Yêu Quái</div>
+                    <div className="text-[10px] text-[#CBD5E1] tabular-nums">{TOTAL_CAMPAIGN_WORDS} từ</div>
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
 
-          {/* Recent Run History */}
-          <section className="bg-white rounded-2xl border border-[#EAECEF] overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#EAECEF] flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-[#111827]">
-                Lịch sử chiến dịch gần đây
-              </h2>
-              <span className="text-xs text-[#6B7280] font-semibold">
-                {history.length} lượt chơi
-              </span>
-            </div>
-
-            {history.length === 0 ? (
-              <div className="px-6 py-10 text-center space-y-2">
-                <p className="text-sm font-semibold text-[#374151]">
-                  Chưa có lượt chơi nào.
-                </p>
-                <p className="text-xs text-[#6B7280]">
-                  Nhấn &ldquo;Tạo phòng &amp; Bắt đầu&rdquo; để chọn chủ đề AI, Giáo trình hoặc Sổ tay và chinh phục 10 màn quái vật!
-                </p>
-              </div>
-            ) : (
-              <div className="divide-y divide-[#EAECEF]">
-                {history.slice(0, 10).map((run) => {
-                  const totalAttempts = run.kills + run.wrongCount;
-                  const acc = totalAttempts > 0 ? Math.round((run.kills / totalAttempts) * 100) : 0;
-                  return (
-                    <div
-                      key={run.id}
-                      className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-[#FAFAFB]"
+          {/* Main Setup Grid (8/4 Split matching Shiritori) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+            {/* Inline Kyoto Washi Setup Card */}
+            <form
+              onSubmit={handleStartFromSetup}
+              className="lg:col-span-8 bg-[#FFFBF2] rounded-2xl border-2 border-[#DFD2B5] p-4 sm:p-6 space-y-4 shadow-sm"
+            >
+              {/* Source Mode Header + Mobile Quick Sheet Triggers */}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-[#1F2937]">
+                    Nguồn từ vựng chiến dịch
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-[11px] font-semibold text-[#6B7280] hidden sm:inline tabular-nums">
+                      {sourceMode === "ai"
+                        ? "AI sinh ngẫu nhiên từng màn"
+                        : sourceMode === "curriculum"
+                        ? `${curriculumVocabPool.length} từ khả dụng`
+                        : `${notebookVocabPool.length} từ khả dụng`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSheet("roadmap")}
+                      className="lg:hidden text-xs font-bold text-[#C81E45] underline underline-offset-4 cursor-pointer"
                     >
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
-                              run.clearedAll
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : "bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC]"
+                      10 màn
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSheet("history")}
+                      className="lg:hidden text-xs font-bold text-[#1F2937] underline underline-offset-4 cursor-pointer tabular-nums"
+                    >
+                      Lịch sử ({history.length})
+                    </button>
+                  </div>
+                </div>
+
+                {/* 3-Tab Segmented Control (Shiritori Dark-Indigo/Gold Style) */}
+                <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#EFE7D6] rounded-xl">
+                  {(
+                    [
+                      { id: "ai", label: "Chủ đề AI" },
+                      { id: "curriculum", label: "Giáo trình" },
+                      { id: "notebook", label: "Sổ tay" },
+                    ] as Array<{ id: ShooterSourceMode; label: string }>
+                  ).map((tab) => {
+                    const active = sourceMode === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          setSourceMode(tab.id);
+                          setSetupError(null);
+                        }}
+                        className={`min-h-[40px] px-2 rounded-lg text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                          active
+                            ? "bg-[#161F36] text-[#FDE68A] shadow-sm"
+                            : "text-[#4B5563] hover:text-[#111827]"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* SOURCE 1: AI TOPICS */}
+              {sourceMode === "ai" && (
+                <div className="space-y-3">
+                  {/* Tactile 3D Level Grid matching Shiritori */}
+                  <div className="space-y-1.5">
+                    <span className="block text-xs font-extrabold text-[#1F2937]">
+                      Trình độ JLPT
+                    </span>
+                    <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+                      {LEVEL_OPTIONS.map((opt) => {
+                        const active = level === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => setLevel(opt.value)}
+                            className={`min-h-[44px] px-1.5 py-1.5 rounded-xl border-2 text-center transition-all cursor-pointer ${
+                              active
+                                ? "bg-[#C81E45] border-[#9F1239] text-white shadow-[0_3px_0_#7F102B]"
+                                : "bg-white border-[#E5D8B8] text-[#1F2937] hover:border-[#C9A86A]"
                             }`}
                           >
-                            {run.clearedAll
-                              ? "🏆 Phá đảo 10/10"
-                              : `Màn ${run.maxStageReached}/10`}
-                          </span>
-                          <span className="text-sm font-bold text-[#111827] truncate">
-                            {run.roomName}
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#6B7280] mt-1">
-                          <span>{run.answerMode === "quiz" ? "Trắc nghiệm" : "Nhập ô ký tự"}</span>
-                          <span>·</span>
-                          <span>Diệt {run.kills} quái ({acc}%)</span>
-                          <span>·</span>
-                          <span>Max Combo x{run.maxCombo}</span>
-                          <span>·</span>
-                          <span>{formatDurationSec(run.durationSec)}</span>
-                        </div>
+                            <div className="text-xs sm:text-sm font-extrabold whitespace-nowrap">
+                              {opt.short}
+                            </div>
+                            <div
+                              className={`text-[10px] truncate ${
+                                active ? "text-[#FFE4E8]" : "text-[#6B7280]"
+                              }`}
+                            >
+                              {opt.desc}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Topic Preset Cards + Custom Topic */}
+                  <div className="space-y-2">
+                    <span className="block text-xs font-extrabold text-[#1F2937]">
+                      Chủ đề từ vựng
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {BASIC_TOPIC_OPTIONS.map((topic) => {
+                        const isSelected = !trimmedCustom && selectedPresetId === topic.id;
+                        return (
+                          <button
+                            key={topic.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedPresetId(topic.id);
+                              setCustomTopic("");
+                            }}
+                            className={`p-2.5 rounded-xl border-2 text-left transition-colors cursor-pointer ${
+                              isSelected
+                                ? "bg-[#FFF1F3] border-[#C81E45]"
+                                : "bg-white border-[#E5D8B8] hover:border-[#C9A86A]"
+                            }`}
+                          >
+                            <div
+                              className={`text-xs font-extrabold ${
+                                isSelected ? "text-[#C81E45]" : "text-[#111827]"
+                              }`}
+                            >
+                              {topic.name}
+                            </div>
+                            <div className="text-[11px] text-[#6B7280] mt-0.5 leading-snug">
+                              {topic.desc}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={customTopic}
+                        onChange={(e) => setCustomTopic(e.target.value)}
+                        maxLength={80}
+                        placeholder="Hoặc tự nhập chủ đề bất kỳ (VD: Bóng đá, IT, Bệnh viện, Anime...)"
+                        className={`w-full px-3.5 py-2.5 pr-9 rounded-xl border-2 text-xs sm:text-sm text-[#111827] placeholder-[#9CA3AF] focus:outline-none transition-colors ${
+                          trimmedCustom
+                            ? "bg-white border-[#C81E45]"
+                            : "bg-white border-[#E5D8B8] focus:border-[#C81E45]"
+                        }`}
+                      />
+                      {customTopic && (
+                        <button
+                          type="button"
+                          onClick={() => setCustomTopic("")}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-[#6B7280] hover:text-[#111827] text-xs font-bold cursor-pointer"
+                          title="Xóa chủ đề tự nhập"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* SOURCE 2: CURRICULUM */}
+              {sourceMode === "curriculum" && (
+                <div className="p-3.5 rounded-xl bg-white border-2 border-[#E5D8B8] space-y-3">
+                  {loadingCurriculums ? (
+                    <div className="py-4 text-center text-xs font-semibold text-[#6B7280]">
+                      Đang tải danh sách giáo trình...
+                    </div>
+                  ) : curriculumBooks.length === 0 ? (
+                    <div className="py-4 text-center text-xs font-semibold text-[#6B7280]">
+                      Không tìm thấy giáo trình có từ vựng.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-extrabold text-[#4B5563]">
+                          Chọn giáo trình
+                        </label>
+                        <select
+                          value={selectedBook?.id || ""}
+                          onChange={(e) => {
+                            setSelectedBookId(e.target.value);
+                            setSelectedLessonId("all");
+                          }}
+                          className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#DFD2B5] bg-[#FFFBF2] text-xs font-bold text-[#111827] focus:outline-none focus:border-[#C81E45]"
+                        >
+                          {curriculumBooks.map((book) => {
+                            const totalV = (book.lessons || []).reduce(
+                              (sum, l) => sum + (l.vocabulary?.length || 0),
+                              0
+                            );
+                            return (
+                              <option key={book.id} value={book.id}>
+                                [{book.level}] {book.name} ({totalV} từ)
+                              </option>
+                            );
+                          })}
+                        </select>
                       </div>
-                      <div className="text-right shrink-0">
-                        <div className="text-base font-extrabold text-[#C81E45] tabular-nums">
-                          {run.score.toLocaleString()} điểm
-                        </div>
-                        <div className="text-[11px] text-[#9CA3AF]">
-                          {new Date(run.finishedAt).toLocaleDateString("vi-VN")}
-                        </div>
+
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-extrabold text-[#4B5563]">
+                          Chọn bài học
+                        </label>
+                        <select
+                          value={selectedLessonId}
+                          onChange={(e) => setSelectedLessonId(e.target.value)}
+                          className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#DFD2B5] bg-[#FFFBF2] text-xs font-bold text-[#111827] focus:outline-none focus:border-[#C81E45]"
+                        >
+                          <option value="all">
+                            Toàn bộ giáo trình (
+                            {selectedBookLessons.reduce((s, l) => s + (l.vocabulary?.length || 0), 0)} từ)
+                          </option>
+                          {selectedBookLessons.map((lesson) => (
+                            <option key={lesson.id} value={lesson.id}>
+                              {lesson.name} ({lesson.vocabulary?.length || 0} từ)
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     </div>
-                  );
-                })}
+                  )}
+                </div>
+              )}
+
+              {/* SOURCE 3: NOTEBOOK */}
+              {sourceMode === "notebook" && (
+                <div className="p-3.5 rounded-xl bg-white border-2 border-[#E5D8B8]">
+                  {jaNotebooks.length === 0 ? (
+                    <div className="py-3 text-center text-xs font-semibold text-[#6B7280]">
+                      Bạn chưa có sổ tay Tiếng Nhật nào có từ vựng. Hãy thêm từ vào Sổ tay trước nhé!
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-extrabold text-[#4B5563]">
+                        Chọn sổ tay cá nhân
+                      </label>
+                      <select
+                        value={selectedNotebookId}
+                        onChange={(e) => setSelectedNotebookId(e.target.value)}
+                        className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#DFD2B5] bg-[#FFFBF2] text-xs font-bold text-[#111827] focus:outline-none focus:border-[#C81E45]"
+                      >
+                        {jaNotebooks.length > 1 && (
+                          <option value="all">
+                            Tất cả sổ tay (
+                            {jaNotebooks.reduce((s, n) => s + (n.vocabulary?.length || 0), 0)} từ)
+                          </option>
+                        )}
+                        {jaNotebooks.map((nb) => (
+                          <option key={nb.id} value={nb.id}>
+                            {nb.name} ({nb.vocabulary?.length || 0} từ)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Mode + HP Row (Mirrors Shiritori's Mode + Timer Row) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1.5">
+                  <span className="block text-xs font-extrabold text-[#1F2937]">
+                    Chế độ bắn quái
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#EFE7D6] rounded-xl">
+                    <button
+                      type="button"
+                      onClick={() => setAnswerMode("quiz")}
+                      className={`min-h-[40px] px-2.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                        answerMode === "quiz"
+                          ? "bg-[#161F36] text-[#FDE68A] shadow-sm"
+                          : "text-[#4B5563] hover:text-[#111827]"
+                      }`}
+                    >
+                      Trắc nghiệm 1–4
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAnswerMode("input")}
+                      className={`min-h-[40px] px-2.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                        answerMode === "input"
+                          ? "bg-[#161F36] text-[#FDE68A] shadow-sm"
+                          : "text-[#4B5563] hover:text-[#111827]"
+                      }`}
+                    >
+                      Gõ ô ký tự
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-[#1F2937]">
+                      Thanh máu phòng thủ
+                    </span>
+                    <span className="text-[11px] font-bold text-[#6B7280] tabular-nums">
+                      {maxHp} HP
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-1 p-1 bg-[#EFE7D6] rounded-xl">
+                    {HP_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setMaxHp(preset)}
+                        className={`min-h-[40px] px-1 rounded-lg text-xs font-extrabold tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
+                          maxHp === preset
+                            ? "bg-[#161F36] text-[#FDE68A] shadow-sm"
+                            : "text-[#4B5563] hover:text-[#111827]"
+                        }`}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
-            )}
-          </section>
+
+              {setupError && (
+                <div className="px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700">
+                  {setupError}
+                </div>
+              )}
+
+              {/* Optional Room Name + Tactile Primary Start CTA */}
+              <div className="pt-2 border-t border-[#E5D8B8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <input
+                  type="text"
+                  value={roomName}
+                  onChange={(e) => setRoomName(e.target.value)}
+                  maxLength={60}
+                  placeholder={`Tên chiến dịch (mặc định: ${resolvedLevel} · ${resolvedTopicName})`}
+                  className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E5D8B8] text-xs font-semibold text-[#1F2937] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45]"
+                />
+
+                <button
+                  type="submit"
+                  disabled={startingCampaign}
+                  className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-60 text-white text-sm font-extrabold shadow-[0_4px_0_#7F102B] active:translate-y-[2px] active:shadow-[0_2px_0_#7F102B] transition-all cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  {startingCampaign && (
+                    <span className="w-4 h-4 border-2 border-white/80 border-t-transparent rounded-full animate-spin" />
+                  )}
+                  <span>
+                    {startingCampaign
+                      ? sourceMode === "ai"
+                        ? "AI đang sinh Màn 1..."
+                        : "Đang khởi tạo..."
+                      : `Vào trận Màn 1 (${SHOOTER_STAGES[0].wordCount} từ)`}
+                  </span>
+                  {!startingCampaign && <ChevronRightIcon className="w-4 h-4" />}
+                </button>
+              </div>
+            </form>
+
+            {/* Desktop Aside: 10-Stage Roadmap + Recent History (Matching Shiritori Aside) */}
+            <aside className="hidden lg:block lg:col-span-4 space-y-4">
+              {/* 10-Stage Roadmap Card */}
+              <div className="bg-[#FFFBF2] rounded-2xl border-2 border-[#DFD2B5] p-5 space-y-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="text-sm font-extrabold text-[#1F2937]">
+                    Lộ trình 10 màn yêu quái
+                  </h2>
+                  <span className="text-[11px] font-bold text-[#C81E45] tabular-nums">
+                    +{STAGE_CLEAR_HEAL} HP/màn
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {SHOOTER_STAGES.map((st) => (
+                    <div
+                      key={st.stage}
+                      className={`rounded-xl border px-2.5 py-2 transition-colors ${
+                        st.isBossStage
+                          ? "bg-[#FFF1F3] border-[#FBD5DC]"
+                          : "bg-white border-[#E5D8B8]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 text-[11px]">
+                        <span
+                          className={`font-extrabold ${
+                            st.isBossStage ? "text-[#C81E45]" : "text-[#1F2937]"
+                          }`}
+                        >
+                          Màn {st.stage}
+                        </span>
+                        <span className="font-mono font-bold text-[#6B7280] tabular-nums">
+                          {st.wordCount} từ
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-bold text-[#374151] truncate mt-0.5">
+                        {st.monsterName}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Recent Campaign History Card */}
+              {history.length > 0 && (
+                <div className="bg-[#FFFBF2] rounded-2xl border-2 border-[#DFD2B5] p-5 space-y-2.5">
+                  <div className="flex items-baseline justify-between">
+                    <h2 className="text-sm font-extrabold text-[#1F2937]">
+                      Chiến dịch gần đây
+                    </h2>
+                    <span className="text-[11px] font-semibold text-[#6B7280] tabular-nums">
+                      {history.length} lượt
+                    </span>
+                  </div>
+                  <div className="divide-y divide-[#E5D8B8]">
+                    {history.slice(0, 4).map((run) => {
+                      const attempts = run.kills + run.wrongCount;
+                      const acc = attempts > 0 ? Math.round((run.kills / attempts) * 100) : 0;
+                      return (
+                        <div
+                          key={run.id}
+                          className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-bold text-[#111827] truncate">
+                              {run.clearedAll
+                                ? "Phá đảo 10/10"
+                                : `Màn ${run.maxStageReached}/10`}{" "}
+                              <span className="text-[#6B7280] font-normal">
+                                · {run.roomName}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-[#6B7280] tabular-nums">
+                              Diệt {run.kills} ({acc}%) · x{run.maxCombo} ·{" "}
+                              {formatDurationSec(run.durationSec)}
+                            </div>
+                          </div>
+                          <span className="font-extrabold text-[#C81E45] tabular-nums shrink-0">
+                            {run.score.toLocaleString()}đ
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </aside>
+          </div>
         </div>
 
-        <CreateShooterModal
-          isOpen={showCreateModal}
-          onClose={() => setShowCreateModal(false)}
-          onStart={startCampaign}
-        />
+        {/* MOBILE BOTTOM SHEETS (ROADMAP / HISTORY) MATCHING SHIRITORI */}
+        {activeSheet !== "none" && (
+          <div
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end justify-center"
+            onClick={() => setActiveSheet("none")}
+          >
+            <div
+              className="w-full max-w-lg bg-[#141C30] text-[#FFFBF2] rounded-t-3xl border-t-2 border-[#D4A65A]/50 max-h-[78dvh] flex flex-col overflow-hidden shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="w-10 h-1.5 bg-white/25 rounded-full mx-auto mt-3 mb-2 shrink-0" />
+
+              <div className="px-5 pb-3 border-b border-white/10 flex items-center justify-between">
+                <h3 className="text-sm font-extrabold text-[#FDE68A]">
+                  {activeSheet === "roadmap"
+                    ? `Lộ trình 10 màn (${TOTAL_CAMPAIGN_WORDS} từ)`
+                    : `Lịch sử chiến dịch (${history.length})`}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setActiveSheet("none")}
+                  className="min-h-[36px] px-3 rounded-lg bg-white/10 text-xs font-bold text-white cursor-pointer"
+                >
+                  Đóng
+                </button>
+              </div>
+
+              <div className="p-4 overflow-y-auto space-y-2.5 pb-[max(20px,env(safe-area-inset-bottom))]">
+                {activeSheet === "roadmap" && (
+                  <div className="grid grid-cols-2 gap-2">
+                    {SHOOTER_STAGES.map((st) => (
+                      <div
+                        key={st.stage}
+                        className={`p-3 rounded-xl border ${
+                          st.isBossStage
+                            ? "bg-[#C81E45]/20 border-[#E11D48]/50"
+                            : "bg-white/5 border-white/10"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-extrabold text-[#FDE68A]">
+                            Màn {st.stage}
+                          </span>
+                          <span className="font-mono font-bold text-white tabular-nums">
+                            {st.wordCount} từ
+                          </span>
+                        </div>
+                        <div className="text-xs font-bold text-white mt-1 truncate">
+                          {st.monsterName}
+                        </div>
+                        <div className="text-[11px] text-[#CBD5E1] truncate">
+                          {st.monsterTitle}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeSheet === "history" &&
+                  (history.length === 0 ? (
+                    <p className="text-xs text-[#CBD5E1] text-center py-6">
+                      Chưa có lượt chơi nào. Chọn chủ đề và bắt đầu chinh phục 10 màn nhé!
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {history.slice(0, 10).map((run) => {
+                        const attempts = run.kills + run.wrongCount;
+                        const acc = attempts > 0 ? Math.round((run.kills / attempts) * 100) : 0;
+                        return (
+                          <div
+                            key={run.id}
+                            className="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-extrabold text-white truncate">
+                                {run.clearedAll
+                                  ? "Phá đảo 10/10"
+                                  : `Màn ${run.maxStageReached}/10`}{" "}
+                                · {run.roomName}
+                              </div>
+                              <div className="text-[11px] text-[#CBD5E1] mt-0.5 tabular-nums">
+                                Diệt {run.kills} ({acc}%) · x{run.maxCombo} ·{" "}
+                                {formatDurationSec(run.durationSec)}
+                              </div>
+                            </div>
+                            <span className="text-xs font-extrabold text-[#FDE68A] tabular-nums shrink-0">
+                              {run.score.toLocaleString()}đ
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
 
   // =========================================================================
-  // ACTIVE ARENA VIEW
+  // PHASE 2: ACTIVE ARENA VIEW (KYOTO LACQUER & GOLD HUD + 3-LANE CANVAS)
   // =========================================================================
   const hpPercent = Math.max(0, Math.min(100, Math.round((hp / config.maxHp) * 100)));
   const totalAttempts = kills + wrongCount;
@@ -1162,11 +1892,11 @@ function MonsterShooterContent() {
   const missedOrSkippedWords = wordReviews.filter((w) => w.status !== "correct");
 
   return (
-    <div className="bg-[#0B0F1A] text-white md:min-h-screen">
+    <div className="bg-[#101626] text-[#FFFBF2] md:min-h-screen">
       <div
         ref={arenaContainerRef}
         style={mobileVisualHeight ? { height: `${mobileVisualHeight}px` } : undefined}
-        className={`overflow-hidden flex flex-col justify-between select-none bg-[#0B0F1A] ${
+        className={`overflow-hidden flex flex-col justify-between select-none bg-[#101626] ${
           isFullscreen
             ? "fixed inset-0 z-[115] h-[100dvh] w-full"
             : "fixed inset-0 z-[115] h-[100dvh] w-full md:relative md:inset-auto md:z-auto md:h-[calc(100dvh-64px)] md:min-h-[620px]"
@@ -1187,31 +1917,47 @@ function MonsterShooterContent() {
           onSelectMonster={(uid) => setLockedMonsterUid(uid)}
         />
 
-        {/* TOP HUD OVERLAY */}
+        {/* TOP HUD OVERLAY (Kyoto Indigo & Gold Bar matching Shiritori HUD) */}
         <div
           ref={topHudRef}
-          className="relative z-20 px-2.5 sm:px-5 pt-[max(0.5rem,env(safe-area-inset-top))] sm:pt-3 pb-1.5 sm:pb-2 bg-gradient-to-b from-[#090D18]/95 via-[#090D18]/75 to-transparent space-y-1.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2.5"
+          className="relative z-20 px-2.5 sm:px-5 pt-[max(0.5rem,env(safe-area-inset-top))] sm:pt-3 pb-2 bg-[#0C1220]/90 backdrop-blur-md border-b border-[#D4A65A]/25 space-y-1.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2.5"
         >
-          {/* Row 1 on mobile / Left on desktop: Player HP Bar + Mobile Quick Controls */}
-          <div className="flex items-center justify-between gap-2 sm:flex-1 sm:min-w-[210px] sm:max-w-md">
+          {/* Row 1 on mobile / Left on desktop: Back + HP Bar + Mobile Quick Controls */}
+          <div className="flex items-center justify-between gap-2 sm:flex-1 sm:min-w-[230px] sm:max-w-md">
+            <button
+              type="button"
+              onClick={() => {
+                if (phase === "playing" || phase === "stage_clear") {
+                  setShowExitConfirm(true);
+                } else {
+                  exitToLobby();
+                }
+              }}
+              title="Quay lại cài đặt"
+              aria-label="Quay lại cài đặt"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 hover:bg-white/15 text-[#FFFBF2] flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+            >
+              <ChevronLeftIcon className="w-4 h-4" />
+            </button>
+
             <div className="flex-1 min-w-0 space-y-0.5 sm:space-y-1">
               <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-bold">
-                <span className="text-slate-200 truncate max-w-[130px] sm:max-w-[180px]">
-                  🛡️ {config.roomName}
+                <span className="text-[#FFFBF2] truncate max-w-[130px] sm:max-w-[190px]">
+                  {config.roomName}
                 </span>
                 <span
                   className={`tabular-nums font-extrabold shrink-0 ${
                     hpPercent > 45
                       ? "text-emerald-400"
                       : hpPercent > 20
-                      ? "text-amber-400"
+                      ? "text-[#FDE68A]"
                       : "text-red-400"
                   }`}
                 >
                   HP {hp}/{config.maxHp}
                 </span>
               </div>
-              <div className="w-full h-2 sm:h-3 rounded-full bg-slate-800/90 border border-slate-700 overflow-hidden">
+              <div className="w-full h-2 sm:h-2.5 rounded-full bg-white/10 border border-white/15 overflow-hidden">
                 <div
                   className={`h-full transition-all duration-300 ${
                     hpPercent > 45
@@ -1225,13 +1971,13 @@ function MonsterShooterContent() {
               </div>
             </div>
 
-            {/* Mobile-only compact action controls on Row 1 */}
+            {/* Mobile-only compact controls */}
             <div className="flex sm:hidden items-center gap-1 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsPaused((p) => !p)}
                 disabled={phase !== "playing"}
-                className="w-7 h-7 rounded-lg bg-[#0D111C]/90 border border-[#343E57] text-[11px] font-bold text-slate-200 flex items-center justify-center cursor-pointer touch-manipulation disabled:opacity-40"
+                className="w-8 h-8 rounded-xl bg-white/10 text-xs font-bold text-[#FFFBF2] flex items-center justify-center cursor-pointer touch-manipulation disabled:opacity-40"
                 title={isPaused ? "Tiếp tục" : "Tạm dừng"}
               >
                 {isPaused ? "▶" : "⏸"}
@@ -1239,81 +1985,58 @@ function MonsterShooterContent() {
               <button
                 type="button"
                 onClick={toggleMute}
-                className="w-7 h-7 rounded-lg bg-[#0D111C]/90 border border-[#343E57] text-[11px] font-bold text-slate-200 flex items-center justify-center cursor-pointer touch-manipulation"
+                className="w-8 h-8 rounded-xl bg-white/10 text-[#FFFBF2] flex items-center justify-center cursor-pointer touch-manipulation"
                 title={muted ? "Bật âm thanh" : "Tắt âm thanh"}
               >
-                {muted ? "🔇" : "🔊"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (phase === "playing" || phase === "stage_clear") {
-                    setShowExitConfirm(true);
-                  } else {
-                    exitToLobby();
-                  }
-                }}
-                className="px-2 h-7 rounded-lg bg-red-500/20 border border-red-400/40 text-red-200 text-[11px] font-bold cursor-pointer touch-manipulation"
-              >
-                Thoát
+                <VolumeIcon className={`w-4 h-4 ${muted ? "opacity-40" : "text-[#FDE68A]"}`} />
               </button>
             </div>
           </div>
 
           {/* Row 2 on mobile / Center on desktop: Stage, Progress, Target & Mobile Score */}
-          <div className="flex items-center justify-between gap-1.5 sm:justify-center">
-            <div className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-[#0D111C]/85 border border-[#343E57] min-w-0">
-              <span
-                className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0"
-                style={{ backgroundColor: currentStageConfig.primaryColor }}
-              />
-              <span className="text-[11px] sm:text-xs font-extrabold text-white whitespace-nowrap">
+          <div className="flex items-center justify-between gap-2 sm:justify-center">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 text-[11px] sm:text-xs font-extrabold tabular-nums min-w-0">
+              <span className="text-[#FDE68A] whitespace-nowrap">
                 Màn {currentStageConfig.stage}/{TOTAL_SHOOTER_STAGES}
               </span>
-              <span className="text-slate-500">·</span>
-              <span className="text-[11px] sm:text-xs font-bold text-[#FF6B81] tabular-nums whitespace-nowrap">
-                <span className="hidden sm:inline">Đã xử lý </span>
-                {resolvedCount}/{stageWords.length}
+              <span aria-hidden="true" className="text-white/25">·</span>
+              <span className="text-white whitespace-nowrap">
+                {resolvedCount}/{stageWords.length} từ
               </span>
               {lockedMonster && (
                 <>
-                  <span className="text-slate-500">·</span>
-                  <span className="text-[10px] sm:text-[11px] font-bold text-amber-300 whitespace-nowrap">
-                    <span className="sm:hidden">🎯 H{lockedMonster.lane + 1}</span>
-                    <span className="hidden sm:inline">Mục tiêu: Hàng {lockedMonster.lane + 1}</span>
+                  <span aria-hidden="true" className="text-white/25">·</span>
+                  <span className="text-[#FDA4AF] whitespace-nowrap">
+                    Hàng {lockedMonster.lane + 1}
                   </span>
                 </>
               )}
             </div>
 
-            {/* Mobile-only Score & Combo on Row 2 */}
-            <div className="flex sm:hidden items-center gap-1 shrink-0">
+            {/* Mobile-only Score & Combo */}
+            <div className="flex sm:hidden items-center gap-2 text-[11px] font-extrabold tabular-nums shrink-0">
               {combo >= 2 && (
-                <div className="px-1.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black tabular-nums animate-pulse">
-                  x{combo}
-                </div>
+                <span className="text-[#FDE68A]">x{combo}</span>
               )}
-              <div className="px-2 py-1 rounded-lg bg-[#0D111C]/85 border border-[#343E57] text-[11px] font-extrabold text-white tabular-nums">
-                {score.toLocaleString()} đ
-              </div>
+              <span className="text-white">{score.toLocaleString()}đ</span>
             </div>
           </div>
 
           {/* Desktop Right: Score, Combo & Action Buttons */}
           <div className="hidden sm:flex items-center gap-2 shrink-0">
             {combo >= 2 && (
-              <div className="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black tabular-nums animate-pulse">
-                COMBO x{combo}
-              </div>
+              <span className="text-xs font-extrabold text-[#FDE68A] tabular-nums pr-1">
+                Combo x{combo}
+              </span>
             )}
-            <div className="px-3 py-1 rounded-lg bg-[#0D111C]/85 border border-[#343E57] text-xs font-extrabold text-white tabular-nums">
+            <div className="px-3 py-1.5 rounded-xl bg-white/10 border border-[#D4A65A]/30 text-xs font-extrabold text-[#FDE68A] tabular-nums">
               {score.toLocaleString()} đ
             </div>
             <button
               type="button"
               onClick={() => setIsPaused((p) => !p)}
               disabled={phase !== "playing"}
-              className="w-8 h-8 rounded-lg bg-[#0D111C]/85 hover:bg-[#1A2133] border border-[#343E57] text-xs font-bold text-slate-200 flex items-center justify-center cursor-pointer disabled:opacity-40"
+              className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-[#FFFBF2] flex items-center justify-center cursor-pointer disabled:opacity-40 transition-colors"
               title={isPaused ? "Tiếp tục" : "Tạm dừng"}
             >
               {isPaused ? "▶" : "⏸"}
@@ -1321,15 +2044,15 @@ function MonsterShooterContent() {
             <button
               type="button"
               onClick={toggleMute}
-              className="w-8 h-8 rounded-lg bg-[#0D111C]/85 hover:bg-[#1A2133] border border-[#343E57] text-xs font-bold text-slate-200 flex items-center justify-center cursor-pointer"
+              className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-[#FFFBF2] flex items-center justify-center cursor-pointer transition-colors"
               title={muted ? "Bật âm thanh" : "Tắt âm thanh"}
             >
-              {muted ? "🔇" : "🔊"}
+              <VolumeIcon className={`w-4 h-4 ${muted ? "opacity-40" : "text-[#FDE68A]"}`} />
             </button>
             <button
               type="button"
               onClick={toggleFullscreen}
-              className="w-8 h-8 rounded-lg bg-[#0D111C]/85 hover:bg-[#1A2133] border border-[#343E57] text-xs font-bold text-slate-200 flex items-center justify-center cursor-pointer"
+              className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-[#FFFBF2] flex items-center justify-center cursor-pointer transition-colors"
               title={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
             >
               {isFullscreen ? "⤢" : "⛶"}
@@ -1343,26 +2066,26 @@ function MonsterShooterContent() {
                   exitToLobby();
                 }
               }}
-              className="px-2.5 h-8 rounded-lg bg-red-500/20 hover:bg-red-500/35 border border-red-400/40 text-red-200 text-xs font-bold cursor-pointer"
+              className="px-3 h-9 rounded-xl bg-[#C81E45]/25 hover:bg-[#C81E45]/40 border border-[#E11D48]/45 text-[#FFE4E8] text-xs font-extrabold cursor-pointer transition-colors"
             >
-              Thoát
+              Dừng
             </button>
           </div>
         </div>
 
-        {/* FLOATING FEEDBACK TOAST (absolute so it never shifts arena layout) */}
+        {/* FLOATING FEEDBACK TOAST */}
         {feedbackBanner && phase === "playing" && (
           <div
             className="absolute inset-x-0 z-20 flex justify-center px-3 pointer-events-none"
-            style={{ top: `${Math.max(64, hudInsets.top + 4)}px` }}
+            style={{ top: `${Math.max(64, hudInsets.top + 6)}px` }}
           >
             {feedbackBanner.answerReveal ? (
-              <div className="max-w-[94%] sm:max-w-lg px-3.5 py-2 rounded-2xl bg-[#1C0F16]/95 border border-red-400/60 text-red-100 shadow-xl backdrop-blur-md text-center space-y-0.5">
+              <div className="max-w-[94%] sm:max-w-lg px-4 py-2.5 rounded-2xl bg-[#1C0F16]/95 border border-[#D4A65A]/60 text-[#FFFBF2] shadow-xl backdrop-blur-md text-center space-y-0.5">
                 <div className="text-[10px] sm:text-[11px] font-bold text-red-300">
                   {feedbackBanner.text}
                 </div>
                 <div className="text-xs sm:text-sm font-extrabold text-white flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
-                  <span className="text-amber-300">Đáp án:</span>
+                  <span className="text-[#FDE68A]">Đáp án:</span>
                   <span>
                     {feedbackBanner.answerReveal.kanji || feedbackBanner.answerReveal.hiragana}
                   </span>
@@ -1380,12 +2103,12 @@ function MonsterShooterContent() {
               </div>
             ) : (
               <div
-                className={`max-w-[94%] truncate px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold border backdrop-blur-md shadow-lg ${
+                className={`max-w-[94%] truncate px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border backdrop-blur-md shadow-lg ${
                   feedbackBanner.type === "hit"
-                    ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-200"
+                    ? "bg-emerald-950/85 border-emerald-400/50 text-emerald-200"
                     : feedbackBanner.type === "miss"
-                    ? "bg-amber-500/20 border-amber-400/50 text-amber-200"
-                    : "bg-red-500/25 border-red-400/50 text-red-200"
+                    ? "bg-amber-950/85 border-amber-400/50 text-[#FDE68A]"
+                    : "bg-red-950/85 border-red-400/50 text-red-200"
                 }`}
               >
                 {feedbackBanner.text}
@@ -1415,26 +2138,25 @@ function MonsterShooterContent() {
 
         {/* PAUSE OVERLAY */}
         {isPaused && phase === "playing" && !showExitConfirm && (
-          <div className="absolute inset-0 z-30 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="w-full max-w-sm rounded-2xl bg-[#11172A] border border-[#343E57] p-6 text-center space-y-4 shadow-2xl">
-              <div className="text-2xl">⏸️</div>
-              <h3 className="text-lg font-extrabold text-white">Đã tạm dừng</h3>
-              <p className="text-xs text-slate-300">
-                Màn {currentStageConfig.stage} · Đã xử lý {resolvedCount}/{stageWords.length} · Điểm{" "}
-                {score.toLocaleString()}
+          <div className="absolute inset-0 z-30 bg-[#0A0F1D]/80 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="w-full max-w-sm rounded-2xl bg-[#141C30] border-2 border-[#D4A65A]/50 p-6 text-center space-y-4 shadow-2xl">
+              <h3 className="text-lg font-extrabold text-[#FFFBF2]">Đã tạm dừng</h3>
+              <p className="text-xs text-[#CBD5E1] tabular-nums">
+                Màn {currentStageConfig.stage}/{TOTAL_SHOOTER_STAGES} · Đã xử lý {resolvedCount}/
+                {stageWords.length} · Điểm {score.toLocaleString()}
               </p>
               <div className="flex items-center justify-center gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={() => setIsPaused(false)}
-                  className="px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold cursor-pointer"
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-extrabold shadow-[0_3px_0_#7F102B] cursor-pointer"
                 >
-                  Tiếp tục bắn ▶
+                  Tiếp tục bắn
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowExitConfirm(true)}
-                  className="px-4 py-2.5 rounded-xl bg-[#1E273D] hover:bg-[#293450] border border-[#343E57] text-slate-200 text-xs font-bold cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[#FFFBF2] text-xs font-bold cursor-pointer"
                 >
                   Thoát
                 </button>
@@ -1445,38 +2167,38 @@ function MonsterShooterContent() {
 
         {/* STAGE CLEAR OVERLAY */}
         {phase === "stage_clear" && nextStageConfig && (
-          <div className="absolute inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="w-full max-w-lg max-h-[88dvh] rounded-2xl bg-[#11172A] border border-[#343E57] shadow-2xl flex flex-col overflow-hidden">
-              <div className="px-6 py-5 bg-gradient-to-r from-[#C81E45]/25 to-emerald-500/15 border-b border-[#343E57] text-center">
-                <div className="text-xs font-extrabold uppercase tracking-widest text-emerald-400">
+          <div className="absolute inset-0 z-30 bg-[#0A0F1D]/85 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="w-full max-w-lg max-h-[88dvh] rounded-2xl bg-[#141C30] border-2 border-[#D4A65A]/55 shadow-2xl flex flex-col overflow-hidden">
+              <div className="px-6 py-5 bg-gradient-to-r from-[#C81E45]/25 via-[#18223A] to-emerald-500/15 border-b border-[#D4A65A]/30 text-center">
+                <div className="text-xs font-extrabold text-emerald-400">
                   Hoàn thành Màn {currentStageConfig.stage} / {TOTAL_SHOOTER_STAGES}
                 </div>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-white mt-1">
                   Đã đánh bại {currentStageConfig.monsterName}!
                 </h2>
-                <p className="text-xs text-slate-300 mt-1">
+                <p className="text-xs text-[#CBD5E1] mt-1 tabular-nums">
                   Hồi phục <strong className="text-emerald-400">+{STAGE_CLEAR_HEAL} HP</strong> · Điểm hiện tại:{" "}
-                  <strong className="text-amber-300">{score.toLocaleString()}</strong>
+                  <strong className="text-[#FDE68A]">{score.toLocaleString()}</strong>
                 </p>
               </div>
 
               <div className="p-5 overflow-y-auto space-y-4">
-                <div className="grid grid-cols-3 gap-2.5 text-center">
-                  <div className="rounded-xl bg-[#182035] border border-[#2C3650] p-3">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">Tiêu diệt</div>
+                <div className="grid grid-cols-3 divide-x divide-white/10 rounded-xl bg-[#0C1220] border border-white/10 text-center py-3">
+                  <div>
+                    <div className="text-[11px] text-[#CBD5E1]">Tiêu diệt</div>
                     <div className="text-lg font-extrabold text-white tabular-nums mt-0.5">
                       {stageKills}/{stageWords.length}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-[#182035] border border-[#2C3650] p-3">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">Chính xác</div>
+                  <div>
+                    <div className="text-[11px] text-[#CBD5E1]">Chính xác</div>
                     <div className="text-lg font-extrabold text-emerald-400 tabular-nums mt-0.5">
                       {stageAccuracy}%
                     </div>
                   </div>
-                  <div className="rounded-xl bg-[#182035] border border-[#2C3650] p-3">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">HP hiện tại</div>
-                    <div className="text-lg font-extrabold text-sky-400 tabular-nums mt-0.5">
+                  <div>
+                    <div className="text-[11px] text-[#CBD5E1]">HP hiện tại</div>
+                    <div className="text-lg font-extrabold text-[#FDE68A] tabular-nums mt-0.5">
                       {hp}/{config.maxHp}
                     </div>
                   </div>
@@ -1484,10 +2206,10 @@ function MonsterShooterContent() {
 
                 {stageReviews.length > 0 && (
                   <div className="space-y-1.5">
-                    <div className="text-xs font-bold text-slate-300">
+                    <div className="text-xs font-bold text-[#FDE68A]">
                       Từ vựng Màn {currentStageConfig.stage} ({stageReviews.length} từ)
                     </div>
-                    <div className="max-h-40 overflow-y-auto rounded-xl bg-[#0D111C] border border-[#2A334B] divide-y divide-[#1E273D]">
+                    <div className="max-h-40 overflow-y-auto rounded-xl bg-[#0C1220] border border-white/10 divide-y divide-white/10">
                       {stageReviews.map((item, idx) => (
                         <div
                           key={`${item.hiragana}-${idx}`}
@@ -1498,18 +2220,16 @@ function MonsterShooterContent() {
                               {item.kanji || item.hiragana}
                             </span>
                             {item.kanji && item.kanji !== item.hiragana && (
-                              <span className="text-slate-400 ml-1.5">({item.hiragana})</span>
+                              <span className="text-[#CBD5E1] ml-1.5">({item.hiragana})</span>
                             )}
-                            <span className="text-slate-300 ml-2">— {item.meaning}</span>
+                            <span className="text-[#E2E8F0] ml-2">— {item.meaning}</span>
                           </div>
                           <span
-                            className={`text-[10px] font-bold shrink-0 ${
-                              item.status === "correct"
-                                ? "text-emerald-400"
-                                : "text-red-400"
+                            className={`text-[11px] font-bold shrink-0 ${
+                              item.status === "correct" ? "text-emerald-400" : "text-red-400"
                             }`}
                           >
-                            {item.status === "correct" ? "✓ Diệt" : "✕ Lọt"}
+                            {item.status === "correct" ? "Diệt" : "Lọt"}
                           </span>
                         </div>
                       ))}
@@ -1524,11 +2244,11 @@ function MonsterShooterContent() {
                 )}
               </div>
 
-              <div className="px-6 py-4 bg-[#0D111C] border-t border-[#2A334B] flex items-center justify-between gap-3">
+              <div className="px-6 py-4 bg-[#0C1220] border-t border-white/10 flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => setShowExitConfirm(true)}
-                  className="px-4 py-2.5 rounded-xl bg-[#182035] hover:bg-[#232D48] border border-[#343E57] text-xs font-bold text-slate-300 cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-[#E2E8F0] cursor-pointer"
                 >
                   Dừng lại
                 </button>
@@ -1536,7 +2256,7 @@ function MonsterShooterContent() {
                   type="button"
                   disabled={loadingNextStage}
                   onClick={handleProceedNextStage}
-                  className="px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold cursor-pointer inline-flex items-center gap-2 shadow-lg"
+                  className="min-h-[44px] px-5 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold shadow-[0_3px_0_#7F102B] cursor-pointer inline-flex items-center gap-2"
                 >
                   {loadingNextStage && (
                     <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -1544,8 +2264,9 @@ function MonsterShooterContent() {
                   <span>
                     {loadingNextStage
                       ? `Đang chuẩn bị Màn ${nextStageConfig.stage}...`
-                      : `Qua Màn ${nextStageConfig.stage} (${nextStageConfig.wordCount} từ) →`}
+                      : `Qua Màn ${nextStageConfig.stage} (${nextStageConfig.wordCount} từ)`}
                   </span>
+                  {!loadingNextStage && <ChevronRightIcon className="w-4 h-4" />}
                 </button>
               </div>
             </div>
@@ -1554,49 +2275,61 @@ function MonsterShooterContent() {
 
         {/* VICTORY / GAME OVER OVERLAY */}
         {(phase === "victory" || phase === "gameover") && (
-          <div className="absolute inset-0 z-30 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="w-full max-w-lg max-h-[90dvh] rounded-2xl bg-[#11172A] border border-[#343E57] shadow-2xl flex flex-col overflow-hidden">
-              <div
-                className={`px-6 py-5 border-b border-[#343E57] text-center ${
-                  phase === "victory"
-                    ? "bg-gradient-to-r from-amber-500/25 via-[#C81E45]/25 to-emerald-500/20"
-                    : "bg-gradient-to-r from-red-600/25 to-slate-900/50"
-                }`}
-              >
-                <div className="text-3xl mb-1">{phase === "victory" ? "🏆" : "💥"}</div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-white">
-                  {phase === "victory"
-                    ? "CHIẾN THẮNG! PHÁ ĐẢO 10 MÀN!"
-                    : `THẤT BẠI TẠI MÀN ${stageIndex + 1}/${TOTAL_SHOOTER_STAGES}`}
-                </h2>
-                <p className="text-xs text-slate-300 mt-1">
-                  {config.roomName} · {config.answerMode === "quiz" ? "Trắc nghiệm" : "Nhập ô ký tự"}
-                </p>
+          <div className="absolute inset-0 z-30 bg-[#0A0F1D]/88 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="w-full max-w-lg max-h-[90dvh] rounded-2xl bg-[#141C30] border-2 border-[#D4A65A]/55 shadow-2xl flex flex-col overflow-hidden">
+              <div className="px-6 py-5 border-b border-[#D4A65A]/30 bg-[#0F1525] flex items-center gap-4">
+                <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#D4A65A] shrink-0 bg-[#1B243B]">
+                  <img
+                    src={phase === "victory" ? mikoDefenderImg.src : yokaiBossImg.src}
+                    alt={phase === "victory" ? "Chiến thắng" : "Thất bại"}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div
+                    className={`text-xs font-extrabold ${
+                      phase === "victory" ? "text-emerald-400" : "text-red-400"
+                    }`}
+                  >
+                    {phase === "victory"
+                      ? "Phá đảo 10/10 màn"
+                      : `Dừng bước tại Màn ${stageIndex + 1}/${TOTAL_SHOOTER_STAGES}`}
+                  </div>
+                  <h2 className="text-lg sm:text-xl font-extrabold text-white mt-0.5">
+                    {phase === "victory"
+                      ? "Chiến thắng hoàn hảo!"
+                      : "Chiến tuyến đã thất thủ!"}
+                  </h2>
+                  <p className="text-xs text-[#CBD5E1] truncate mt-0.5">
+                    {config.roomName} · {config.answerMode === "quiz" ? "Trắc nghiệm" : "Nhập ô ký tự"}
+                  </p>
+                </div>
               </div>
 
               <div className="p-5 overflow-y-auto space-y-4">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                  <div className="rounded-xl bg-[#182035] border border-[#2C3650] p-3">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">Tổng điểm</div>
-                    <div className="text-base font-extrabold text-amber-300 tabular-nums mt-0.5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 rounded-xl bg-[#0C1220] border border-white/10 text-center">
+                  <div className="p-3">
+                    <div className="text-[11px] text-[#CBD5E1]">Tổng điểm</div>
+                    <div className="text-base font-extrabold text-[#FDE68A] tabular-nums mt-0.5">
                       {score.toLocaleString()}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-[#182035] border border-[#2C3650] p-3">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">Quái diệt</div>
+                  <div className="p-3">
+                    <div className="text-[11px] text-[#CBD5E1]">Quái diệt</div>
                     <div className="text-base font-extrabold text-emerald-400 tabular-nums mt-0.5">
                       {kills}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-[#182035] border border-[#2C3650] p-3">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">Chính xác</div>
+                  <div className="p-3">
+                    <div className="text-[11px] text-[#CBD5E1]">Chính xác</div>
                     <div className="text-base font-extrabold text-white tabular-nums mt-0.5">
                       {overallAccuracy}%
                     </div>
                   </div>
-                  <div className="rounded-xl bg-[#182035] border border-[#2C3650] p-3">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">Max Combo</div>
-                    <div className="text-base font-extrabold text-[#FF6B81] tabular-nums mt-0.5">
+                  <div className="p-3">
+                    <div className="text-[11px] text-[#CBD5E1]">Max Combo</div>
+                    <div className="text-base font-extrabold text-[#FDA4AF] tabular-nums mt-0.5">
                       x{maxCombo}
                     </div>
                   </div>
@@ -1604,10 +2337,10 @@ function MonsterShooterContent() {
 
                 {missedOrSkippedWords.length > 0 && (
                   <div className="space-y-1.5">
-                    <div className="text-xs font-bold text-red-300">
+                    <div className="text-xs font-bold text-[#FDE68A]">
                       Từ cần ôn lại ({missedOrSkippedWords.length} từ)
                     </div>
-                    <div className="max-h-40 overflow-y-auto rounded-xl bg-[#0D111C] border border-[#2A334B] divide-y divide-[#1E273D]">
+                    <div className="max-h-40 overflow-y-auto rounded-xl bg-[#0C1220] border border-white/10 divide-y divide-white/10">
                       {missedOrSkippedWords.map((item, idx) => (
                         <div
                           key={`${item.hiragana}-${idx}`}
@@ -1618,11 +2351,11 @@ function MonsterShooterContent() {
                               {item.kanji || item.hiragana}
                             </span>
                             {item.kanji && item.kanji !== item.hiragana && (
-                              <span className="text-slate-400 ml-1.5">({item.hiragana})</span>
+                              <span className="text-[#CBD5E1] ml-1.5">({item.hiragana})</span>
                             )}
-                            <span className="text-slate-300 ml-2">— {item.meaning}</span>
+                            <span className="text-[#E2E8F0] ml-2">— {item.meaning}</span>
                           </div>
-                          <span className="text-[10px] text-slate-400 shrink-0">
+                          <span className="text-[11px] text-[#CBD5E1] shrink-0 tabular-nums">
                             Màn {item.stage}
                           </span>
                         </div>
@@ -1632,31 +2365,31 @@ function MonsterShooterContent() {
                 )}
               </div>
 
-              <div className="px-6 py-4 bg-[#0D111C] border-t border-[#2A334B] flex flex-wrap items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={exitToLobby}
-                  className="px-4 py-2.5 rounded-xl bg-[#182035] hover:bg-[#232D48] border border-[#343E57] text-xs font-bold text-slate-200 cursor-pointer"
+              <div className="px-5 py-4 bg-[#0C1220] border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <Link
+                  href="/entertainment"
+                  className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-[#E2E8F0] whitespace-nowrap"
                 >
-                  Về sảnh
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    exitToLobby();
-                    setShowCreateModal(true);
-                  }}
-                  className="px-4 py-2.5 rounded-xl bg-[#182035] hover:bg-[#232D48] border border-[#FF5A79]/50 text-xs font-bold text-[#FF8FA3] cursor-pointer"
-                >
-                  Tạo phòng mới
-                </button>
-                <button
-                  type="button"
-                  onClick={() => startCampaign(config)}
-                  className="px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-extrabold cursor-pointer"
-                >
-                  Chơi lại từ Màn 1
-                </button>
+                  <ChevronLeftIcon className="w-3.5 h-3.5" />
+                  <span>Về Giải trí</span>
+                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={exitToLobby}
+                    className="min-h-[42px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white cursor-pointer whitespace-nowrap"
+                  >
+                    Đổi cài đặt
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => startCampaign(config)}
+                    className="min-h-[42px] inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-extrabold shadow-[0_3px_0_#7F102B] cursor-pointer whitespace-nowrap"
+                  >
+                    <RefreshIcon className="w-3.5 h-3.5" />
+                    <span>Chơi lại Màn 1</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -1664,26 +2397,26 @@ function MonsterShooterContent() {
 
         {/* EXIT CONFIRM MODAL */}
         {showExitConfirm && (
-          <div className="absolute inset-0 z-40 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="w-full max-w-sm rounded-2xl bg-[#11172A] border border-[#343E57] p-5 space-y-4 shadow-2xl">
-              <h3 className="text-base font-extrabold text-white">
+          <div className="absolute inset-0 z-40 bg-[#0A0F1D]/80 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="w-full max-w-sm rounded-2xl bg-[#141C30] border-2 border-[#D4A65A]/50 p-5 space-y-4 shadow-2xl">
+              <h3 className="text-base font-extrabold text-[#FFFBF2]">
                 Thoát màn Bắn Quái Vật?
               </h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Bạn đang ở <strong>Màn {stageIndex + 1}/{TOTAL_SHOOTER_STAGES}</strong>. Nếu thoát ngay bây giờ, tiến độ chiến dịch hiện tại sẽ kết thúc.
+              <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                Bạn đang ở <strong className="text-white">Màn {stageIndex + 1}/{TOTAL_SHOOTER_STAGES}</strong>. Nếu thoát ngay bây giờ, tiến độ chiến dịch hiện tại sẽ kết thúc.
               </p>
               <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowExitConfirm(false)}
-                  className="px-4 py-2 rounded-xl bg-[#182035] hover:bg-[#232D48] border border-[#343E57] text-xs font-bold text-slate-200 cursor-pointer"
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-[#FFFBF2] cursor-pointer"
                 >
                   Ở lại chơi tiếp
                 </button>
                 <button
                   type="button"
                   onClick={exitToLobby}
-                  className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-extrabold cursor-pointer"
                 >
                   Xác nhận thoát
                 </button>

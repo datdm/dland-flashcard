@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import AuthGuard from "@/components/AuthGuard";
+import { ChevronLeftIcon } from "@/components/NavIcons";
 import {
   BattleLevel,
   BattleMatchRecord,
@@ -158,14 +160,23 @@ function BattleLobbyContent() {
       <div className="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
         {/* Clean Editorial Header */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#C81E45]">
-              Đối kháng thời gian thực 1v1
-            </p>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827] mt-1">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/entertainment"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F3F4F6] border border-[#EAECEF] text-xs font-bold text-[#374151] hover:text-[#111827] transition-colors whitespace-nowrap shrink-0"
+              >
+                <ChevronLeftIcon className="w-3.5 h-3.5" />
+                <span>Quay lại Giải trí</span>
+              </Link>
+              <span className="text-xs font-bold text-[#C81E45]">
+                Đối kháng thời gian thực 1v1
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
               Đấu trường online
             </h1>
-            <p className="text-sm text-[#4B5563] mt-1 max-w-2xl">
+            <p className="text-sm text-[#4B5563] max-w-2xl">
               Tạo phòng chọn chủ đề, trình độ JLPT và thanh máu tùy chỉnh. Nhập chính xác từng ô Kanji hoặc Hiragana/Katakana để tung đòn đấm đá hạ gục đối thủ.
             </p>
           </div>

@@ -968,20 +968,20 @@ export default function ShiritoriGamePage() {
 
             <div className="relative p-4 sm:p-6 lg:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-1.5 sm:space-y-2.5 max-w-xl">
-                <div className="flex items-center justify-between md:justify-start gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <Link
+                    href="/entertainment"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-[#FFFBF2] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <ChevronLeftIcon className="w-3.5 h-3.5" />
+                    <span>Quay lại Giải trí</span>
+                  </Link>
                   <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-[#FDE68A]">
                     <LinkChainIcon className="w-4 h-4" />
-                    <span>Võ đài nối chữ tiếng Nhật</span>
+                    <span>Võ đài nối chữ</span>
                     <span aria-hidden="true">·</span>
                     <span>JLPT N5–N2</span>
                   </div>
-                  <Link
-                    href="/entertainment"
-                    className="md:hidden inline-flex items-center gap-1 text-[11px] font-bold text-[#E2E8F0] hover:text-white"
-                  >
-                    <ChevronLeftIcon className="w-3.5 h-3.5" />
-                    <span>Giải trí</span>
-                  </Link>
                 </div>
 
                 <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
@@ -1905,6 +1905,13 @@ export default function ShiritoriGamePage() {
                 >
                   Đổi cài đặt
                 </button>
+                <Link
+                  href="/entertainment"
+                  className="min-h-[46px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-[#E2E8F0] border border-white/15 text-sm font-bold transition-colors whitespace-nowrap"
+                >
+                  <ChevronLeftIcon className="w-4 h-4" />
+                  <span>Về Giải trí</span>
+                </Link>
               </div>
             </div>
 
