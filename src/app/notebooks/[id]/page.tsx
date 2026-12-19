@@ -134,6 +134,13 @@ export default function NotebookDetailPage() {
   const notebookName = notebook?.name ?? "";
   const notebookVocabulary = notebook?.vocabulary ?? [];
   const effectiveLang = (notebook?.lang || activeLangCode || "ja").toLowerCase();
+  const otherNotebooksVocabulary = useMemo(
+    () =>
+      notebooks
+        .filter((nb) => nb.id !== id && (nb.lang || "ja").toLowerCase() === effectiveLang)
+        .flatMap((nb) => nb.vocabulary || []),
+    [notebooks, id, effectiveLang]
+  );
   const labels = useMemo(() => getFieldLabels(effectiveLang), [effectiveLang]);
   const fieldLabels = useMemo(() => getFormFieldsConfig(effectiveLang), [effectiveLang]);
 
@@ -651,6 +658,7 @@ export default function NotebookDetailPage() {
       {viewMode === "learn" && notebookVocabulary.length > 0 ? (
         <LessonVocabLearnFlow
           vocabulary={notebookVocabulary}
+          extendedVocabulary={otherNotebooksVocabulary}
           getVocabProgress={getVocabProgress}
           updateProgress={updateProgress}
           langCode={effectiveLang}

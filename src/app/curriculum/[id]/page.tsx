@@ -4,6 +4,7 @@ import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import { getCurriculumRepository, getKanjiRepository } from "@/lib/repositories";
 import { DetailedLesson } from "@/lib/repositories/types";
+import { Vocabulary } from "@/types";
 import { useProgress } from "@/hooks/useProgress";
 import LessonVocabSection from "@/components/curriculum/LessonVocabSection";
 import LessonGrammarSection from "@/components/curriculum/LessonGrammarSection";
@@ -30,6 +31,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
   const { activeLanguage } = useLanguageSetting();
   const langCode = activeLanguage.code;
   const [lesson, setLesson] = useState<DetailedLesson | null>(null);
+  const [bookExtendedVocab, setBookExtendedVocab] = useState<Vocabulary[]>([]);
   const [backTarget, setBackTarget] = useState<{ level?: string; bookId?: string }>({});
   const [loading, setLoading] = useState(true);
 
@@ -152,19 +154,25 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
       ]);
 
       // Resolve exact parent level & book so "← Giáo trình" returns to the right curriculum book
+      // and collect vocabulary from other lessons in the same book for old-word review & extended learning
       let resolvedLevel: string | undefined = data?.level;
       let resolvedBookId: string | undefined;
+      let otherLessonsVocab: Vocabulary[] = [];
       for (const group of allGroups) {
         for (const book of group.books || []) {
           if (book.lessons?.some((l) => l.id === id)) {
             resolvedLevel = group.level || data?.level;
             resolvedBookId = book.id;
+            otherLessonsVocab = (book.lessons || [])
+              .filter((l) => l.id !== id)
+              .flatMap((l) => l.vocabulary || []);
             break;
           }
         }
         if (resolvedBookId) break;
       }
       setBackTarget({ level: resolvedLevel, bookId: resolvedBookId });
+      setBookExtendedVocab(otherLessonsVocab);
 
       // Enrich kanjiItems with svgStrokes from KanjiRepository when missing
       if (data && data.kanjiItems && data.kanjiItems.length > 0) {
@@ -553,6 +561,7 @@ export default function CurriculumLessonDetailPage({ params }: Props) {
         {activeTab === "vocab" && (
           <LessonVocabSection
             vocabulary={lesson.vocabulary || []}
+            extendedVocabulary={bookExtendedVocab}
             getVocabProgress={getVocabProgress}
             toggleLearned={toggleLearned}
             toggleFavorite={toggleFavorite}

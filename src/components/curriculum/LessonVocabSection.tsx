@@ -11,6 +11,7 @@ import { SearchIcon, VolumeIcon, StarIcon } from "@/components/NavIcons";
 
 interface Props {
   vocabulary: Vocabulary[];
+  extendedVocabulary?: Vocabulary[];
   getVocabProgress: (id: string) => VocabProgress;
   toggleLearned: (id: string, options?: { waitForServer?: boolean }) => void | Promise<boolean | void>;
   toggleFavorite: (id: string) => void;
@@ -30,6 +31,7 @@ interface QuizQuestion {
 
 export default function LessonVocabSection({
   vocabulary,
+  extendedVocabulary,
   getVocabProgress,
   toggleLearned,
   toggleFavorite,
@@ -1157,11 +1159,12 @@ export default function LessonVocabSection({
       )}
 
       {/* ============================================================ */}
-      {/* 4. GUIDED 3-WORD LEARN FLOW (10 QUIZ -> 8-TURN TILE BUILD)   */}
+      {/* 4. GUIDED 3-WORD LEARN FLOW (30 TARGET + 8 NEW + 10 OLD)     */}
       {/* ============================================================ */}
       {mode === "learn" && (
         <LessonVocabLearnFlow
           vocabulary={vocabulary}
+          extendedVocabulary={extendedVocabulary}
           getVocabProgress={getVocabProgress}
           updateProgress={updateProgress}
           langCode={langCode}

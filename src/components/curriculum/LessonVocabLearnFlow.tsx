@@ -6,6 +6,7 @@ import { VolumeIcon } from "@/components/NavIcons";
 
 interface Props {
   vocabulary: Vocabulary[];
+  extendedVocabulary?: Vocabulary[];
   getVocabProgress: (id: string) => VocabProgress;
   updateProgress: (id: string, patch: Partial<VocabProgress>) => void;
   langCode?: string;
@@ -20,9 +21,12 @@ interface WordFacet {
   value: string;
 }
 
+type QuizSlotKind = "target" | "other_new" | "old_review";
+
 interface Phase1Question {
   id: string;
   vocab: Vocabulary;
+  slotKind: QuizSlotKind;
   isTargetWord: boolean;
   questionFacet: WordFacet;
   answerFacet: WordFacet;
@@ -46,14 +50,15 @@ interface Phase2Step {
 
 type Stage = "select" | "quiz" | "tiles" | "summary";
 
-type QuizSlot =
-  | { kind: "target"; wordId: string }
-  | { kind: "random" };
+interface QuizSlot {
+  kind: QuizSlotKind;
+  wordId: string;
+}
 
 const MAX_WORDS_PER_SESSION = 3;
 const QUIZ_TARGET_WORD_SLOTS = 30;
-const QUIZ_RANDOM_ALL_SLOTS = 8;
-const QUIZ_TARGET_CORRECT = QUIZ_TARGET_WORD_SLOTS + QUIZ_RANDOM_ALL_SLOTS;
+const QUIZ_OTHER_NEW_SLOTS = 8;
+const QUIZ_OLD_REVIEW_SLOTS = 10;
 const QUIZ_MAX_MISTAKES = 3;
 const AUTO_ADVANCE_CORRECT_MS = 2000;
 const AUTO_ADVANCE_WRONG_MS = 3000;
@@ -164,11 +169,148 @@ function getFacetValueForWord(v: Vocabulary, key: FacetKey, isJa: boolean): stri
   return (v.kanji || v.hiragana || v.meaning || "").trim() || null;
 }
 
-function buildPhase1SlotQueue(targetWords: Vocabulary[]): QuizSlot[] {
+function deduplicateVocabList(list: Vocabulary[]): Vocabulary[] {
+  const seenIds = new Set<string>();
+  const seenTexts = new Set<string>();
+  const result: Vocabulary[] = [];
+
+  for (const v of list) {
+    if (!v || !v.id) continue;
+    if (seenIds.has(v.id)) continue;
+    const textKey = `${(v.kanji || "").trim()}_${(v.hiragana || "").trim()}_${(v.meaning || "").trim()}`.toLowerCase();
+    if (textKey !== "__" && seenTexts.has(textKey)) continue;
+    seenIds.add(v.id);
+    if (textKey !== "__") seenTexts.add(textKey);
+    result.push(v);
+  }
+
+  return result;
+}
+
+function shuffleSlotsAvoidConsecutive(slots: QuizSlot[]): QuizSlot[] {
+  const shuffled = shuffleArray(slots);
+  // Light pass to reduce adjacent identical wordIds where possible
+  for (let i = 1; i < shuffled.length; i++) {
+    if (shuffled[i].wordId === shuffled[i - 1].wordId) {
+      const swapIdx = shuffled.findIndex(
+        (candidate, idx) =>
+          idx > i &&
+          candidate.wordId !== shuffled[i - 1].wordId &&
+          (idx + 1 >= shuffled.length || candidate.wordId !== shuffled[idx + 1].wordId)
+      );
+      if (swapIdx !== -1) {
+        [shuffled[i], shuffled[swapIdx]] = [shuffled[swapIdx], shuffled[i]];
+      }
+    }
+  }
+  return shuffled;
+}
+
+function pickBalancedPoolWords(
+  primary: Vocabulary[],
+  secondary: Vocabulary[],
+  count: number
+): Vocabulary[] {
+  if (count <= 0) return [];
+  const shuffledPrimary = shuffleArray(primary);
+  const shuffledSecondary = shuffleArray(secondary);
+
+  if (shuffledPrimary.length >= count) {
+    return shuffledPrimary.slice(0, count);
+  }
+
+  const picked: Vocabulary[] = [...shuffledPrimary];
+  if (shuffledSecondary.length > 0) {
+    const needed = count - picked.length;
+    for (let i = 0; i < needed; i++) {
+      picked.push(shuffledSecondary[i % shuffledSecondary.length]);
+    }
+    return picked;
+  }
+
+  if (shuffledPrimary.length > 0) {
+    while (picked.length < count) {
+      picked.push(shuffledPrimary[picked.length % shuffledPrimary.length]);
+    }
+    return picked;
+  }
+
+  return [];
+}
+
+function buildPhase1Pools(
+  currentVocab: Vocabulary[],
+  extendedVocab: Vocabulary[],
+  targetWords: Vocabulary[],
+  getVocabProgress: (id: string) => VocabProgress,
+  isJa: boolean
+): {
+  eligibleTargets: Vocabulary[];
+  currentOtherNew: Vocabulary[];
+  broaderOtherNew: Vocabulary[];
+  currentLearned: Vocabulary[];
+  broaderLearned: Vocabulary[];
+  allLookupVocab: Vocabulary[];
+} {
+  const eligibleCurrent = deduplicateVocabList(currentVocab).filter(
+    (v) => extractWordFacets(v, isJa).length >= 2
+  );
+  const currentIdSet = new Set(eligibleCurrent.map((v) => v.id));
+  const currentTextSet = new Set(
+    eligibleCurrent.map((v) =>
+      `${(v.kanji || "").trim()}_${(v.hiragana || "").trim()}_${(v.meaning || "").trim()}`.toLowerCase()
+    )
+  );
+
+  const eligibleExtended = deduplicateVocabList(extendedVocab).filter((v) => {
+    if (extractWordFacets(v, isJa).length < 2) return false;
+    if (currentIdSet.has(v.id)) return false;
+    const tk = `${(v.kanji || "").trim()}_${(v.hiragana || "").trim()}_${(v.meaning || "").trim()}`.toLowerCase();
+    if (tk !== "__" && currentTextSet.has(tk)) return false;
+    return true;
+  });
+
+  const targetIdSet = new Set(targetWords.map((w) => w.id));
+  const eligibleTargets = eligibleCurrent.filter((v) => targetIdSet.has(v.id));
+
+  // 8 slots: Unlearned new words OUTSIDE the current target words being learned
+  const currentOtherNew = eligibleCurrent.filter(
+    (v) => !getVocabProgress(v.id).learned && !targetIdSet.has(v.id)
+  );
+  const broaderOtherNew = eligibleExtended.filter(
+    (v) => !getVocabProgress(v.id).learned && !targetIdSet.has(v.id)
+  );
+
+  // 10 slots: Review OLD (already learned) words — prioritize current lesson/notebook, supplement from broader book/notebooks
+  const currentLearned = eligibleCurrent.filter(
+    (v) => getVocabProgress(v.id).learned && !targetIdSet.has(v.id)
+  );
+  const broaderLearned = eligibleExtended.filter(
+    (v) => getVocabProgress(v.id).learned && !targetIdSet.has(v.id)
+  );
+
+  return {
+    eligibleTargets,
+    currentOtherNew,
+    broaderOtherNew,
+    currentLearned,
+    broaderLearned,
+    allLookupVocab: [...eligibleCurrent, ...eligibleExtended],
+  };
+}
+
+function buildPhase1SlotQueue(
+  eligibleTargets: Vocabulary[],
+  currentOtherNew: Vocabulary[],
+  broaderOtherNew: Vocabulary[],
+  currentLearned: Vocabulary[],
+  broaderLearned: Vocabulary[]
+): QuizSlot[] {
   const slots: QuizSlot[] = [];
 
-  if (targetWords.length > 0) {
-    const shuffledTargets = shuffleArray(targetWords);
+  // 1. 30 turns: Target new words currently being learned
+  if (eligibleTargets.length > 0) {
+    const shuffledTargets = shuffleArray(eligibleTargets);
     for (let i = 0; i < QUIZ_TARGET_WORD_SLOTS; i++) {
       slots.push({
         kind: "target",
@@ -177,53 +319,56 @@ function buildPhase1SlotQueue(targetWords: Vocabulary[]): QuizSlot[] {
     }
   }
 
-  for (let i = 0; i < QUIZ_RANDOM_ALL_SLOTS; i++) {
-    slots.push({ kind: "random" });
+  // 2. 8 turns: Unlearned new words NOT in the target words currently being learned
+  const pickedOtherNew = pickBalancedPoolWords(
+    currentOtherNew,
+    broaderOtherNew,
+    QUIZ_OTHER_NEW_SLOTS
+  );
+  for (const w of pickedOtherNew) {
+    slots.push({ kind: "other_new", wordId: w.id });
   }
 
-  return shuffleArray(slots);
+  // 3. 10 turns: Review old (already learned) words
+  const pickedOldReview = pickBalancedPoolWords(
+    currentLearned,
+    broaderLearned,
+    QUIZ_OLD_REVIEW_SLOTS
+  );
+  for (const w of pickedOldReview) {
+    slots.push({ kind: "old_review", wordId: w.id });
+  }
+
+  return shuffleSlotsAvoidConsecutive(slots);
 }
 
 function buildPhase1QuestionForSlot(
-  allVocab: Vocabulary[],
-  targetWords: Vocabulary[],
+  currentVocab: Vocabulary[],
+  allLookupVocab: Vocabulary[],
   slot: QuizSlot,
   isJa: boolean,
   prevSignature: string | null,
   questionNumber: number
 ): Phase1Question | null {
-  const eligibleAll = allVocab.filter((v) => extractWordFacets(v, isJa).length >= 2);
-  if (eligibleAll.length === 0) return null;
+  if (allLookupVocab.length === 0) return null;
 
-  const targetIdSet = new Set(targetWords.map((w) => w.id));
-  const eligibleTargets = eligibleAll.filter((v) => targetIdSet.has(v.id));
+  const exactWord = allLookupVocab.find((v) => v.id === slot.wordId) || allLookupVocab[0];
+  if (!exactWord) return null;
 
-  let pool: Vocabulary[];
-  if (slot.kind === "target") {
-    const exactTarget = eligibleAll.find((v) => v.id === slot.wordId);
-    pool = exactTarget ? [exactTarget] : eligibleTargets.length > 0 ? eligibleTargets : eligibleAll;
-  } else {
-    // Random across all vocabulary in the lesson (both learned and unlearned)
-    pool = eligibleAll;
-  }
+  const facets = extractWordFacets(exactWord, isJa);
+  if (facets.length < 2) return null;
 
-  let chosenWord = pool[Math.floor(Math.random() * pool.length)];
   let qFacet: WordFacet | null = null;
   let aFacet: WordFacet | null = null;
 
   for (let attempt = 0; attempt < 12; attempt++) {
-    const candidate = pool[Math.floor(Math.random() * pool.length)];
-    const facets = extractWordFacets(candidate, isJa);
-    if (facets.length < 2) continue;
-
     const qIdx = Math.floor(Math.random() * facets.length);
     const qf = facets[qIdx];
     const remaining = facets.filter((f) => f.key !== qf.key && f.value !== qf.value);
     if (remaining.length === 0) continue;
 
     const af = remaining[Math.floor(Math.random() * remaining.length)];
-    const sig = `${candidate.id}:${qf.key}:${af.key}`;
-    chosenWord = candidate;
+    const sig = `${exactWord.id}:${qf.key}:${af.key}`;
     qFacet = qf;
     aFacet = af;
     if (sig !== prevSignature) break;
@@ -233,10 +378,14 @@ function buildPhase1QuestionForSlot(
 
   const correctAnswer = aFacet.value;
   const distractorPool = new Set<string>();
+  const distractorSources = [
+    ...shuffleArray(currentVocab),
+    ...shuffleArray(allLookupVocab),
+  ];
 
-  // 1st pass: exact same facet from other words in the lesson
-  for (const other of shuffleArray(allVocab)) {
-    if (other.id === chosenWord.id) continue;
+  // 1st pass: exact same facet from other words
+  for (const other of distractorSources) {
+    if (other.id === exactWord.id) continue;
     const otherFacets = extractWordFacets(other, isJa);
     const matched = otherFacets.find((f) => f.key === aFacet!.key);
     if (matched && matched.value && matched.value !== correctAnswer) {
@@ -245,10 +394,10 @@ function buildPhase1QuestionForSlot(
     }
   }
 
-  // 2nd pass: compatible fallback facet from other words in the lesson
+  // 2nd pass: compatible fallback facet from other words
   if (distractorPool.size < 3) {
-    for (const other of shuffleArray(allVocab)) {
-      if (other.id === chosenWord.id) continue;
+    for (const other of distractorSources) {
+      if (other.id === exactWord.id) continue;
       const val = getFacetValueForWord(other, aFacet.key, isJa);
       if (val && val !== correctAnswer && val !== qFacet.value) {
         distractorPool.add(val);
@@ -257,7 +406,7 @@ function buildPhase1QuestionForSlot(
     }
   }
 
-  // 3rd pass: static fallbacks if lesson has < 4 words
+  // 3rd pass: static fallbacks if pool has < 4 words
   const fallbackPool =
     aFacet.key === "meaning"
       ? ["Học sinh", "Giáo viên", "Trường học", "Thời gian", "Công ty"]
@@ -278,7 +427,8 @@ function buildPhase1QuestionForSlot(
 
   return {
     id: `p1-${questionNumber}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    vocab: chosenWord,
+    vocab: exactWord,
+    slotKind: slot.kind,
     isTargetWord: slot.kind === "target",
     questionFacet: qFacet,
     answerFacet: aFacet,
@@ -417,6 +567,7 @@ function findNextEmptySlot(slots: (string | null)[], startAfterIdx: number): num
 
 export default function LessonVocabLearnFlow({
   vocabulary,
+  extendedVocabulary = [],
   getVocabProgress,
   updateProgress,
   langCode = "ja",
@@ -433,8 +584,12 @@ export default function LessonVocabLearnFlow({
   const [stage, setStage] = useState<Stage>("select");
   const [sessionWords, setSessionWords] = useState<Vocabulary[]>([]);
 
-  // Phase 1 (Quiz: 38 correct turns = 30 target words + 8 random all vocabulary) states
+  // Phase 1 (Quiz: 30 target new words + 8 other unlearned words + 10 old learned words review)
   const [quizSlotQueue, setQuizSlotQueue] = useState<QuizSlot[]>([]);
+  const [quizLookupVocab, setQuizLookupVocab] = useState<Vocabulary[]>([]);
+  const [quizTotalTarget, setQuizTotalTarget] = useState<number>(
+    QUIZ_TARGET_WORD_SLOTS + QUIZ_OTHER_NEW_SLOTS + QUIZ_OLD_REVIEW_SLOTS
+  );
   const [quizCorrect, setQuizCorrect] = useState(0);
   const [quizAttempts, setQuizAttempts] = useState(0);
   const [quizWrong, setQuizWrong] = useState(0);
@@ -501,13 +656,35 @@ export default function LessonVocabLearnFlow({
       words.forEach((w) => {
         initialStatus[w.id] = { round1: false, round2: false };
       });
-      const initialQueue = buildPhase1SlotQueue(words);
+      const {
+        eligibleTargets,
+        currentOtherNew,
+        broaderOtherNew,
+        currentLearned,
+        broaderLearned,
+        allLookupVocab,
+      } = buildPhase1Pools(
+        vocabulary,
+        extendedVocabulary,
+        words,
+        getVocabProgress,
+        isJa
+      );
+      const initialQueue = buildPhase1SlotQueue(
+        eligibleTargets,
+        currentOtherNew,
+        broaderOtherNew,
+        currentLearned,
+        broaderLearned
+      );
       const firstQ = initialQueue[0]
-        ? buildPhase1QuestionForSlot(vocabulary, words, initialQueue[0], isJa, null, 1)
+        ? buildPhase1QuestionForSlot(vocabulary, allLookupVocab, initialQueue[0], isJa, null, 1)
         : null;
       setSessionWords(words);
       setWordRoundStatus(initialStatus);
+      setQuizLookupVocab(allLookupVocab);
       setQuizSlotQueue(initialQueue);
+      setQuizTotalTarget(initialQueue.length);
       setQuizCorrect(0);
       setQuizAttempts(0);
       setQuizWrong(0);
@@ -516,7 +693,7 @@ export default function LessonVocabLearnFlow({
       setCurrentQuiz(firstQ);
       setStage("quiz");
     },
-    [vocabulary, isJa, clearAutoAdvance]
+    [vocabulary, extendedVocabulary, getVocabProgress, isJa, clearAutoAdvance]
   );
 
   const handleStartRandomUnlearned = useCallback(() => {
@@ -611,7 +788,7 @@ export default function LessonVocabLearnFlow({
         finishSessionAndPersist(wordRoundStatus);
         return;
       }
-      if (nextQueue.length === 0 || nextCorrect >= QUIZ_TARGET_CORRECT) {
+      if (nextQueue.length === 0 || nextCorrect >= quizTotalTarget) {
         setQuizSlotQueue([]);
         handleStartPhase2(selectedWords);
         return;
@@ -619,7 +796,7 @@ export default function LessonVocabLearnFlow({
       setQuizSlotQueue(nextQueue);
       const nextQ = buildPhase1QuestionForSlot(
         vocabulary,
-        selectedWords,
+        quizLookupVocab.length > 0 ? quizLookupVocab : vocabulary,
         nextQueue[0],
         isJa,
         currentSig,
@@ -839,10 +1016,28 @@ export default function LessonVocabLearnFlow({
   }, [wordRoundStatus]);
 
   // =========================================================================
-  // STAGE 0: SIMPLE START SCREEN (ONLY START BUTTON — RANDOM UNLEARNED WORDS)
+  // STAGE 0: SIMPLE START SCREEN (RANDOM UNLEARNED WORDS + SESSION BREAKDOWN)
   // =========================================================================
   if (stage === "select") {
-    const unlearnedCount = vocabulary.filter((v) => !getVocabProgress(v.id).learned).length;
+    const unlearnedWords = vocabulary.filter((v) => !getVocabProgress(v.id).learned);
+    const unlearnedCount = unlearnedWords.length;
+    const previewTargetCount = Math.min(MAX_WORDS_PER_SESSION, unlearnedCount);
+    const previewSampleTargets = unlearnedWords.slice(0, previewTargetCount);
+    const previewPools = buildPhase1Pools(
+      vocabulary,
+      extendedVocabulary,
+      previewSampleTargets,
+      getVocabProgress,
+      isJa
+    );
+    const hasOtherNew =
+      previewPools.currentOtherNew.length + previewPools.broaderOtherNew.length > 0;
+    const hasOldReview =
+      previewPools.currentLearned.length + previewPools.broaderLearned.length > 0;
+    const previewTotalQuiz =
+      (previewPools.eligibleTargets.length > 0 ? QUIZ_TARGET_WORD_SLOTS : 0) +
+      (hasOtherNew ? QUIZ_OTHER_NEW_SLOTS : 0) +
+      (hasOldReview ? QUIZ_OLD_REVIEW_SLOTS : 0);
 
     return (
       <div className="max-w-xl lg:max-w-2xl mx-auto">
@@ -855,9 +1050,25 @@ export default function LessonVocabLearnFlow({
                 </h3>
                 <p className="text-xs sm:text-sm md:text-base text-[#6B7280] leading-relaxed">
                   Hệ thống sẽ chọn ngẫu nhiên{" "}
-                  <strong>{Math.min(MAX_WORDS_PER_SESSION, unlearnedCount)} từ chưa học</strong>{" "}
+                  <strong>{previewTargetCount} từ chưa học</strong>{" "}
                   (còn {unlearnedCount} từ chưa học trong bài).
                 </p>
+                <div className="pt-1 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-[#4B5563] tabular-nums">
+                  <span className="font-bold text-[#111827]">Vòng 1 ({previewTotalQuiz} câu):</span>
+                  <span>{QUIZ_TARGET_WORD_SLOTS} từ đang học</span>
+                  {hasOtherNew && (
+                    <>
+                      <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
+                      <span>{QUIZ_OTHER_NEW_SLOTS} từ mới mở rộng</span>
+                    </>
+                  )}
+                  <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
+                  <span>
+                    {hasOldReview
+                      ? `${QUIZ_OLD_REVIEW_SLOTS} ôn từ cũ`
+                      : "Ôn từ cũ (mở khi đã học ≥ 1 từ)"}
+                  </span>
+                </div>
               </div>
 
               <button
@@ -896,13 +1107,20 @@ export default function LessonVocabLearnFlow({
   }
 
   // =========================================================================
-  // STAGE 1: RANDOM 4-CHOICE QUIZ UNTIL 38 CORRECT ANSWERS (30 TARGET + 8 RANDOM)
+  // STAGE 1: 4-CHOICE QUIZ (30 TARGET NEW + 8 OTHER NEW + 10 OLD REVIEW)
   // =========================================================================
   if (stage === "quiz" && currentQuiz) {
     const isAnswered = selectedQuizOption !== null;
     const isRight = selectedQuizOption === currentQuiz.answerFacet.value;
-    const progressPct = Math.min(100, Math.round((quizCorrect / QUIZ_TARGET_CORRECT) * 100));
+    const progressPct =
+      quizTotalTarget > 0 ? Math.min(100, Math.round((quizCorrect / quizTotalTarget) * 100)) : 0;
     const quizLivesLeft = Math.max(0, QUIZ_MAX_MISTAKES - quizWrong);
+    const slotKindMeta =
+      currentQuiz.slotKind === "old_review"
+        ? { label: "Ôn từ cũ", tone: "text-emerald-700" }
+        : currentQuiz.slotKind === "other_new"
+        ? { label: "Từ mới mở rộng", tone: "text-blue-700" }
+        : { label: "Từ đang học", tone: "text-[#C81E45]" };
 
     return (
       <div className="max-w-2xl lg:max-w-3xl mx-auto space-y-4">
@@ -911,8 +1129,12 @@ export default function LessonVocabLearnFlow({
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="px-3 py-1 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-xs md:text-sm font-extrabold">
-                  Vòng 1/2 · Trắc nghiệm
+                <span className="text-xs md:text-sm font-extrabold text-[#111827] tabular-nums">
+                  Vòng 1/2 · {quizCorrect}/{quizTotalTarget}
+                </span>
+                <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
+                <span className={`text-xs md:text-sm font-extrabold ${slotKindMeta.tone}`}>
+                  {slotKindMeta.label}
                 </span>
                 <div
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#FAFAFB] border border-[#EAECEF]"
@@ -1035,7 +1257,7 @@ export default function LessonVocabLearnFlow({
                 <span className="text-xs md:text-sm font-bold opacity-75 shrink-0">
                   {quizFailed
                     ? "Đang kết thúc lượt học..."
-                    : quizCorrect >= QUIZ_TARGET_CORRECT
+                    : quizCorrect >= quizTotalTarget
                     ? "Đang sang Vòng 2..."
                     : "Đang chuyển câu..."}
                 </span>
