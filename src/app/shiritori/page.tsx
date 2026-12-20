@@ -1014,7 +1014,7 @@ export default function ShiritoriGamePage() {
       {/* PHASE 1: GRAPHICAL KYOTO DOJO TITLE MENU (COMPACT ON MOBILE)        */}
       {/* =================================================================== */}
       {phase === "TITLE_MENU" && (
-        <div className="w-full max-w-6xl mx-auto space-y-3 sm:space-y-5">
+        <div className="w-full space-y-3 sm:space-y-5">
           {/* Illustrated Kyoto Karuta Stage Banner */}
           <section className="relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#7C5A2B]/60 bg-[#12192B] text-[#FFFBF2] shadow-xl">
             {!bgFailed && (

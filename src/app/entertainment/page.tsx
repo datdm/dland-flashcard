@@ -57,7 +57,7 @@ export default function EntertainmentPage() {
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#111827] pb-16">
-      <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
         <header className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
             Giải trí

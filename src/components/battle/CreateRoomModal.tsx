@@ -8,10 +8,25 @@ import {
   BattleWord,
 } from "@/types/battle";
 import { Vocabulary } from "@/types";
-import { BATTLE_API_BASE, generateBattleWordsForRoom, getBattleAuthHeaders } from "@/lib/battleApi";
+import {
+  BATTLE_API_BASE,
+  generateBattleWordsForRoom,
+  getBattleAuthHeaders,
+} from "@/lib/battleApi";
 import { getCurriculumRepository } from "@/lib/repositories";
 import { CurriculumBook } from "@/lib/repositories/types";
 import { useNotebooks } from "@/hooks/useNotebooks";
+import { ChevronRightIcon } from "@/components/NavIcons";
+
+interface CreateRoomFormProps {
+  topics?: BattleTopicOption[];
+  playerId: string;
+  playerName: string;
+  onCreated: (roomId: string) => void;
+  active?: boolean;
+  onCancel?: () => void;
+  submitLabel?: string;
+}
 
 interface CreateRoomModalProps {
   isOpen: boolean;
@@ -24,12 +39,12 @@ interface CreateRoomModalProps {
 
 type TopicSourceMode = "ai" | "curriculum" | "notebook";
 
-const LEVEL_OPTIONS: Array<{ value: BattleLevel; label: string }> = [
-  { value: "N5", label: "N5" },
-  { value: "N4", label: "N4" },
-  { value: "N3", label: "N3" },
-  { value: "N2", label: "N2" },
-  { value: "ALL", label: "Tất cả" },
+const LEVEL_OPTIONS: Array<{ value: BattleLevel; short: string; desc: string }> = [
+  { value: "N5", short: "N5", desc: "Cơ bản" },
+  { value: "N4", short: "N4", desc: "Đời sống" },
+  { value: "N3", short: "N3", desc: "Trung cấp" },
+  { value: "N2", short: "N2", desc: "Cao thủ" },
+  { value: "ALL", short: "Tổng hợp", desc: "N5–N2" },
 ];
 
 const BASIC_TOPIC_OPTIONS = [
@@ -50,8 +65,8 @@ const BASIC_TOPIC_OPTIONS = [
   },
 ] as const;
 
-const WORD_PRESETS = [10, 20, 30, 50];
-const HP_PRESETS = [100, 150, 200, 300];
+const WORD_PRESETS = [10, 20, 30, 50] as const;
+const HP_PRESETS = [100, 150, 200, 300] as const;
 
 function shuffleArray<T>(items: T[]): T[] {
   const arr = [...items];
@@ -102,13 +117,14 @@ function toBattleLevel(raw?: string): BattleLevel {
   return "ALL";
 }
 
-export default function CreateRoomModal({
-  isOpen,
-  onClose,
+export function CreateRoomPanel({
   playerId,
   playerName,
   onCreated,
-}: CreateRoomModalProps) {
+  active = true,
+  onCancel,
+  submitLabel = "Tạo phòng đấu ngay",
+}: CreateRoomFormProps) {
   const { notebooks } = useNotebooks();
 
   const [roomName, setRoomName] = useState("");
@@ -129,20 +145,20 @@ export default function CreateRoomModal({
 
   const [wordCount, setWordCount] = useState<number>(20);
   const [maxHp, setMaxHp] = useState<number>(100);
-  const [answerMode, setAnswerMode] = useState<BattleAnswerMode>("input");
+  const [answerMode, setAnswerMode] = useState<BattleAnswerMode>("quiz");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Load Japanese curriculum books when modal opens
+  // Load Japanese curriculum books when user selects curriculum source
   useEffect(() => {
-    if (!isOpen || loadedCurriculumsRef.current) return;
-    let active = true;
+    if (!active || sourceMode !== "curriculum" || loadedCurriculumsRef.current) return;
+    let mounted = true;
     setLoadingCurriculums(true);
     const repo = getCurriculumRepository();
     repo
       .getCurriculums("ja")
       .then((groups) => {
-        if (!active) return;
+        if (!mounted) return;
         const books = groups
           .flatMap((g) => g.books || [])
           .filter(
@@ -158,12 +174,12 @@ export default function CreateRoomModal({
         setLoadingCurriculums(false);
       })
       .catch(() => {
-        if (active) setLoadingCurriculums(false);
+        if (mounted) setLoadingCurriculums(false);
       });
     return () => {
-      active = false;
+      mounted = false;
     };
-  }, [isOpen]);
+  }, [active, sourceMode]);
 
   const jaNotebooks = useMemo(() => {
     return notebooks.filter(
@@ -171,7 +187,6 @@ export default function CreateRoomModal({
     );
   }, [notebooks]);
 
-  // Keep selectedNotebookId valid
   useEffect(() => {
     if (
       selectedNotebookId !== "all" &&
@@ -208,13 +223,10 @@ export default function CreateRoomModal({
     return nb?.vocabulary || [];
   }, [jaNotebooks, selectedNotebookId]);
 
-  if (!isOpen) return null;
-
   const trimmedCustom = customTopic.trim();
   const activePreset =
     BASIC_TOPIC_OPTIONS.find((t) => t.id === selectedPresetId) || BASIC_TOPIC_OPTIONS[0];
 
-  // Resolve display topic name & effective level based on sourceMode
   let resolvedLevel: BattleLevel = level;
   let resolvedTopicId = trimmedCustom ? "custom" : activePreset.id;
   let resolvedTopicName = trimmedCustom || activePreset.name;
@@ -325,417 +337,438 @@ export default function CreateRoomModal({
   };
 
   return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Vocabulary Source Tabs (Kyoto Dark-Indigo / Gold Segmented Control) */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-extrabold text-[#1F2937]">
+            Nguồn từ vựng phòng đấu
+          </span>
+          <span className="text-[11px] font-semibold text-[#6B7280] tabular-nums">
+            {sourceMode === "ai"
+              ? "AI sinh ngẫu nhiên theo chủ đề"
+              : sourceMode === "curriculum"
+              ? `${curriculumVocabPool.length} từ khả dụng`
+              : `${notebookVocabPool.length} từ khả dụng`}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#EFE7D6] rounded-xl">
+          {(
+            [
+              { id: "ai", label: "Chủ đề AI" },
+              { id: "curriculum", label: "Giáo trình" },
+              { id: "notebook", label: "Sổ tay" },
+            ] as Array<{ id: TopicSourceMode; label: string }>
+          ).map((tab) => {
+            const isTabActive = sourceMode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setSourceMode(tab.id);
+                  setError(null);
+                }}
+                className={`min-h-[40px] px-2 rounded-lg text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                  isTabActive
+                    ? "bg-[#161F36] text-[#FDE68A] shadow-sm"
+                    : "text-[#4B5563] hover:text-[#111827]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* SOURCE 1: AI TOPICS */}
+      {sourceMode === "ai" && (
+        <div className="space-y-3">
+          {/* Tactile 3D Level Grid matching Shiritori & Monster Shooter */}
+          <div className="space-y-1.5">
+            <span className="block text-xs font-extrabold text-[#1F2937]">
+              Trình độ JLPT
+            </span>
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+              {LEVEL_OPTIONS.map((opt) => {
+                const isSelected = level === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setLevel(opt.value)}
+                    className={`min-h-[44px] px-1.5 py-1.5 rounded-xl border-2 text-center transition-all cursor-pointer ${
+                      isSelected
+                        ? "bg-[#C81E45] border-[#9F1239] text-white shadow-[0_3px_0_#7F102B]"
+                        : "bg-white border-[#E5D8B8] text-[#1F2937] hover:border-[#C9A86A]"
+                    }`}
+                  >
+                    <div className="text-xs sm:text-sm font-extrabold whitespace-nowrap">
+                      {opt.short}
+                    </div>
+                    <div
+                      className={`text-[10px] truncate ${
+                        isSelected ? "text-[#FFE4E8]" : "text-[#6B7280]"
+                      }`}
+                    >
+                      {opt.desc}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Topic Preset Cards + Custom Input */}
+          <div className="space-y-2">
+            <span className="block text-xs font-extrabold text-[#1F2937]">
+              Chủ đề từ vựng
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {BASIC_TOPIC_OPTIONS.map((topic) => {
+                const isSelected = !trimmedCustom && selectedPresetId === topic.id;
+                return (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedPresetId(topic.id);
+                      setCustomTopic("");
+                    }}
+                    className={`p-2.5 rounded-xl border-2 text-left transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-[#FFF1F3] border-[#C81E45]"
+                        : "bg-white border-[#E5D8B8] hover:border-[#C9A86A]"
+                    }`}
+                  >
+                    <div
+                      className={`text-xs font-extrabold ${
+                        isSelected ? "text-[#C81E45]" : "text-[#111827]"
+                      }`}
+                    >
+                      {topic.name}
+                    </div>
+                    <div className="text-[11px] text-[#6B7280] mt-0.5 leading-snug">
+                      {topic.desc}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative">
+              <input
+                type="text"
+                value={customTopic}
+                onChange={(e) => setCustomTopic(e.target.value)}
+                maxLength={80}
+                placeholder="Hoặc tự nhập chủ đề bất kỳ (VD: Bóng đá, IT, Bệnh viện, Anime...)"
+                className={`w-full px-3.5 py-2.5 pr-9 rounded-xl border-2 text-xs sm:text-sm text-[#111827] placeholder-[#9CA3AF] focus:outline-none transition-colors ${
+                  trimmedCustom
+                    ? "bg-white border-[#C81E45]"
+                    : "bg-white border-[#E5D8B8] focus:border-[#C81E45]"
+                }`}
+              />
+              {customTopic && (
+                <button
+                  type="button"
+                  onClick={() => setCustomTopic("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-[#6B7280] hover:text-[#111827] text-xs font-bold cursor-pointer"
+                  title="Xóa chủ đề tự nhập"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SOURCE 2: CURRICULUM */}
+      {sourceMode === "curriculum" && (
+        <div className="p-3.5 rounded-xl bg-white border-2 border-[#E5D8B8] space-y-3">
+          {loadingCurriculums ? (
+            <div className="py-4 text-center text-xs font-semibold text-[#6B7280]">
+              Đang tải danh sách giáo trình...
+            </div>
+          ) : curriculumBooks.length === 0 ? (
+            <div className="py-4 text-center text-xs font-semibold text-[#6B7280]">
+              Không tìm thấy giáo trình có từ vựng.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="block text-[11px] font-extrabold text-[#4B5563]">
+                  Chọn giáo trình
+                </label>
+                <select
+                  value={selectedBook?.id || ""}
+                  onChange={(e) => {
+                    setSelectedBookId(e.target.value);
+                    setSelectedLessonId("all");
+                  }}
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#DFD2B5] bg-[#FFFBF2] text-xs font-bold text-[#111827] focus:outline-none focus:border-[#C81E45]"
+                >
+                  {curriculumBooks.map((book) => {
+                    const totalV = (book.lessons || []).reduce(
+                      (sum, l) => sum + (l.vocabulary?.length || 0),
+                      0
+                    );
+                    return (
+                      <option key={book.id} value={book.id}>
+                        [{book.level}] {book.name} ({totalV} từ)
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-extrabold text-[#4B5563]">
+                  Chọn bài học
+                </label>
+                <select
+                  value={selectedLessonId}
+                  onChange={(e) => setSelectedLessonId(e.target.value)}
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#DFD2B5] bg-[#FFFBF2] text-xs font-bold text-[#111827] focus:outline-none focus:border-[#C81E45]"
+                >
+                  <option value="all">
+                    Toàn bộ giáo trình (
+                    {selectedBookLessons.reduce((s, l) => s + (l.vocabulary?.length || 0), 0)} từ)
+                  </option>
+                  {selectedBookLessons.map((lesson) => (
+                    <option key={lesson.id} value={lesson.id}>
+                      {lesson.name} ({lesson.vocabulary?.length || 0} từ)
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* SOURCE 3: NOTEBOOK */}
+      {sourceMode === "notebook" && (
+        <div className="p-3.5 rounded-xl bg-white border-2 border-[#E5D8B8]">
+          {jaNotebooks.length === 0 ? (
+            <div className="py-3 text-center text-xs font-semibold text-[#6B7280]">
+              Bạn chưa có sổ tay Tiếng Nhật nào có từ vựng. Hãy thêm từ vào Sổ tay trước nhé!
+            </div>
+          ) : (
+            <div className="space-y-1">
+              <label className="block text-[11px] font-extrabold text-[#4B5563]">
+                Chọn sổ tay cá nhân
+              </label>
+              <select
+                value={selectedNotebookId}
+                onChange={(e) => setSelectedNotebookId(e.target.value)}
+                className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#DFD2B5] bg-[#FFFBF2] text-xs font-bold text-[#111827] focus:outline-none focus:border-[#C81E45]"
+              >
+                {jaNotebooks.length > 1 && (
+                  <option value="all">
+                    Tất cả sổ tay (
+                    {jaNotebooks.reduce((s, n) => s + (n.vocabulary?.length || 0), 0)} từ)
+                  </option>
+                )}
+                {jaNotebooks.map((nb) => (
+                  <option key={nb.id} value={nb.id}>
+                    {nb.name} ({nb.vocabulary?.length || 0} từ)
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Mode + Word Count + HP Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {/* Answer Mode */}
+        <div className="space-y-1.5">
+          <span className="block text-xs font-extrabold text-[#1F2937]">
+            Chế độ đấu
+          </span>
+          <div className="grid grid-cols-2 gap-1 p-1 bg-[#EFE7D6] rounded-xl">
+            <button
+              type="button"
+              onClick={() => setAnswerMode("quiz")}
+              className={`min-h-[38px] px-2 rounded-lg text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                answerMode === "quiz"
+                  ? "bg-[#161F36] text-[#FDE68A] shadow-sm"
+                  : "text-[#4B5563] hover:text-[#111827]"
+              }`}
+            >
+              Trắc nghiệm
+            </button>
+            <button
+              type="button"
+              onClick={() => setAnswerMode("input")}
+              className={`min-h-[38px] px-2 rounded-lg text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                answerMode === "input"
+                  ? "bg-[#161F36] text-[#FDE68A] shadow-sm"
+                  : "text-[#4B5563] hover:text-[#111827]"
+              }`}
+            >
+              Nhập ô chữ
+            </button>
+          </div>
+        </div>
+
+        {/* Word Count */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-extrabold text-[#1F2937]">Số lượng từ</span>
+            <span className="text-[11px] font-bold text-[#6B7280] tabular-nums">
+              {wordCount} từ
+            </span>
+          </div>
+          <div className="grid grid-cols-4 gap-1 p-1 bg-[#EFE7D6] rounded-xl">
+            {WORD_PRESETS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setWordCount(preset)}
+                className={`min-h-[38px] px-1 rounded-lg text-xs font-extrabold tabular-nums transition-colors cursor-pointer ${
+                  wordCount === preset
+                    ? "bg-[#161F36] text-[#FDE68A] shadow-sm"
+                    : "text-[#4B5563] hover:text-[#111827]"
+                }`}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Max HP */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-extrabold text-[#1F2937]">Thanh máu</span>
+            <span className="text-[11px] font-bold text-[#6B7280] tabular-nums">
+              {maxHp} HP
+            </span>
+          </div>
+          <div className="grid grid-cols-4 gap-1 p-1 bg-[#EFE7D6] rounded-xl">
+            {HP_PRESETS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setMaxHp(preset)}
+                className={`min-h-[38px] px-1 rounded-lg text-xs font-extrabold tabular-nums transition-colors cursor-pointer ${
+                  maxHp === preset
+                    ? "bg-[#161F36] text-[#FDE68A] shadow-sm"
+                    : "text-[#4B5563] hover:text-[#111827]"
+                }`}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {error && (
+        <div className="px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700">
+          {error}
+        </div>
+      )}
+
+      {/* Room Name + Tactile 3D CTA */}
+      <div className="pt-2 border-t border-[#E5D8B8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <input
+          type="text"
+          value={roomName}
+          onChange={(e) => setRoomName(e.target.value)}
+          maxLength={60}
+          placeholder={`Tên phòng (mặc định: Võ đài ${resolvedLevel} · ${resolvedTopicName})`}
+          className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E5D8B8] text-xs font-semibold text-[#1F2937] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45]"
+        />
+
+        <div className="flex items-center gap-2 shrink-0">
+          {onCancel && (
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={onCancel}
+              className="min-h-[46px] px-4 py-2.5 rounded-xl border border-[#DFD2B5] bg-white hover:bg-[#F5EFE2] text-xs font-bold text-[#4B5563] cursor-pointer disabled:opacity-50"
+            >
+              Hủy
+            </button>
+          )}
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-60 text-white text-sm font-extrabold shadow-[0_4px_0_#7F102B] active:translate-y-[2px] active:shadow-[0_2px_0_#7F102B] transition-all cursor-pointer whitespace-nowrap shrink-0"
+          >
+            {submitting && (
+              <span className="w-4 h-4 border-2 border-white/80 border-t-transparent rounded-full animate-spin" />
+            )}
+            <span>
+              {submitting
+                ? sourceMode === "ai"
+                  ? "AI đang sinh từ vựng..."
+                  : "Đang tạo phòng..."
+                : submitLabel}
+            </span>
+            {!submitting && <ChevronRightIcon className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+export default function CreateRoomModal({
+  isOpen,
+  onClose,
+  topics,
+  playerId,
+  playerName,
+  onCreated,
+}: CreateRoomModalProps) {
+  if (!isOpen) return null;
+
+  return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-[1px]"
-      onClick={() => !submitting && onClose()}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#0F1525]/70 backdrop-blur-xs"
+      onClick={onClose}
     >
       <div
-        className="w-full max-w-lg max-h-[92dvh] sm:max-h-[90dvh] rounded-t-2xl sm:rounded-2xl bg-white border border-[#EAECEF] shadow-xl flex flex-col overflow-hidden"
+        className="w-full max-w-2xl max-h-[92dvh] sm:max-h-[90dvh] rounded-t-2xl sm:rounded-3xl bg-[#FFFBF2] border-2 border-[#7C5A2B]/60 shadow-2xl flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Fixed Header */}
-        <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FFF5F6] border-b border-[#FBD5DC] flex items-center justify-between gap-2">
+        <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 bg-[#12192B] text-[#FFFBF2] border-b border-[#7C5A2B]/50 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="text-sm sm:text-base font-extrabold text-[#111827] tracking-tight truncate">
-              Tạo phòng Đấu trường online
+            <h2 className="text-sm sm:text-base font-extrabold tracking-tight truncate">
+              Tạo phòng Đấu trường online <span className="text-[#FDE68A]">単語決闘</span>
             </h2>
-            <p className="text-[11px] sm:text-xs text-[#6B7280] mt-0.5 truncate">
-              Chọn từ vựng từ AI, Giáo trình hoặc Sổ tay cá nhân
+            <p className="text-[11px] sm:text-xs text-[#CBD5E1] mt-0.5 truncate">
+              Chọn nguồn từ vựng AI, Giáo trình hoặc Sổ tay để lập võ đài 1v1
             </p>
           </div>
           <button
             type="button"
-            disabled={submitting}
             onClick={onClose}
-            className="w-8 h-8 rounded-lg hover:bg-white text-[#6B7280] hover:text-[#C81E45] flex items-center justify-center text-sm font-bold cursor-pointer disabled:opacity-40 shrink-0"
+            className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-[#FFFBF2] flex items-center justify-center text-sm font-bold cursor-pointer shrink-0"
             aria-label="Đóng"
           >
             ✕
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
-          {/* Scrollable Body */}
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 space-y-4">
-            {/* Room Name */}
-            <div>
-              <label className="block text-xs font-bold text-[#374151] mb-1.5">
-                Tên phòng (không bắt buộc)
-              </label>
-              <input
-                type="text"
-                value={roomName}
-                onChange={(e) => setRoomName(e.target.value)}
-                maxLength={60}
-                placeholder={`Võ đài ${resolvedLevel} · ${resolvedTopicName}`}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#EAECEF] bg-[#F8F9FA] text-xs sm:text-sm text-[#111827] focus:outline-none focus:bg-white focus:border-[#C81E45]"
-              />
-            </div>
-
-            {/* Vocabulary Source Tabs: AI / Giáo trình / Sổ tay */}
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <label className="block text-xs font-bold text-[#374151]">
-                  Chủ đề từ vựng
-                </label>
-                <span className="text-[11px] font-semibold text-[#6B7280]">
-                  {sourceMode === "ai"
-                    ? "✨ AI sinh ngẫu nhiên"
-                    : sourceMode === "curriculum"
-                    ? `${curriculumVocabPool.length} từ khả dụng`
-                    : `${notebookVocabPool.length} từ khả dụng`}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-3 gap-1.5 bg-[#F3F4F6] p-1 rounded-xl">
-                {(
-                  [
-                    { id: "ai", label: "✨ Chủ đề AI" },
-                    { id: "curriculum", label: "📚 Giáo trình" },
-                    { id: "notebook", label: "📓 Sổ tay" },
-                  ] as Array<{ id: TopicSourceMode; label: string }>
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setSourceMode(tab.id);
-                      setError(null);
-                    }}
-                    className={`py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      sourceMode === tab.id
-                        ? "bg-white text-[#C81E45] shadow-3xs"
-                        : "text-[#4B5563] hover:text-[#111827]"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* SOURCE 1: AI TOPICS (Original 3 presets + custom input + JLPT level) */}
-              {sourceMode === "ai" && (
-                <div className="space-y-2.5 pt-1">
-                  <div>
-                    <label className="block text-[11px] font-bold text-[#6B7280] mb-1">
-                      Trình độ JLPT
-                    </label>
-                    <div className="grid grid-cols-5 gap-1.5">
-                      {LEVEL_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setLevel(opt.value)}
-                          className={`py-1.5 px-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
-                            level === opt.value
-                              ? "bg-[#C81E45] text-white border-[#C81E45]"
-                              : "bg-white text-[#4B5563] border-[#EAECEF] hover:bg-[#F8F9FA]"
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* 3 Basic Options */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {BASIC_TOPIC_OPTIONS.map((topic) => {
-                      const isSelected = !trimmedCustom && selectedPresetId === topic.id;
-                      return (
-                        <button
-                          key={topic.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedPresetId(topic.id);
-                            setCustomTopic("");
-                          }}
-                          className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
-                            isSelected
-                              ? "bg-[#FFF1F3] border-[#C81E45] ring-1 ring-[#C81E45]"
-                              : "bg-white border-[#EAECEF] hover:bg-[#F8F9FA] hover:border-[#FBD5DC]"
-                          }`}
-                        >
-                          <div
-                            className={`text-xs font-bold ${
-                              isSelected ? "text-[#C81E45]" : "text-[#111827]"
-                            }`}
-                          >
-                            {topic.name}
-                          </div>
-                          <div className="text-[11px] text-[#6B7280] mt-0.5 leading-snug">
-                            {topic.desc}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Custom Topic Input */}
-                  <div className="relative">
-                    <input
-                      type="text"
-                      value={customTopic}
-                      onChange={(e) => setCustomTopic(e.target.value)}
-                      maxLength={80}
-                      placeholder="Hoặc nhập chủ đề bất kỳ (VD: Bóng đá, IT, Bệnh viện, Anime...)"
-                      className={`w-full px-3.5 py-2 pr-8 rounded-xl border text-xs sm:text-sm text-[#111827] placeholder-[#9CA3AF] focus:outline-none transition-colors ${
-                        trimmedCustom
-                          ? "bg-[#FFF5F6]/50 border-[#C81E45] ring-1 ring-[#C81E45]/20"
-                          : "bg-[#F8F9FA] border-[#EAECEF] focus:bg-white focus:border-[#C81E45]"
-                      }`}
-                    />
-                    {customTopic && (
-                      <button
-                        type="button"
-                        onClick={() => setCustomTopic("")}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#374151] text-xs cursor-pointer"
-                        title="Xóa chủ đề tự nhập"
-                      >
-                        ✕
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* SOURCE 2: CURRICULUM */}
-              {sourceMode === "curriculum" && (
-                <div className="space-y-2.5 pt-1 bg-[#FAFAFB] border border-[#EAECEF] rounded-xl p-3">
-                  {loadingCurriculums ? (
-                    <div className="text-xs text-[#6B7280] py-2 text-center">
-                      Đang tải danh sách giáo trình...
-                    </div>
-                  ) : curriculumBooks.length === 0 ? (
-                    <div className="text-xs text-[#6B7280] py-2 text-center">
-                      Không tìm thấy giáo trình có từ vựng.
-                    </div>
-                  ) : (
-                    <>
-                      <div>
-                        <label className="block text-[11px] font-bold text-[#6B7280] mb-1">
-                          Chọn giáo trình
-                        </label>
-                        <select
-                          value={selectedBook?.id || ""}
-                          onChange={(e) => {
-                            setSelectedBookId(e.target.value);
-                            setSelectedLessonId("all");
-                          }}
-                          className="w-full px-3 py-2 rounded-xl border border-[#EAECEF] bg-white text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#C81E45]"
-                        >
-                          {curriculumBooks.map((book) => {
-                            const totalV = (book.lessons || []).reduce(
-                              (sum, l) => sum + (l.vocabulary?.length || 0),
-                              0
-                            );
-                            return (
-                              <option key={book.id} value={book.id}>
-                                [{book.level}] {book.name} ({totalV} từ)
-                              </option>
-                            );
-                          })}
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-bold text-[#6B7280] mb-1">
-                          Chọn bài học
-                        </label>
-                        <select
-                          value={selectedLessonId}
-                          onChange={(e) => setSelectedLessonId(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl border border-[#EAECEF] bg-white text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#C81E45]"
-                        >
-                          <option value="all">
-                            Toàn bộ giáo trình ({selectedBookLessons.reduce((s, l) => s + (l.vocabulary?.length || 0), 0)} từ)
-                          </option>
-                          {selectedBookLessons.map((lesson) => (
-                            <option key={lesson.id} value={lesson.id}>
-                              {lesson.name} ({lesson.vocabulary?.length || 0} từ)
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-
-              {/* SOURCE 3: NOTEBOOK */}
-              {sourceMode === "notebook" && (
-                <div className="space-y-2 pt-1 bg-[#FAFAFB] border border-[#EAECEF] rounded-xl p-3">
-                  {jaNotebooks.length === 0 ? (
-                    <div className="text-xs text-[#6B7280] py-2 text-center">
-                      Bạn chưa có sổ tay Tiếng Nhật nào có từ vựng. Hãy thêm từ vào Sổ tay trước nhé!
-                    </div>
-                  ) : (
-                    <div>
-                      <label className="block text-[11px] font-bold text-[#6B7280] mb-1">
-                        Chọn sổ tay cá nhân
-                      </label>
-                      <select
-                        value={selectedNotebookId}
-                        onChange={(e) => setSelectedNotebookId(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-[#EAECEF] bg-white text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#C81E45]"
-                      >
-                        {jaNotebooks.length > 1 && (
-                          <option value="all">
-                            Tất cả sổ tay ({jaNotebooks.reduce((s, n) => s + (n.vocabulary?.length || 0), 0)} từ)
-                          </option>
-                        )}
-                        {jaNotebooks.map((nb) => (
-                          <option key={nb.id} value={nb.id}>
-                            📓 {nb.name} ({nb.vocabulary?.length || 0} từ)
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Word Count + Custom HP side by side */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* Word Count */}
-              <div>
-                <label className="block text-xs font-bold text-[#374151] mb-1.5">
-                  Số lượng từ vựng (5–100)
-                </label>
-                <input
-                  type="number"
-                  min={5}
-                  max={100}
-                  value={wordCount}
-                  onChange={(e) => setWordCount(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-[#EAECEF] bg-[#F8F9FA] text-sm font-bold text-[#111827] tabular-nums focus:outline-none focus:bg-white focus:border-[#C81E45]"
-                />
-                <div className="flex items-center gap-1.5 mt-1.5">
-                  {WORD_PRESETS.map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      onClick={() => setWordCount(n)}
-                      className={`flex-1 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
-                        wordCount === n
-                          ? "bg-[#FFF1F3] border-[#FBD5DC] text-[#C81E45]"
-                          : "bg-white border-[#EAECEF] text-[#6B7280] hover:text-[#111827]"
-                      }`}
-                    >
-                      {n} từ
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Custom HP Bar */}
-              <div>
-                <label className="block text-xs font-bold text-[#374151] mb-1.5">
-                  Thanh máu mỗi võ sĩ (20–1000 HP)
-                </label>
-                <input
-                  type="number"
-                  min={20}
-                  max={1000}
-                  step={10}
-                  value={maxHp}
-                  onChange={(e) => setMaxHp(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-[#EAECEF] bg-[#F8F9FA] text-sm font-bold text-[#111827] tabular-nums focus:outline-none focus:bg-white focus:border-[#C81E45]"
-                />
-                <div className="flex items-center gap-1.5 mt-1.5">
-                  {HP_PRESETS.map((hp) => (
-                    <button
-                      key={hp}
-                      type="button"
-                      onClick={() => setMaxHp(hp)}
-                      className={`flex-1 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
-                        maxHp === hp
-                          ? "bg-[#FFF1F3] border-[#FBD5DC] text-[#C81E45]"
-                          : "bg-white border-[#EAECEF] text-[#6B7280] hover:text-[#111827]"
-                      }`}
-                    >
-                      {hp}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Answer Mode Selector: Slot Input vs 4-Choice Quiz */}
-            <div>
-              <label className="block text-xs font-bold text-[#374151] mb-1.5">
-                Chế độ thi đấu
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    {
-                      id: "input",
-                      label: "Nhập ô ký tự",
-                      desc: "Gõ trực tiếp vào từng ô Kanji / Kana",
-                    },
-                    {
-                      id: "quiz",
-                      label: "Trắc nghiệm (4 đáp án)",
-                      desc: "Chọn nhanh 1 trong 4 đáp án (phím 1–4)",
-                    },
-                  ] as Array<{ id: BattleAnswerMode; label: string; desc: string }>
-                ).map((mode) => (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    onClick={() => setAnswerMode(mode.id)}
-                    className={`p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                      answerMode === mode.id
-                        ? "bg-[#FFF1F3] border-[#C81E45] text-[#C81E45] shadow-2xs"
-                        : "bg-white border-[#EAECEF] text-[#374151] hover:bg-[#F8F9FA]"
-                    }`}
-                  >
-                    <div className="text-xs font-extrabold">{mode.label}</div>
-                    <div className="text-[11px] text-[#6B7280] mt-0.5 leading-snug">
-                      {mode.desc}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {error && (
-              <div className="px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
-                {error}
-              </div>
-            )}
-          </div>
-
-          {/* Sticky Footer CTA (always visible on mobile & desktop) */}
-          <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-3.5 bg-[#FAFAFB] border-t border-[#EAECEF] flex items-center justify-end gap-2.5">
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-[#EAECEF] bg-white hover:bg-[#F8F9FA] text-xs font-bold text-[#4B5563] cursor-pointer disabled:opacity-50"
-            >
-              Hủy
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="px-5 py-2.5 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-60 text-white text-xs font-bold shadow-xs cursor-pointer transition-colors inline-flex items-center gap-2"
-            >
-              {submitting && (
-                <span className="w-3.5 h-3.5 border-2 border-white/80 border-t-transparent rounded-full animate-spin" />
-              )}
-              <span>
-                {submitting
-                  ? sourceMode === "ai"
-                    ? "AI đang sinh từ vựng..."
-                    : "Đang tạo phòng..."
-                  : "Tạo phòng & Vào võ đài"}
-              </span>
-            </button>
-          </div>
-        </form>
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 sm:py-5">
+          <CreateRoomPanel
+            topics={topics}
+            playerId={playerId}
+            playerName={playerName}
+            onCreated={onCreated}
+            active={isOpen}
+            onCancel={onClose}
+          />
+        </div>
       </div>
     </div>
   );
