@@ -11,7 +11,13 @@ import MaziiQuickLookupModal from "@/components/MaziiQuickLookupModal";
 import SelectionLookupTooltip from "@/components/SelectionLookupTooltip";
 import AuthGuard from "@/components/AuthGuard";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
-import { autoSync } from "@/lib/syncService";
+import {
+  autoSync,
+  checkAuthStatus,
+  flushAutoSyncNow,
+  invalidateSyncHash,
+  loadPracticeHistoryFromServer,
+} from "@/lib/syncService";
 import AudioSeekPlayer from "@/components/AudioSeekPlayer";
 import {
   getReadingMondaisForLevel as getReadingMondaiConfigs,
@@ -746,6 +752,7 @@ export default function PracticeHubPage() {
   // Practice History & Scoring States
   const [practiceHistory, setPracticeHistory] = useState<PracticeHistoryEntry[]>([]);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [deletingHistory, setDeletingHistory] = useState(false);
   const [historyViewMode, setHistoryViewMode] = useState<"recent" | "mondai">("mondai");
   const [translationScores, setTranslationScores] = useState<Record<number, { score: number; checked: boolean }>>({});
   const [shadowingScores, setShadowingScores] = useState<Record<number, { score: number; transcript: string }>>({});
@@ -1027,16 +1034,50 @@ ${item.audioScript}。
     });
   }, [modalFilteredHistory]);
 
-  // Load history from localStorage
+  // Load history from localStorage & sync with server
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window === "undefined") return;
+    let cancelled = false;
+
+    const readLocalHistory = () => {
       const stored = localStorage.getItem("flashcash-practice-history");
       if (stored) {
         try {
-          setPracticeHistory(JSON.parse(stored));
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) {
+            setPracticeHistory(parsed);
+            return;
+          }
         } catch {}
       }
-    }
+      setPracticeHistory([]);
+    };
+
+    const syncFromServer = async () => {
+      readLocalHistory();
+      if (!checkAuthStatus()) return;
+      try {
+        const serverHistory = await loadPracticeHistoryFromServer();
+        if (!cancelled && Array.isArray(serverHistory)) {
+          setPracticeHistory(serverHistory);
+          localStorage.setItem("flashcash-practice-history", JSON.stringify(serverHistory));
+        }
+      } catch (err) {
+        console.error("Failed to sync practice history from server:", err);
+      }
+    };
+
+    syncFromServer();
+
+    window.addEventListener("practice-history-updated", readLocalHistory);
+    window.addEventListener("storage", readLocalHistory);
+    window.addEventListener("auth-state-changed", syncFromServer);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("practice-history-updated", readLocalHistory);
+      window.removeEventListener("storage", readLocalHistory);
+      window.removeEventListener("auth-state-changed", syncFromServer);
+    };
   }, []);
 
   // Helper to record practice session to history
@@ -1055,6 +1096,35 @@ ${item.audioScript}。
       }
       return updated;
     });
+  };
+
+  // Clear practice history for active language and persist immediately to server
+  const handleClearPracticeHistory = async () => {
+    if (deletingHistory) return;
+    if (!window.confirm(`Bạn có chắc chắn muốn xóa lịch sử luyện tập của ${activeLanguage.name} không?`)) {
+      return;
+    }
+
+    setDeletingHistory(true);
+    try {
+      const updated = practiceHistory.filter(
+        (i: PracticeHistoryEntry) => (i.lang || "ja") !== selectedLang
+      );
+      setPracticeHistory(updated);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("flashcash-practice-history", JSON.stringify(updated));
+        if (checkAuthStatus()) {
+          invalidateSyncHash();
+          const result = await flushAutoSyncNow("flashcash-practice-history");
+          if (!result.success) {
+            autoSync("flashcash-practice-history");
+          }
+        }
+        window.dispatchEvent(new Event("practice-history-updated"));
+      }
+    } finally {
+      setDeletingHistory(false);
+    }
   };
 
   // Helper to calculate similarity score
@@ -1779,6 +1849,7 @@ ${item.audioScript}。
       try {
         localStorage.setItem("flashcash-practice-history", JSON.stringify(updated));
         window.dispatchEvent(new Event("practice-history-updated"));
+        autoSync("flashcash-practice-history");
       } catch {}
       return updated;
     });
@@ -5199,19 +5270,13 @@ ${item.audioScript}。
 
             {/* Footer */}
             <div className="px-6 py-3.5 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
-              {practiceHistory.length > 0 && (
+              {modalFilteredHistory.length > 0 && (
                 <button
-                  onClick={() => {
-                    if (confirm(`Bạn có chắc chắn muốn xóa lịch sử luyện tập của ${activeLanguage.name} không?`)) {
-                      const updated = practiceHistory.filter((i: PracticeHistoryEntry) => (i.lang || "ja") !== selectedLang);
-                      setPracticeHistory(updated);
-                      localStorage.setItem("flashcash-practice-history", JSON.stringify(updated));
-                      window.dispatchEvent(new Event("practice-history-updated"));
-                    }
-                  }}
-                  className="text-xs text-red-600 hover:text-red-800 font-bold transition-colors cursor-pointer"
+                  onClick={handleClearPracticeHistory}
+                  disabled={deletingHistory}
+                  className="text-xs text-red-600 hover:text-red-800 disabled:opacity-50 font-bold transition-colors cursor-pointer"
                 >
-                  🗑️ Xóa lịch sử {activeLanguage.name}
+                  {deletingHistory ? "Đang xóa..." : `🗑️ Xóa lịch sử ${activeLanguage.name}`}
                 </button>
               )}
               <button
