@@ -253,11 +253,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
       }
 
       if (level === "N3") {
-        const [mimiN3Data, souN3GoiData, souN3BunpouData, souN3DokkaiData] = await Promise.all([
+        const [mimiN3Data, souN3GoiData, souN3BunpouData, souN3DokkaiData, souN3KanjiData] = await Promise.all([
           fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-mimi-kara-oboeru.json"),
           fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-soumatome-goi.json"),
           fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-soumatome-bunpou.json"),
           fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-soumatome-dokkai.json"),
+          fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n3-soumatome-kanji.json"),
         ]);
         const mimiN3Lessons = mimiN3Data?.lessons || [];
         const mimiN3Vocab = mimiN3Lessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
@@ -278,6 +279,11 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
         const souN3DokkaiVocab = souN3DokkaiLessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
         const souN3DokkaiGrammar = souN3DokkaiLessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
         const souN3DokkaiKanji = souN3DokkaiLessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
+
+        const souN3KanjiLessons = souN3KanjiData?.lessons || [];
+        const souN3KanjiVocab = souN3KanjiLessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
+        const souN3KanjiGrammar = souN3KanjiLessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
+        const souN3KanjiTotal = souN3KanjiLessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
 
         const n3Books: CurriculumBook[] = [
           {
@@ -341,6 +347,21 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             status: souN3DokkaiLessons.length > 0 ? "completed" : "updating"
           },
           {
+            id: "n3-soumatome-kanji",
+            name: "Nihongo Soumatome N3 (Hán tự Kanji)",
+            level: "N3",
+            publisher: "ASK Publishing",
+            tag: "Hán tự 6 tuần",
+            icon: "✍️",
+            description: "Trọn bộ 6 tuần (42 ngày: 36 bài Hán tự theo chủ đề + 6 bài 実戦問題 tổng kết tuần) giáo trình Nihongo Soumatome N3 Kanji gồm 293 chữ Hán, 748 từ ghép và 688 câu bài tập chuẩn sách gốc.",
+            totalLessons: souN3KanjiLessons.length,
+            totalVocab: souN3KanjiVocab,
+            totalGrammar: souN3KanjiGrammar,
+            totalKanji: souN3KanjiTotal,
+            lessons: souN3KanjiLessons,
+            status: souN3KanjiLessons.length > 0 ? "completed" : "updating"
+          },
+          {
             id: "n3-shinkanzen",
             name: "Shinkanzen Master N3 (Ngữ pháp & Từ vựng)",
             level: "N3",
@@ -372,15 +393,15 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
           }
         ];
 
-        const allN3Lessons = [...mimiN3Lessons, ...souN3GoiLessons, ...souN3Lessons, ...souN3DokkaiLessons];
+        const allN3Lessons = [...mimiN3Lessons, ...souN3GoiLessons, ...souN3Lessons, ...souN3DokkaiLessons, ...souN3KanjiLessons];
         groups.push({
           level: "N3",
           title: "N3 - Trung cấp (Mimi Kara & Soumatome N3)",
-          description: "Chinh phục từ vựng, ngữ pháp và đọc hiểu trung cấp JLPT N3 theo giáo trình chuẩn Nhật Bản.",
+          description: "Chinh phục từ vựng, ngữ pháp, Hán tự và đọc hiểu trung cấp JLPT N3 theo giáo trình chuẩn Nhật Bản.",
           totalLessons: allN3Lessons.length,
-          totalVocab: mimiN3Vocab + souN3GoiVocab + souN3Vocab + souN3DokkaiVocab,
-          totalGrammar: mimiN3Grammar + souN3GoiGrammar + souN3Grammar + souN3DokkaiGrammar,
-          totalKanji: mimiN3Kanji + souN3GoiKanji + souN3Kanji + souN3DokkaiKanji,
+          totalVocab: mimiN3Vocab + souN3GoiVocab + souN3Vocab + souN3DokkaiVocab + souN3KanjiVocab,
+          totalGrammar: mimiN3Grammar + souN3GoiGrammar + souN3Grammar + souN3DokkaiGrammar + souN3KanjiGrammar,
+          totalKanji: mimiN3Kanji + souN3GoiKanji + souN3Kanji + souN3DokkaiKanji + souN3KanjiTotal,
           books: n3Books,
           lessons: allN3Lessons
         });

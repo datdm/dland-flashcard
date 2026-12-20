@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updatedAt": "2026-12-17T03:03:00.239Z",
+  "updatedAt": "2026-12-20T14:48:48.001Z",
   "languages": {
     "ja": {
       "code": "ja",
@@ -235,6 +235,21 @@
           "totalVocab": 452,
           "totalGrammar": 0,
           "description": "Trọn bộ 6 tuần (42 ngày: 36 bài luyện đọc + 6 bài 実戦問題) Nihongo Soumatome N3 Đọc hiểu Dokkai: 83 bài đọc có bản dịch tiếng Việt, 452 từ vựng đọc hiểu và 132 câu hỏi chuẩn sách gốc (đủ 5 đáp án & chọn nhiều đáp án)."
+        },
+        {
+          "id": "n3-soumatome-kanji",
+          "name": "Nihongo Soumatome N3 (Hán tự Kanji)",
+          "level": "N3",
+          "file": "/data/n3-soumatome-kanji.json",
+          "format": "level",
+          "publisher": "ASK Publishing",
+          "tag": "Hán tự 6 tuần",
+          "icon": "✍️",
+          "totalLessons": 42,
+          "totalVocab": 0,
+          "totalGrammar": 0,
+          "totalKanji": 293,
+          "description": "Trọn bộ 6 tuần (42 ngày: 36 bài Hán tự + 6 bài 実戦問題) Nihongo Soumatome N3 Kanji: 293 chữ Hán, 748 từ ghép và 688 câu bài tập chuẩn sách gốc."
         },
         {
           "id": "n2-mimikara",
