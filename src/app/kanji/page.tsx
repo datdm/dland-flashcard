@@ -1,44 +1,90 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { getKanjiRepository } from "@/lib/repositories";
 import { JLPTLevel, KanjiItem } from "@/lib/repositories/types";
 import KanjiStrokeViewer from "@/components/KanjiStrokeViewer";
-import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import KanjiDrawModal from "@/components/KanjiDrawModal";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
 
+const INITIAL_VISIBLE_COUNT = 40;
+const LOAD_MORE_BATCH = 40;
+
 export default function KanjiHubPage() {
-  const { activeLanguage } = useLanguageSetting();
-  const [kanjiList, setKanjiList] = useState<KanjiItem[]>([]);
+  const [allKanji, setAllKanji] = useState<KanjiItem[]>([]);
   const [activeLevel, setActiveLevel] = useState<JLPTLevel | "ALL">("N5");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [showDrawModal, setShowDrawModal] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
+  // Load full Kanji dataset once so switching JLPT levels is instant
   useEffect(() => {
+    let active = true;
     async function loadKanji() {
       setLoading(true);
       const repo = getKanjiRepository();
-      const levelFilter = activeLevel === "ALL" ? undefined : activeLevel;
-      const data = await repo.getAllKanji(levelFilter);
-      setKanjiList(data);
+      const data = await repo.getAllKanji();
+      if (!active) return;
+      setAllKanji(data);
       setLoading(false);
     }
     loadKanji();
-  }, [activeLevel]);
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const filteredKanji = kanjiList.filter((k) => {
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase();
-    return (
-      k.kanji.includes(q) ||
-      k.hanViet.toLowerCase().includes(q) ||
-      k.meaning.toLowerCase().includes(q) ||
-      k.onyomi.some((o) => o.toLowerCase().includes(q)) ||
-      k.kunyomi.some((ku) => ku.toLowerCase().includes(q))
+  const filteredKanji = useMemo(() => {
+    const byLevel =
+      activeLevel === "ALL"
+        ? allKanji
+        : allKanji.filter((k) => k.level === activeLevel);
+
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return byLevel;
+
+    return byLevel.filter(
+      (k) =>
+        k.kanji.includes(q) ||
+        k.hanViet.toLowerCase().includes(q) ||
+        k.meaning.toLowerCase().includes(q) ||
+        k.onyomi.some((o) => o.toLowerCase().includes(q)) ||
+        k.kunyomi.some((ku) => ku.toLowerCase().includes(q))
     );
-  });
+  }, [allKanji, activeLevel, searchQuery]);
+
+  // Reset rendered batch size when filter/search changes
+  useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE_COUNT);
+  }, [activeLevel, searchQuery]);
+
+  const hasMore = visibleCount < filteredKanji.length;
+
+  // Preload next batch 1200px ahead of viewport so fast mobile scrolling never waits
+  useEffect(() => {
+    if (!hasMore) return;
+    const sentinel = loadMoreRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) => Math.min(prev + LOAD_MORE_BATCH, filteredKanji.length));
+        }
+      },
+      { rootMargin: "1200px 0px" }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, filteredKanji.length, visibleCount]);
+
+  const visibleKanji = useMemo(
+    () => filteredKanji.slice(0, visibleCount),
+    [filteredKanji, visibleCount]
+  );
 
   return (
     <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
@@ -134,9 +180,23 @@ export default function KanjiHubPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredKanji.map((kanji) => (
+          {visibleKanji.map((kanji) => (
             <KanjiStrokeViewer key={kanji.id} kanji={kanji} />
           ))}
+
+          {hasMore && (
+            <div ref={loadMoreRef} className="pt-2 flex justify-center">
+              <button
+                type="button"
+                onClick={() =>
+                  setVisibleCount((prev) => Math.min(prev + LOAD_MORE_BATCH, filteredKanji.length))
+                }
+                className="px-5 py-2.5 rounded-xl bg-white border border-[#EAECEF] hover:border-[#C81E45] text-xs font-bold text-[#374151] hover:text-[#C81E45] transition-colors cursor-pointer"
+              >
+                Tải thêm ({filteredKanji.length - visibleCount} chữ còn lại)
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { memo, useState, useEffect } from "react";
 import { KanjiItem } from "@/lib/repositories/types";
 
 interface Props {
@@ -11,7 +11,10 @@ interface Props {
   isTogglingLearned?: boolean;
 }
 
-export default function KanjiStrokeViewer({
+// Module-level cache so each Kanji SVG is fetched at most once across renders
+const KANJI_STROKE_CACHE = new Map<string, string[]>();
+
+function KanjiStrokeViewerComponent({
   kanji,
   progress,
   onToggleLearned,
@@ -19,39 +22,73 @@ export default function KanjiStrokeViewer({
   isTogglingLearned = false,
 }: Props) {
   const [activeTab, setActiveTab] = useState<"info" | "strokes">("info");
-  const [svgStrokes, setSvgStrokes] = useState<string[]>(kanji.svgStrokes || []);
+  const [svgStrokes, setSvgStrokes] = useState<string[]>(() => {
+    if (kanji.svgStrokes && kanji.svgStrokes.length > 0) return kanji.svgStrokes;
+    return kanji.kanji ? KANJI_STROKE_CACHE.get(kanji.kanji) || [] : [];
+  });
   const [fetchingStrokes, setFetchingStrokes] = useState(false);
+  const [strokeError, setStrokeError] = useState(false);
 
+  // Sync if kanji prop changes (e.g., in Study Mode)
   useEffect(() => {
+    setActiveTab("info");
+    setStrokeError(false);
     if (kanji.svgStrokes && kanji.svgStrokes.length > 0) {
       setSvgStrokes(kanji.svgStrokes);
+    } else if (kanji.kanji && KANJI_STROKE_CACHE.has(kanji.kanji)) {
+      setSvgStrokes(KANJI_STROKE_CACHE.get(kanji.kanji) || []);
+    } else {
+      setSvgStrokes([]);
+    }
+  }, [kanji.id, kanji.kanji, kanji.svgStrokes]);
+
+  // Lazy-load KanjiVG SVG strokes ONLY when the user opens the "Nét vẽ SVG" tab
+  useEffect(() => {
+    if (activeTab !== "strokes") return;
+    if (svgStrokes.length > 0) return;
+
+    const char = kanji.kanji?.trim();
+    if (!char) return;
+
+    const cached = KANJI_STROKE_CACHE.get(char);
+    if (cached) {
+      setSvgStrokes(cached);
       return;
     }
 
     let active = true;
+    const controller = new AbortController();
+
     async function fetchStrokes() {
       setFetchingStrokes(true);
+      setStrokeError(false);
       try {
-        const char = kanji.kanji;
-        if (!char) return;
-        const codePoint = char.charCodeAt(0).toString(16).padStart(5, '0');
+        const codePoint = char.charCodeAt(0).toString(16).padStart(5, "0");
         const url = `https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/${codePoint}.svg`;
-        const res = await fetch(url);
+        const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) throw new Error("Not found");
         const svgText = await res.text();
-        
+
         const parser = new DOMParser();
         const doc = parser.parseFromString(svgText, "image/svg+xml");
         const paths = Array.from(doc.getElementsByTagName("path"))
-          .filter(p => p.id && p.id.includes("-s"))
-          .map(p => p.getAttribute("d") || "")
+          .filter((p) => p.id && p.id.includes("-s"))
+          .map((p) => p.getAttribute("d") || "")
           .filter(Boolean);
 
-        if (active && paths.length > 0) {
-          setSvgStrokes(paths);
+        if (active) {
+          if (paths.length > 0) {
+            KANJI_STROKE_CACHE.set(char, paths);
+            setSvgStrokes(paths);
+          } else {
+            setStrokeError(true);
+          }
         }
       } catch (err) {
-        console.error("Failed to load SVG strokes for:", kanji.kanji, err);
+        if (!controller.signal.aborted && active) {
+          setStrokeError(true);
+          console.error("Failed to load SVG strokes for:", char, err);
+        }
       } finally {
         if (active) setFetchingStrokes(false);
       }
@@ -60,8 +97,9 @@ export default function KanjiStrokeViewer({
     fetchStrokes();
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [kanji.kanji, kanji.svgStrokes]);
+  }, [activeTab, kanji.kanji, svgStrokes.length]);
 
   return (
     <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
@@ -87,8 +125,9 @@ export default function KanjiStrokeViewer({
         <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-start">
           {onToggleFavorite && (
             <button
+              type="button"
               onClick={() => onToggleFavorite(kanji.id)}
-              className={`w-7 h-7 flex items-center justify-center rounded-lg border text-sm transition-all ${
+              className={`w-7 h-7 flex items-center justify-center rounded-lg border text-sm transition-all cursor-pointer ${
                 progress?.favorite
                   ? "bg-yellow-50 border-yellow-300 text-yellow-500 shadow-3xs"
                   : "bg-white border-gray-100 text-gray-300 hover:border-yellow-200 hover:text-yellow-400"
@@ -132,21 +171,27 @@ export default function KanjiStrokeViewer({
 
           <div className="flex bg-gray-100 p-1 rounded-xl text-xs font-medium">
             <button
+              type="button"
               onClick={() => setActiveTab("info")}
-              className={`px-3 py-1 rounded-lg transition-colors ${
-                activeTab === "info" ? "bg-white text-[#C81E45] shadow-xs font-semibold" : "text-gray-500 hover:text-gray-700"
+              className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
+                activeTab === "info"
+                  ? "bg-white text-[#C81E45] shadow-xs font-semibold"
+                  : "text-gray-500 hover:text-gray-700"
               }`}
             >
               Đọc & Từ ghép
             </button>
-            {(svgStrokes.length > 0 || fetchingStrokes) && (
+            {kanji.kanji && (
               <button
+                type="button"
                 onClick={() => setActiveTab("strokes")}
-                className={`px-3 py-1 rounded-lg transition-colors ${
-                  activeTab === "strokes" ? "bg-white text-[#C81E45] shadow-xs font-semibold" : "text-gray-500 hover:text-gray-700"
+                className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
+                  activeTab === "strokes"
+                    ? "bg-white text-[#C81E45] shadow-xs font-semibold"
+                    : "text-gray-500 hover:text-gray-700"
                 }`}
               >
-                {fetchingStrokes ? "Đang tải nét..." : "Nét vẽ SVG"}
+                Nét vẽ SVG
               </button>
             )}
           </div>
@@ -193,6 +238,10 @@ export default function KanjiStrokeViewer({
             <div className="text-xs text-[#C81E45] animate-pulse py-2">
               Đang tải nét vẽ động từ KanjiVG...
             </div>
+          ) : strokeError || svgStrokes.length === 0 ? (
+            <div className="text-xs text-gray-400 py-2">
+              Chưa có dữ liệu nét vẽ SVG cho chữ Hán này.
+            </div>
           ) : (
             <div className="flex flex-wrap gap-3">
               {svgStrokes.map((strokeD, idx) => (
@@ -221,3 +270,6 @@ export default function KanjiStrokeViewer({
     </div>
   );
 }
+
+const KanjiStrokeViewer = memo(KanjiStrokeViewerComponent);
+export default KanjiStrokeViewer;
