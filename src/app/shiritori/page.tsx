@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import Link from "next/link";
 import AddToNotebookModal from "@/components/AddToNotebookModal";
+import JapaneseVirtualKeyboard from "@/components/JapaneseVirtualKeyboard";
 import {
   BookmarkIcon,
   ChevronLeftIcon,
@@ -279,6 +280,7 @@ export default function ShiritoriGamePage() {
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState<number>(30);
   const [activeSheet, setActiveSheet] = useState<MobileSheet>("none");
+  const [showVirtualKeyboard, setShowVirtualKeyboard] = useState(false);
 
   // Hint State
   const [hintsRemaining, setHintsRemaining] = useState(MAX_HINTS);
@@ -455,6 +457,7 @@ export default function ShiritoriGamePage() {
       stuckContext?: { prevHiragana: string; usedList: string[]; reuseHints?: ShiritoriHintItem[] }
     ) => {
       setActiveSheet("none");
+      setShowVirtualKeyboard(false);
       setEndOutcome(outcome);
       setEndReason(reason);
       setPhase("GAME_OVER");
@@ -654,6 +657,56 @@ export default function ShiritoriGamePage() {
     }
   };
 
+  const handleToggleVirtualKeyboard = () => {
+    setShowVirtualKeyboard((prev) => {
+      const next = !prev;
+      if (next) {
+        inputRef.current?.blur();
+      } else {
+        setTimeout(() => inputRef.current?.focus(), 60);
+      }
+      return next;
+    });
+  };
+
+  const handleVirtualInsert = (char: string) => {
+    if (submitting) return;
+    setFeedbackError(null);
+    setNetworkError(null);
+    setInputValue((prev) => prev + char);
+  };
+
+  const handleVirtualBackspace = () => {
+    if (submitting) return;
+    setFeedbackError(null);
+    setNetworkError(null);
+    setInputValue((prev) => Array.from(prev).slice(0, -1).join(""));
+  };
+
+  const handleVirtualClear = () => {
+    if (submitting) return;
+    setFeedbackError(null);
+    setNetworkError(null);
+    setInputValue("");
+  };
+
+  const handleVirtualTransformLast = (transformer: (lastChar: string) => string) => {
+    if (submitting) return;
+    setFeedbackError(null);
+    setNetworkError(null);
+    setInputValue((prev) => {
+      const chars = Array.from(prev);
+      if (chars.length === 0) return prev;
+      chars[chars.length - 1] = transformer(chars[chars.length - 1]);
+      return chars.join("");
+    });
+  };
+
+  const lastInputChar = useMemo(() => {
+    const chars = Array.from(inputValue);
+    return chars.length > 0 ? chars[chars.length - 1] : "";
+  }, [inputValue]);
+
   const handleSubmitWord = async (overrideWord?: string) => {
     if (phase !== "PLAYING" || submitting || !latestWord || !requiredKanaInfo) return;
 
@@ -790,9 +843,11 @@ export default function ShiritoriGamePage() {
         setTimeLeft(timerSeconds);
       }
       setSubmitting(false);
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 60);
+      if (!showVirtualKeyboard) {
+        setTimeout(() => {
+          inputRef.current?.focus();
+        }, 60);
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Lỗi kết nối mạng. Vui lòng thử gửi lại.";
       setNetworkError(msg);
@@ -1373,7 +1428,11 @@ export default function ShiritoriGamePage() {
             {/* LEFT / MAIN DUEL TABLETOP (8 cols on Desktop, full height flex-col on Mobile) */}
             <div className="lg:col-span-8 flex flex-col min-h-0 h-full justify-between">
               {/* 1. Duelist Face-Off Strip (Kitsune AI vs Player) */}
-              <div className="shrink-0 px-3 sm:px-5 pt-2.5 sm:pt-4 pb-1 flex items-center justify-between gap-2">
+              <div
+                className={`shrink-0 px-3 sm:px-5 pt-2.5 sm:pt-4 pb-1 items-center justify-between gap-2 ${
+                  showVirtualKeyboard ? "hidden sm:flex" : "flex"
+                }`}
+              >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div
                     className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden border-2 shrink-0 transition-transform ${
@@ -1434,7 +1493,11 @@ export default function ShiritoriGamePage() {
 
               {/* 2. CENTERPIECE: Tactile Washi Karuta Card + Crimson Hanko Seal */}
               <div className="flex-1 min-h-0 flex flex-col justify-center px-3 sm:px-5 py-1.5 sm:py-3 gap-2 sm:gap-3 overflow-hidden">
-                <div className="w-full bg-[#FFFBF2] text-[#111827] rounded-2xl border-2 border-[#C9A86A] shadow-[0_5px_0_#7C5A2B] p-3.5 sm:p-5 relative">
+                <div
+                  className={`w-full bg-[#FFFBF2] text-[#111827] rounded-2xl border-2 border-[#C9A86A] shadow-[0_5px_0_#7C5A2B] relative ${
+                    showVirtualKeyboard ? "p-2.5 sm:p-5" : "p-3.5 sm:p-5"
+                  }`}
+                >
                   {/* Card Top Meta + Quick Audio/Bookmark Actions */}
                   <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#E8DEC5]">
                     <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#6B7280] truncate">
@@ -1541,7 +1604,7 @@ export default function ShiritoriGamePage() {
                 </div>
 
                 {/* Horizontal Karuta Chain Strip (Mobile: Single-Row Scrollable Strip, Zero Vertical Scroll!) */}
-                <div className="shrink-0">
+                <div className={`shrink-0 ${showVirtualKeyboard ? "hidden sm:block" : ""}`}>
                   <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                     {chain.map((item, idx) => {
                       const isPlayer = item.speaker === "player";
@@ -1593,7 +1656,11 @@ export default function ShiritoriGamePage() {
                       Bấm loa để nghe · Lưu từ vào Sổ tay
                     </span>
                   </div>
-                  <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5 max-h-[240px]">
+                  <div
+                    className={`flex-1 overflow-y-auto p-3.5 space-y-2.5 ${
+                      showVirtualKeyboard ? "max-h-[120px]" : "max-h-[240px]"
+                    }`}
+                  >
                     {chain.map((item, idx) => {
                       const isPlayer = item.speaker === "player";
                       return (
@@ -1701,7 +1768,7 @@ export default function ShiritoriGamePage() {
                   </button>
                 </div>
 
-                {/* Input + Chunky Tactile Submit Button */}
+                {/* Input (with left virtual keyboard toggle icon) + Chunky Tactile Submit Button */}
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -1709,22 +1776,53 @@ export default function ShiritoriGamePage() {
                   }}
                   className="flex items-center gap-2"
                 >
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    value={inputValue}
-                    onChange={(e) => handleInputChange(e.target.value)}
-                    disabled={submitting}
-                    autoComplete="off"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    placeholder={
-                      autoRomaji
-                        ? `Gõ Romaji/Kana bắt đầu bằng 「${requiredKanaInfo.primary}」...`
-                        : `Nhập Kanji/Kana bắt đầu bằng 「${requiredKanaInfo.primary}」...`
-                    }
-                    className="flex-1 min-w-0 h-11 sm:h-12 rounded-xl bg-[#FFFBF2] border-2 border-[#C9A86A] px-3.5 text-sm sm:text-base font-bold text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#F59E0B] focus:ring-2 focus:ring-[#F59E0B]/25 disabled:opacity-70"
-                  />
+                  <div className="relative flex-1 min-w-0">
+                    <button
+                      type="button"
+                      onClick={handleToggleVirtualKeyboard}
+                      title={showVirtualKeyboard ? "Ẩn bàn phím tiếng Nhật ảo" : "Mở bàn phím tiếng Nhật ảo"}
+                      aria-label={showVirtualKeyboard ? "Ẩn bàn phím tiếng Nhật ảo" : "Mở bàn phím tiếng Nhật ảo"}
+                      aria-pressed={showVirtualKeyboard}
+                      className={`absolute left-1.5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                        showVirtualKeyboard
+                          ? "bg-[#C81E45] text-white shadow-xs"
+                          : "text-[#6B7280] hover:text-[#111827] hover:bg-[#EFE7D6]"
+                      }`}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-4 h-4 sm:w-[18px] sm:h-[18px]"
+                        aria-hidden="true"
+                      >
+                        <rect x="2" y="5" width="20" height="14" rx="2.5" />
+                        <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01" />
+                        <path d="M7.5 16h9" />
+                      </svg>
+                    </button>
+
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      inputMode={showVirtualKeyboard ? "none" : "text"}
+                      value={inputValue}
+                      onChange={(e) => handleInputChange(e.target.value)}
+                      disabled={submitting}
+                      autoComplete="off"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      placeholder={
+                        autoRomaji
+                          ? `Gõ Romaji/Kana bắt đầu bằng 「${requiredKanaInfo.primary}」...`
+                          : `Nhập Kanji/Kana bắt đầu bằng 「${requiredKanaInfo.primary}」...`
+                      }
+                      className="w-full h-11 sm:h-12 rounded-xl bg-[#FFFBF2] border-2 border-[#C9A86A] pl-11 sm:pl-12 pr-3.5 text-sm sm:text-base font-bold text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#F59E0B] focus:ring-2 focus:ring-[#F59E0B]/25 disabled:opacity-70"
+                    />
+                  </div>
 
                   <button
                     type="submit"
@@ -1738,6 +1836,20 @@ export default function ShiritoriGamePage() {
                     )}
                   </button>
                 </form>
+
+                {/* Collapsible Virtual Japanese Keyboard */}
+                {showVirtualKeyboard && (
+                  <JapaneseVirtualKeyboard
+                    onInsert={handleVirtualInsert}
+                    onBackspace={handleVirtualBackspace}
+                    onClear={handleVirtualClear}
+                    onTransformLast={handleVirtualTransformLast}
+                    onClose={handleToggleVirtualKeyboard}
+                    disabled={submitting}
+                    lastChar={lastInputChar}
+                    highlightKana={!inputValue.trim() ? requiredKanaInfo.primary : null}
+                  />
+                )}
               </div>
             </div>
 
