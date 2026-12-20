@@ -702,10 +702,17 @@ export default function ShiritoriGamePage() {
     });
   };
 
-  const lastInputChar = useMemo(() => {
-    const chars = Array.from(inputValue);
-    return chars.length > 0 ? chars[chars.length - 1] : "";
-  }, [inputValue]);
+  const handleVirtualReplaceTrailingKana = (oldKana: string, replacement: string) => {
+    if (submitting) return;
+    setFeedbackError(null);
+    setNetworkError(null);
+    setInputValue((prev) => {
+      if (oldKana && prev.endsWith(oldKana)) {
+        return prev.slice(0, prev.length - oldKana.length) + replacement;
+      }
+      return prev + replacement;
+    });
+  };
 
   const handleSubmitWord = async (overrideWord?: string) => {
     if (phase !== "PLAYING" || submitting || !latestWord || !requiredKanaInfo) return;
@@ -1840,13 +1847,14 @@ export default function ShiritoriGamePage() {
                 {/* Collapsible Virtual Japanese Keyboard */}
                 {showVirtualKeyboard && (
                   <JapaneseVirtualKeyboard
+                    currentValue={inputValue}
                     onInsert={handleVirtualInsert}
+                    onReplaceTrailingKana={handleVirtualReplaceTrailingKana}
                     onBackspace={handleVirtualBackspace}
                     onClear={handleVirtualClear}
                     onTransformLast={handleVirtualTransformLast}
                     onClose={handleToggleVirtualKeyboard}
                     disabled={submitting}
-                    lastChar={lastInputChar}
                     highlightKana={!inputValue.trim() ? requiredKanaInfo.primary : null}
                   />
                 )}

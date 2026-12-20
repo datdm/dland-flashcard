@@ -39,12 +39,43 @@ function RobotIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
+const AI_BTN_MARGIN = 8;
+const AI_BTN_HOLD_MS = 180;
+const AI_BTN_DRAG_THRESHOLD = 8;
+
+function clampAiButtonPosition(x: number, y: number, width: number, height: number) {
+  if (typeof window === "undefined") return { x, y };
+  const maxX = Math.max(AI_BTN_MARGIN, window.innerWidth - width - AI_BTN_MARGIN);
+  const maxY = Math.max(AI_BTN_MARGIN, window.innerHeight - height - AI_BTN_MARGIN);
+  return {
+    x: Math.round(Math.min(Math.max(AI_BTN_MARGIN, x), maxX)),
+    y: Math.round(Math.min(Math.max(AI_BTN_MARGIN, y), maxY)),
+  };
+}
+
 export default function FloatingAiChatWidget() {
   const { activeLanguage } = useLanguageSetting();
   const [isOpen, setIsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [aiBtnPos, setAiBtnPos] = useState<{ x: number; y: number } | null>(null);
+  const [isDraggingAiBtn, setIsDraggingAiBtn] = useState(false);
+
+  const aiBtnRef = useRef<HTMLButtonElement>(null);
+  const suppressAiClickRef = useRef(false);
+  const aiDragRef = useRef<{
+    pointerId: number;
+    startClientX: number;
+    startClientY: number;
+    originX: number;
+    originY: number;
+    btnW: number;
+    btnH: number;
+    active: boolean;
+    moved: boolean;
+    holdTimer: number | null;
+  } | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -66,6 +97,144 @@ export default function FloatingAiChatWidget() {
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
+
+  // Keep dragged Hỏi AI floating button clamped inside viewport on resize
+
+  useEffect(() => {
+    const handleResize = () => {
+      setAiBtnPos((prev) => {
+        if (!prev) return null;
+        const rect = aiBtnRef.current?.getBoundingClientRect();
+        const w = rect?.width || 108;
+        const h = rect?.height || 44;
+        return clampAiButtonPosition(prev.x, prev.y, w, h);
+      });
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Clear pending hold timer on unmount
+  useEffect(() => {
+    return () => {
+      if (aiDragRef.current?.holdTimer !== null && aiDragRef.current?.holdTimer !== undefined) {
+        window.clearTimeout(aiDragRef.current.holdTimer);
+      }
+    };
+  }, []);
+
+  const handleAiBtnPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const btn = aiBtnRef.current;
+    if (!btn) return;
+
+    const rect = btn.getBoundingClientRect();
+    try {
+      btn.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore capture error on unsupported environments
+    }
+
+    const dragState = {
+      pointerId: e.pointerId,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      originX: rect.left,
+      originY: rect.top,
+      btnW: rect.width,
+      btnH: rect.height,
+      active: false,
+      moved: false,
+      holdTimer: null as number | null,
+    };
+
+    dragState.holdTimer = window.setTimeout(() => {
+      if (!aiDragRef.current || aiDragRef.current.pointerId !== e.pointerId) return;
+      aiDragRef.current.active = true;
+      aiDragRef.current.moved = true;
+      setIsDraggingAiBtn(true);
+      setAiBtnPos(
+        clampAiButtonPosition(
+          aiDragRef.current.originX,
+          aiDragRef.current.originY,
+          aiDragRef.current.btnW,
+          aiDragRef.current.btnH
+        )
+      );
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        try {
+          navigator.vibrate(12);
+        } catch {
+          // Ignore vibrate error
+        }
+      }
+    }, AI_BTN_HOLD_MS);
+
+    aiDragRef.current = dragState;
+  };
+
+  const handleAiBtnPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const state = aiDragRef.current;
+    if (!state || state.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - state.startClientX;
+    const dy = e.clientY - state.startClientY;
+
+    if (!state.active) {
+      if (Math.hypot(dx, dy) < AI_BTN_DRAG_THRESHOLD) return;
+      if (state.holdTimer !== null) {
+        window.clearTimeout(state.holdTimer);
+        state.holdTimer = null;
+      }
+      state.active = true;
+      state.moved = true;
+      setIsDraggingAiBtn(true);
+    }
+
+    const nextPos = clampAiButtonPosition(
+      state.originX + dx,
+      state.originY + dy,
+      state.btnW,
+      state.btnH
+    );
+    setAiBtnPos(nextPos);
+  };
+
+  const finishAiBtnDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const state = aiDragRef.current;
+    if (!state || state.pointerId !== e.pointerId) return;
+
+    if (state.holdTimer !== null) {
+      window.clearTimeout(state.holdTimer);
+      state.holdTimer = null;
+    }
+
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore release errors
+    }
+
+    if (state.moved || state.active) {
+      suppressAiClickRef.current = true;
+      window.setTimeout(() => {
+        suppressAiClickRef.current = false;
+      }, 80);
+    }
+
+    setIsDraggingAiBtn(false);
+    aiDragRef.current = null;
+  };
+
+  const handleAiBtnClick = () => {
+    if (suppressAiClickRef.current) {
+      suppressAiClickRef.current = false;
+      return;
+    }
+    setIsOpen(true);
+  };
 
   // Lock background scroll on mobile while chat is open
   useEffect(() => {
@@ -434,49 +603,74 @@ export default function FloatingAiChatWidget() {
 
   return (
     <>
-      {/* Floating Bottom-Right Action Stack: Scroll-to-Top (TOP) + Hỏi AI */}
-      {!isOpen && (
-        <div
-          style={{ bottom: isMobile ? "calc(4rem + env(safe-area-inset-bottom, 0px))" : undefined }}
-          className="fixed right-4 sm:bottom-6 sm:right-6 z-[100] flex flex-col items-end gap-2"
+      {/* Floating Scroll-to-Top Button (stays cleanly anchored bottom-right) */}
+      {!isOpen && showScrollTop && (
+        <button
+          type="button"
+          onClick={scrollToPageTop}
+          style={{
+            bottom: aiBtnPos
+              ? isMobile
+                ? "calc(4rem + env(safe-area-inset-bottom, 0px))"
+                : "1.5rem"
+              : isMobile
+              ? "calc(7.25rem + env(safe-area-inset-bottom, 0px))"
+              : "5.25rem",
+          }}
+          className="fixed right-4 sm:right-6 z-[99] flex items-center gap-1.5 px-3.5 py-2 bg-white/95 hover:bg-[#FFF1F3] text-[#111827] hover:text-[#C81E45] rounded-full shadow-md hover:shadow-lg active:scale-95 transition-all duration-200 cursor-pointer border border-[#EAECEF] hover:border-[#FBD5DC] text-xs font-extrabold tracking-wide backdrop-blur-xs"
+          title="Lên đầu trang"
+          aria-label="Lên đầu trang"
         >
-          {showScrollTop && (
-            <button
-              type="button"
-              onClick={scrollToPageTop}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-white/95 hover:bg-[#FFF1F3] text-[#111827] hover:text-[#C81E45] rounded-full shadow-md hover:shadow-lg active:scale-95 transition-all duration-200 cursor-pointer border border-[#EAECEF] hover:border-[#FBD5DC] text-xs font-extrabold tracking-wide backdrop-blur-xs"
-              title="Lên đầu trang"
-              aria-label="Lên đầu trang"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-3.5 h-3.5 shrink-0"
-                aria-hidden="true"
-              >
-                <path d="m18 15-6-6-6 6" />
-              </svg>
-              <span>TOP</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#111827] hover:bg-[#1F2937] text-white rounded-full shadow-lg hover:shadow-xl active:scale-95 transition-all duration-200 cursor-pointer border border-white/10 text-xs sm:text-sm font-semibold"
-            title="Hỏi đáp Gia sư AI (Mở khung chat)"
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="w-3.5 h-3.5 shrink-0"
+            aria-hidden="true"
           >
-            <span className="relative flex items-center justify-center shrink-0">
-              <RobotIcon className="w-4 h-4 text-white" />
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#111827]" />
-            </span>
-            <span>Hỏi AI</span>
-          </button>
-        </div>
+            <path d="m18 15-6-6-6 6" />
+          </svg>
+          <span>TOP</span>
+        </button>
+      )}
+
+      {/* Draggable Floating Hỏi AI Button (Press & hold to move anywhere around the UI) */}
+      {!isOpen && (
+        <button
+          ref={aiBtnRef}
+          type="button"
+          onPointerDown={handleAiBtnPointerDown}
+          onPointerMove={handleAiBtnPointerMove}
+          onPointerUp={finishAiBtnDrag}
+          onPointerCancel={finishAiBtnDrag}
+          onContextMenu={(e) => e.preventDefault()}
+          onClick={handleAiBtnClick}
+          style={
+            aiBtnPos
+              ? { left: `${aiBtnPos.x}px`, top: `${aiBtnPos.y}px` }
+              : {
+                  bottom: isMobile
+                    ? "calc(4rem + env(safe-area-inset-bottom, 0px))"
+                    : "1.5rem",
+                  right: isMobile ? "1rem" : "1.5rem",
+                }
+          }
+          className={`fixed z-[100] flex items-center gap-2 px-4 py-2.5 bg-[#111827] hover:bg-[#1F2937] text-white rounded-full border text-xs sm:text-sm font-semibold touch-none select-none ${
+            isDraggingAiBtn
+              ? "cursor-grabbing scale-105 shadow-2xl border-[#F43F5E]/80 ring-4 ring-[#C81E45]/25"
+              : "cursor-pointer shadow-lg hover:shadow-xl active:scale-95 transition-shadow transition-colors duration-200 border-white/10"
+          }`}
+          title="Chạm để hỏi Gia sư AI · Chạm giữ để di chuyển"
+        >
+          <span className="relative flex items-center justify-center shrink-0">
+            <RobotIcon className="w-4 h-4 text-white" />
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#111827]" />
+          </span>
+          <span>Hỏi AI</span>
+        </button>
       )}
 
       {/* Floating Chat Modal / Panel */}
