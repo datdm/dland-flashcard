@@ -1091,8 +1091,8 @@ export default function LessonVocabLearnFlow({
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="text-xs md:text-sm font-extrabold text-[#111827] tabular-nums">
-                  Vòng 1/2 · {quizCorrect}/{quizTotalTarget}
+                <span className="text-xs md:text-sm font-extrabold text-[#111827]">
+                  Vòng 1/2
                 </span>
                 <div
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#FAFAFB] border border-[#EAECEF]"
