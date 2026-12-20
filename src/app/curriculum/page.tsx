@@ -96,15 +96,32 @@ interface ComputedLesson {
   status: "completed" | "in_progress" | "not_started";
 }
 
+interface CurriculumSeriesGroup {
+  seriesId: string;
+  name: string;
+  icon: string;
+  publisher?: string;
+  description: string;
+  books: CurriculumBook[];
+  readyBooks: CurriculumBook[];
+  comingSoon: boolean;
+}
+
+type LevelDisplayItem =
+  | { kind: "series"; series: CurriculumSeriesGroup }
+  | { kind: "book"; book: CurriculumBook };
+
 function CurriculumContent() {
   const searchParams = useSearchParams();
   const urlLevel = searchParams.get("level") as JLPTLevel | null;
+  const urlSeries = searchParams.get("series");
   const urlBook = searchParams.get("book");
 
   const [groups, setGroups] = useState<CurriculumLevelGroup[]>([]);
   const [activeLevel, setActiveLevel] = useState<JLPTLevel>(
     urlLevel && JLPT_LEVEL_ORDER.includes(urlLevel) ? urlLevel : "N5"
   );
+  const [activeSeriesId, setActiveSeriesId] = useState<string>(urlSeries || "");
   const [activeBookId, setActiveBookId] = useState<string>(urlBook || "");
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -119,13 +136,14 @@ function CurriculumContent() {
   useEffect(() => {
     if (urlLevel && JLPT_LEVEL_ORDER.includes(urlLevel)) {
       setActiveLevel(urlLevel);
-    } else if (!urlLevel && !urlBook) {
+    } else if (!urlLevel && !urlBook && !urlSeries) {
       setActiveLevel("N5");
     }
+    setActiveSeriesId(urlSeries || "");
     setActiveBookId(urlBook || "");
     setSearchQuery("");
     setStatusFilter("all");
-  }, [urlLevel, urlBook]);
+  }, [urlLevel, urlSeries, urlBook]);
 
   useEffect(() => {
     async function loadData() {
@@ -167,21 +185,88 @@ function CurriculumContent() {
     [sortedBooks]
   );
 
-  // Selected curriculum book (null when in Level view showing the list of curriculums)
+  // Group books that share a seriesId (>= 2 books) into a Series Group
+  const { levelDisplayItems, seriesMap } = useMemo(() => {
+    const countsBySeries = new Map<string, CurriculumBook[]>();
+    for (const book of sortedBooks) {
+      if (book.seriesId) {
+        const list = countsBySeries.get(book.seriesId) || [];
+        list.push(book);
+        countsBySeries.set(book.seriesId, list);
+      }
+    }
+
+    const items: LevelDisplayItem[] = [];
+    const sMap = new Map<string, CurriculumSeriesGroup>();
+    const emittedSeries = new Set<string>();
+
+    for (const book of sortedBooks) {
+      const sid = book.seriesId;
+      const groupBooks = sid ? countsBySeries.get(sid) : undefined;
+      if (sid && groupBooks && groupBooks.length >= 2) {
+        if (!emittedSeries.has(sid)) {
+          emittedSeries.add(sid);
+          const readyInSeries = groupBooks.filter((b) => !isBookComingSoon(b));
+          const first = groupBooks[0];
+          const seriesObj: CurriculumSeriesGroup = {
+            seriesId: sid,
+            name: first.seriesName || first.name,
+            icon: first.seriesIcon || first.icon || "📚",
+            publisher: first.publisher,
+            description: first.seriesDescription || first.description,
+            books: groupBooks,
+            readyBooks: readyInSeries,
+            comingSoon: readyInSeries.length === 0,
+          };
+          sMap.set(sid, seriesObj);
+          items.push({ kind: "series", series: seriesObj });
+        }
+      } else {
+        items.push({ kind: "book", book });
+      }
+    }
+
+    return { levelDisplayItems: items, seriesMap: sMap };
+  }, [sortedBooks]);
+
+  // Selected curriculum book (null when in Level view or Series view)
   const selectedBook = useMemo(() => {
     if (!activeBookId) return null;
     return availableBooks.find((b) => b.id === activeBookId) || null;
   }, [availableBooks, activeBookId]);
+
+  // Selected curriculum series (when viewing the volumes inside a series)
+  const selectedSeries = useMemo(() => {
+    if (selectedBook) return null;
+    if (!activeSeriesId) return null;
+    return seriesMap.get(activeSeriesId) || null;
+  }, [selectedBook, activeSeriesId, seriesMap]);
+
+  // Parent series of the currently opened book (for 3-level breadcrumb & back button)
+  const parentSeriesOfSelectedBook = useMemo(() => {
+    if (!selectedBook) return null;
+    const sid = activeSeriesId || selectedBook.seriesId;
+    if (!sid) return null;
+    return seriesMap.get(sid) || null;
+  }, [selectedBook, activeSeriesId, seriesMap]);
 
   const isMultilingual = activeLanguage.code !== "ja";
 
   const getLevelHref = (lvl: JLPTLevel) =>
     isMultilingual ? "/curriculum" : `/curriculum?level=${encodeURIComponent(lvl)}`;
 
-  const getBookHref = (bookId: string) =>
+  const getSeriesHref = (seriesId: string) =>
     isMultilingual
-      ? `/curriculum?book=${encodeURIComponent(bookId)}`
-      : `/curriculum?level=${encodeURIComponent(activeLevel)}&book=${encodeURIComponent(bookId)}`;
+      ? `/curriculum?series=${encodeURIComponent(seriesId)}`
+      : `/curriculum?level=${encodeURIComponent(activeLevel)}&series=${encodeURIComponent(seriesId)}`;
+
+  const getBookHref = (bookId: string, seriesId?: string) => {
+    const params = new URLSearchParams();
+    if (!isMultilingual) params.set("level", activeLevel);
+    if (seriesId) params.set("series", seriesId);
+    params.set("book", bookId);
+    return `/curriculum?${params.toString()}`;
+  };
 
   const headerTitle =
     activeLanguage.code === "de"
@@ -286,6 +371,26 @@ function CurriculumContent() {
     return map;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [availableBooks, progress, grammarProgress, kanjiProgress, exerciseProgress]);
+
+  const seriesStatsMap = useMemo(() => {
+    const map: Record<
+      string,
+      ReturnType<typeof computeLessonsStats> & {
+        readingLessonCount: number;
+      }
+    > = {};
+    for (const [sid, series] of seriesMap.entries()) {
+      const allLessons = series.readyBooks.flatMap((b) => b.lessons || []);
+      const stats = computeLessonsStats(allLessons);
+      let readingLessonCount = 0;
+      for (const l of allLessons) {
+        if ((l.exercises || []).some((e) => e.type === "reading")) readingLessonCount += 1;
+      }
+      map[sid] = { ...stats, readingLessonCount };
+    }
+    return map;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seriesMap, progress, grammarProgress, kanjiProgress, exerciseProgress]);
 
   const overallPercent = useMemo(() => {
     if (isMultilingual) {
@@ -419,6 +524,190 @@ function CurriculumContent() {
     selectedBook && isBookComingSoon(selectedBook)
   );
 
+  // Reusable card renderer for an individual CurriculumBook (used in Level View & Series View)
+  const renderBookCard = (book: CurriculumBook, parentSeriesId?: string) => {
+    const comingSoon = isBookComingSoon(book);
+    const stats = bookStatsMap[book.id];
+
+    if (comingSoon) {
+      return (
+        <div
+          key={book.id}
+          className="bg-[#FAFAFB] rounded-2xl p-5 border border-dashed border-[#E5E7EB] flex flex-col justify-between gap-3.5 opacity-85"
+        >
+          <div className="space-y-2.5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0 flex-1">
+                <div className="w-11 h-11 rounded-xl bg-white border border-[#EAECEF] flex items-center justify-center text-xl shrink-0">
+                  {book.icon || "📘"}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h4 className="text-sm sm:text-[15px] font-bold text-[#374151] leading-snug">
+                    {book.name}
+                  </h4>
+                  <div className="flex items-center gap-1.5 flex-wrap mt-1 text-[11px] text-[#9CA3AF]">
+                    {book.publisher && <span>{book.publisher}</span>}
+                    {book.publisher && book.tag && <span>•</span>}
+                    {book.tag && <span>{book.tag}</span>}
+                  </div>
+                </div>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-[#FEF3C7] text-[#92400E] border-[#FDE68A] shrink-0">
+                Sắp ra mắt
+              </span>
+            </div>
+
+            <p className="text-xs text-[#6B7280] leading-relaxed line-clamp-2">
+              {book.description}
+            </p>
+          </div>
+
+          <div className="pt-2 border-t border-[#EAECEF]/70 flex items-center justify-between text-[11px] text-[#9CA3AF]">
+            <span>Nội dung đang được biên soạn chuẩn sách gốc</span>
+            <span className="font-semibold">Đang cập nhật</span>
+          </div>
+        </div>
+      );
+    }
+
+    const bookStatus =
+      stats.percentage === 100
+        ? {
+            label: "Hoàn thành",
+            cls: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+          }
+        : stats.percentage > 0 || stats.completedLessons > 0
+        ? {
+            label: "Đang học",
+            cls: "bg-amber-50 text-amber-700 border-amber-200/80",
+          }
+        : {
+            label: "Sẵn sàng",
+            cls: "bg-[#FFF1F3] text-[#C81E45] border-[#FBD5DC]",
+          };
+
+    return (
+      <Link
+        key={book.id}
+        href={getBookHref(book.id, parentSeriesId)}
+        className="group bg-white rounded-2xl p-5 border border-[#EAECEF] hover:border-[#FBD5DC] hover:shadow-sm transition-all flex flex-col justify-between gap-4"
+      >
+        <div className="space-y-3">
+          {/* Top Row: Icon + Title + Status */}
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0 flex-1">
+              <div className="w-11 h-11 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC]/80 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
+                {book.icon || "📘"}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {parentSeriesId && book.skillLabel && (
+                    <span className="px-2 py-0.5 rounded-md bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] text-[10px] font-bold">
+                      {book.skillLabel}
+                    </span>
+                  )}
+                </div>
+                <h4 className={`text-sm sm:text-[15px] font-bold text-[#111827] group-hover:text-[#C81E45] transition-colors leading-snug ${parentSeriesId && book.skillLabel ? "mt-1" : ""}`}>
+                  {book.name}
+                </h4>
+                <div className="flex items-center gap-1.5 flex-wrap mt-1 text-[11px] text-[#6B7280]">
+                  {book.publisher && <span>{book.publisher}</span>}
+                  {book.publisher && book.tag && <span className="text-[#D1D5DB]">•</span>}
+                  {book.tag && (
+                    <span className="text-[#C81E45] font-medium">{book.tag}</span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <span
+              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${bookStatus.cls}`}
+            >
+              {bookStatus.label}
+            </span>
+          </div>
+
+          {/* Description */}
+          <p className="text-xs text-[#4B5563] leading-relaxed line-clamp-2">
+            {book.description}
+          </p>
+
+          {/* Metadata Chips */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563] tabular-nums">
+              <strong className="text-[#111827]">{stats.totalLessons}</strong> bài học
+            </span>
+            {stats.totalVocab > 0 && (
+              <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563] tabular-nums">
+                <strong className="text-[#111827]">{stats.totalVocab}</strong> từ vựng
+              </span>
+            )}
+            {stats.totalGrammar > 0 && (
+              <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563] tabular-nums">
+                <strong className="text-[#111827]">{stats.totalGrammar}</strong> ngữ pháp
+              </span>
+            )}
+            {!isMultilingual && stats.totalKanji > 0 && (
+              <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563] tabular-nums">
+                <strong className="text-[#111827]">{stats.totalKanji}</strong> Kanji
+              </span>
+            )}
+            {stats.readingLessonCount > 0 && (
+              <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563] tabular-nums">
+                <strong className="text-[#111827]">{stats.readingLessonCount}</strong> bài đọc hiểu
+              </span>
+            )}
+            {stats.totalVocab === 0 &&
+              stats.totalGrammar === 0 &&
+              stats.totalKanji === 0 &&
+              stats.readingLessonCount === 0 &&
+              stats.exerciseLessonCount > 0 && (
+                <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563] tabular-nums">
+                  <strong className="text-[#111827]">{stats.exerciseLessonCount}</strong> bài tập
+                </span>
+              )}
+          </div>
+        </div>
+
+        {/* Bottom Row: Progress Bar + Enter CTA */}
+        <div className="flex items-end justify-between gap-4 pt-2 border-t border-[#F3F4F6]">
+          <div className="flex-1 max-w-[240px]">
+            <div className="flex items-center justify-between text-[11px] mb-1">
+              <span className="text-[#6B7280] font-medium tabular-nums">
+                {stats.completedLessons}/{stats.totalLessons} bài hoàn thành
+              </span>
+              <span className="font-bold text-[#111827] tabular-nums">
+                {stats.percentage}%
+              </span>
+            </div>
+            <div className="w-full h-1.5 rounded-full bg-[#F1F3F5] overflow-hidden">
+              <div
+                className="h-full bg-[#C81E45] rounded-full transition-all duration-300"
+                style={{ width: `${stats.percentage}%` }}
+              />
+            </div>
+          </div>
+
+          <span
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors shrink-0 ${
+              stats.percentage === 100
+                ? "bg-[#FFF1F3] group-hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC]"
+                : stats.percentage > 0
+                ? "bg-[#C81E45] group-hover:bg-[#A61738] text-white"
+                : "bg-white group-hover:bg-[#C81E45] text-[#374151] group-hover:text-white border border-[#E5E7EB] group-hover:border-[#C81E45]"
+            }`}
+          >
+            {stats.percentage === 100
+              ? "Ôn lại →"
+              : stats.percentage > 0
+              ? "Học tiếp →"
+              : "Vào giáo trình →"}
+          </span>
+        </div>
+      </Link>
+    );
+  };
+
   return (
     <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
       {/* Page Title Row + Overall Progress Pill */}
@@ -454,6 +743,158 @@ function CurriculumContent() {
             Nội dung bài học, từ vựng và ngữ pháp của giáo trình này đang được biên soạn và sẽ sớm ra mắt.
           </p>
         </div>
+      ) : selectedSeries ? (
+        /* ===================================================================== */
+        /* SERIES VIEW: DANH SÁCH GIÁO TRÌNH TRONG BỘ (TỪ VỰNG, KANJI, NGỮ PHÁP) */
+        /* ===================================================================== */
+        (() => {
+          const sStats = seriesStatsMap[selectedSeries.seriesId] || {
+            ...computeLessonsStats([]),
+            readingLessonCount: 0,
+          };
+          return (
+            <div className="space-y-5">
+              {/* Back to Level View + Breadcrumb */}
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <Link
+                  href={getLevelHref(activeLevel)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#FFF1F3] text-[#4B5563] hover:text-[#C81E45] border border-[#EAECEF] hover:border-[#FBD5DC] text-xs font-semibold transition-colors"
+                >
+                  <span>←</span>
+                  <span>
+                    Danh sách giáo trình {isMultilingual ? activeLanguage.name : `JLPT ${activeLevel}`}
+                  </span>
+                </Link>
+
+                <div className="hidden sm:flex items-center gap-1.5 text-xs text-[#9CA3AF] min-w-0">
+                  <Link
+                    href={getLevelHref(activeLevel)}
+                    className="hover:text-[#C81E45] transition-colors shrink-0"
+                  >
+                    {isMultilingual ? activeLanguage.name : `JLPT ${activeLevel}`}
+                  </Link>
+                  <span>/</span>
+                  <span className="font-semibold text-[#4B5563] truncate max-w-[320px]">
+                    {selectedSeries.name}
+                  </span>
+                </div>
+              </div>
+
+              {/* Series Hero Card */}
+              <div className="rounded-2xl bg-gradient-to-r from-[#FFF6F8] via-[#FFF1F4] to-[#FFE9EE] border border-[#FBD5DC] p-4 sm:p-6">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                  <div className="lg:col-span-7 space-y-3">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#FBD5DC] text-[#C81E45] text-[10px] font-bold uppercase tracking-wider">
+                        {isMultilingual ? activeLanguage.name : `JLPT ${activeLevel}`}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#C81E45] text-white text-[10px] font-bold">
+                        Bộ giáo trình • {selectedSeries.books.length} quyển
+                      </span>
+                      {selectedSeries.publisher && (
+                        <span className="text-xs font-medium text-[#6B7280]">
+                          {selectedSeries.publisher}
+                        </span>
+                      )}
+                    </div>
+
+                    <h2 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight leading-snug flex items-center gap-2">
+                      <span>{selectedSeries.icon}</span>
+                      <span>{selectedSeries.name}</span>
+                    </h2>
+
+                    <p className="text-xs sm:text-[13px] text-[#4B5563] leading-relaxed max-w-xl">
+                      {selectedSeries.description}
+                    </p>
+
+                    <div className="pt-1 max-w-[280px]">
+                      <div className="flex items-center justify-between text-[11px] mb-1">
+                        <span className="font-medium text-[#6B7280]">Tiến độ toàn bộ giáo trình</span>
+                        <span className="font-bold text-[#C81E45] tabular-nums">
+                          {sStats.percentage}%
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-white/90 overflow-hidden">
+                        <div
+                          className="h-full bg-[#C81E45] rounded-full transition-all duration-500"
+                          style={{ width: `${sStats.percentage}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Column: 2x2 Stat Cards */}
+                  <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 sm:gap-3">
+                    <div className="bg-white/95 rounded-xl px-4 py-3 border border-white shadow-2xs">
+                      <div className="text-sm sm:text-base font-bold text-[#111827] tabular-nums">
+                        {selectedSeries.readyBooks.length} quyển
+                      </div>
+                      <div className="text-[11px] text-[#6B7280] mt-0.5">Kỹ năng trong bộ</div>
+                    </div>
+
+                    <div className="bg-white/95 rounded-xl px-4 py-3 border border-white shadow-2xs">
+                      <div className="text-sm sm:text-base font-bold text-[#111827] tabular-nums">
+                        {sStats.completedLessons} / {sStats.totalLessons} bài
+                      </div>
+                      <div className="text-[11px] text-[#6B7280] mt-0.5">Tổng bài học</div>
+                    </div>
+
+                    <div className="bg-white/95 rounded-xl px-4 py-3 border border-white shadow-2xs">
+                      <div className="text-sm sm:text-base font-bold text-[#111827] tabular-nums">
+                        {sStats.totalVocab > 0
+                          ? `${sStats.totalVocab} từ`
+                          : `${sStats.totalKanji} chữ`}
+                      </div>
+                      <div className="text-[11px] text-[#6B7280] mt-0.5">
+                        {sStats.totalVocab > 0 ? "Từ vựng trọng tâm" : "Chữ Hán (Kanji)"}
+                      </div>
+                    </div>
+
+                    <div className="bg-white/95 rounded-xl px-4 py-3 border border-white shadow-2xs">
+                      <div className="text-sm sm:text-base font-bold text-[#111827] tabular-nums">
+                        {sStats.totalGrammar > 0 && sStats.totalKanji > 0
+                          ? `${sStats.totalGrammar} NP · ${sStats.totalKanji} Kanji`
+                          : sStats.totalGrammar > 0
+                          ? `${sStats.totalGrammar} mẫu`
+                          : `${sStats.totalKanji} chữ`}
+                      </div>
+                      <div className="text-[11px] text-[#6B7280] mt-0.5">
+                        {sStats.totalGrammar > 0 && sStats.totalKanji > 0
+                          ? "Ngữ pháp & Hán tự"
+                          : sStats.totalGrammar > 0
+                          ? "Cấu trúc ngữ pháp"
+                          : "Chữ Hán (Kanji)"}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Books inside Series */}
+              <section className="space-y-3.5">
+                <div className="flex items-center justify-between gap-3 pb-2 border-b border-[#EAECEF]">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="px-2.5 py-0.5 rounded-md bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[10px] font-bold uppercase tracking-wider shrink-0">
+                      DANH SÁCH GIÁO TRÌNH TRONG BỘ
+                    </span>
+                    <h3 className="text-xs sm:text-[13px] font-bold text-[#111827] truncate">
+                      Chọn kỹ năng để xem danh sách bài học
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-medium text-[#9CA3AF] shrink-0">
+                    {selectedSeries.readyBooks.length} quyển sẵn sàng
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {selectedSeries.books.map((book) =>
+                    renderBookCard(book, selectedSeries.seriesId)
+                  )}
+                </div>
+              </section>
+            </div>
+          );
+        })()
       ) : !isShowingLessonList ? (
         /* ===================================================================== */
         /* LEVEL VIEW: DANH SÁCH GIÁO TRÌNH THEO CẤP ĐỘ                          */
@@ -620,176 +1061,129 @@ function CurriculumContent() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {sortedBooks.map((book) => {
-                  const comingSoon = isBookComingSoon(book);
-                  const stats = bookStatsMap[book.id];
-
-                  if (comingSoon) {
-                    return (
-                      <div
-                        key={book.id}
-                        className="bg-[#FAFAFB] rounded-2xl p-5 border border-dashed border-[#E5E7EB] flex flex-col justify-between gap-3.5 opacity-85"
-                      >
-                        <div className="space-y-2.5">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-start gap-3 min-w-0 flex-1">
-                              <div className="w-11 h-11 rounded-xl bg-white border border-[#EAECEF] flex items-center justify-center text-xl shrink-0">
-                                {book.icon || "📘"}
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <h4 className="text-sm sm:text-[15px] font-bold text-[#374151] leading-snug">
-                                  {book.name}
-                                </h4>
-                                <div className="flex items-center gap-1.5 flex-wrap mt-1 text-[11px] text-[#9CA3AF]">
-                                  {book.publisher && <span>{book.publisher}</span>}
-                                  {book.publisher && book.tag && <span>•</span>}
-                                  {book.tag && <span>{book.tag}</span>}
-                                </div>
-                              </div>
-                            </div>
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-[#FEF3C7] text-[#92400E] border-[#FDE68A] shrink-0">
-                              Sắp ra mắt
-                            </span>
-                          </div>
-
-                          <p className="text-xs text-[#6B7280] leading-relaxed line-clamp-2">
-                            {book.description}
-                          </p>
-                        </div>
-
-                        <div className="pt-2 border-t border-[#EAECEF]/70 flex items-center justify-between text-[11px] text-[#9CA3AF]">
-                          <span>Nội dung đang được biên soạn chuẩn sách gốc</span>
-                          <span className="font-semibold">Đang cập nhật</span>
-                        </div>
-                      </div>
-                    );
+                {levelDisplayItems.map((item) => {
+                  if (item.kind === "book") {
+                    return renderBookCard(item.book);
                   }
 
-                  const bookStatus =
-                    stats.percentage === 100
+                  const { series } = item;
+                  const sStats = seriesStatsMap[series.seriesId] || {
+                    ...computeLessonsStats([]),
+                    readingLessonCount: 0,
+                  };
+                  const seriesStatus =
+                    sStats.percentage === 100
                       ? {
                           label: "Hoàn thành",
                           cls: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
                         }
-                      : stats.percentage > 0 || stats.completedLessons > 0
+                      : sStats.percentage > 0 || sStats.completedLessons > 0
                       ? {
                           label: "Đang học",
                           cls: "bg-amber-50 text-amber-700 border-amber-200/80",
                         }
                       : {
-                          label: "Sẵn sàng",
+                          label: `${series.books.length} quyển`,
                           cls: "bg-[#FFF1F3] text-[#C81E45] border-[#FBD5DC]",
                         };
 
                   return (
                     <Link
-                      key={book.id}
-                      href={getBookHref(book.id)}
-                      className="group bg-white rounded-2xl p-5 border border-[#EAECEF] hover:border-[#FBD5DC] hover:shadow-sm transition-all flex flex-col justify-between gap-4"
+                      key={series.seriesId}
+                      href={getSeriesHref(series.seriesId)}
+                      className="group bg-gradient-to-br from-white via-white to-[#FFF7F9] rounded-2xl p-5 border border-[#FBD5DC]/80 hover:border-[#C81E45] hover:shadow-md transition-all flex flex-col justify-between gap-4"
                     >
                       <div className="space-y-3">
-                        {/* Top Row: Icon + Title + Status */}
+                        {/* Top Row: Icon + Series Badge + Title + Status */}
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-start gap-3 min-w-0 flex-1">
-                            <div className="w-11 h-11 rounded-xl bg-[#FFF1F3] border border-[#FBD5DC]/80 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
-                              {book.icon || "📘"}
+                            <div className="w-11 h-11 rounded-xl bg-[#C81E45] text-white flex items-center justify-center text-xl shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                              {series.icon}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <h4 className="text-sm sm:text-[15px] font-bold text-[#111827] group-hover:text-[#C81E45] transition-colors leading-snug">
-                                {book.name}
-                              </h4>
-                              <div className="flex items-center gap-1.5 flex-wrap mt-1 text-[11px] text-[#6B7280]">
-                                {book.publisher && <span>{book.publisher}</span>}
-                                {book.publisher && book.tag && <span className="text-[#D1D5DB]">•</span>}
-                                {book.tag && (
-                                  <span className="text-[#C81E45] font-medium">{book.tag}</span>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="px-2 py-0.5 rounded-md bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] text-[10px] font-bold uppercase tracking-wider">
+                                  Bộ giáo trình
+                                </span>
+                                {series.publisher && (
+                                  <span className="text-[11px] text-[#6B7280]">{series.publisher}</span>
                                 )}
                               </div>
+                              <h4 className="text-sm sm:text-[15px] font-bold text-[#111827] group-hover:text-[#C81E45] transition-colors leading-snug mt-1">
+                                {series.name}
+                              </h4>
                             </div>
                           </div>
 
                           <span
-                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${bookStatus.cls}`}
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${seriesStatus.cls}`}
                           >
-                            {bookStatus.label}
+                            {seriesStatus.label}
                           </span>
                         </div>
 
                         {/* Description */}
                         <p className="text-xs text-[#4B5563] leading-relaxed line-clamp-2">
-                          {book.description}
+                          {series.description}
                         </p>
 
-                        {/* Metadata Chips */}
+                        {/* Skill Pills for each volume inside the Series */}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {series.books.map((vol) => (
+                            <span
+                              key={vol.id}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#FBD5DC]/90 text-[11px] font-semibold text-[#374151]"
+                            >
+                              <span>{vol.icon || "📘"}</span>
+                              <span>{vol.skillLabel || vol.tag || vol.name}</span>
+                            </span>
+                          ))}
+                        </div>
+
+                        {/* Combined Metadata Chips */}
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563] tabular-nums">
-                            <strong className="text-[#111827]">{stats.totalLessons}</strong> bài học
+                            <strong className="text-[#111827]">{sStats.totalLessons}</strong> bài học
                           </span>
-                          {stats.totalVocab > 0 && (
+                          {sStats.totalVocab > 0 && (
                             <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563] tabular-nums">
-                              <strong className="text-[#111827]">{stats.totalVocab}</strong> từ vựng
+                              <strong className="text-[#111827]">{sStats.totalVocab}</strong> từ vựng
                             </span>
                           )}
-                          {stats.totalGrammar > 0 && (
+                          {sStats.totalGrammar > 0 && (
                             <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563] tabular-nums">
-                              <strong className="text-[#111827]">{stats.totalGrammar}</strong> ngữ pháp
+                              <strong className="text-[#111827]">{sStats.totalGrammar}</strong> ngữ pháp
                             </span>
                           )}
-                          {!isMultilingual && stats.totalKanji > 0 && (
+                          {!isMultilingual && sStats.totalKanji > 0 && (
                             <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563] tabular-nums">
-                              <strong className="text-[#111827]">{stats.totalKanji}</strong> Kanji
+                              <strong className="text-[#111827]">{sStats.totalKanji}</strong> Kanji
                             </span>
                           )}
-                          {stats.readingLessonCount > 0 && (
-                            <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563] tabular-nums">
-                              <strong className="text-[#111827]">{stats.readingLessonCount}</strong> bài đọc hiểu
-                            </span>
-                          )}
-                          {stats.totalVocab === 0 &&
-                            stats.totalGrammar === 0 &&
-                            stats.totalKanji === 0 &&
-                            stats.readingLessonCount === 0 &&
-                            stats.exerciseLessonCount > 0 && (
-                              <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#F1F3F5] text-[11px] font-medium text-[#4B5563] tabular-nums">
-                                <strong className="text-[#111827]">{stats.exerciseLessonCount}</strong> bài tập
-                              </span>
-                            )}
                         </div>
                       </div>
 
-                      {/* Bottom Row: Progress Bar + Enter CTA */}
-                      <div className="flex items-end justify-between gap-4 pt-2 border-t border-[#F3F4F6]">
+                      {/* Bottom Row: Combined Progress Bar + Enter Series CTA */}
+                      <div className="flex items-end justify-between gap-4 pt-2 border-t border-[#FBD5DC]/50">
                         <div className="flex-1 max-w-[240px]">
                           <div className="flex items-center justify-between text-[11px] mb-1">
                             <span className="text-[#6B7280] font-medium tabular-nums">
-                              {stats.completedLessons}/{stats.totalLessons} bài hoàn thành
+                              {sStats.completedLessons}/{sStats.totalLessons} bài hoàn thành
                             </span>
                             <span className="font-bold text-[#111827] tabular-nums">
-                              {stats.percentage}%
+                              {sStats.percentage}%
                             </span>
                           </div>
                           <div className="w-full h-1.5 rounded-full bg-[#F1F3F5] overflow-hidden">
                             <div
                               className="h-full bg-[#C81E45] rounded-full transition-all duration-300"
-                              style={{ width: `${stats.percentage}%` }}
+                              style={{ width: `${sStats.percentage}%` }}
                             />
                           </div>
                         </div>
 
-                        <span
-                          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors shrink-0 ${
-                            stats.percentage === 100
-                              ? "bg-[#FFF1F3] group-hover:bg-[#FFE4E8] text-[#C81E45] border border-[#FBD5DC]"
-                              : stats.percentage > 0
-                              ? "bg-[#C81E45] group-hover:bg-[#A61738] text-white"
-                              : "bg-white group-hover:bg-[#C81E45] text-[#374151] group-hover:text-white border border-[#E5E7EB] group-hover:border-[#C81E45]"
-                          }`}
-                        >
-                          {stats.percentage === 100
-                            ? "Ôn lại →"
-                            : stats.percentage > 0
-                            ? "Học tiếp →"
-                            : "Vào giáo trình →"}
+                        <span className="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors shrink-0 bg-[#C81E45] group-hover:bg-[#A61738] text-white">
+                          Xem {series.books.length} giáo trình →
                         </span>
                       </div>
                     </Link>
@@ -804,16 +1198,22 @@ function CurriculumContent() {
         /* BOOK DETAIL VIEW: DANH SÁCH BÀI HỌC TRONG GIÁO TRÌNH                  */
         /* ===================================================================== */
         <div className="space-y-5">
-          {/* Back to Level Curriculum List + Breadcrumb */}
+          {/* Back to Series (or Level) + 3-level Breadcrumb */}
           {availableBooks.length > 0 && (
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <Link
-                href={getLevelHref(activeLevel)}
+                href={
+                  parentSeriesOfSelectedBook
+                    ? getSeriesHref(parentSeriesOfSelectedBook.seriesId)
+                    : getLevelHref(activeLevel)
+                }
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#FFF1F3] text-[#4B5563] hover:text-[#C81E45] border border-[#EAECEF] hover:border-[#FBD5DC] text-xs font-semibold transition-colors"
               >
                 <span>←</span>
                 <span>
-                  Danh sách giáo trình {isMultilingual ? activeLanguage.name : `JLPT ${activeLevel}`}
+                  {parentSeriesOfSelectedBook
+                    ? parentSeriesOfSelectedBook.name
+                    : `Danh sách giáo trình ${isMultilingual ? activeLanguage.name : `JLPT ${activeLevel}`}`}
                 </span>
               </Link>
 
@@ -824,8 +1224,19 @@ function CurriculumContent() {
                 >
                   {isMultilingual ? activeLanguage.name : `JLPT ${activeLevel}`}
                 </Link>
+                {parentSeriesOfSelectedBook && (
+                  <>
+                    <span>/</span>
+                    <Link
+                      href={getSeriesHref(parentSeriesOfSelectedBook.seriesId)}
+                      className="hover:text-[#C81E45] transition-colors truncate max-w-[220px]"
+                    >
+                      {parentSeriesOfSelectedBook.name}
+                    </Link>
+                  </>
+                )}
                 <span>/</span>
-                <span className="font-semibold text-[#4B5563] truncate max-w-[320px]">
+                <span className="font-semibold text-[#4B5563] truncate max-w-[280px]">
                   {selectedBook?.name}
                 </span>
               </div>

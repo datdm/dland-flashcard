@@ -50,6 +50,11 @@ export interface CurriculumBook {
   totalKanji: number;
   lessons: DetailedLesson[];
   status?: "completed" | "updating" | "coming_soon";
+  seriesId?: string;
+  seriesName?: string;
+  seriesIcon?: string;
+  seriesDescription?: string;
+  skillLabel?: string;
 }
 
 export interface CurriculumLevelGroup {

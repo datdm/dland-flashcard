@@ -314,7 +314,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             totalGrammar: souN3GoiGrammar,
             totalKanji: souN3GoiKanji,
             lessons: souN3GoiLessons,
-            status: souN3GoiLessons.length > 0 ? "completed" : "updating"
+            status: souN3GoiLessons.length > 0 ? "completed" : "updating",
+            seriesId: "n3-soumatome",
+            seriesName: "Bộ giáo trình Nihongo Soumatome N3",
+            seriesIcon: "📚",
+            seriesDescription: "Trọn bộ 4 quyển Nihongo Soumatome N3 theo lộ trình 6 tuần: Từ vựng (Goi), Ngữ pháp (Bunpou), Đọc hiểu (Dokkai) và Hán tự (Kanji) chuẩn sách gốc.",
+            skillLabel: "Từ vựng"
           },
           {
             id: "n3-soumatome-bunpou",
@@ -329,7 +334,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             totalGrammar: souN3Grammar,
             totalKanji: souN3Kanji,
             lessons: souN3Lessons,
-            status: souN3Lessons.length > 0 ? "completed" : "updating"
+            status: souN3Lessons.length > 0 ? "completed" : "updating",
+            seriesId: "n3-soumatome",
+            seriesName: "Bộ giáo trình Nihongo Soumatome N3",
+            seriesIcon: "📚",
+            seriesDescription: "Trọn bộ 4 quyển Nihongo Soumatome N3 theo lộ trình 6 tuần: Từ vựng (Goi), Ngữ pháp (Bunpou), Đọc hiểu (Dokkai) và Hán tự (Kanji) chuẩn sách gốc.",
+            skillLabel: "Ngữ pháp"
           },
           {
             id: "n3-soumatome-dokkai",
@@ -344,7 +354,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             totalGrammar: souN3DokkaiGrammar,
             totalKanji: souN3DokkaiKanji,
             lessons: souN3DokkaiLessons,
-            status: souN3DokkaiLessons.length > 0 ? "completed" : "updating"
+            status: souN3DokkaiLessons.length > 0 ? "completed" : "updating",
+            seriesId: "n3-soumatome",
+            seriesName: "Bộ giáo trình Nihongo Soumatome N3",
+            seriesIcon: "📚",
+            seriesDescription: "Trọn bộ 4 quyển Nihongo Soumatome N3 theo lộ trình 6 tuần: Từ vựng (Goi), Ngữ pháp (Bunpou), Đọc hiểu (Dokkai) và Hán tự (Kanji) chuẩn sách gốc.",
+            skillLabel: "Đọc hiểu"
           },
           {
             id: "n3-soumatome-kanji",
@@ -359,7 +374,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             totalGrammar: souN3KanjiGrammar,
             totalKanji: souN3KanjiTotal,
             lessons: souN3KanjiLessons,
-            status: souN3KanjiLessons.length > 0 ? "completed" : "updating"
+            status: souN3KanjiLessons.length > 0 ? "completed" : "updating",
+            seriesId: "n3-soumatome",
+            seriesName: "Bộ giáo trình Nihongo Soumatome N3",
+            seriesIcon: "📚",
+            seriesDescription: "Trọn bộ 4 quyển Nihongo Soumatome N3 theo lộ trình 6 tuần: Từ vựng (Goi), Ngữ pháp (Bunpou), Đọc hiểu (Dokkai) và Hán tự (Kanji) chuẩn sách gốc.",
+            skillLabel: "Hán tự"
           },
           {
             id: "n3-shinkanzen",
@@ -567,7 +587,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
               totalGrammar,
               totalKanji,
               lessons: data.lessons,
-              status: "completed"
+              status: "completed",
+              seriesId: "n5-minna",
+              seriesName: "Bộ giáo trình Minna no Nihongo I (N5)",
+              seriesIcon: "📘",
+              seriesDescription: "Trọn bộ Minna no Nihongo Sơ cấp 1 (N5) gồm giáo trình chính 25 bài Từ vựng - Ngữ pháp - Kiểm tra và bộ Luyện chữ Hán 20 bài.",
+              skillLabel: "Từ vựng & Ngữ pháp"
             },
             {
               id: "n5-kanji-minna",
@@ -582,7 +607,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
               totalGrammar: 0,
               totalKanji: kanjiN5Total,
               lessons: kanjiN5Lessons,
-              status: "completed"
+              status: "completed",
+              seriesId: "n5-minna",
+              seriesName: "Bộ giáo trình Minna no Nihongo I (N5)",
+              seriesIcon: "📘",
+              seriesDescription: "Trọn bộ Minna no Nihongo Sơ cấp 1 (N5) gồm giáo trình chính 25 bài Từ vựng - Ngữ pháp - Kiểm tra và bộ Luyện chữ Hán 20 bài.",
+              skillLabel: "Luyện chữ Hán"
             },
             {
               id: "default-n5-super-master-tango",
@@ -666,7 +696,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
               totalGrammar,
               totalKanji,
               lessons: data.lessons,
-              status: "completed"
+              status: "completed",
+              seriesId: "n4-minna",
+              seriesName: "Bộ giáo trình Minna no Nihongo II (N4)",
+              seriesIcon: "📘",
+              seriesDescription: "Trọn bộ Minna no Nihongo Sơ cấp 2 (N4) gồm giáo trình chính 25 bài Từ vựng - Ngữ pháp - Kiểm tra và bộ Luyện chữ Hán 30 bài.",
+              skillLabel: "Từ vựng & Ngữ pháp"
             },
             {
               id: "n4-kanji-minna",
@@ -681,7 +716,12 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
               totalGrammar: 0,
               totalKanji: kanjiN4Total,
               lessons: kanjiN4Lessons,
-              status: "completed"
+              status: "completed",
+              seriesId: "n4-minna",
+              seriesName: "Bộ giáo trình Minna no Nihongo II (N4)",
+              seriesIcon: "📘",
+              seriesDescription: "Trọn bộ Minna no Nihongo Sơ cấp 2 (N4) gồm giáo trình chính 25 bài Từ vựng - Ngữ pháp - Kiểm tra và bộ Luyện chữ Hán 30 bài.",
+              skillLabel: "Luyện chữ Hán"
             },
             {
               id: "n4-genki-2",
