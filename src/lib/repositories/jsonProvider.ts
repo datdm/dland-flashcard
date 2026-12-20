@@ -368,7 +368,7 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             publisher: "ASK Publishing",
             tag: "Hán tự 6 tuần",
             icon: "✍️",
-            description: "Trọn bộ 6 tuần (42 ngày: 36 bài Hán tự theo chủ đề + 6 bài 実戦問題 tổng kết tuần) giáo trình Nihongo Soumatome N3 Kanji gồm 293 chữ Hán, 748 từ ghép và 688 câu bài tập chuẩn sách gốc.",
+            description: "Trọn bộ 6 tuần (42 ngày: 36 bài Hán tự theo chủ đề + 6 bài 実戦問題 tổng kết tuần) giáo trình Nihongo Soumatome N3 Kanji gồm 293 chữ Hán, 742 từ vựng ghép và 688 câu bài tập chuẩn sách gốc.",
             totalLessons: souN3KanjiLessons.length,
             totalVocab: souN3KanjiVocab,
             totalGrammar: souN3KanjiGrammar,

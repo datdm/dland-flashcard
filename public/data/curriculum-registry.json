@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updatedAt": "2026-12-20T14:48:48.001Z",
+  "updatedAt": "2026-12-20T15:29:01.539Z",
   "languages": {
     "ja": {
       "code": "ja",
@@ -246,10 +246,10 @@
           "tag": "Hán tự 6 tuần",
           "icon": "✍️",
           "totalLessons": 42,
-          "totalVocab": 0,
+          "totalVocab": 742,
           "totalGrammar": 0,
           "totalKanji": 293,
-          "description": "Trọn bộ 6 tuần (42 ngày: 36 bài Hán tự + 6 bài 実戦問題) Nihongo Soumatome N3 Kanji: 293 chữ Hán, 748 từ ghép và 688 câu bài tập chuẩn sách gốc."
+          "description": "Trọn bộ 6 tuần (42 ngày: 36 bài Hán tự + 6 bài 実戦問題) Nihongo Soumatome N3 Kanji: 293 chữ Hán, 742 từ vựng ghép và 688 câu bài tập chuẩn sách gốc."
         },
         {
           "id": "n2-mimikara",
