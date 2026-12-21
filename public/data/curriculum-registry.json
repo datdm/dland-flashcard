@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updatedAt": "2026-12-21T02:52:49.723Z",
+  "updatedAt": "2026-12-21T03:19:11.993Z",
   "languages": {
     "ja": {
       "code": "ja",
@@ -278,6 +278,20 @@
           "totalVocab": 2620,
           "totalGrammar": 0,
           "description": "Trọn bộ 39 bài Shin Kanzen Master N2 Từ vựng Goi (Phần 1–2 & 2 đề thi thử 模擬試験): 2620 từ vựng dịch tiếng Việt và 547 câu bài tập thực chiến."
+        },
+        {
+          "id": "n2-shinkanzen-bunpou",
+          "name": "Shin Kanzen Master N2 (Ngữ pháp Bunpou)",
+          "level": "N2",
+          "file": "/data/n2-shinkanzen-bunpou.json",
+          "format": "level",
+          "publisher": "3A Corporation",
+          "tag": "Ngữ pháp JLPT N2",
+          "icon": "📙",
+          "totalLessons": 33,
+          "totalVocab": 0,
+          "totalGrammar": 141,
+          "description": "Trọn bộ 33 bài Shin Kanzen Master N2 Ngữ pháp Bunpou (26 bài ngữ pháp, 5 bài ôn tập & 2 đề thi thử 模擬試験): 141 nhóm ngữ pháp, 532 ví dụ và 747 câu bài tập."
         },
         {
           "id": "n2-shinkanzen-dokkai",

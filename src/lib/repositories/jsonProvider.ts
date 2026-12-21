@@ -429,9 +429,10 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
       }
 
       if (level === "N2") {
-        const [mimiN2Data, skmN2GoiData, skmN2DokkaiData] = await Promise.all([
+        const [mimiN2Data, skmN2GoiData, skmN2BunpouData, skmN2DokkaiData] = await Promise.all([
           fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n2-mimi-kara-oboeru.json"),
           fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n2-shinkanzen-goi.json"),
+          fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n2-shinkanzen-bunpou.json"),
           fetchJsonData<{ lessons: DetailedLesson[] }>("/data/n2-shinkanzen-dokkai.json"),
         ]);
         const mimiN2Lessons = mimiN2Data?.lessons || [];
@@ -443,6 +444,11 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
         const skmN2GoiVocab = skmN2GoiLessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
         const skmN2GoiGrammar = skmN2GoiLessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
         const skmN2GoiKanji = skmN2GoiLessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
+
+        const skmN2BunpouLessons = skmN2BunpouData?.lessons || [];
+        const skmN2BunpouVocab = skmN2BunpouLessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
+        const skmN2BunpouGrammar = skmN2BunpouLessons.reduce((acc, l) => acc + (l.grammarPoints?.length || 0), 0);
+        const skmN2BunpouKanji = skmN2BunpouLessons.reduce((acc, l) => acc + (l.kanjiItems?.length || 0), 0);
 
         const skmN2DokkaiLessons = skmN2DokkaiData?.lessons || [];
         const skmN2DokkaiVocab = skmN2DokkaiLessons.reduce((acc, l) => acc + (l.vocabulary?.length || 0), 0);
@@ -482,8 +488,28 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             seriesId: "n2-shinkanzen",
             seriesName: "Bộ giáo trình Shin Kanzen Master N2",
             seriesIcon: "📕",
-            seriesDescription: "Bộ giáo trình luyện thi JLPT N2 chuyên sâu của 3A Corporation gồm Từ vựng (Goi) và Đọc hiểu (Dokkai) chuẩn sách gốc.",
+            seriesDescription: "Bộ giáo trình luyện thi JLPT N2 chuyên sâu của 3A Corporation gồm Từ vựng (Goi), Ngữ pháp (Bunpou) và Đọc hiểu (Dokkai) chuẩn sách gốc.",
             skillLabel: "Từ vựng"
+          },
+          {
+            id: "n2-shinkanzen-bunpou",
+            name: "Shin Kanzen Master N2 (Ngữ pháp Bunpou)",
+            level: "N2",
+            publisher: "3A Corporation",
+            tag: "Ngữ pháp JLPT N2",
+            icon: "📙",
+            description: "Trọn bộ 33 bài giáo trình Shin Kanzen Master N2 Ngữ pháp Bunpou (26 bài ngữ pháp, 5 bài ôn tập & 2 đề thi thử 模擬試験): 141 nhóm ngữ pháp, 532 ví dụ dịch tiếng Việt và 747 câu bài tập.",
+            totalLessons: skmN2BunpouLessons.length,
+            totalVocab: skmN2BunpouVocab,
+            totalGrammar: skmN2BunpouGrammar,
+            totalKanji: skmN2BunpouKanji,
+            lessons: skmN2BunpouLessons,
+            status: skmN2BunpouLessons.length > 0 ? "completed" : "updating",
+            seriesId: "n2-shinkanzen",
+            seriesName: "Bộ giáo trình Shin Kanzen Master N2",
+            seriesIcon: "📕",
+            seriesDescription: "Bộ giáo trình luyện thi JLPT N2 chuyên sâu của 3A Corporation gồm Từ vựng (Goi), Ngữ pháp (Bunpou) và Đọc hiểu (Dokkai) chuẩn sách gốc.",
+            skillLabel: "Ngữ pháp"
           },
           {
             id: "n2-shinkanzen-dokkai",
@@ -502,7 +528,7 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
             seriesId: "n2-shinkanzen",
             seriesName: "Bộ giáo trình Shin Kanzen Master N2",
             seriesIcon: "📕",
-            seriesDescription: "Bộ giáo trình luyện thi JLPT N2 chuyên sâu của 3A Corporation gồm Từ vựng (Goi) và Đọc hiểu (Dokkai) chuẩn sách gốc.",
+            seriesDescription: "Bộ giáo trình luyện thi JLPT N2 chuyên sâu của 3A Corporation gồm Từ vựng (Goi), Ngữ pháp (Bunpou) và Đọc hiểu (Dokkai) chuẩn sách gốc.",
             skillLabel: "Đọc hiểu"
           },
           {
@@ -537,15 +563,15 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
           }
         ];
 
-        const allN2Lessons = [...mimiN2Lessons, ...skmN2GoiLessons, ...skmN2DokkaiLessons];
+        const allN2Lessons = [...mimiN2Lessons, ...skmN2GoiLessons, ...skmN2BunpouLessons, ...skmN2DokkaiLessons];
         groups.push({
           level: "N2",
           title: "N2 - Trung cao cấp (Mimi Kara & Shin Kanzen N2)",
-          description: "Chinh phục từ vựng và đọc hiểu trung cao cấp JLPT N2 theo bộ giáo trình chuẩn Nhật Bản Mimi Kara Oboeru N2 và Shin Kanzen Master N2.",
+          description: "Chinh phục từ vựng, ngữ pháp và đọc hiểu trung cao cấp JLPT N2 theo bộ giáo trình chuẩn Nhật Bản Mimi Kara Oboeru N2 và Shin Kanzen Master N2.",
           totalLessons: allN2Lessons.length,
-          totalVocab: mimiN2Vocab + skmN2GoiVocab + skmN2DokkaiVocab,
-          totalGrammar: mimiN2Grammar + skmN2GoiGrammar + skmN2DokkaiGrammar,
-          totalKanji: mimiN2Kanji + skmN2GoiKanji + skmN2DokkaiKanji,
+          totalVocab: mimiN2Vocab + skmN2GoiVocab + skmN2BunpouVocab + skmN2DokkaiVocab,
+          totalGrammar: mimiN2Grammar + skmN2GoiGrammar + skmN2BunpouGrammar + skmN2DokkaiGrammar,
+          totalKanji: mimiN2Kanji + skmN2GoiKanji + skmN2BunpouKanji + skmN2DokkaiKanji,
           books: n2Books,
           lessons: allN2Lessons
         });
