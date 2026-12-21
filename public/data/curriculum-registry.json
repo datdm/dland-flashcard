@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updatedAt": "2026-12-20T15:29:01.539Z",
+  "updatedAt": "2026-12-21T02:52:49.723Z",
   "languages": {
     "ja": {
       "code": "ja",
@@ -264,6 +264,20 @@
           "totalVocab": 1160,
           "totalGrammar": 0,
           "description": "Trọn bộ 14 Unit giáo trình Mimi Kara Oboeru N2 Goi (1.160 từ vựng chuẩn JLPT N2 dịch nghĩa tiếng Việt + 252 câu bài tập luyện tập)."
+        },
+        {
+          "id": "n2-shinkanzen-goi",
+          "name": "Shin Kanzen Master N2 (Từ vựng Goi)",
+          "level": "N2",
+          "file": "/data/n2-shinkanzen-goi.json",
+          "format": "level",
+          "publisher": "3A Corporation",
+          "tag": "Từ vựng JLPT N2",
+          "icon": "📘",
+          "totalLessons": 39,
+          "totalVocab": 2620,
+          "totalGrammar": 0,
+          "description": "Trọn bộ 39 bài Shin Kanzen Master N2 Từ vựng Goi (Phần 1–2 & 2 đề thi thử 模擬試験): 2620 từ vựng dịch tiếng Việt và 547 câu bài tập thực chiến."
         },
         {
           "id": "n2-shinkanzen-dokkai",
