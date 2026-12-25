@@ -481,6 +481,63 @@ function ExamHubContent() {
           </div>
         </div>
 
+        {/* Level Tabs (Tất cả / JLPT N5–N1) matching Curriculum page */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedLevel("all");
+              router.replace("/exam", { scroll: false });
+            }}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap border inline-flex items-center gap-2 shrink-0 cursor-pointer ${
+              selectedLevel === "all"
+                ? "bg-[#C81E45] text-white border-[#C81E45] shadow-2xs"
+                : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
+            }`}
+          >
+            <span>Tất cả</span>
+            <span
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
+                selectedLevel === "all"
+                  ? "bg-white/20 text-white"
+                  : "bg-[#F3F4F6] text-[#6B7280]"
+              }`}
+            >
+              {exams.length} đề
+            </span>
+          </button>
+
+          {levelStats.map((lvl) => {
+            const isActive = selectedLevel === lvl.code;
+            return (
+              <button
+                key={lvl.code}
+                type="button"
+                onClick={() => {
+                  setSelectedLevel(lvl.code);
+                  router.replace(`/exam?level=${encodeURIComponent(lvl.code)}`, { scroll: false });
+                }}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap border inline-flex items-center gap-2 shrink-0 cursor-pointer ${
+                  isActive
+                    ? "bg-[#C81E45] text-white border-[#C81E45] shadow-2xs"
+                    : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
+                }`}
+              >
+                <span>JLPT {lvl.code}</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
+                    isActive
+                      ? "bg-white/20 text-white"
+                      : "bg-[#F3F4F6] text-[#6B7280]"
+                  }`}
+                >
+                  {lvl.total} đề
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         {/* Blush Editorial Hero Banner + 2x2 Stat Cards */}
         <div className="rounded-2xl bg-[#FFF5F6] border border-[#FBD5DC] p-5 sm:p-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
