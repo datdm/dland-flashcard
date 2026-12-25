@@ -6,6 +6,7 @@ import { getItem, setItem, StorageKeys } from "@/lib/storage";
 import { DEFAULT_VOCABULARY } from "@/data";
 import { autoSync, checkAuthStatus, loadCurriculumsFromServer } from "@/lib/syncService";
 import { getCurriculumRepository } from "@/lib/repositories";
+import { useHiddenCurriculums } from "@/hooks/useHiddenCurriculums";
 import { getSavedLanguage } from "@/hooks/useLanguageSetting";
 
 function generateId(prefix: string): string {
@@ -51,8 +52,7 @@ function sanitizeCurriculumsList(list: Curriculum[]): Curriculum[] {
 export function useCurriculums() {
   const [curriculums, setCurriculums] = useState<Curriculum[]>([]);
   const [repoCurriculums, setRepoCurriculums] = useState<Curriculum[]>([]);
-  const [hideSuperMaster, setHideSuperMaster] = useState(false);
-  const [hiddenCurriculumIds, setHiddenCurriculumIds] = useState<string[]>([]);
+  const { isCurriculumHidden } = useHiddenCurriculums();
   const [activeLang, setActiveLang] = useState<string>(() => getActiveLanguageCode());
 
   useEffect(() => {
@@ -183,30 +183,6 @@ export function useCurriculums() {
     };
   }, [refreshCurriculums]);
 
-  useEffect(() => {
-    const checkHideSetting = () => {
-      const saved = getItem<FlashCardSettings>(StorageKeys.SETTINGS);
-      let adminHidden: string[] = [];
-      if (typeof window !== "undefined") {
-        try {
-          const raw = localStorage.getItem("dland_admin_hidden_curriculums");
-          if (raw) adminHidden = JSON.parse(raw);
-        } catch {}
-      }
-      const combined = Array.from(new Set([...(saved?.hiddenCurriculumIds || []), ...adminHidden]));
-      setHideSuperMaster(!!saved?.hideSuperMasterN5 || combined.includes("default-n5-super-master-tango"));
-      setHiddenCurriculumIds(combined);
-    };
-
-    checkHideSetting();
-    window.addEventListener("storage", checkHideSetting);
-    window.addEventListener("settings-updated", checkHideSetting);
-    return () => {
-      window.removeEventListener("storage", checkHideSetting);
-      window.removeEventListener("settings-updated", checkHideSetting);
-    };
-  }, []);
-
   // Combine repository books and local user curriculums
   const combinedCurriculums = useMemo(() => {
     const map = new Map<string, Curriculum>();
@@ -232,16 +208,8 @@ export function useCurriculums() {
   }, [repoCurriculums, curriculums]);
 
   const visibleCurriculums = useMemo(() => {
-    return combinedCurriculums.filter((c) => {
-      if (hideSuperMaster && (c.id === "default-n5-super-master-tango" || c.name.toLowerCase().includes("super master") || c.name.toLowerCase().includes("speed master"))) {
-        return false;
-      }
-      if (hiddenCurriculumIds.includes(c.id)) {
-        return false;
-      }
-      return true;
-    });
-  }, [combinedCurriculums, hideSuperMaster, hiddenCurriculumIds]);
+    return combinedCurriculums.filter((c) => !isCurriculumHidden(c.id));
+  }, [combinedCurriculums, isCurriculumHidden]);
 
   const activeCurriculums = useMemo(() => {
     return visibleCurriculums.filter((c) => isCurriculumMatchLang(c, activeLang));

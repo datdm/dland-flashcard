@@ -1,20 +1,25 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { useFlashCardSettings } from "@/hooks/useFlashCardSettings";
 import { useLanguageSetting, SUPPORTED_LANGUAGES } from "@/hooks/useLanguageSetting";
 import { getCurriculumRepository } from "@/lib/repositories";
-import { autoSync } from "@/lib/syncService";
-import { StorageKeys } from "@/lib/storage";
 import { useFinalExamOverrides } from "@/hooks/useFinalExamOverrides";
+import {
+  ADMIN_HIDDEN_CURRICULUMS_KEY,
+  useHiddenCurriculums,
+} from "@/hooks/useHiddenCurriculums";
 
-export const ADMIN_HIDDEN_CURRICULUMS_KEY = "dland_admin_hidden_curriculums";
+export { ADMIN_HIDDEN_CURRICULUMS_KEY };
 
 export default function CurriculumDisplaySettings() {
-  const { settings, saveSettings } = useFlashCardSettings();
   const { activeLanguage } = useLanguageSetting();
-  const { savingBookId, getBookFinalExamMode, setBookFinalExamMode } = useFinalExamOverrides();
-  const [finalExamError, setFinalExamError] = useState<string | null>(null);
+  const { savingBookId: savingExamBookId, getBookFinalExamMode, setBookFinalExamMode } = useFinalExamOverrides();
+  const {
+    savingBookId: savingHiddenBookId,
+    isCurriculumHidden,
+    toggleCurriculumHidden,
+  } = useHiddenCurriculums();
+  const [actionError, setActionError] = useState<string | null>(null);
   
   // Allow admin to switch language to manage, defaulting to the currently active language
   const [selectedLang, setSelectedLang] = useState<string>(activeLanguage.code);
@@ -75,47 +80,12 @@ export default function CurriculumDisplaySettings() {
     return list;
   }, [groups, selectedLevel]);
 
-  // Combine hidden IDs from settings and global admin storage
-  const hiddenCurriculumIds = useMemo(() => {
-    let adminHidden: string[] = [];
-    if (typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem(ADMIN_HIDDEN_CURRICULUMS_KEY);
-        if (raw) adminHidden = JSON.parse(raw);
-      } catch {}
+  const toggleCurriculum = async (id: string) => {
+    setActionError(null);
+    const res = await toggleCurriculumHidden(id);
+    if (!res.success && res.error) {
+      setActionError(res.error);
     }
-    const settingsHidden = settings.hiddenCurriculumIds || [];
-    return Array.from(new Set([...settingsHidden, ...adminHidden]));
-  }, [settings.hiddenCurriculumIds]);
-
-  const toggleCurriculum = (id: string) => {
-    const isCurrentlyHidden =
-      hiddenCurriculumIds.includes(id) ||
-      (id === "default-n5-super-master-tango" && settings.hideSuperMasterN5);
-
-    const nextHiddenIds = isCurrentlyHidden
-      ? hiddenCurriculumIds.filter((x) => x !== id)
-      : [...hiddenCurriculumIds, id];
-
-    let nextHideSuperMasterN5 = settings.hideSuperMasterN5;
-    if (id === "default-n5-super-master-tango") {
-      nextHideSuperMasterN5 = !isCurrentlyHidden;
-    }
-
-    // Save to settings
-    saveSettings({
-      ...settings,
-      hideSuperMasterN5: nextHideSuperMasterN5,
-      hiddenCurriculumIds: nextHiddenIds,
-    });
-
-    // Save to global admin storage key
-    if (typeof window !== "undefined") {
-      localStorage.setItem(ADMIN_HIDDEN_CURRICULUMS_KEY, JSON.stringify(nextHiddenIds));
-      window.dispatchEvent(new Event("settings-updated"));
-      window.dispatchEvent(new Event("storage"));
-    }
-    autoSync(StorageKeys.SETTINGS);
   };
 
   const currentLangObj = SUPPORTED_LANGUAGES.find((l) => l.code === selectedLang) || activeLanguage;
@@ -199,11 +169,10 @@ export default function CurriculumDisplaySettings() {
           </div>
         ) : (
           filteredBooks.map((book: any) => {
-            const isHidden =
-              hiddenCurriculumIds.includes(book.id) ||
-              (book.id === "default-n5-super-master-tango" && settings.hideSuperMasterN5);
+            const isHidden = isCurriculumHidden(book.id);
             const finalExamMode = getBookFinalExamMode(book.id);
-            const isSavingExamMode = savingBookId === book.id;
+            const isSavingExamMode = savingExamBookId === book.id;
+            const isSavingVisibility = savingHiddenBookId === book.id;
 
             return (
               <div
@@ -250,9 +219,9 @@ export default function CurriculumDisplaySettings() {
                         type="button"
                         disabled={isSavingExamMode}
                         onClick={async () => {
-                          setFinalExamError(null);
+                          setActionError(null);
                           const res = await setBookFinalExamMode(book.id, "open");
-                          if (!res.success && res.error) setFinalExamError(res.error);
+                          if (!res.success && res.error) setActionError(res.error);
                         }}
                         className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer disabled:opacity-50 ${
                           finalExamMode === "open"
@@ -267,9 +236,9 @@ export default function CurriculumDisplaySettings() {
                         type="button"
                         disabled={isSavingExamMode}
                         onClick={async () => {
-                          setFinalExamError(null);
+                          setActionError(null);
                           const res = await setBookFinalExamMode(book.id, "close");
-                          if (!res.success && res.error) setFinalExamError(res.error);
+                          if (!res.success && res.error) setActionError(res.error);
                         }}
                         className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer disabled:opacity-50 ${
                           finalExamMode === "close"
@@ -289,15 +258,17 @@ export default function CurriculumDisplaySettings() {
                     </span>
                     <button
                       type="button"
+                      disabled={isSavingVisibility}
                       onClick={() => toggleCurriculum(book.id)}
-                      className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                        isHidden ? "bg-amber-500" : "bg-emerald-500"
+                      aria-pressed={!isHidden}
+                      className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out disabled:opacity-50 ${
+                        isHidden ? "bg-gray-300" : "bg-emerald-500"
                       }`}
                       title={isHidden ? "Nhấp để hiển thị lại giáo trình này" : "Nhấp để ẩn giáo trình này"}
                     >
                       <span
                         className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                          isHidden ? "translate-x-5" : "translate-x-0"
+                          isHidden ? "translate-x-0" : "translate-x-5"
                         }`}
                       />
                     </button>
@@ -308,8 +279,8 @@ export default function CurriculumDisplaySettings() {
           })
         )}
       </div>
-      {finalExamError && (
-        <p className="text-xs font-semibold text-rose-600">{finalExamError}</p>
+      {actionError && (
+        <p className="text-xs font-semibold text-rose-600">{actionError}</p>
       )}
     </div>
   );

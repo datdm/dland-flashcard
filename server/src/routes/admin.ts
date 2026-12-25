@@ -393,6 +393,71 @@ router.put('/curriculum-final-exam-overrides', authenticate, requireAdmin, async
   }
 });
 
+// GET /api/admin/hidden-curriculums - Public endpoint: fetch admin-hidden curriculum book IDs
+router.get('/hidden-curriculums', async (_req: AuthRequest, res: Response) => {
+  try {
+    const result = await pool.query(
+      `SELECT value FROM app_settings WHERE key = 'hidden_curriculum_ids'`
+    );
+    const hasServerConfig = result.rows.length > 0;
+    const raw = result.rows[0]?.value;
+    const hiddenIds: string[] = [];
+    const seen = new Set<string>();
+    if (Array.isArray(raw)) {
+      for (const item of raw) {
+        if (typeof item === 'string') {
+          const trimmed = item.trim();
+          if (trimmed.length > 0 && trimmed.length <= 160 && !seen.has(trimmed)) {
+            seen.add(trimmed);
+            hiddenIds.push(trimmed);
+          }
+        }
+      }
+    }
+    res.json({ success: true, hiddenIds, hasServerConfig });
+  } catch (error) {
+    console.error('Get hidden curriculums error:', error);
+    res.status(500).json({ error: 'Failed to load hidden curriculums' });
+  }
+});
+
+// PUT /api/admin/hidden-curriculums - Admin only: set globally hidden curriculum book IDs
+router.put('/hidden-curriculums', authenticate, requireAdmin, async (req: AuthRequest, res: Response) => {
+  const { hiddenIds } = req.body;
+  if (!Array.isArray(hiddenIds)) {
+    return res.status(400).json({ error: 'Invalid hiddenIds payload' });
+  }
+
+  if (hiddenIds.length > 500) {
+    return res.status(400).json({ error: 'Too many hidden curriculum entries' });
+  }
+
+  const sanitized: string[] = [];
+  const seen = new Set<string>();
+  for (const item of hiddenIds) {
+    if (typeof item === 'string') {
+      const trimmed = item.trim();
+      if (trimmed.length > 0 && trimmed.length <= 160 && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        sanitized.push(trimmed);
+      }
+    }
+  }
+
+  try {
+    await pool.query(
+      `INSERT INTO app_settings (key, value, updated_at)
+       VALUES ('hidden_curriculum_ids', $1, NOW())
+       ON CONFLICT (key) DO UPDATE SET value = $1, updated_at = NOW()`,
+      [JSON.stringify(sanitized)]
+    );
+    res.json({ success: true, hiddenIds: sanitized, hasServerConfig: true });
+  } catch (error) {
+    console.error('Save hidden curriculums error:', error);
+    res.status(500).json({ error: 'Failed to save hidden curriculums' });
+  }
+});
+
 // GET /api/admin/export-full-db - Admin only: Export full system database (All users, user data, backup history, settings)
 router.get('/export-full-db', authenticate, requireAdmin, async (req: AuthRequest, res: Response) => {
   try {

@@ -13,6 +13,7 @@ import AddToNotebookModal from "@/components/AddToNotebookModal";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
 
 import { getCurriculumRepository } from "@/lib/repositories";
+import { useHiddenCurriculums } from "@/hooks/useHiddenCurriculums";
 
 export default function VocabularyPage() {
   const { curriculums } = useCurriculums();
@@ -31,6 +32,7 @@ export default function VocabularyPage() {
   // State for Add to Notebook modal
   const [selectedWordForNotebook, setSelectedWordForNotebook] = useState<Vocabulary | null>(null);
   const [targetNotebookId, setTargetNotebookId] = useState<string>("");
+  const { isCurriculumHidden } = useHiddenCurriculums();
   const [repoBooks, setRepoBooks] = useState<Array<{ id: string; name: string; lessons: any[] }>>([]);
 
   const ITEMS_PER_PAGE = 30;
@@ -55,12 +57,14 @@ export default function VocabularyPage() {
     const seenNormNames = new Set<string>();
 
     repoBooks.forEach((b) => {
+      if (isCurriculumHidden(b.id)) return;
       const norm = b.name.toLowerCase().replace("super master", "speed master").trim();
       map.set(b.id, b);
       seenNormNames.add(norm);
     });
 
     curriculums.forEach((c) => {
+      if (isCurriculumHidden(c.id)) return;
       const norm = c.name.toLowerCase().replace("super master", "speed master").trim();
       if (map.has(c.id) || seenNormNames.has(norm)) return;
 
@@ -70,7 +74,7 @@ export default function VocabularyPage() {
     });
 
     return Array.from(map.values());
-  }, [repoBooks, curriculums]);
+  }, [repoBooks, curriculums, isCurriculumHidden]);
 
   // Curriculum dropdown list
   const curriculumList = useMemo(() => {

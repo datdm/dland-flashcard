@@ -10,6 +10,7 @@ import { useExerciseProgress } from "@/hooks/useExerciseProgress";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import { getCurriculumRepository } from "@/lib/repositories";
+import { useHiddenCurriculums } from "@/hooks/useHiddenCurriculums";
 import { CurriculumLevelGroup } from "@/lib/repositories/types";
 import { computeLessonProgress, computeLessonsCollectionStats } from "@/lib/curriculumProgress";
 import LanguageLandingPage from "@/components/LanguageLandingPage";
@@ -52,7 +53,8 @@ export default function HomePage() {
   const { progress: exerciseProgress } = useExerciseProgress();
   const { user, isAuthenticated, openAuthModal } = useAuth();
   const { activeLanguage, isLanguageChosen } = useLanguageSetting();
-  const [curriculumGroups, setCurriculumGroups] = useState<CurriculumLevelGroup[]>([]);
+  const { isCurriculumHidden } = useHiddenCurriculums();
+  const [rawCurriculumGroups, setRawCurriculumGroups] = useState<CurriculumLevelGroup[]>([]);
   const [dailyWordIndex, setDailyWordIndex] = useState<number>(0);
 
   // Load real curriculum repository data for the active language
@@ -64,10 +66,10 @@ export default function HomePage() {
         const repo = getCurriculumRepository();
         const groups = await repo.getCurriculums(activeLanguage.code);
         if (mounted) {
-          setCurriculumGroups(Array.isArray(groups) ? groups : []);
+          setRawCurriculumGroups(Array.isArray(groups) ? groups : []);
         }
       } catch {
-        if (mounted) setCurriculumGroups([]);
+        if (mounted) setRawCurriculumGroups([]);
       }
     }
     loadGroups();
@@ -75,6 +77,19 @@ export default function HomePage() {
       mounted = false;
     };
   }, [activeLanguage.code, isLanguageChosen]);
+
+  const curriculumGroups = useMemo(() => {
+    return rawCurriculumGroups.map((g) => {
+      if (!g.books || g.books.length === 0) return g;
+      const visibleBooks = g.books.filter((b) => !isCurriculumHidden(b.id));
+      if (visibleBooks.length === g.books.length) return g;
+      return {
+        ...g,
+        books: visibleBooks,
+        lessons: visibleBooks.flatMap((b) => b.lessons || []),
+      };
+    });
+  }, [rawCurriculumGroups, isCurriculumHidden]);
 
   // Compute daily learned progress (default daily target: 20 words)
   const DAILY_TARGET = 20;

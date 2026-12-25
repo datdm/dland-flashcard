@@ -11,6 +11,7 @@ import {
 } from "@/types/monsterShooter";
 import { generateBattleWordsForRoom } from "@/lib/battleApi";
 import { getCurriculumRepository } from "@/lib/repositories";
+import { fetchHiddenCurriculumsFromServer } from "@/hooks/useHiddenCurriculums";
 import { CurriculumBook } from "@/lib/repositories/types";
 import { useNotebooks } from "@/hooks/useNotebooks";
 
@@ -122,14 +123,18 @@ export default function CreateShooterModal({
     let active = true;
     setLoadingCurriculums(true);
     const repo = getCurriculumRepository();
-    repo
-      .getCurriculums("ja")
-      .then((groups) => {
+    Promise.all([
+      repo.getCurriculums("ja"),
+      fetchHiddenCurriculumsFromServer(),
+    ])
+      .then(([groups, hiddenIds]) => {
         if (!active) return;
+        const hiddenSet = new Set(hiddenIds);
         const books = groups
           .flatMap((g) => g.books || [])
           .filter(
             (b) =>
+              !hiddenSet.has(b.id) &&
               b.status !== "updating" &&
               (b.lessons || []).some((l) => (l.vocabulary?.length || 0) > 0)
           );

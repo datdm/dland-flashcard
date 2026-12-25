@@ -15,6 +15,7 @@ import { useGrammarProgress } from "@/hooks/useGrammarProgress";
 import { useKanjiProgress } from "@/hooks/useKanjiProgress";
 import { useExerciseProgress } from "@/hooks/useExerciseProgress";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
+import { useHiddenCurriculums } from "@/hooks/useHiddenCurriculums";
 import { SearchIcon } from "@/components/NavIcons";
 import { computeLessonProgress, computeLessonsCollectionStats } from "@/lib/curriculumProgress";
 import CurriculumFinalTestCard from "@/components/curriculum/CurriculumFinalTestCard";
@@ -117,7 +118,7 @@ function CurriculumContent() {
   const urlSeries = searchParams.get("series");
   const urlBook = searchParams.get("book");
 
-  const [groups, setGroups] = useState<CurriculumLevelGroup[]>([]);
+  const [rawGroups, setRawGroups] = useState<CurriculumLevelGroup[]>([]);
   const [activeLevel, setActiveLevel] = useState<JLPTLevel>(
     urlLevel && JLPT_LEVEL_ORDER.includes(urlLevel) ? urlLevel : "N5"
   );
@@ -128,6 +129,7 @@ function CurriculumContent() {
   const [statusFilter, setStatusFilter] = useState<LessonStatusFilter>("all");
 
   const { activeLanguage } = useLanguageSetting();
+  const { isCurriculumHidden } = useHiddenCurriculums();
   const { progress } = useProgress();
   const { progress: grammarProgress } = useGrammarProgress();
   const { progress: kanjiProgress } = useKanjiProgress();
@@ -150,7 +152,7 @@ function CurriculumContent() {
       setLoading(true);
       const repo = getCurriculumRepository();
       const data = await repo.getCurriculums(activeLanguage.code);
-      setGroups(data);
+      setRawGroups(data);
       if (activeLanguage.code !== "ja") {
         setActiveLevel("N5");
       }
@@ -158,6 +160,19 @@ function CurriculumContent() {
     }
     loadData();
   }, [activeLanguage.code]);
+
+  const groups = useMemo(() => {
+    return rawGroups.map((g) => {
+      if (!g.books || g.books.length === 0) return g;
+      const visibleBooks = g.books.filter((b) => !isCurriculumHidden(b.id));
+      if (visibleBooks.length === g.books.length) return g;
+      return {
+        ...g,
+        books: visibleBooks,
+        lessons: visibleBooks.flatMap((b) => b.lessons || []),
+      };
+    });
+  }, [rawGroups, isCurriculumHidden]);
 
   const activeGroup = groups.find((g) => g.level === activeLevel);
   const availableBooks = useMemo(() => activeGroup?.books || [], [activeGroup]);

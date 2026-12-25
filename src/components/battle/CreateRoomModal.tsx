@@ -14,6 +14,7 @@ import {
   getBattleAuthHeaders,
 } from "@/lib/battleApi";
 import { getCurriculumRepository } from "@/lib/repositories";
+import { fetchHiddenCurriculumsFromServer } from "@/hooks/useHiddenCurriculums";
 import { CurriculumBook } from "@/lib/repositories/types";
 import { useNotebooks } from "@/hooks/useNotebooks";
 import { ChevronRightIcon } from "@/components/NavIcons";
@@ -155,14 +156,18 @@ export function CreateRoomPanel({
     let mounted = true;
     setLoadingCurriculums(true);
     const repo = getCurriculumRepository();
-    repo
-      .getCurriculums("ja")
-      .then((groups) => {
+    Promise.all([
+      repo.getCurriculums("ja"),
+      fetchHiddenCurriculumsFromServer(),
+    ])
+      .then(([groups, hiddenIds]) => {
         if (!mounted) return;
+        const hiddenSet = new Set(hiddenIds);
         const books = groups
           .flatMap((g) => g.books || [])
           .filter(
             (b) =>
+              !hiddenSet.has(b.id) &&
               b.status !== "updating" &&
               (b.lessons || []).some((l) => (l.vocabulary?.length || 0) > 0)
           );
