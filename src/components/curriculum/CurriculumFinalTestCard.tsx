@@ -11,6 +11,7 @@ import {
 import {
   getCurriculumFinalExams,
   getCurriculumFinalResults,
+  getSavedCurriculumFinalExam,
   hasExamProgress,
   saveCurriculumFinalExam,
 } from "@/lib/examStorage";
@@ -41,12 +42,14 @@ export default function CurriculumFinalTestCard({
   const isAdmin = Boolean(user?.isAdmin);
 
   const [savedExams, setSavedExams] = useState<StoredExam[]>([]);
+  const [anySavedFinalExam, setAnySavedFinalExam] = useState<StoredExam | null>(null);
   const [results, setResults] = useState<ExamResult[]>([]);
   const [draftExists, setDraftExists] = useState(false);
   const [createdBanner, setCreatedBanner] = useState<{
     examId: string;
     title: string;
     questionCount: number;
+    overwrotePrevious: boolean;
   } | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -63,6 +66,7 @@ export default function CurriculumFinalTestCard({
     const exams = getCurriculumFinalExams(book.id);
     const res = getCurriculumFinalResults(book.id);
     setSavedExams(exams);
+    setAnySavedFinalExam(getSavedCurriculumFinalExam());
     setResults(res);
     setDraftExists(exams.length > 0 ? hasExamProgress(exams[0].id) : false);
   }, [book.id]);
@@ -98,7 +102,7 @@ export default function CurriculumFinalTestCard({
   }, null);
   const latestResult = results[0] || null;
 
-  const createExamFromBook = (): StoredExam | null => {
+  const createExamFromBook = (): { stored: StoredExam; overwrotePrevious: boolean } | null => {
     if (!isAuthenticated) {
       openAuthModal();
       return null;
@@ -106,8 +110,9 @@ export default function CurriculumFinalTestCard({
     if (!isUnlocked) return null;
 
     setErrorMessage(null);
+    const overwrotePrevious = Boolean(getSavedCurriculumFinalExam());
     const examData = generateCurriculumFinalExam(book, {
-      examNumber: savedExams.length + 1,
+      examNumber: 1,
     });
     if (!examData.questions || examData.questions.length === 0) {
       setErrorMessage("Giáo trình này chưa đủ dữ liệu để tạo đề kiểm tra cuối khóa.");
@@ -115,23 +120,24 @@ export default function CurriculumFinalTestCard({
     }
     const stored = saveCurriculumFinalExam(examData, book.id);
     loadBookExams();
-    return stored;
+    return { stored, overwrotePrevious };
   };
 
   const handleCreateAndTakeNow = () => {
-    const stored = createExamFromBook();
-    if (stored) {
-      router.push(`/exam/${stored.id}`);
+    const created = createExamFromBook();
+    if (created) {
+      router.push(`/exam/${created.stored.id}`);
     }
   };
 
   const handleCreateAndSaveOnly = () => {
-    const stored = createExamFromBook();
-    if (stored) {
+    const created = createExamFromBook();
+    if (created) {
       setCreatedBanner({
-        examId: stored.id,
-        title: stored.data.meta.title,
-        questionCount: stored.data.meta.totalQuestions,
+        examId: created.stored.id,
+        title: created.stored.data.meta.title,
+        questionCount: created.stored.data.meta.totalQuestions,
+        overwrotePrevious: created.overwrotePrevious,
       });
     }
   };
@@ -325,7 +331,7 @@ export default function CurriculumFinalTestCard({
                   <>
                     {bestResult && <span aria-hidden="true">·</span>}
                     <span>
-                      Đã lưu <strong className="text-[#111827]">{savedExams.length}</strong> đề trong Kho đề thi
+                      Đang lưu <strong className="text-[#111827]">1</strong> đề trong Kho đề thi
                     </span>
                   </>
                 )}
@@ -379,6 +385,7 @@ export default function CurriculumFinalTestCard({
                       type="button"
                       onClick={handleCreateAndTakeNow}
                       className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] text-xs sm:text-sm font-bold transition-colors cursor-pointer text-center"
+                      title="Tạo đề mới sẽ ghi đè đề đã lưu trước đó"
                     >
                       Tạo đề mới & Thi ngay
                     </button>
@@ -387,8 +394,9 @@ export default function CurriculumFinalTestCard({
                         type="button"
                         onClick={handleCreateAndSaveOnly}
                         className="font-semibold text-[#4B5563] hover:text-[#C81E45] transition-colors cursor-pointer"
+                        title="Mỗi tài khoản chỉ lưu tối đa 1 đề — tạo mới sẽ ghi đè đề cũ"
                       >
-                        + Chỉ tạo đề lưu kho
+                        + Tạo mới (ghi đè đề cũ)
                       </button>
                       <Link
                         href={`/exam?level=${preview.level}`}
@@ -411,8 +419,11 @@ export default function CurriculumFinalTestCard({
                       type="button"
                       onClick={handleCreateAndSaveOnly}
                       className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#FFF1F3] text-[#374151] hover:text-[#C81E45] border border-[#E5E7EB] hover:border-[#FBD5DC] text-xs sm:text-sm font-semibold transition-colors cursor-pointer text-center"
+                      title="Mỗi tài khoản chỉ lưu tối đa 1 đề — lưu tiếp sẽ ghi đè đề trước đó"
                     >
-                      Tạo đề & Lưu vào Kho đề thi
+                      {anySavedFinalExam
+                        ? "Tạo đề & Lưu (ghi đè đề cũ)"
+                        : "Tạo đề & Lưu vào Kho đề thi"}
                     </button>
                   </>
                 )}
@@ -425,7 +436,8 @@ export default function CurriculumFinalTestCard({
         {createdBanner && (
           <div className="mt-4 pt-3.5 border-t border-[#FBD5DC]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <p className="text-emerald-800 font-medium">
-              Đã tạo đề <strong>{createdBanner.title}</strong> ({createdBanner.questionCount} câu chuẩn JLPT {preview.level}) và lưu vào Kho đề thi.
+              Đã tạo đề <strong>{createdBanner.title}</strong> ({createdBanner.questionCount} câu chuẩn JLPT {preview.level}) và lưu vào Kho đề thi
+              {createdBanner.overwrotePrevious ? " (đã ghi đè đề lưu trước đó)." : " (tối đa 1 đề)."}
             </p>
             <div className="flex items-center gap-3 shrink-0">
               <Link

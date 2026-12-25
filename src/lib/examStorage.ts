@@ -34,13 +34,44 @@ export const BUILTIN_EXAMS: StoredExam[] = [
   },
 ];
 
+function isUserSavedFinalExam(exam: StoredExam): boolean {
+  return (
+    exam?.data?.meta?.sourceType === "curriculum_final" ||
+    Boolean(exam?.id && exam.id.startsWith("curriculum-final-"))
+  );
+}
+
+function getSafeBookId(bookId: string): string {
+  return bookId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32) || "book";
+}
+
+function enforceSingleSavedFinalExam(customExams: StoredExam[]): StoredExam[] {
+  let keptFinal: StoredExam | null = null;
+  const nonFinal: StoredExam[] = [];
+
+  for (const exam of customExams) {
+    if (isUserSavedFinalExam(exam)) {
+      if (
+        !keptFinal ||
+        Date.parse(exam.uploadedAt || "0") > Date.parse(keptFinal.uploadedAt || "0")
+      ) {
+        keptFinal = exam;
+      }
+    } else {
+      nonFinal.push(exam);
+    }
+  }
+
+  return keptFinal ? [keptFinal, ...nonFinal] : nonFinal;
+}
+
 // Get all available exams (builtin + custom uploaded for logged-in user)
 export function getAllExams(): StoredExam[] {
   if (typeof window === "undefined" || !checkAuthStatus()) return BUILTIN_EXAMS;
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_EXAMS);
     const customExams: StoredExam[] = raw ? JSON.parse(raw) : [];
-    return [...BUILTIN_EXAMS, ...customExams];
+    return [...BUILTIN_EXAMS, ...enforceSingleSavedFinalExam(customExams)];
   } catch {
     return BUILTIN_EXAMS;
   }
@@ -52,13 +83,26 @@ export function getExamById(id: string): StoredExam | null {
   return all.find((e) => e.id === id) || null;
 }
 
-// Save custom exam (uploaded via JSON)
+// Get the user's single currently saved curriculum final exam (across all books)
+export function getSavedCurriculumFinalExam(): StoredExam | null {
+  const all = getAllExams();
+  return all.find((e) => isUserSavedFinalExam(e)) || null;
+}
+
+// Save custom exam (uploaded via JSON by Admin)
 export function saveCustomExam(examData: ExamData): StoredExam {
   const id = `custom-exam-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+  const normalizedData: ExamData = {
+    ...examData,
+    meta: {
+      ...examData.meta,
+      sourceType: examData.meta?.sourceType || "upload",
+    },
+  };
   const stored: StoredExam = {
     id,
     uploadedAt: new Date().toISOString(),
-    data: examData,
+    data: normalizedData,
     isBuiltin: false,
   };
 
@@ -78,9 +122,9 @@ export function saveCustomExam(examData: ExamData): StoredExam {
   return stored;
 }
 
-// Save a generated end-of-curriculum final exam (stored in custom exams and synced to DB)
+// Save a generated end-of-curriculum final exam (max 1 saved exam per user; overwrites previous saved exam)
 export function saveCurriculumFinalExam(examData: ExamData, bookId: string): StoredExam {
-  const safeBookId = bookId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32) || "book";
+  const safeBookId = getSafeBookId(bookId);
   const id = `curriculum-final-${safeBookId}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
   const stored: StoredExam = {
     id,
@@ -93,8 +137,14 @@ export function saveCurriculumFinalExam(examData: ExamData, bookId: string): Sto
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_EXAMS);
       const custom: StoredExam[] = raw ? JSON.parse(raw) : [];
-      custom.unshift(stored);
-      localStorage.setItem(STORAGE_KEYS.CUSTOM_EXAMS, JSON.stringify(custom));
+      const previousFinalExams = custom.filter((e) => isUserSavedFinalExam(e));
+      const nonFinalExams = custom.filter((e) => !isUserSavedFinalExam(e));
+
+      // Clear draft progress of any overwritten saved final exams
+      previousFinalExams.forEach((oldExam) => clearExamProgress(oldExam.id));
+
+      const nextCustom = [stored, ...nonFinalExams];
+      localStorage.setItem(STORAGE_KEYS.CUSTOM_EXAMS, JSON.stringify(nextCustom));
       window.dispatchEvent(new CustomEvent("exams-updated"));
       autoSync(STORAGE_KEYS.CUSTOM_EXAMS);
     } catch (e) {
@@ -111,7 +161,7 @@ export function getCurriculumFinalExams(bookId: string): StoredExam[] {
   return all
     .filter(
       (e) =>
-        e.data?.meta?.sourceType === "curriculum_final" &&
+        isUserSavedFinalExam(e) &&
         e.data?.meta?.sourceBookId === bookId
     )
     .sort((a, b) => Date.parse(b.uploadedAt || "0") - Date.parse(a.uploadedAt || "0"));
@@ -120,10 +170,10 @@ export function getCurriculumFinalExams(bookId: string): StoredExam[] {
 // Get all exam results across all final exams generated for a specific curriculum book
 export function getCurriculumFinalResults(bookId: string): ExamResult[] {
   const finalExams = getCurriculumFinalExams(bookId);
-  if (finalExams.length === 0) return [];
   const examIdSet = new Set(finalExams.map((e) => e.id));
+  const idPrefix = `curriculum-final-${getSafeBookId(bookId)}-`;
   return getAllResults()
-    .filter((r) => examIdSet.has(r.examId))
+    .filter((r) => examIdSet.has(r.examId) || r.examId.startsWith(idPrefix))
     .sort((a, b) => Date.parse(b.finishedAt || "0") - Date.parse(a.finishedAt || "0"));
 }
 
