@@ -736,18 +736,6 @@ export default function JapaneseConjugationPage() {
                             {f.index}
                           </span>
                           <span className="text-xs truncate">{f.shortName}</span>
-                          {f.nonVerbRules && (
-                            <span
-                              className={`px-1.5 py-0.2 rounded text-[9px] font-bold shrink-0 ${
-                                isActive
-                                  ? "bg-[#C81E45]/15 text-[#C81E45]"
-                                  : "bg-blue-50 text-blue-700"
-                              }`}
-                              title="Có quy tắc chia cho Tính từ & Danh từ"
-                            >
-                              +TT/DT
-                            </span>
-                          )}
                         </div>
                         <span
                           className={`text-[11px] shrink-0 ${

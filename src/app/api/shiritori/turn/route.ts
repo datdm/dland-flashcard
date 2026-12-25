@@ -231,7 +231,8 @@ NHIỆM VỤ CỦA BẠN (trả về JSON gọn, chính xác):
      * KHÔNG ĐƯỢC trùng với từ người chơi vừa nhập hay danh sách đã dùng.
      * KHÔNG ĐƯỢC kết thúc bằng 「ん」.
      * Có ít nhất 2 âm tiết Kana.
-     * Điền đầy đủ aiWord (kanji, hiragana, meaning tiếng Việt, level trong phạm vi ${level}, exampleJa, exampleVi).
+     * Với các âm hiếm trong từ thuần Nhật (như 「る」「ぬ」「ぷ」「ぺ」「ぽ」「ざ」「ず」...), hãy thoải mái dùng từ mượn Katakana phổ biến (ví dụ: ルール → るーる, ルビー → るびー, ルーム → るーむ, ルート → るーと) miễn là ghi đúng trường hiragana và KHÔNG kết thúc bằng 「ん」.
+     * Điền đầy đủ aiWord (kanji, hiragana, meaning tiếng Việt, level trong phạm vi ${level} hoặc "Phổ thông", exampleJa, exampleVi).
 
 CHỈ TRẢ VỀ JSON HỢP LỆ THEO ĐÚNG CẤU TRÚC SAU:
 {
@@ -259,7 +260,7 @@ CHỈ TRẢ VỀ JSON HỢP LỆ THEO ĐÚNG CẤU TRÚC SAU:
       input: turnPrompt,
       json: true,
       speed: "fast",
-      maxOutputTokens: 520,
+      maxOutputTokens: 900,
       label: "shiritori-turn",
     });
 
@@ -383,17 +384,29 @@ CHỈ TRẢ VỀ JSON HỢP LỆ THEO ĐÚNG CẤU TRÚC SAU:
         const picked = localCounterPool[Math.floor(Math.random() * localCounterPool.length)];
         verifiedAiWord = { ...picked };
       } else {
-        // Rare case: ask Gemini once specifically for a word starting with nextForAi.primary
+        // Rare case: ask Gemini once for 3 valid candidates (including Katakana loanwords) starting with nextForAi
         try {
           const retryRaw = await generateGeminiText({
-            input: `Chọn đúng 1 danh từ tiếng Nhật phổ biến bắt đầu bằng âm 「${nextForAi.primary}」, KHÔNG kết thúc bằng 「ん」, không nằm trong [${Array.from(updatedUsed).slice(-60).join(", ")}]. Trả về JSON: {"kanji":"...","hiragana":"...","meaning":"...","level":"${level}","exampleJa":"...","exampleVi":"..."}`,
+            input: `Chọn 3 danh từ tiếng Nhật phổ biến (được phép dùng cả từ mượn Katakana quen thuộc như ルール/ルビー/ルーム/ルート... nếu âm hiếm) bắt đầu bằng âm 「${nextForAi.alternatives.join(" hoặc ")}」, KHÔNG kết thúc bằng 「ん」, có ít nhất 2 âm tiết Kana, và KHÔNG nằm trong danh sách đã dùng: [${Array.from(updatedUsed).slice(-60).join(", ")}].
+Trả về JSON: {"candidates":[{"kanji":"...","hiragana":"...","meaning":"...","level":"${level}","exampleJa":"...","exampleVi":"..."}]}`,
             json: true,
             speed: "fast",
-            maxOutputTokens: 200,
+            maxOutputTokens: 650,
             label: "shiritori-ai-retry",
           });
-          const retryWord = parseJsonSafe<Partial<ShiritoriWordEntry>>(retryRaw);
-          if (retryWord?.hiragana) {
+          const retryPayload = parseJsonSafe<
+            Partial<ShiritoriWordEntry> & {
+              candidates?: Array<Partial<ShiritoriWordEntry>>;
+            }
+          >(retryRaw);
+          const candidateList: Array<Partial<ShiritoriWordEntry>> = Array.isArray(retryPayload?.candidates)
+            ? retryPayload.candidates
+            : retryPayload?.hiragana
+              ? [retryPayload]
+              : [];
+
+          for (const retryWord of candidateList) {
+            if (!retryWord?.hiragana) continue;
             const hira = extractPureKana(normalizeReadingToHiragana(retryWord.hiragana));
             if (
               hira.length >= 2 &&
@@ -405,10 +418,11 @@ CHỈ TRẢ VỀ JSON HỢP LỆ THEO ĐÚNG CẤU TRÚC SAU:
                 kanji: (retryWord.kanji || hira).trim(),
                 hiragana: hira,
                 meaning: (retryWord.meaning || "danh từ tiếng Nhật").trim(),
-                level: sanitizeLevel(retryWord.level || level),
+                level: sanitizeWordLevel(retryWord.level, level),
                 exampleJa: retryWord.exampleJa?.trim() || undefined,
                 exampleVi: retryWord.exampleVi?.trim() || undefined,
               };
+              break;
             }
           }
         } catch {

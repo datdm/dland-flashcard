@@ -14,6 +14,7 @@ import { getSpeechLangCode } from "@/types";
 import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
+import DailyVocabChart from "@/components/history/DailyVocabChart";
 
 type TimelineItemType = "vocab" | "grammar" | "kanji" | "exercise" | "test";
 
@@ -797,6 +798,42 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
     return availableSourceOptions.filter((opt) => opt.type === sourceTypeFilter);
   }, [availableSourceOptions, sourceTypeFilter]);
 
+  // Vocabulary items scoped to active language/source/search filters (without custom date filter so the chart keeps full period context)
+  const chartVocabItems = useMemo(() => {
+    return timelineItems.filter((item) => {
+      if (item.type !== "vocab") return false;
+
+      if (timelineSearch.trim()) {
+        const q = timelineSearch.trim().toLowerCase();
+        const hay = `${item.title} ${item.subTitle || ""} ${item.meaning} ${item.extraMeta || ""} ${item.source}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+
+      if (sourceTypeFilter !== "all" && item.sourceType !== sourceTypeFilter) {
+        return false;
+      }
+
+      if (specificSourceFilter !== "all") {
+        const colonIdx = specificSourceFilter.indexOf(":");
+        if (colonIdx !== -1) {
+          const targetType = specificSourceFilter.substring(0, colonIdx);
+          const targetValue = specificSourceFilter.substring(colonIdx + 1);
+          if (targetType === "notebook" && (item.sourceType !== "notebook" || item.sourceId !== targetValue)) {
+            return false;
+          }
+          if (targetType === "curriculum" && (item.sourceType !== "curriculum" || (item.sourceTitle !== targetValue && item.sourceId !== targetValue && !item.source.includes(targetValue)))) {
+            return false;
+          }
+          if (targetType === "grammar" && (item.sourceType !== "grammar" || item.sourceId !== targetValue)) {
+            return false;
+          }
+        }
+      }
+
+      return true;
+    });
+  }, [timelineItems, timelineSearch, sourceTypeFilter, specificSourceFilter]);
+
   // Filter timeline items based on active timeFilter, sourceTypeFilter, specificSourceFilter & selectedCustomDate
   const filteredTimelineItems = useMemo(() => {
     const now = Date.now();
@@ -1415,6 +1452,17 @@ function getItemLevel(c: { id: string; name: string; level?: string }): string {
             </span>
           </div>
         </div>
+
+        {/* Daily Vocabulary Learning Chart */}
+        <DailyVocabChart
+          items={chartVocabItems}
+          selectedDate={selectedCustomDate}
+          onSelectDate={(dateKey) => {
+            setSelectedCustomDate(dateKey);
+            setCurrentPage(1);
+          }}
+          languageName={activeLanguage.name}
+        />
 
         {/* Clean Single-Row Filter Toolbar */}
         <div className="bg-[#F9FAFB] rounded-2xl p-3 border border-[#EAECEF] flex flex-wrap items-center gap-2">

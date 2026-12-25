@@ -113,6 +113,13 @@ export function getNextKanaInfo(hiragana: string): ShiritoriNextKanaInfo {
     return { primary: enlarged, alternatives, displayLabel, endedWithN: false };
   }
 
+  if (last === "ぢ") {
+    return { primary: "じ", alternatives: ["じ", "ぢ"], displayLabel: "じ (hoặc ぢ)", endedWithN: false };
+  }
+  if (last === "づ") {
+    return { primary: "ず", alternatives: ["ず", "づ"], displayLabel: "ず (hoặc づ)", endedWithN: false };
+  }
+
   return { primary: last, alternatives: [last], displayLabel: last, endedWithN: false };
 }
 
@@ -286,20 +293,75 @@ export const SHIRITORI_WORD_BANK: ShiritoriWordEntry[] = [
   { kanji: "夜", hiragana: "よる", meaning: "ban đêm", level: "N5", exampleJa: "夜はゆっくり本を読みます。", exampleVi: "Buổi tối tôi thong thả đọc sách." },
   { kanji: "予定", hiragana: "よてい", meaning: "dự định, lịch trình", level: "N4", exampleJa: "来週の予定を確認しましょう。", exampleVi: "Hãy kiểm tra lịch trình tuần sau nhé." },
 
+  // Additional high-frequency words for rare & voiced/semi-voiced kana
+  { kanji: "グラス", hiragana: "ぐらす", meaning: "ly thủy tinh", level: "N5", exampleJa: "冷たい水をグラスに注ぎます。", exampleVi: "Tôi rót nước lạnh vào ly thủy tinh." },
+  { kanji: "グループ", hiragana: "ぐるーぷ", meaning: "nhóm", level: "N4", exampleJa: "三人のグループで発表します。", exampleVi: "Chúng tôi thuyết trình theo nhóm ba người." },
+  { kanji: "座席", hiragana: "ざせき", meaning: "chỗ ngồi", level: "N3", exampleJa: "窓側の座席を予約しました。", exampleVi: "Tôi đã đặt chỗ ngồi cạnh cửa sổ." },
+  { kanji: "残業", hiragana: "ざんぎょう", meaning: "làm thêm giờ", level: "N4", exampleJa: "今週は毎日残業があります。", exampleVi: "Tuần này ngày nào cũng phải làm thêm giờ." },
+  { kanji: "ずっと", hiragana: "ずっと", meaning: "suốt, mãi", level: "N4", exampleJa: "子供の頃からずっと東京に住んでいます。", exampleVi: "Từ nhỏ tôi đã sống ở Tokyo suốt." },
+  { kanji: "図解", hiragana: "ずかい", meaning: "minh họa bằng sơ đồ", level: "N2", exampleJa: "図解付きの本は分かりやすいです。", exampleVi: "Sách có hình minh họa sơ đồ rất dễ hiểu." },
+  { kanji: "贅沢", hiragana: "ぜいたく", meaning: "xa xỉ, sang trọng", level: "N3", exampleJa: "たまには少し贅沢な食事をします。", exampleVi: "Thỉnh thoảng tôi ăn một bữa hơi sang một chút." },
+  { kanji: "ゼリー", hiragana: "ぜりー", meaning: "thạch rau câu", level: "N4", exampleJa: "食後にフルーツゼリーを食べました。", exampleVi: "Sau bữa ăn tôi ăn thạch trái cây." },
+  { kanji: "臓器", hiragana: "ぞうき", meaning: "nội tạng, cơ quan", level: "N2", exampleJa: "健康診断で内臓の状態を調べます。", exampleVi: "Tôi kiểm tra tình trạng nội tạng khi khám sức khỏe." },
+  { kanji: "増加", hiragana: "ぞうか", meaning: "sự gia tăng", level: "N3", exampleJa: "外国人観光客が増加しています。", exampleVi: "Khách du lịch nước ngoài đang tăng lên." },
+  { kanji: "台所", hiragana: "だいどころ", meaning: "nhà bếp", level: "N5", exampleJa: "母は台所で晩ご飯を作っています。", exampleVi: "Mẹ tôi đang nấu bữa tối trong bếp." },
+  { kanji: "大事", hiragana: "だいじ", meaning: "quan trọng, quý giá", level: "N4", exampleJa: "健康は何より大事です。", exampleVi: "Sức khỏe quan trọng hơn bất cứ điều gì." },
+  { kanji: "ぬいぐるみ", hiragana: "ぬいぐるみ", meaning: "thú nhồi bông", level: "N4", exampleJa: "妹にくまのぬいぐるみをあげました。", exampleVi: "Tôi đã tặng em gái một chú gấu bông." },
+  { kanji: "沼", hiragana: "ぬま", meaning: "đầm lầy", level: "N3", exampleJa: "山の奥に静かな沼があります。", exampleVi: "Sâu trong núi có một đầm nước yên tĩnh." },
+  { kanji: "ぬり絵", hiragana: "ぬりえ", meaning: "tranh tô màu", level: "N4", exampleJa: "子供が楽しそうにぬり絵をしています。", exampleVi: "Đứa trẻ đang vui vẻ tô màu tranh." },
+  { kanji: "ビール", hiragana: "びーる", meaning: "bia", level: "N5", exampleJa: "仕事終わりに冷たいビールを飲みます。", exampleVi: "Tan làm tôi uống một ly bia lạnh." },
+  { kanji: "ビデオ", hiragana: "びでお", meaning: "video, băng hình", level: "N5", exampleJa: "旅行のビデオを家族で見ました。", exampleVi: "Tôi cùng gia đình xem video chuyến du lịch." },
+  { kanji: "葡萄", hiragana: "ぶどう", meaning: "quả nho", level: "N4", exampleJa: "秋になると甘いぶどうが食べられます。", exampleVi: "Đến mùa thu có thể ăn nho ngọt." },
+  { kanji: "部長", hiragana: "ぶちょう", meaning: "trưởng phòng", level: "N4", exampleJa: "部長にレポートを提出しました。", exampleVi: "Tôi đã nộp báo cáo cho trưởng phòng." },
+  { kanji: "ベッド", hiragana: "べっど", meaning: "cái giường", level: "N5", exampleJa: "疲れたので早くベッドに入ります。", exampleVi: "Mệt rồi nên tôi lên giường ngủ sớm." },
+  { kanji: "弁当", hiragana: "べんとう", meaning: "cơm hộp bento", level: "N5", exampleJa: "毎朝自分でお弁当を作ります。", exampleVi: "Mỗi sáng tôi tự làm cơm hộp." },
+  { kanji: "ボール", hiragana: "ぼーる", meaning: "quả bóng", level: "N5", exampleJa: "公園でボールを蹴って遊びます。", exampleVi: "Tôi đá bóng chơi trong công viên." },
+  { kanji: "貿易", hiragana: "ぼうえき", meaning: "thương mại, mậu dịch", level: "N4", exampleJa: "将来は貿易の仕事をしたいです。", exampleVi: "Tương lai tôi muốn làm việc trong ngành thương mại." },
+  { kanji: "パンダ", hiragana: "ぱんだ", meaning: "gấu trúc", level: "N5", exampleJa: "動物園でかわいいパンダを見ました。", exampleVi: "Tôi đã thấy gấu trúc dễ thương ở sở thú." },
+  { kanji: "パスタ", hiragana: "ぱすた", meaning: "mì Ý pasta", level: "N5", exampleJa: "昼ご飯にトマトパスタを食べました。", exampleVi: "Bữa trưa tôi ăn mì Ý sốt cà chua." },
+  { kanji: "ピザ", hiragana: "ぴざ", meaning: "bánh pizza", level: "N5", exampleJa: "友達とピザを注文しました。", exampleVi: "Tôi đã đặt bánh pizza cùng bạn." },
+  { kanji: "ピンク", hiragana: "ぴんく", meaning: "màu hồng", level: "N5", exampleJa: "桜の花は淡いピンク色です。", exampleVi: "Hoa anh đào có màu hồng nhạt." },
+  { kanji: "プレゼント", hiragana: "ぷれぜんと", meaning: "món quà", level: "N5", exampleJa: "友達に誕生日プレゼントを贈りました。", exampleVi: "Tôi đã tặng quà sinh nhật cho bạn." },
+  { kanji: "プロ", hiragana: "ぷろ", meaning: "chuyên nghiệp", level: "N4", exampleJa: "彼はプロのサッカー選手です。", exampleVi: "Anh ấy là cầu thủ bóng đá chuyên nghiệp." },
+  { kanji: "ペット", hiragana: "ぺっと", meaning: "thú cưng", level: "N5", exampleJa: "アパートではペットを飼えません。", exampleVi: "Ở chung cư không được nuôi thú cưng." },
+  { kanji: "ペンキ", hiragana: "ぺんき", meaning: "sơn tường", level: "N3", exampleJa: "白いペンキで壁を塗りました。", exampleVi: "Tôi sơn tường bằng sơn trắng." },
+  { kanji: "ポスト", hiragana: "ぽすと", meaning: "hòm thư bưu điện", level: "N5", exampleJa: "角のポストに手紙を入れました。", exampleVi: "Tôi đã bỏ thư vào hòm thư ở góc phố." },
+  { kanji: "ポスター", hiragana: "ぽすたー", meaning: "áp phích, poster", level: "N4", exampleJa: "部屋に映画のポスターを貼りました。", exampleVi: "Tôi dán poster phim trong phòng." },
+  { kanji: "メニュー", hiragana: "めにゅー", meaning: "thực đơn", level: "N5", exampleJa: "すみません、メニューを見せてください。", exampleVi: "Xin lỗi, cho tôi xem thực đơn ạ." },
+  { kanji: "メール", hiragana: "めーる", meaning: "thư điện tử (email)", level: "N5", exampleJa: "先生にメールで質問を送りました。", exampleVi: "Tôi đã gửi câu hỏi cho thầy qua email." },
+
   // ら行
   { kanji: "来週", hiragana: "らいしゅう", meaning: "tuần sau", level: "N5", exampleJa: "来週の火曜日にテストがあります。", exampleVi: "Thứ ba tuần sau có bài kiểm tra." },
+  { kanji: "ラジオ", hiragana: "らじお", meaning: "đài radio", level: "N5", exampleJa: "毎朝ラジオでニュースを聞きます。", exampleVi: "Mỗi sáng tôi nghe tin tức trên radio." },
+  { kanji: "来月", hiragana: "らいげつ", meaning: "tháng sau", level: "N5", exampleJa: "来月から新しい仕事を始めます。", exampleVi: "Tháng sau tôi bắt đầu công việc mới." },
   { kanji: "りんご", hiragana: "りんご", meaning: "quả táo", level: "N5", exampleJa: "赤いりんごを二つ買いました。", exampleVi: "Tôi đã mua hai quả táo đỏ." },
   { kanji: "料理", hiragana: "りょうり", meaning: "món ăn, nấu ăn", level: "N5", exampleJa: "休みの日に日本料理を作ります。", exampleVi: "Ngày nghỉ tôi nấu món ăn Nhật." },
   { kanji: "旅行", hiragana: "りょこう", meaning: "du lịch", level: "N5", exampleJa: "京都へ旅行に行きたいです。", exampleVi: "Tôi muốn đi du lịch Kyoto." },
   { kanji: "留守", hiragana: "るす", meaning: "vắng nhà", level: "N4", exampleJa: "電話しましたが留守でした。", exampleVi: "Tôi đã gọi điện nhưng không có ai ở nhà." },
+  { kanji: "ルール", hiragana: "るーる", meaning: "quy tắc, luật lệ", level: "N4", exampleJa: "ゲームのルールをよく読んでください。", exampleVi: "Hãy đọc kỹ luật chơi nhé." },
+  { kanji: "ルビー", hiragana: "るびー", meaning: "đá hồng ngọc (ruby)", level: "Phổ thông", exampleJa: "母にルビーの指輪を贈りました。", exampleVi: "Tôi đã tặng mẹ một chiếc nhẫn hồng ngọc." },
+  { kanji: "ルーム", hiragana: "るーむ", meaning: "căn phòng (room)", level: "N5", exampleJa: "ホテルのルームキーを受け取りました。", exampleVi: "Tôi đã nhận chìa khóa phòng khách sạn." },
+  { kanji: "ルート", hiragana: "るーと", meaning: "tuyến đường, lộ trình (route)", level: "N3", exampleJa: "渋滞を避けて別のルートで行きます。", exampleVi: "Tôi đi tuyến đường khác để tránh tắc đường." },
+  { kanji: "ルーレット", hiragana: "るーれっと", meaning: "vòng quay roulette", level: "Phổ thông", exampleJa: "ルーレットを回して順番を決めます。", exampleVi: "Quay vòng roulette để quyết định thứ tự." },
+  { kanji: "ループ", hiragana: "るーぷ", meaning: "vòng lặp (loop)", level: "N3", exampleJa: "好きな曲をループ再生しています。", exampleVi: "Tôi đang bật phát lặp lại bài hát yêu thích." },
+  { kanji: "ルーター", hiragana: "るーたー", meaning: "bộ định tuyến Wi-Fi (router)", level: "Phổ thông", exampleJa: "Wi-Fiルーターを再起動しました。", exampleVi: "Tôi đã khởi động lại bộ phát Wi-Fi." },
+  { kanji: "ルーズリーフ", hiragana: "るーずりーふ", meaning: "giấy rời (sổ còng)", level: "Phổ thông", exampleJa: "授業のメモをルーズリーフに書きます。", exampleVi: "Tôi ghi chép bài học vào giấy sổ còng." },
+  { kanji: "ルージュ", hiragana: "るーじゅ", meaning: "son môi (rouge)", level: "Phổ thông", exampleJa: "新しい赤いルージュを買いました。", exampleVi: "Tôi đã mua một thỏi son đỏ mới." },
+  { kanji: "類語", hiragana: "るいご", meaning: "từ đồng nghĩa", level: "N2", exampleJa: "辞書で類語を調べて表現を広げます。", exampleVi: "Tôi tra từ đồng nghĩa trong từ điển để mở rộng cách diễn đạt." },
+  { kanji: "類似", hiragana: "るいじ", meaning: "sự tương tự, giống nhau", level: "N2", exampleJa: "二つの事件には類似点が多いです。", exampleVi: "Hai sự việc có nhiều điểm tương đồng." },
+  { kanji: "累計", hiragana: "るいけい", meaning: "tổng cộng lũy kế", level: "N2", exampleJa: "この本の累計販売数は百万部を超えました。", exampleVi: "Tổng số bản bán ra lũy kế của cuốn sách vượt một triệu bản." },
   { kanji: "歴史", hiragana: "れきし", meaning: "lịch sử", level: "N4", exampleJa: "日本の歴史の本を読むのが好きです。", exampleVi: "Tôi thích đọc sách lịch sử Nhật Bản." },
   { kanji: "練習", hiragana: "れんしゅう", meaning: "luyện tập", level: "N5", exampleJa: "毎日会話の練習をしています。", exampleVi: "Mỗi ngày tôi đều luyện hội thoại." },
+  { kanji: "冷蔵庫", hiragana: "れいぞうこ", meaning: "tủ lạnh", level: "N5", exampleJa: "冷蔵庫の中に牛乳が入っています。", exampleVi: "Trong tủ lạnh có sữa tươi." },
   { kanji: "廊下", hiragana: "ろうか", meaning: "hành lang", level: "N5", exampleJa: "学校の廊下を走らないでください。", exampleVi: "Đừng chạy ngoài hành lang trường học." },
   { kanji: "ロボット", hiragana: "ろぼっと", meaning: "người máy", level: "N4", exampleJa: "レストランでロボットが料理を運びます。", exampleVi: "Robot mang đồ ăn ra ở nhà hàng." },
+  { kanji: "ロビー", hiragana: "ろびー", meaning: "sảnh chờ (lobby)", level: "N4", exampleJa: "ホテルのロビーで待ち合わせしましょう。", exampleVi: "Hãy hẹn gặp nhau ở sảnh khách sạn nhé." },
 
   // わ行
   { kanji: "若者", hiragana: "わかもの", meaning: "giới trẻ", level: "N3", exampleJa: "この音楽は若者に人気があります。", exampleVi: "Bản nhạc này rất nổi tiếng với giới trẻ." },
   { kanji: "話題", hiragana: "わだい", meaning: "chủ đề nói chuyện", level: "N3", exampleJa: "その映画は今とても話題です。", exampleVi: "Bộ phim đó hiện đang là chủ đề bàn tán sôi nổi." },
+  { kanji: "和食", hiragana: "わしょく", meaning: "ẩm thực Nhật Bản", level: "N4", exampleJa: "健康のために和食をよく食べます。", exampleVi: "Vì sức khỏe tôi hay ăn đồ ăn Nhật." },
+  { kanji: "私", hiragana: "わたし", meaning: "tôi", level: "N5", exampleJa: "私は日本語を勉強しています。", exampleVi: "Tôi đang học tiếng Nhật." },
 ];
 
 const LEVEL_WEIGHT: Record<ShiritoriWordLevel, number> = {
