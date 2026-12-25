@@ -16,6 +16,7 @@ import {
 } from "@/lib/examStorage";
 import { ExamResult, StoredExam } from "@/types/exam";
 import { useAuth } from "@/context/AuthContext";
+import { useFinalExamOverrides } from "@/hooks/useFinalExamOverrides";
 
 interface CurriculumFinalTestCardProps {
   book: CurriculumBook;
@@ -35,7 +36,9 @@ export default function CurriculumFinalTestCard({
   nextLessonName,
 }: CurriculumFinalTestCardProps) {
   const router = useRouter();
-  const { isAuthenticated, openAuthModal } = useAuth();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
+  const { savingBookId, getBookFinalExamMode, setBookFinalExamMode } = useFinalExamOverrides();
+  const isAdmin = Boolean(user?.isAdmin);
 
   const [savedExams, setSavedExams] = useState<StoredExam[]>([]);
   const [results, setResults] = useState<ExamResult[]>([]);
@@ -48,7 +51,12 @@ export default function CurriculumFinalTestCard({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const preview = useMemo(() => getCurriculumExamPreview(book), [book]);
-  const isUnlocked = bookPercentage >= 100 && totalLessonsCount > 0;
+  const isCompleted100 = bookPercentage >= 100 && totalLessonsCount > 0;
+  const adminAccessMode = getBookFinalExamMode(book.id);
+  const isAdminOpened = adminAccessMode === "open";
+  const isSavingMode = savingBookId === book.id;
+  // Rule: 100% completion MUST always be unlocked; otherwise Admin can open early via "open" mode
+  const isUnlocked = isCompleted100 || isAdminOpened;
   const remainingLessons = Math.max(0, totalLessonsCount - completedLessonsCount);
 
   const loadBookExams = useCallback(() => {
@@ -128,6 +136,14 @@ export default function CurriculumFinalTestCard({
     }
   };
 
+  const handleAdminModeChange = async (nextMode: "open" | "close") => {
+    setErrorMessage(null);
+    const res = await setBookFinalExamMode(book.id, nextMode);
+    if (!res.success && res.error) {
+      setErrorMessage(res.error);
+    }
+  };
+
   const sectionSummaryText = preview.sections
     .map((s) => `${s.japaneseName} (${s.questionCount} câu)`)
     .join(" · ");
@@ -144,16 +160,58 @@ export default function CurriculumFinalTestCard({
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
           {/* Left: Info & Structure */}
           <div className="min-w-0 flex-1 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
-              <span className={isUnlocked ? "text-[#C81E45]" : "text-[#6B7280]"}>
-                Kiểm tra cuối khóa · Chuẩn JLPT {preview.level}
-              </span>
-              <span aria-hidden="true" className="text-[#D1D5DB]">
-                /
-              </span>
-              <span className={isUnlocked ? "text-emerald-700" : "text-[#6B7280]"}>
-                {isUnlocked ? "Đã mở khóa" : "Đang khóa"}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                <span className={isUnlocked ? "text-[#C81E45]" : "text-[#6B7280]"}>
+                  Kiểm tra cuối khóa · Chuẩn JLPT {preview.level}
+                </span>
+                <span aria-hidden="true" className="text-[#D1D5DB]">
+                  /
+                </span>
+                <span className={isUnlocked ? "text-emerald-700" : "text-[#6B7280]"}>
+                  {isCompleted100
+                    ? "Đã mở khóa"
+                    : isAdminOpened
+                      ? "Đang mở (Admin)"
+                      : "Đang khóa"}
+                </span>
+              </div>
+
+              {isAdmin && (
+                <div className="inline-flex items-center gap-2">
+                  <span className="text-[11px] font-semibold text-[#6B7280] whitespace-nowrap">
+                    Admin:
+                  </span>
+                  <div className="inline-flex items-center p-0.5 rounded-lg bg-[#F1F3F5] border border-[#E5E7EB]">
+                    <button
+                      type="button"
+                      disabled={isSavingMode}
+                      onClick={() => handleAdminModeChange("open")}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap ${
+                        adminAccessMode === "open"
+                          ? "bg-emerald-600 text-white shadow-xs"
+                          : "text-[#4B5563] hover:text-[#111827]"
+                      }`}
+                      title="Mở cho học viên thi ngay cả khi chưa hoàn thành 100%"
+                    >
+                      Open
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSavingMode}
+                      onClick={() => handleAdminModeChange("close")}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap ${
+                        adminAccessMode === "close"
+                          ? "bg-[#111827] text-white shadow-xs"
+                          : "text-[#4B5563] hover:text-[#111827]"
+                      }`}
+                      title="Khóa với học viên chưa hoàn thành 100% (học đủ 100% vẫn tự động mở)"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="flex items-start gap-3">
@@ -189,9 +247,11 @@ export default function CurriculumFinalTestCard({
                   Tổng kiểm tra cuối giáo trình: {book.name}
                 </h3>
                 <p className="text-xs sm:text-[13px] text-[#4B5563] mt-1 leading-relaxed">
-                  {isUnlocked
+                  {isCompleted100
                     ? "Bạn đã hoàn thành 100% giáo trình. Tạo đề kiểm tra tổng hợp từ dữ liệu sách theo đúng cấu trúc Mondai JLPT để đánh giá năng lực và lưu vào Kho đề thi."
-                    : "Hoàn thành 100% toàn bộ bài học trong giáo trình này để mở khóa bài kiểm tra cuối khóa và chức năng tạo đề thi chuẩn JLPT."}
+                    : isAdminOpened
+                      ? "Quản trị viên đã mở quyền thi sớm cho giáo trình này — bạn có thể tạo đề và thi cuối khóa ngay cả khi chưa học xong 100% bài học."
+                      : "Hoàn thành 100% toàn bộ bài học trong giáo trình này để mở khóa bài kiểm tra cuối khóa và chức năng tạo đề thi chuẩn JLPT."}
                 </p>
               </div>
             </div>
@@ -207,12 +267,14 @@ export default function CurriculumFinalTestCard({
               <span className="font-jp">{sectionSummaryText}</span>
             </div>
 
-            {/* Locked progress bar */}
-            {!isUnlocked && (
+            {/* Progress bar when student has not reached 100% yet */}
+            {!isCompleted100 && (
               <div className="pt-2 max-w-md space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-[#4B5563] font-medium">
-                    Tiến độ mở khóa ({completedLessonsCount}/{totalLessonsCount} bài hoàn thành)
+                    {isAdminOpened
+                      ? `Tiến độ giáo trình (${completedLessonsCount}/${totalLessonsCount} bài hoàn thành)`
+                      : `Tiến độ mở khóa (${completedLessonsCount}/${totalLessonsCount} bài hoàn thành)`}
                   </span>
                   <span className="font-bold text-[#111827] tabular-nums">
                     {bookPercentage}% / 100%
@@ -224,9 +286,16 @@ export default function CurriculumFinalTestCard({
                     style={{ width: `${Math.min(100, bookPercentage)}%` }}
                   />
                 </div>
-                {remainingLessons > 0 && (
+                {!isAdminOpened && remainingLessons > 0 && (
                   <p className="text-[11px] text-[#6B7280]">
                     Còn {remainingLessons} bài cần hoàn thành (từ vựng, ngữ pháp, Kanji, bài tập) để mở khóa bài thi.
+                  </p>
+                )}
+                {isAdmin && (
+                  <p className="text-[11px] text-[#6B7280]">
+                    {adminAccessMode === "open"
+                      ? "Đang ở chế độ Open: mọi học viên đều thi được ngay. Học viên đạt 100% luôn tự động mở."
+                      : "Đang ở chế độ Close: chỉ học viên hoàn thành 100% mới mở khóa được bài thi."}
                   </p>
                 )}
               </div>

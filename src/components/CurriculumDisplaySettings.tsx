@@ -6,12 +6,15 @@ import { useLanguageSetting, SUPPORTED_LANGUAGES } from "@/hooks/useLanguageSett
 import { getCurriculumRepository } from "@/lib/repositories";
 import { autoSync } from "@/lib/syncService";
 import { StorageKeys } from "@/lib/storage";
+import { useFinalExamOverrides } from "@/hooks/useFinalExamOverrides";
 
 export const ADMIN_HIDDEN_CURRICULUMS_KEY = "dland_admin_hidden_curriculums";
 
 export default function CurriculumDisplaySettings() {
   const { settings, saveSettings } = useFlashCardSettings();
   const { activeLanguage } = useLanguageSetting();
+  const { savingBookId, getBookFinalExamMode, setBookFinalExamMode } = useFinalExamOverrides();
+  const [finalExamError, setFinalExamError] = useState<string | null>(null);
   
   // Allow admin to switch language to manage, defaulting to the currently active language
   const [selectedLang, setSelectedLang] = useState<string>(activeLanguage.code);
@@ -199,11 +202,13 @@ export default function CurriculumDisplaySettings() {
             const isHidden =
               hiddenCurriculumIds.includes(book.id) ||
               (book.id === "default-n5-super-master-tango" && settings.hideSuperMasterN5);
+            const finalExamMode = getBookFinalExamMode(book.id);
+            const isSavingExamMode = savingBookId === book.id;
 
             return (
               <div
                 key={book.id}
-                className={`rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 border transition-colors ${
+                className={`rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border transition-colors ${
                   isHidden
                     ? "bg-amber-50/40 border-amber-200/80"
                     : "bg-gray-50/80 border-gray-100 hover:bg-gray-50"
@@ -234,30 +239,78 @@ export default function CurriculumDisplaySettings() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[11px] font-bold text-gray-500 hidden sm:inline">
-                    {isHidden ? "Ẩn" : "Hiện"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => toggleCurriculum(book.id)}
-                    className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                      isHidden ? "bg-amber-500" : "bg-emerald-500"
-                    }`}
-                    title={isHidden ? "Nhấp để hiển thị lại giáo trình này" : "Nhấp để ẩn giáo trình này"}
-                  >
-                    <span
-                      className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                        isHidden ? "translate-x-5" : "translate-x-0"
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  {/* Final Exam Open/Close Toggle (100% completion always stays open) */}
+                  <div className="inline-flex items-center gap-1.5">
+                    <span className="text-[11px] font-semibold text-gray-500 whitespace-nowrap">
+                      Thi cuối khóa:
+                    </span>
+                    <div className="inline-flex items-center p-0.5 rounded-lg bg-white border border-gray-200">
+                      <button
+                        type="button"
+                        disabled={isSavingExamMode}
+                        onClick={async () => {
+                          setFinalExamError(null);
+                          const res = await setBookFinalExamMode(book.id, "open");
+                          if (!res.success && res.error) setFinalExamError(res.error);
+                        }}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer disabled:opacity-50 ${
+                          finalExamMode === "open"
+                            ? "bg-emerald-600 text-white"
+                            : "text-gray-600 hover:text-gray-900"
+                        }`}
+                        title="Mở thi cuối khóa cho cả học viên chưa đạt 100%"
+                      >
+                        Open
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isSavingExamMode}
+                        onClick={async () => {
+                          setFinalExamError(null);
+                          const res = await setBookFinalExamMode(book.id, "close");
+                          if (!res.success && res.error) setFinalExamError(res.error);
+                        }}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer disabled:opacity-50 ${
+                          finalExamMode === "close"
+                            ? "bg-gray-900 text-white"
+                            : "text-gray-600 hover:text-gray-900"
+                        }`}
+                        title="Chỉ mở khi học viên hoàn thành 100%"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold text-gray-500 hidden sm:inline">
+                      {isHidden ? "Ẩn" : "Hiện"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleCurriculum(book.id)}
+                      className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
+                        isHidden ? "bg-amber-500" : "bg-emerald-500"
                       }`}
-                    />
-                  </button>
+                      title={isHidden ? "Nhấp để hiển thị lại giáo trình này" : "Nhấp để ẩn giáo trình này"}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
+                          isHidden ? "translate-x-5" : "translate-x-0"
+                        }`}
+                      />
+                    </button>
+                  </div>
                 </div>
               </div>
             );
           })
         )}
       </div>
+      {finalExamError && (
+        <p className="text-xs font-semibold text-rose-600">{finalExamError}</p>
+      )}
     </div>
   );
 }

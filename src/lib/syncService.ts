@@ -12,6 +12,7 @@ const DEVICE_ID_KEY = 'learnd-device-id';
 const GLOBAL_CACHE_KEYS = new Set<string>([
   'dland_language_status_overrides',
   'dland_admin_hidden_curriculums',
+  'dland_final_exam_overrides',
   DEVICE_ID_KEY,
 ]);
 

@@ -320,6 +320,79 @@ router.put('/language-status-overrides', authenticate, requireAdmin, async (req:
     res.status(500).json({ error: 'Failed to save language status overrides' });
   }
 });
+
+// GET /api/admin/curriculum-final-exam-overrides - Public endpoint: fetch per-curriculum final exam open/close overrides
+// All users can read this to know which curriculum final exams have been opened early by Admin
+router.get('/curriculum-final-exam-overrides', async (_req: AuthRequest, res: Response) => {
+  try {
+    const result = await pool.query(
+      `SELECT value FROM app_settings WHERE key = 'curriculum_final_exam_overrides'`
+    );
+    const raw = result.rows[0]?.value;
+    const overrides: Record<string, 'open' | 'close'> = {};
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      for (const [bookId, status] of Object.entries(raw)) {
+        if (
+          typeof bookId === 'string' &&
+          bookId.length > 0 &&
+          bookId.length <= 160 &&
+          bookId !== '__proto__' &&
+          bookId !== 'constructor' &&
+          bookId !== 'prototype' &&
+          (status === 'open' || status === 'close')
+        ) {
+          overrides[bookId] = status;
+        }
+      }
+    }
+    res.json({ success: true, overrides });
+  } catch (error) {
+    console.error('Get curriculum final exam overrides error:', error);
+    res.status(500).json({ error: 'Failed to load curriculum final exam overrides' });
+  }
+});
+
+// PUT /api/admin/curriculum-final-exam-overrides - Admin only: set per-curriculum final exam open/close overrides
+router.put('/curriculum-final-exam-overrides', authenticate, requireAdmin, async (req: AuthRequest, res: Response) => {
+  const { overrides } = req.body;
+  if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) {
+    return res.status(400).json({ error: 'Invalid overrides payload' });
+  }
+
+  const entries = Object.entries(overrides);
+  if (entries.length > 500) {
+    return res.status(400).json({ error: 'Too many override entries' });
+  }
+
+  const sanitized: Record<string, 'open' | 'close'> = Object.create(null);
+  for (const [bookId, status] of entries) {
+    if (
+      typeof bookId === 'string' &&
+      bookId.trim().length > 0 &&
+      bookId.length <= 160 &&
+      bookId !== '__proto__' &&
+      bookId !== 'constructor' &&
+      bookId !== 'prototype' &&
+      (status === 'open' || status === 'close')
+    ) {
+      sanitized[bookId.trim()] = status;
+    }
+  }
+
+  try {
+    await pool.query(
+      `INSERT INTO app_settings (key, value, updated_at)
+       VALUES ('curriculum_final_exam_overrides', $1, NOW())
+       ON CONFLICT (key) DO UPDATE SET value = $1, updated_at = NOW()`,
+      [JSON.stringify(sanitized)]
+    );
+    res.json({ success: true, overrides: sanitized });
+  } catch (error) {
+    console.error('Save curriculum final exam overrides error:', error);
+    res.status(500).json({ error: 'Failed to save curriculum final exam overrides' });
+  }
+});
+
 // GET /api/admin/export-full-db - Admin only: Export full system database (All users, user data, backup history, settings)
 router.get('/export-full-db', authenticate, requireAdmin, async (req: AuthRequest, res: Response) => {
   try {
