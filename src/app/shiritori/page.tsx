@@ -309,7 +309,10 @@ export default function ShiritoriGamePage() {
   // Persistent Stats
   const [stats, setStats] = useState<ShiritoriStats>(DEFAULT_STATS);
 
+  const [isBrowserFullscreen, setIsBrowserFullscreen] = useState(false);
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const arenaContainerRef = useRef<HTMLDivElement | null>(null);
   const chainEndRef = useRef<HTMLDivElement | null>(null);
   const ribbonEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -331,17 +334,40 @@ export default function ShiritoriGamePage() {
     };
   }, []);
 
-  // Lock background body scroll on mobile during active full-screen play
+  // Track native browser fullscreen state
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onFsChange = () => {
+      setIsBrowserFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  const toggleBrowserFullscreen = useCallback(async () => {
+    if (typeof document === "undefined") return;
+    try {
+      if (!document.fullscreenElement) {
+        await arenaContainerRef.current?.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Ignore if fullscreen API is blocked by browser/iframe policy
+    }
+  }, []);
+
+  // Lock background body scroll on both mobile & desktop during active full-screen play
   useEffect(() => {
     if (typeof document === "undefined") return;
     if (phase === "PLAYING") {
       const prevOverflow = document.body.style.overflow;
-      if (window.innerWidth < 768) {
-        document.body.style.overflow = "hidden";
-      }
+      document.body.style.overflow = "hidden";
       return () => {
         document.body.style.overflow = prevOverflow;
       };
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
     }
   }, [phase]);
 
@@ -999,7 +1025,7 @@ export default function ShiritoriGamePage() {
     <div
       className={
         phase === "PLAYING"
-          ? "fixed inset-0 z-40 h-[100dvh] w-full flex flex-col overflow-hidden bg-[#101626] md:static md:inset-auto md:z-auto md:h-auto md:min-h-[calc(100vh-64px)] md:bg-[#F4F2EC] md:py-5 md:px-6 lg:px-8"
+          ? "fixed inset-0 z-40 h-[100dvh] w-full flex flex-col overflow-hidden bg-[#101626]"
           : "min-h-[calc(100dvh-112px)] md:min-h-screen bg-[#F4F2EC] text-[#111827] px-3 py-3 sm:px-6 sm:py-6 lg:px-8"
       }
     >
@@ -1294,7 +1320,10 @@ export default function ShiritoriGamePage() {
       {/* PHASE 2: ZERO-SCROLL GRAPHICAL KYOTO KARUTA DUEL ARENA              */}
       {/* =================================================================== */}
       {phase === "PLAYING" && latestWord && requiredKanaInfo && (
-        <div className="relative flex-1 min-h-0 flex flex-col w-full max-w-6xl mx-auto md:rounded-3xl md:border-2 md:border-[#7C5A2B]/70 md:shadow-2xl overflow-hidden bg-[#101626] text-[#FFFBF2]">
+        <div
+          ref={arenaContainerRef}
+          className="relative flex-1 min-h-0 flex flex-col w-full h-full overflow-hidden bg-[#101626] text-[#FFFBF2]"
+        >
           {/* Kyoto Karuta Tabletop Illustrated Background */}
           {!bgFailed && (
             <img
@@ -1389,6 +1418,31 @@ export default function ShiritoriGamePage() {
                 className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-[#FFFBF2] flex items-center justify-center cursor-pointer transition-colors"
               >
                 <VolumeIcon className={`w-4 h-4 ${muted ? "opacity-40" : "text-[#FDE68A]"}`} />
+              </button>
+
+              {/* Desktop Native Fullscreen Toggle */}
+              <button
+                type="button"
+                onClick={toggleBrowserFullscreen}
+                title={isBrowserFullscreen ? "Thoát toàn màn hình" : "Phóng toàn màn hình"}
+                aria-label={isBrowserFullscreen ? "Thoát toàn màn hình" : "Phóng toàn màn hình"}
+                className="hidden md:flex w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-[#FFFBF2] items-center justify-center cursor-pointer transition-colors"
+              >
+                {isBrowserFullscreen ? (
+                  <svg className="w-4 h-4 text-[#FDE68A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+                    <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+                    <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+                    <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+                  </svg>
+                ) : (
+                  <svg className="w-4 h-4 text-[#FDE68A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+                    <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+                    <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+                    <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+                  </svg>
+                )}
               </button>
 
               {/* Mobile End Match Button */}
@@ -1663,11 +1717,7 @@ export default function ShiritoriGamePage() {
                       Bấm loa để nghe · Lưu từ vào Sổ tay
                     </span>
                   </div>
-                  <div
-                    className={`flex-1 overflow-y-auto p-3.5 space-y-2.5 ${
-                      showVirtualKeyboard ? "max-h-[120px]" : "max-h-[240px]"
-                    }`}
-                  >
+                  <div className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-2.5">
                     {chain.map((item, idx) => {
                       const isPlayer = item.speaker === "player";
                       return (
@@ -1862,7 +1912,7 @@ export default function ShiritoriGamePage() {
             </div>
 
             {/* RIGHT SIDEBAR (Desktop Only — Mobile uses zero-scroll HUD + Bottom Sheets) */}
-            <aside className="hidden lg:flex lg:col-span-4 flex-col justify-between gap-4 p-5 border-l border-[#D4A65A]/20 bg-[#0D1322]/75">
+            <aside className="hidden lg:flex lg:col-span-4 flex-col justify-between gap-4 p-5 border-l border-[#D4A65A]/20 bg-[#0D1322]/75 overflow-y-auto">
               <div className="space-y-4">
                 {/* Circular Timer + Score Card */}
                 <div className="p-4 rounded-2xl bg-[#161F36]/90 border border-[#D4A65A]/30 flex items-center justify-between gap-3">
