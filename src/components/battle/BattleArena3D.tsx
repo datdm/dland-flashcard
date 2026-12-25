@@ -22,6 +22,7 @@ interface BattleArena3DProps {
   maxHp: number;
   playerWords: { 1: BattleWordPrompt | null; 2: BattleWordPrompt | null };
   overlayBottom?: React.ReactNode;
+  fullViewport?: boolean;
 }
 
 export default function BattleArena3D({
@@ -35,6 +36,7 @@ export default function BattleArena3D({
   maxHp,
   playerWords,
   overlayBottom,
+  fullViewport = false,
 }: BattleArena3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
@@ -215,12 +217,16 @@ export default function BattleArena3D({
     ? Math.max(0, Math.min(100, (player2.hp / Math.max(1, player2.maxHp)) * 100))
     : 0;
 
+  const isExpandedLayout = isFullscreen || fullViewport;
+
   return (
     <div
       ref={containerRef}
       className={`w-full overflow-hidden bg-[#0D111C] select-none flex flex-col ${
         isFullscreen
-          ? "fixed inset-0 z-[100] h-[100dvh] rounded-none border-0"
+          ? "fixed inset-0 z-[120] h-[100dvh] rounded-none border-0"
+          : fullViewport
+          ? "relative flex-1 min-h-0 h-full rounded-none border-0"
           : "relative sm:block sm:h-[620px] lg:h-[680px] rounded-2xl border border-[#23293A]"
       }`}
     >
@@ -346,7 +352,7 @@ export default function BattleArena3D({
       {/* Dedicated 3D Arena Stage Viewport (unobstructed on mobile & full-bleed on desktop) */}
       <div
         className={`relative w-full bg-[#1b2030] overflow-hidden ${
-          isFullscreen ? "flex-1 min-h-[220px] sm:h-full" : "h-[270px] sm:h-full shrink-0"
+          isExpandedLayout ? "flex-1 min-h-[220px] sm:h-full" : "h-[270px] sm:h-full shrink-0"
         }`}
       >
         {/* Isolated WebGL canvas mount — React never renders children inside this div */}
@@ -485,7 +491,7 @@ export default function BattleArena3D({
       {overlayBottom && (
         <div
           className={`pointer-events-auto relative z-20 p-2.5 bg-[#0D111C] border-t border-[#23293A] sm:absolute sm:bottom-3 sm:inset-x-3 sm:p-0 sm:bg-transparent sm:border-t-0 sm:max-w-3xl sm:mx-auto ${
-            isFullscreen ? "shrink-0 max-h-[48dvh] overflow-y-auto sm:max-h-none sm:overflow-visible" : ""
+            isExpandedLayout ? "shrink-0 max-h-[48dvh] overflow-y-auto sm:max-h-none sm:overflow-visible" : ""
           }`}
         >
           {overlayBottom}

@@ -9,6 +9,7 @@ interface RoomChatPanelProps {
   spectators: BattleSpectatorState[];
   onSendMessage: (text: string) => Promise<void>;
   disabled?: boolean;
+  className?: string;
 }
 
 export default function RoomChatPanel({
@@ -17,6 +18,7 @@ export default function RoomChatPanel({
   spectators,
   onSendMessage,
   disabled = false,
+  className,
 }: RoomChatPanelProps) {
   const [tab, setTab] = useState<"chat" | "combat">("chat");
   const [draft, setDraft] = useState("");
@@ -50,7 +52,12 @@ export default function RoomChatPanel({
   };
 
   return (
-    <aside className="rounded-2xl bg-white border border-[#EAECEF] flex flex-col h-[460px] lg:h-[680px] overflow-hidden">
+    <aside
+      className={
+        className ||
+        "rounded-2xl bg-white border border-[#EAECEF] flex flex-col h-[460px] lg:h-[680px] overflow-hidden"
+      }
+    >
       {/* Header tabs */}
       <div className="px-4 pt-3 border-b border-[#EAECEF] flex items-center justify-between">
         <div className="flex items-center gap-4">

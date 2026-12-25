@@ -375,19 +375,18 @@ function MonsterShooterContent() {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [phase]);
 
-  // Lock background page scrolling on mobile while inside the immersive active arena
+  // Lock background page scrolling on both mobile & desktop while inside the full-browser active arena
   useEffect(() => {
-    if (phase === "lobby" || !config) return;
-    const prevOverflow = document.body.style.overflow;
-    const syncBodyLock = () => {
-      if (window.innerWidth < 768) {
-        document.body.style.overflow = "hidden";
-      } else {
-        document.body.style.overflow = prevOverflow;
+    if (typeof document === "undefined") return;
+    if (phase === "lobby" || !config) {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
       }
-    };
-    syncBodyLock();
-    window.addEventListener("resize", syncBodyLock);
+      return;
+    }
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
     const vv = window.visualViewport;
     const syncVisualViewport = () => {
@@ -405,7 +404,6 @@ function MonsterShooterContent() {
     vv?.addEventListener("resize", syncVisualViewport);
 
     return () => {
-      window.removeEventListener("resize", syncBodyLock);
       vv?.removeEventListener("resize", syncVisualViewport);
       setMobileVisualHeight(null);
       document.body.style.overflow = prevOverflow;
@@ -1897,15 +1895,11 @@ function MonsterShooterContent() {
   const missedOrSkippedWords = wordReviews.filter((w) => w.status !== "correct");
 
   return (
-    <div className="bg-[#101626] text-[#FFFBF2] md:min-h-screen">
+    <div className="fixed inset-0 z-[115] h-[100dvh] w-full overflow-hidden flex flex-col bg-[#101626] text-[#FFFBF2]">
       <div
         ref={arenaContainerRef}
         style={mobileVisualHeight ? { height: `${mobileVisualHeight}px` } : undefined}
-        className={`overflow-hidden flex flex-col justify-between select-none bg-[#101626] ${
-          isFullscreen
-            ? "fixed inset-0 z-[115] h-[100dvh] w-full"
-            : "fixed inset-0 z-[115] h-[100dvh] w-full md:relative md:inset-auto md:z-auto md:h-[calc(100dvh-64px)] md:min-h-[620px]"
-        }`}
+        className="relative flex-1 min-h-0 h-full w-full overflow-hidden flex flex-col justify-between select-none bg-[#101626]"
       >
         {/* Background 3-Lane Continuous Canvas */}
         <MonsterShooterCanvas

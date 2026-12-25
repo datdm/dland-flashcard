@@ -42,6 +42,7 @@ function BattleRoomContent() {
   const [rematchLoading, setRematchLoading] = useState(false);
   const [showLeaveConfirmModal, setShowLeaveConfirmModal] = useState(false);
   const [pendingExitHref, setPendingExitHref] = useState<string | null>(null);
+  const [showLiveChat, setShowLiveChat] = useState(false);
 
   const clientIdRef = useRef("");
   const nicknameRef = useRef("");
@@ -258,6 +259,22 @@ function BattleRoomContent() {
       window.removeEventListener("popstate", handlePopState);
       document.removeEventListener("click", handleDocumentClick, true);
     };
+  }, [room?.status, closedReason]);
+
+  // Lock background page scrolling during full-browser active battle (both desktop & mobile)
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const playingNow = room?.status === "playing" && !closedReason;
+    if (playingNow) {
+      setShowLiveChat(false);
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = prevOverflow;
+      };
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
   }, [room?.status, closedReason]);
 
   // Persist completed match locally into LearnD battle history
@@ -495,67 +512,137 @@ function BattleRoomContent() {
     }
   };
 
+  const isMatchActive = room.status === "playing" && !closedReason;
+
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#111827] pb-20">
-      <div className="w-full px-3 sm:px-5 lg:px-8 py-4 space-y-4">
+    <div
+      className={
+        isMatchActive
+          ? "fixed inset-0 z-[115] h-[100dvh] w-full flex flex-col overflow-hidden bg-[#0D111C] text-white"
+          : "min-h-screen bg-[#F8F9FA] text-[#111827] pb-20"
+      }
+    >
+      <div
+        className={
+          isMatchActive
+            ? "flex-1 min-h-0 flex flex-col w-full overflow-hidden"
+            : "w-full px-3 sm:px-5 lg:px-8 py-4 space-y-4"
+        }
+      >
         {/* Top Room Utility Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div
+          className={
+            isMatchActive
+              ? "shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-[#090D16] border-b border-[#23293A]"
+              : "flex flex-wrap items-center justify-between gap-2.5"
+          }
+        >
           <div className="flex flex-wrap items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={handleLeaveRoom}
-              className="px-3 py-1.5 rounded-xl bg-white border border-[#EAECEF] hover:bg-[#F3F4F6] text-xs font-bold text-[#374151] cursor-pointer"
+              className={
+                isMatchActive
+                  ? "px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 hover:bg-white/15 text-xs font-bold text-white cursor-pointer transition-colors"
+                  : "px-3 py-1.5 rounded-xl bg-white border border-[#EAECEF] hover:bg-[#F3F4F6] text-xs font-bold text-[#374151] cursor-pointer"
+              }
             >
               ← Rời phòng
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-sm sm:text-base font-extrabold text-[#111827] truncate">
+                <h1
+                  className={`text-sm sm:text-base font-extrabold truncate ${
+                    isMatchActive ? "text-white" : "text-[#111827]"
+                  }`}
+                >
                   {room.name}
                 </h1>
                 <button
                   type="button"
                   onClick={handleCopyInvite}
-                  className="px-2 py-0.5 rounded-md bg-white border border-[#EAECEF] hover:border-[#C81E45] font-mono text-[11px] font-bold text-[#374151] cursor-pointer"
+                  className={
+                    isMatchActive
+                      ? "px-2 py-0.5 rounded-md bg-white/10 border border-white/15 hover:border-[#FF5A79] font-mono text-[11px] font-bold text-slate-200 cursor-pointer"
+                      : "px-2 py-0.5 rounded-md bg-white border border-[#EAECEF] hover:border-[#C81E45] font-mono text-[11px] font-bold text-[#374151] cursor-pointer"
+                  }
                   title="Nhấn để sao chép mã phòng"
                 >
                   {copiedCode ? "Đã chép!" : `#${room.id}`}
                 </button>
               </div>
-              <div className="text-[11px] text-[#6B7280] flex flex-wrap items-center gap-1.5 tabular-nums">
-                <span className="font-bold text-[#374151]">{room.config.level}</span>
+              <div
+                className={`text-[11px] flex flex-wrap items-center gap-1.5 tabular-nums ${
+                  isMatchActive ? "text-slate-400" : "text-[#6B7280]"
+                }`}
+              >
+                <span className={`font-bold ${isMatchActive ? "text-slate-200" : "text-[#374151]"}`}>
+                  {room.config.level}
+                </span>
                 <span>·</span>
                 <span className="truncate max-w-[200px]">{room.config.topicName}</span>
                 <span>·</span>
                 <span>{room.config.wordCount} từ</span>
                 <span>·</span>
                 <span>{room.config.maxHp} HP</span>
-                <span>·</span>
-                <span className="font-semibold text-[#374151]">
+                <span className="hidden sm:inline">·</span>
+                <span
+                  className={`hidden sm:inline font-semibold ${
+                    isMatchActive ? "text-slate-200" : "text-[#374151]"
+                  }`}
+                >
                   {room.config.answerMode === "quiz" ? "Trắc nghiệm" : "Nhập ô chữ"}
                 </span>
                 <span>·</span>
-                <span className="font-semibold text-[#C81E45]">
+                <span className={`font-semibold ${isMatchActive ? "text-[#FF8FA3]" : "text-[#C81E45]"}`}>
                   Vai trò: {role === "player1" ? "Võ sĩ 1" : role === "player2" ? "Võ sĩ 2" : "Khán giả"}
                 </span>
               </div>
             </div>
           </div>
 
-          {canSpectatorTakeSeat && (
-            <button
-              type="button"
-              onClick={() => sendAction("switch_to_player")}
-              className="px-4 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold cursor-pointer transition-colors"
-            >
-              Lên võ đài thi đấu
-            </button>
-          )}
+          <div className="flex items-center gap-2 shrink-0">
+            {isMatchActive && (
+              <button
+                type="button"
+                onClick={() => setShowLiveChat((prev) => !prev)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
+                  showLiveChat
+                    ? "bg-[#C81E45] border-[#FF5A79] text-white"
+                    : "bg-white/10 border-white/15 hover:bg-white/15 text-slate-100"
+                }`}
+              >
+                {showLiveChat ? "Đóng Chat" : `Chat (${room.messages.length})`}
+              </button>
+            )}
+
+            {canSpectatorTakeSeat && (
+              <button
+                type="button"
+                onClick={() => sendAction("switch_to_player")}
+                className="px-4 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] text-white text-xs font-bold cursor-pointer transition-colors"
+              >
+                Lên võ đài thi đấu
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Main Split Layout: Integrated 3D Arena + HP HUD + Input Dock (left) | Ephemeral Chat Panel (right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_330px] gap-4 items-start">
-          <div className="space-y-4 min-w-0">
+        <div
+          className={
+            isMatchActive
+              ? "relative flex-1 min-h-0 flex overflow-hidden"
+              : "grid grid-cols-1 lg:grid-cols-[1fr_330px] gap-4 items-start"
+          }
+        >
+          <div
+            className={
+              isMatchActive
+                ? "flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden"
+                : "space-y-4 min-w-0"
+            }
+          >
             {/* Three.js 3D Interactive Fighting Arena with Integrated Dual HP HUD & Embedded Answer Dock */}
             <BattleArena3D
               status={room.status}
@@ -567,6 +654,7 @@ function BattleRoomContent() {
               player2={p2}
               maxHp={room.config.maxHp}
               playerWords={room.playerWords}
+              fullViewport={isMatchActive}
               overlayBottom={
                 room.status === "playing" ? (
                   isPlayer && myWord ? (
@@ -819,23 +907,46 @@ function BattleRoomContent() {
 
             {/* Last solved word bar (isolated per player so opponent actions never leak or change your view) */}
             {myLastSolvedWord && room.status === "playing" && (
-              <div className="px-4 py-2.5 rounded-xl bg-white border border-[#EAECEF] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="text-[#4B5563]">
-                  <span className="font-semibold text-[#6B7280] mr-1.5">
+              <div
+                className={
+                  isMatchActive
+                    ? "shrink-0 px-3 sm:px-5 py-1.5 bg-[#090D16] border-t border-[#23293A] flex flex-wrap items-center justify-between gap-2 text-xs"
+                    : "px-4 py-2.5 rounded-xl bg-white border border-[#EAECEF] flex flex-wrap items-center justify-between gap-2 text-xs"
+                }
+              >
+                <div className={isMatchActive ? "text-slate-300" : "text-[#4B5563]"}>
+                  <span
+                    className={`font-semibold mr-1.5 ${
+                      isMatchActive ? "text-slate-400" : "text-[#6B7280]"
+                    }`}
+                  >
                     {isPlayer ? "Từ vừa qua của bạn:" : "Từ vừa qua:"}
                   </span>
-                  <span className="font-bold text-[#111827]">{myLastSolvedWord.meaning}</span>
-                  <span className="mx-1.5 text-[#9CA3AF]">→</span>
-                  <span className="font-extrabold text-[#C81E45]">
+                  <span className={`font-bold ${isMatchActive ? "text-white" : "text-[#111827]"}`}>
+                    {myLastSolvedWord.meaning}
+                  </span>
+                  <span className="mx-1.5 text-slate-500">→</span>
+                  <span
+                    className={`font-extrabold ${
+                      isMatchActive ? "text-[#FF8FA3]" : "text-[#C81E45]"
+                    }`}
+                  >
                     {myLastSolvedWord.kanji || myLastSolvedWord.hiragana}
                   </span>
                   {myLastSolvedWord.kanji &&
                     myLastSolvedWord.hiragana &&
                     myLastSolvedWord.kanji !== myLastSolvedWord.hiragana && (
-                      <span className="text-[#6B7280]"> ({myLastSolvedWord.hiragana})</span>
+                      <span className={isMatchActive ? "text-slate-400" : "text-[#6B7280]"}>
+                        {" "}
+                        ({myLastSolvedWord.hiragana})
+                      </span>
                     )}
                 </div>
-                <div className="text-[11px] font-semibold text-[#6B7280]">
+                <div
+                  className={`text-[11px] font-semibold ${
+                    isMatchActive ? "text-slate-400" : "text-[#6B7280]"
+                  }`}
+                >
                   {myLastSolvedWord.solvedBySlot === 0
                     ? "Đã bỏ qua"
                     : `${myLastSolvedWord.solvedByName} · ${myLastSolvedWord.skillNameVi} (-${myLastSolvedWord.damage} HP)`}
@@ -845,19 +956,40 @@ function BattleRoomContent() {
           </div>
 
           {/* Right Column: Ephemeral Chat + Combat Log */}
-          <RoomChatPanel
-            messages={room.messages}
-            combatLog={room.combatLog}
-            spectators={room.spectators}
-            onSendMessage={handleSendChat}
-            disabled={Boolean(closedReason)}
-          />
+          {!isMatchActive ? (
+            <RoomChatPanel
+              messages={room.messages}
+              combatLog={room.combatLog}
+              spectators={room.spectators}
+              onSendMessage={handleSendChat}
+              disabled={Boolean(closedReason)}
+            />
+          ) : (
+            showLiveChat && (
+              <>
+                <div
+                  onClick={() => setShowLiveChat(false)}
+                  className="lg:hidden fixed inset-0 z-[121] bg-black/50 backdrop-blur-[1px]"
+                />
+                <div className="fixed inset-y-0 right-0 z-[122] w-[88vw] max-w-[340px] lg:static lg:z-auto lg:w-[330px] h-full shrink-0 shadow-2xl lg:shadow-none">
+                  <RoomChatPanel
+                    messages={room.messages}
+                    combatLog={room.combatLog}
+                    spectators={room.spectators}
+                    onSendMessage={handleSendChat}
+                    disabled={Boolean(closedReason)}
+                    className="bg-white text-[#111827] border-l border-[#23293A] flex flex-col h-full overflow-hidden"
+                  />
+                </div>
+              </>
+            )
+          )}
         </div>
       </div>
 
       {/* Confirm Leave Match Dialog (during active match) */}
       {showLeaveConfirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-[125] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl bg-white border border-[#EAECEF] shadow-2xl overflow-hidden">
             <div className="px-5 py-4 bg-[#FFF5F6] border-b border-[#FBD5DC]">
               <h3 className="text-base font-extrabold text-[#111827]">
