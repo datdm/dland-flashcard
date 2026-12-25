@@ -35,7 +35,7 @@ function ExamHubContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlLevelRaw = (searchParams.get("level") || "").toUpperCase();
-  const urlLevel = VALID_EXAM_LEVELS.has(urlLevelRaw) ? urlLevelRaw : "all";
+  const urlLevel = VALID_EXAM_LEVELS.has(urlLevelRaw) ? urlLevelRaw : "N5";
 
   const { user } = useAuth();
   const [exams, setExams] = useState<StoredExam[]>([]);
@@ -481,32 +481,8 @@ function ExamHubContent() {
           </div>
         </div>
 
-        {/* Level Tabs (Tất cả / JLPT N5–N1) matching Curriculum page */}
+        {/* Level Tabs (JLPT N5–N1) matching Curriculum page */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedLevel("all");
-              router.replace("/exam", { scroll: false });
-            }}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap border inline-flex items-center gap-2 shrink-0 cursor-pointer ${
-              selectedLevel === "all"
-                ? "bg-[#C81E45] text-white border-[#C81E45] shadow-2xs"
-                : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
-            }`}
-          >
-            <span>Tất cả</span>
-            <span
-              className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
-                selectedLevel === "all"
-                  ? "bg-white/20 text-white"
-                  : "bg-[#F3F4F6] text-[#6B7280]"
-              }`}
-            >
-              {exams.length} đề
-            </span>
-          </button>
-
           {levelStats.map((lvl) => {
             const isActive = selectedLevel === lvl.code;
             return (
@@ -547,18 +523,6 @@ function ExamHubContent() {
                 <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#FBD5DC] text-[#C81E45] text-[11px] font-extrabold uppercase tracking-wide">
                   {activeLevelInfo ? `JLPT ${activeLevelInfo.code}` : "Toàn bộ N5–N1"}
                 </span>
-                {selectedLevel !== "all" && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedLevel("all");
-                      router.push("/exam");
-                    }}
-                    className="text-xs font-semibold text-[#6B7280] hover:text-[#C81E45] underline cursor-pointer"
-                  >
-                    Xem tất cả cấp độ
-                  </button>
-                )}
               </div>
 
               <div>
@@ -748,14 +712,12 @@ function ExamHubContent() {
             <p className="text-xs text-[#6B7280] mt-1">
               Thử đổi cấp độ JLPT, bỏ bộ lọc trạng thái hoặc nhập từ khóa khác.
             </p>
-            {(selectedLevel !== "all" ||
-              categoryFilter !== "all" ||
+            {(categoryFilter !== "all" ||
               statusFilter !== "all" ||
               searchQuery) && (
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedLevel("all");
                   setCategoryFilter("all");
                   setStatusFilter("all");
                   setSearchQuery("");
