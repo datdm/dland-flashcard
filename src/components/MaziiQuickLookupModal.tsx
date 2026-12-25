@@ -4,6 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import KanjiDrawModal from "@/components/KanjiDrawModal";
 import AddToNotebookModal from "@/components/AddToNotebookModal";
 import type { WordType } from "@/types";
+import { StorageKeys } from "@/lib/storage";
+import {
+  autoSync,
+  checkAuthStatus,
+  flushAutoSyncNow,
+  invalidateSyncHash,
+  loadMaziiHistoryFromServer,
+} from "@/lib/syncService";
 
 export interface MaziiWordResult {
   kanji?: string;
@@ -21,6 +29,14 @@ export interface MaziiNotebookWordPayload {
   onyomi?: string;
   meaning: string;
   wordType?: WordType;
+}
+
+export interface MaziiHistoryEntry {
+  query: string;
+  kanji: string;
+  hiragana: string;
+  meaning: string;
+  timestamp: string;
 }
 
 interface MaziiQuickLookupModalProps {
@@ -48,8 +64,23 @@ export default function MaziiQuickLookupModal({
   const [searchTerm, setSearchTerm] = useState<string>(queryWord);
   const [searchedWord, setSearchedWord] = useState<string>(queryWord);
   const [showDrawModal, setShowDrawModal] = useState<boolean>(false);
+  const [showHistoryPanel, setShowHistoryPanel] = useState<boolean>(false);
+  const [maziiHistory, setMaziiHistory] = useState<MaziiHistoryEntry[]>([]);
+  const [syncingHistoryDelete, setSyncingHistoryDelete] = useState<boolean>(false);
   const [internalNotebookWord, setInternalNotebookWord] = useState<MaziiNotebookWordPayload | null>(null);
   const [savedToast, setSavedToast] = useState<string | null>(null);
+
+  const readLocalMaziiHistory = useCallback((): MaziiHistoryEntry[] => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = localStorage.getItem(StorageKeys.MAZII_HISTORY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as MaziiHistoryEntry[]) : [];
+    } catch {
+      return [];
+    }
+  }, []);
 
   // Sync searchedWord when queryWord prop or isOpen changes
   useEffect(() => {
@@ -59,8 +90,70 @@ export default function MaziiQuickLookupModal({
     }
     if (!isOpen) {
       setInternalNotebookWord(null);
+      setShowHistoryPanel(false);
     }
   }, [isOpen, queryWord]);
+
+  // Keep Mazii lookup history synced with localStorage & database
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let cancelled = false;
+
+    const refreshLocal = () => {
+      setMaziiHistory(readLocalMaziiHistory());
+    };
+
+    const syncFromServer = async () => {
+      refreshLocal();
+      if (!isOpen || !checkAuthStatus()) return;
+      const beforeRaw = localStorage.getItem(StorageKeys.MAZII_HISTORY);
+      try {
+        const serverHistory = await loadMaziiHistoryFromServer();
+        if (!cancelled && Array.isArray(serverHistory)) {
+          const currentRaw = localStorage.getItem(StorageKeys.MAZII_HISTORY);
+          let nextHistory = serverHistory as MaziiHistoryEntry[];
+          // If a lookup completed while serverHistory was loading, keep newly added local entries on top
+          if (currentRaw && currentRaw !== beforeRaw) {
+            const localNow = readLocalMaziiHistory();
+            const beforeQueries = new Set(
+              (() => {
+                try {
+                  const parsed = beforeRaw ? JSON.parse(beforeRaw) : [];
+                  return Array.isArray(parsed) ? parsed.map((h: MaziiHistoryEntry) => h.query) : [];
+                } catch {
+                  return [];
+                }
+              })()
+            );
+            const newlyAdded = localNow.filter((h) => !beforeQueries.has(h.query));
+            if (newlyAdded.length > 0) {
+              const newQueries = new Set(newlyAdded.map((h) => h.query));
+              nextHistory = [
+                ...newlyAdded,
+                ...nextHistory.filter((h) => !newQueries.has(h.query)),
+              ].slice(0, 50);
+            }
+          }
+          setMaziiHistory(nextHistory);
+          localStorage.setItem(StorageKeys.MAZII_HISTORY, JSON.stringify(nextHistory));
+        }
+      } catch (err) {
+        console.warn("Failed to sync Mazii history from server:", err);
+      }
+    };
+
+    syncFromServer();
+
+    window.addEventListener("mazii-history-updated", refreshLocal);
+    window.addEventListener("storage", refreshLocal);
+    window.addEventListener("auth-state-changed", syncFromServer);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("mazii-history-updated", refreshLocal);
+      window.removeEventListener("storage", refreshLocal);
+      window.removeEventListener("auth-state-changed", syncFromServer);
+    };
+  }, [isOpen, readLocalMaziiHistory]);
 
   useEffect(() => {
     if (!savedToast) return;
@@ -109,21 +202,26 @@ export default function MaziiQuickLookupModal({
           }
           setLoading(false);
 
-          // Save to shared Mazii lookup history for sync between Web App and Chrome Extension
+          // Save to shared Mazii lookup history & sync to database (and Chrome Extension)
           try {
-            const rawHist = localStorage.getItem("dland_mazii_history");
-            const hist = rawHist ? JSON.parse(rawHist) : [];
+            const rawHist = localStorage.getItem(StorageKeys.MAZII_HISTORY);
+            const parsedHist = rawHist ? JSON.parse(rawHist) : [];
+            const hist: MaziiHistoryEntry[] = Array.isArray(parsedHist) ? parsedHist : [];
             const topItem = list[0] || {};
-            const newEntry = {
+            const newEntry: MaziiHistoryEntry = {
               query: cleanWord,
               kanji: topItem.kanji || cleanWord,
               hiragana: topItem.hiragana || initialFurigana || "",
               meaning: topItem.meaning || initialMeaning || "",
               timestamp: new Date().toISOString(),
             };
-            const updatedHist = [newEntry, ...hist.filter((h: any) => h.query !== cleanWord)].slice(0, 50);
-            localStorage.setItem("dland_mazii_history", JSON.stringify(updatedHist));
+            const updatedHist = [newEntry, ...hist.filter((h) => h.query !== cleanWord)].slice(0, 50);
+            localStorage.setItem(StorageKeys.MAZII_HISTORY, JSON.stringify(updatedHist));
+            setMaziiHistory(updatedHist);
             window.dispatchEvent(new CustomEvent("mazii-history-updated"));
+            if (checkAuthStatus()) {
+              autoSync(StorageKeys.MAZII_HISTORY);
+            }
           } catch (e) {
             console.warn("Error saving Mazii history:", e);
           }
@@ -182,8 +280,41 @@ export default function MaziiQuickLookupModal({
   const handleManualSearch = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (searchTerm.trim()) {
+      setShowHistoryPanel(false);
       setSearchedWord(searchTerm.trim());
     }
+  };
+
+  const persistHistoryDeletion = async (nextHistory: MaziiHistoryEntry[]) => {
+    if (syncingHistoryDelete) return;
+    setSyncingHistoryDelete(true);
+    try {
+      setMaziiHistory(nextHistory);
+      if (typeof window !== "undefined") {
+        localStorage.setItem(StorageKeys.MAZII_HISTORY, JSON.stringify(nextHistory));
+        if (checkAuthStatus()) {
+          invalidateSyncHash();
+          const result = await flushAutoSyncNow(StorageKeys.MAZII_HISTORY);
+          if (!result.success) {
+            autoSync(StorageKeys.MAZII_HISTORY);
+          }
+        }
+        window.dispatchEvent(new CustomEvent("mazii-history-updated"));
+      }
+    } finally {
+      setSyncingHistoryDelete(false);
+    }
+  };
+
+  const handleRemoveHistoryItem = async (queryToRemove: string) => {
+    const nextHistory = maziiHistory.filter((item) => item.query !== queryToRemove);
+    await persistHistoryDeletion(nextHistory);
+  };
+
+  const handleClearMaziiHistory = async () => {
+    if (maziiHistory.length === 0 || syncingHistoryDelete) return;
+    if (!window.confirm("Bạn có chắc chắn muốn xóa toàn bộ lịch sử tra từ Mazii không?")) return;
+    await persistHistoryDeletion([]);
   };
 
   const playSpeech = (text: string) => {
@@ -287,7 +418,27 @@ export default function MaziiQuickLookupModal({
 
           <button
             type="button"
-            onClick={() => setShowDrawModal((prev) => !prev)}
+            onClick={() => {
+              setShowHistoryPanel((prev) => !prev);
+              setShowDrawModal(false);
+            }}
+            className={`px-2.5 py-2 border rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 ${
+              showHistoryPanel
+                ? "bg-[#C81E45] text-white border-[#C81E45]"
+                : "bg-white hover:bg-[#FFF5F6] text-[#374151] hover:text-[#C81E45] border-[#EAECEF] hover:border-[#FBD5DC]"
+            }`}
+            title="Lịch sử tra từ gần đây"
+          >
+            <span>🕒</span>
+            <span className="hidden sm:inline">{maziiHistory.length > 0 ? maziiHistory.length : "Lịch sử"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowDrawModal((prev) => !prev);
+              setShowHistoryPanel(false);
+            }}
             className={`px-3 py-2 border rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
               showDrawModal
                 ? "bg-[#C81E45] text-white border-[#C81E45]"
@@ -302,6 +453,71 @@ export default function MaziiQuickLookupModal({
 
         {/* Modal Body */}
         <div className="p-5 overflow-y-auto space-y-4 flex-1 min-h-0">
+          {showHistoryPanel && (
+            <div className="bg-[#FAFAFB] rounded-[14px] border border-[#EAECEF] p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-[11px] font-extrabold text-[#374151] uppercase tracking-wider flex items-center gap-1.5">
+                  <span>🕒</span>
+                  <span>Lịch sử tra gần đây ({maziiHistory.length}/50)</span>
+                </h4>
+                {maziiHistory.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={syncingHistoryDelete}
+                    onClick={handleClearMaziiHistory}
+                    className="text-[11px] font-bold text-red-600 hover:text-red-800 disabled:opacity-50 cursor-pointer"
+                  >
+                    {syncingHistoryDelete ? "Đang xóa..." : "Xóa tất cả"}
+                  </button>
+                )}
+              </div>
+
+              {maziiHistory.length === 0 ? (
+                <p className="text-xs text-[#6B7280] py-2 text-center">
+                  Chưa có từ nào trong lịch sử tra cứu.
+                </p>
+              ) : (
+                <div className="max-h-52 overflow-y-auto space-y-1.5 pr-0.5">
+                  {maziiHistory.map((item) => (
+                    <div
+                      key={item.query}
+                      className="flex items-center justify-between gap-2 bg-white hover:bg-[#FFF5F6] border border-[#EAECEF] hover:border-[#FBD5DC] rounded-xl px-3 py-2 transition-colors"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchTerm(item.query);
+                          setSearchedWord(item.query);
+                          setShowHistoryPanel(false);
+                        }}
+                        className="min-w-0 flex-1 text-left cursor-pointer"
+                      >
+                        <div className="flex items-baseline gap-1.5 flex-wrap">
+                          <span className="text-xs font-extrabold text-[#111827]">{item.kanji || item.query}</span>
+                          {item.hiragana && item.hiragana !== (item.kanji || item.query) && (
+                            <span className="text-[11px] font-semibold text-[#C81E45]">【{item.hiragana}】</span>
+                          )}
+                        </div>
+                        {item.meaning && (
+                          <p className="text-[11px] text-[#6B7280] truncate">{item.meaning}</p>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={syncingHistoryDelete}
+                        onClick={() => handleRemoveHistoryItem(item.query)}
+                        className="w-6 h-6 rounded-lg text-[#9CA3AF] hover:text-red-600 hover:bg-red-50 flex items-center justify-center text-xs shrink-0 cursor-pointer disabled:opacity-40"
+                        title="Xóa khỏi lịch sử"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {showDrawModal && (
             <KanjiDrawModal
               isOpen={showDrawModal}

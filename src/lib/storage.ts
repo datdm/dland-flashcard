@@ -19,6 +19,7 @@ const NAV_MENU_SETTINGS_KEY = "dland_nav_menu_settings";
 const CUSTOM_EXAMS_KEY = "dland_custom_exams";
 const EXAM_RESULTS_KEY = "dland_exam_results";
 const BATTLE_HISTORY_KEY = "dland_battle_history";
+const MAZII_HISTORY_KEY = "dland_mazii_history";
 
 export const StorageKeys = {
   LESSONS: LESSONS_KEY,
@@ -40,6 +41,7 @@ export const StorageKeys = {
   CUSTOM_EXAMS: CUSTOM_EXAMS_KEY,
   EXAM_RESULTS: EXAM_RESULTS_KEY,
   BATTLE_HISTORY: BATTLE_HISTORY_KEY,
+  MAZII_HISTORY: MAZII_HISTORY_KEY,
   EXAM_PROGRESS_PREFIX: "dland_exam_progress_",
 } as const;
 
@@ -63,6 +65,7 @@ export const ALL_STORAGE_KEYS = [
   CUSTOM_EXAMS_KEY,
   EXAM_RESULTS_KEY,
   BATTLE_HISTORY_KEY,
+  MAZII_HISTORY_KEY,
 ];
 
 export function getItem<T>(key: string): T | null {
@@ -169,6 +172,13 @@ export function exportDataByScope(scope: "all" | "ja" | "en" | "de" | "ko" | "zh
 
       const kanjiProg = localStorage.getItem(StorageKeys.KANJI_PROGRESS);
       if (kanjiProg) rawData[StorageKeys.KANJI_PROGRESS] = JSON.parse(kanjiProg);
+
+      const maziiHist = localStorage.getItem(StorageKeys.MAZII_HISTORY);
+      if (maziiHist) {
+        try {
+          rawData[StorageKeys.MAZII_HISTORY] = JSON.parse(maziiHist);
+        } catch {}
+      }
     }
 
     // 4. Progress & History maps
@@ -308,6 +318,23 @@ export function importScopedData(jsonString: string, mode: "merge" | "replace" =
       }
       if (payloadData[StorageKeys.KANJI_PROGRESS]) {
         localStorage.setItem(StorageKeys.KANJI_PROGRESS, JSON.stringify(payloadData[StorageKeys.KANJI_PROGRESS]));
+      }
+      if (payloadData[StorageKeys.MAZII_HISTORY]) {
+        const incomingMazii = Array.isArray(payloadData[StorageKeys.MAZII_HISTORY])
+          ? (payloadData[StorageKeys.MAZII_HISTORY] as any[])
+          : [];
+        const currentMaziiRaw = localStorage.getItem(StorageKeys.MAZII_HISTORY);
+        let currentMazii: any[] = [];
+        try {
+          const parsedCurr = currentMaziiRaw ? JSON.parse(currentMaziiRaw) : [];
+          if (Array.isArray(parsedCurr)) currentMazii = parsedCurr;
+        } catch {}
+        const seenQueries = new Set(incomingMazii.map((item: any) => item?.query));
+        const mergedMazii = [
+          ...incomingMazii,
+          ...currentMazii.filter((item: any) => !seenQueries.has(item?.query)),
+        ].slice(0, 50);
+        localStorage.setItem(StorageKeys.MAZII_HISTORY, JSON.stringify(mergedMazii));
       }
     }
   }

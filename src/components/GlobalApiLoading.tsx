@@ -14,7 +14,11 @@ export default function GlobalApiLoading() {
   const [syncLoading, setSyncLoading] = useState(false);
 
   useEffect(() => {
-    const originalFetch = window.fetch;
+    const rawOriginalFetch = window.fetch;
+    const originalFetch = rawOriginalFetch.bind(window);
+    const originalDescriptor = Object.getOwnPropertyDescriptor(window, "fetch");
+    let patchedFetch = false;
+    let usedDefineProperty = false;
     let syncSafetyTimer: ReturnType<typeof setTimeout> | null = null;
 
     const isTracked = (input: RequestInfo | URL, init?: RequestInit): boolean => {
@@ -45,7 +49,10 @@ export default function GlobalApiLoading() {
       }
     };
 
-    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const wrappedFetch: typeof window.fetch = async (
+      input: RequestInfo | URL,
+      init?: RequestInit
+    ) => {
       if (!isTracked(input, init)) return originalFetch(input, init);
 
       setPending((n) => n + 1);
@@ -55,6 +62,25 @@ export default function GlobalApiLoading() {
         setPending((n) => Math.max(0, n - 1));
       }
     };
+
+    try {
+      if (!originalDescriptor || originalDescriptor.writable || originalDescriptor.set) {
+        window.fetch = wrappedFetch;
+        patchedFetch = true;
+      } else if (originalDescriptor.configurable) {
+        Object.defineProperty(window, "fetch", {
+          value: wrappedFetch,
+          writable: true,
+          configurable: true,
+          enumerable: originalDescriptor.enumerable ?? true,
+        });
+        patchedFetch = true;
+        usedDefineProperty = true;
+      }
+    } catch {
+      // Some browser environments/iframes expose window.fetch as a non-writable getter; skip patching cleanly
+      patchedFetch = false;
+    }
 
     const handleSyncStart = () => {
       setSyncLoading(true);
@@ -73,7 +99,17 @@ export default function GlobalApiLoading() {
     window.addEventListener("sync-loading-stop", handleSyncStop);
 
     return () => {
-      window.fetch = originalFetch;
+      if (patchedFetch) {
+        try {
+          if (usedDefineProperty && originalDescriptor) {
+            Object.defineProperty(window, "fetch", originalDescriptor);
+          } else {
+            window.fetch = rawOriginalFetch;
+          }
+        } catch {
+          // Ignore restore failures on read-only window.fetch descriptors
+        }
+      }
       if (syncSafetyTimer) clearTimeout(syncSafetyTimer);
       window.removeEventListener("sync-loading-start", handleSyncStart);
       window.removeEventListener("sync-loading-stop", handleSyncStop);

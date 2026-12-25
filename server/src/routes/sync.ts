@@ -66,6 +66,7 @@ router.post('/upload', authenticate, async (req: AuthRequest, res: Response) => 
       'dland_custom_exams',
       'dland_exam_results',
       'dland_monster_shooter_history',
+      'dland_mazii_history',
     ];
 
     // First, backup current data before overwriting (skip if auto-sync)
@@ -169,6 +170,7 @@ const handleAutoSync = async (req: AuthRequest, res: Response) => {
       'dland_custom_exams',
       'dland_exam_results',
       'dland_monster_shooter_history',
+      'dland_mazii_history',
     ];
 
     for (const [key, value] of Object.entries(data)) {
@@ -369,6 +371,7 @@ router.post('/import-full', authenticate, async (req: AuthRequest, res: Response
       'dland_custom_exams',
       'dland_exam_results',
       'dland_monster_shooter_history',
+      'dland_mazii_history',
     ];
 
     if (mode === 'replace') {

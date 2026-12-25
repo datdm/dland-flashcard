@@ -1748,6 +1748,11 @@ export async function loadCurriculumHistoryFromServer(): Promise<any[] | null> {
   return cachedServerRead('/api/data/curriculum-history', (json) => (Array.isArray(json?.data) ? json.data : []));
 }
 
+// Load Mazii quick lookup history from server (null = not queried / failed -> keep local)
+export async function loadMaziiHistoryFromServer(): Promise<any[] | null> {
+  return cachedServerRead('/api/data/mazii-history', (json) => (Array.isArray(json?.data) ? json.data : []));
+}
+
 // Load Monster Shooter game history from server (null = not queried / failed -> keep local)
 export async function loadMonsterShooterHistoryFromServer(): Promise<any[] | null> {
   return cachedServerRead('/api/data/monster-shooter-history', (json) => (Array.isArray(json?.data) ? json.data : []));

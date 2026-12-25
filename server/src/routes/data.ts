@@ -179,6 +179,28 @@ router.get('/curriculum-history', authenticate, async (req: AuthRequest, res: Re
   }
 });
 
+// Get Mazii quick lookup history data
+router.get('/mazii-history', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await pool.query(
+      `SELECT data_value FROM user_data 
+       WHERE user_id = $1 AND data_key = $2`,
+      [req.userId, 'dland_mazii_history']
+    );
+
+    const history = Array.isArray(result.rows[0]?.data_value) ? result.rows[0].data_value : [];
+
+    res.json({
+      success: true,
+      data: history,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error('Get Mazii history error:', error);
+    res.status(500).json({ error: 'Failed to load Mazii history' });
+  }
+});
+
 // Get Monster Shooter game history
 router.get('/monster-shooter-history', authenticate, async (req: AuthRequest, res: Response) => {
   try {
