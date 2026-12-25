@@ -317,6 +317,7 @@ export default function ShiritoriGamePage() {
   const ribbonEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const matchSavedRef = useRef(false);
+  const startingGameRef = useRef(false);
 
   useEffect(() => {
     setStats(loadStats());
@@ -587,8 +588,33 @@ export default function ShiritoriGamePage() {
     activeHints,
   ]);
 
-  const startNewGame = useCallback(() => {
-    const starter = pickStarterWord(level);
+  const startNewGame = useCallback(async () => {
+    if (startingGameRef.current) return;
+    startingGameRef.current = true;
+
+    let starter: ShiritoriWordEntry = pickStarterWord(level);
+    try {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 2500);
+      const res = await fetch("/api/shiritori/turn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Silent-Loading": "1" },
+        body: JSON.stringify({ action: "starter", level }),
+        signal: controller.signal,
+      });
+      window.clearTimeout(timeoutId);
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.success && data?.starterWord?.hiragana) {
+          starter = data.starterWord as ShiritoriWordEntry;
+        }
+      }
+    } catch {
+      // Fallback to local curated starter word
+    } finally {
+      startingGameRef.current = false;
+    }
+
     const starterNext = getNextKanaInfo(starter.hiragana);
     matchSavedRef.current = false;
 

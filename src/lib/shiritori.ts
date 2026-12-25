@@ -298,7 +298,6 @@ export const SHIRITORI_WORD_BANK: ShiritoriWordEntry[] = [
   { kanji: "グループ", hiragana: "ぐるーぷ", meaning: "nhóm", level: "N4", exampleJa: "三人のグループで発表します。", exampleVi: "Chúng tôi thuyết trình theo nhóm ba người." },
   { kanji: "座席", hiragana: "ざせき", meaning: "chỗ ngồi", level: "N3", exampleJa: "窓側の座席を予約しました。", exampleVi: "Tôi đã đặt chỗ ngồi cạnh cửa sổ." },
   { kanji: "残業", hiragana: "ざんぎょう", meaning: "làm thêm giờ", level: "N4", exampleJa: "今週は毎日残業があります。", exampleVi: "Tuần này ngày nào cũng phải làm thêm giờ." },
-  { kanji: "ずっと", hiragana: "ずっと", meaning: "suốt, mãi", level: "N4", exampleJa: "子供の頃からずっと東京に住んでいます。", exampleVi: "Từ nhỏ tôi đã sống ở Tokyo suốt." },
   { kanji: "図解", hiragana: "ずかい", meaning: "minh họa bằng sơ đồ", level: "N2", exampleJa: "図解付きの本は分かりやすいです。", exampleVi: "Sách có hình minh họa sơ đồ rất dễ hiểu." },
   { kanji: "贅沢", hiragana: "ぜいたく", meaning: "xa xỉ, sang trọng", level: "N3", exampleJa: "たまには少し贅沢な食事をします。", exampleVi: "Thỉnh thoảng tôi ăn một bữa hơi sang một chút." },
   { kanji: "ゼリー", hiragana: "ぜりー", meaning: "thạch rau câu", level: "N4", exampleJa: "食後にフルーツゼリーを食べました。", exampleVi: "Sau bữa ăn tôi ăn thạch trái cây." },
@@ -377,6 +376,12 @@ const LEVEL_WEIGHT: Record<ShiritoriWordLevel, number> = {
  * Pick a clean, fun opening word from the curated bank for the chosen JLPT level.
  */
 export function pickStarterWord(level: ShiritoriLevel): ShiritoriWordEntry {
+  const exactMatches = SHIRITORI_WORD_BANK.filter(
+    (w) => w.level === level && !endsWithN(w.hiragana)
+  );
+  if (exactMatches.length > 0) {
+    return exactMatches[Math.floor(Math.random() * exactMatches.length)];
+  }
   const maxWeight = LEVEL_WEIGHT[level];
   const eligible = SHIRITORI_WORD_BANK.filter(
     (w) => LEVEL_WEIGHT[w.level] <= maxWeight && !endsWithN(w.hiragana)
@@ -400,7 +405,10 @@ export function findLocalCandidates(
     return matchesRequiredKana(clean, required);
   });
 
-  // Prefer words at or below selected level first
+  // Prefer words at the exact selected level first, then at or below selected level
+  const exactMatches = allMatches.filter((w) => w.level === level);
+  if (exactMatches.length > 0) return exactMatches;
+
   const levelMatches = allMatches.filter((w) => LEVEL_WEIGHT[w.level] <= maxWeight);
   return levelMatches.length > 0 ? levelMatches : allMatches;
 }
