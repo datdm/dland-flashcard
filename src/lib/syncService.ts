@@ -1885,7 +1885,7 @@ export async function resetAllLearningProgress(): Promise<{ success: boolean; er
     localStorage.setItem(StorageKeys.EXERCISE_PROGRESS, JSON.stringify({}));
     localStorage.setItem(StorageKeys.CURRICULUM_HISTORY, JSON.stringify([]));
     localStorage.setItem(StorageKeys.PRACTICE_HISTORY, JSON.stringify([]));
-    localStorage.setItem(StorageKeys.STREAK, JSON.stringify({ currentStreak: 0, bestStreak: 0, lastStudyDate: null, history: [] }));
+    localStorage.setItem(StorageKeys.STREAK, JSON.stringify({ currentStreak: 0, longestStreak: 0, lastStreakDate: '' }));
     localStorage.setItem(StorageKeys.KAIWA_PROGRESS, JSON.stringify([]));
     localStorage.removeItem('flashcash-curriculum-progress');
     localStorage.removeItem('flashcash-vocab-progress');

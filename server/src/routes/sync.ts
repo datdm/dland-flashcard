@@ -241,7 +241,7 @@ router.post('/reset-progress', authenticate, async (req: AuthRequest, res: Respo
         key === 'flashcash-exercise-progress'
           ? '{}'
           : key === 'flashcash-streak'
-          ? JSON.stringify({ currentStreak: 0, bestStreak: 0, lastStudyDate: null, history: [] })
+          ? JSON.stringify({ currentStreak: 0, longestStreak: 0, lastStreakDate: '' })
           : '[]';
 
       await client.query(

@@ -458,6 +458,30 @@ export interface StreakData {
   lastStreakDate: string;
 }
 
+function getLocalDateKey(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function diffCalendarDays(fromDateKey: string, toDateKey: string): number | null {
+  const fromMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fromDateKey.trim());
+  const toMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(toDateKey.trim());
+  if (!fromMatch || !toMatch) return null;
+  const fromUtc = Date.UTC(
+    Number(fromMatch[1]),
+    Number(fromMatch[2]) - 1,
+    Number(fromMatch[3])
+  );
+  const toUtc = Date.UTC(
+    Number(toMatch[1]),
+    Number(toMatch[2]) - 1,
+    Number(toMatch[3])
+  );
+  return Math.round((toUtc - fromUtc) / (1000 * 60 * 60 * 24));
+}
+
 export function getStreak(): StreakData {
   if (typeof window === 'undefined') {
     return { currentStreak: 0, longestStreak: 0, lastStreakDate: '' };
@@ -467,7 +491,28 @@ export function getStreak(): StreakData {
     return { currentStreak: 0, longestStreak: 0, lastStreakDate: '' };
   }
   try {
-    return JSON.parse(data);
+    const parsed = JSON.parse(data) as Partial<StreakData> & {
+      bestStreak?: number;
+      lastStudyDate?: string | null;
+    };
+    const currentStreak =
+      typeof parsed.currentStreak === 'number' && Number.isFinite(parsed.currentStreak) && parsed.currentStreak >= 0
+        ? Math.floor(parsed.currentStreak)
+        : 0;
+    const rawLongest =
+      typeof parsed.longestStreak === 'number' && Number.isFinite(parsed.longestStreak)
+        ? parsed.longestStreak
+        : typeof parsed.bestStreak === 'number' && Number.isFinite(parsed.bestStreak)
+        ? parsed.bestStreak
+        : 0;
+    const longestStreak = Math.max(currentStreak, Math.max(0, Math.floor(rawLongest)));
+    const lastStreakDate =
+      typeof parsed.lastStreakDate === 'string' && parsed.lastStreakDate
+        ? parsed.lastStreakDate
+        : typeof parsed.lastStudyDate === 'string' && parsed.lastStudyDate
+        ? parsed.lastStudyDate
+        : '';
+    return { currentStreak, longestStreak, lastStreakDate };
   } catch {
     return { currentStreak: 0, longestStreak: 0, lastStreakDate: '' };
   }
@@ -475,19 +520,20 @@ export function getStreak(): StreakData {
 
 export function updateStreak(): void {
   if (typeof window === 'undefined') return;
-  const today = new Date().toISOString().split('T')[0];
+  const today = getLocalDateKey();
   const streak = getStreak();
   if (streak.lastStreakDate === today) {
     return;
   }
   if (streak.lastStreakDate) {
-    const lastDate = new Date(streak.lastStreakDate);
-    const currentDate = new Date(today);
-    const daysDiff = Math.floor((currentDate.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
-    if (daysDiff > 1) {
+    const daysDiff = diffCalendarDays(streak.lastStreakDate, today);
+    if (daysDiff === 1) {
+      streak.currentStreak = Math.max(1, streak.currentStreak + 1);
+    } else if (daysDiff !== null && daysDiff <= 0) {
+      // Clock/timezone shifted backwards: preserve current streak without resetting
+      streak.currentStreak = Math.max(1, streak.currentStreak);
+    } else {
       streak.currentStreak = 1;
-    } else if (daysDiff === 1) {
-      streak.currentStreak++;
     }
   } else {
     streak.currentStreak = 1;

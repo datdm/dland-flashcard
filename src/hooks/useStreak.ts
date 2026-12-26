@@ -25,10 +25,12 @@ export function useStreak() {
     
     window.addEventListener('storage', readStreak);
     window.addEventListener('progress-updated', readStreak);
+    window.addEventListener('streak-updated', readStreak);
     window.addEventListener('auth-state-changed', readStreak);
     return () => {
       window.removeEventListener('storage', readStreak);
       window.removeEventListener('progress-updated', readStreak);
+      window.removeEventListener('streak-updated', readStreak);
       window.removeEventListener('auth-state-changed', readStreak);
     };
   }, []);
