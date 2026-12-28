@@ -108,7 +108,34 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
     const groups: CurriculumLevelGroup[] = [];
 
     if (langCode === "en") {
+      const evuData = await fetchJsonData<{
+        level?: string;
+        title?: string;
+        description?: string;
+        lessons?: DetailedLesson[];
+      }>("/data/en-vocab-in-use-elementary.json");
+
+      const evuLessons: DetailedLesson[] = Array.isArray(evuData?.lessons) ? evuData!.lessons : [];
+      const evuTotalVocab = evuLessons.reduce((sum, l) => sum + (l.vocabulary?.length || 0), 0);
+
       const books: CurriculumBook[] = [
+        {
+          id: "en-vocab-in-use-elementary",
+          name: "English Vocabulary in Use: Elementary (3rd Ed.)",
+          level: "A1–A2",
+          publisher: "Cambridge University Press",
+          tag: "Từ vựng A1–A2",
+          icon: "🇬🇧",
+          description:
+            evuData?.description ||
+            "Trọn bộ 60 Unit giáo trình từ vựng Tiếng Anh Cambridge Elementary (A1–A2) kèm phiên âm IPA chuẩn và nghĩa tiếng Việt.",
+          totalLessons: evuLessons.length,
+          totalVocab: evuTotalVocab,
+          totalGrammar: 0,
+          totalKanji: 0,
+          lessons: evuLessons,
+          status: evuLessons.length > 0 ? "completed" : "updating",
+        },
         {
           id: "en-ielts-52w",
           name: "Lộ Trình IELTS 7.0 (52 Tuần)",
@@ -158,14 +185,14 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
 
       groups.push({
         level: "N5",
-        title: "Lộ trình IELTS 7.0 (52 Tuần)",
-        description: "Nội dung giáo trình Tiếng Anh (IELTS) đang được biên soạn chuẩn theo tài liệu gốc và sẽ sớm ra mắt.",
-        totalLessons: 0,
-        totalVocab: 0,
+        title: "Giáo trình Tiếng Anh (A1–IELTS)",
+        description: "Bộ giáo trình Tiếng Anh chuẩn Cambridge từ Sơ cấp (Elementary A1–A2) đến luyện thi IELTS 7.0.",
+        totalLessons: evuLessons.length,
+        totalVocab: evuTotalVocab,
         totalGrammar: 0,
         totalKanji: 0,
         books,
-        lessons: []
+        lessons: evuLessons
       });
       return groups;
     }

@@ -389,10 +389,24 @@
     },
     "en": {
       "code": "en",
-      "name": "Tiếng Anh (IELTS)",
+      "name": "Tiếng Anh (A1–IELTS)",
       "flag": "🇬🇧",
-      "description": "Lộ trình luyện thi IELTS 7.0 toàn diện 52 tuần chuẩn Cambridge.",
+      "description": "Bộ giáo trình Tiếng Anh chuẩn Cambridge từ Sơ cấp (Elementary A1–A2) đến luyện thi IELTS 7.0.",
       "books": [
+        {
+          "id": "en-vocab-in-use-elementary",
+          "name": "English Vocabulary in Use: Elementary (3rd Ed.)",
+          "level": "A1–A2",
+          "file": "/data/en-vocab-in-use-elementary.json",
+          "format": "level",
+          "publisher": "Cambridge University Press",
+          "tag": "Từ vựng A1–A2",
+          "icon": "🇬🇧",
+          "totalLessons": 60,
+          "totalVocab": 1805,
+          "totalGrammar": 0,
+          "description": "Trọn bộ 60 Unit giáo trình từ vựng Tiếng Anh Cambridge Elementary (A1–A2) gồm 1.805 mục từ vựng & cụm từ thông dụng kèm phiên âm IPA chuẩn và nghĩa tiếng Việt."
+        },
         {
           "id": "en-ielts-52w",
           "name": "IELTS 7.0 Roadmap (52 Weeks)",
