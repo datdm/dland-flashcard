@@ -387,7 +387,7 @@ export function useLanguageSetting() {
         console.error("Failed to sync language setting to server:", err);
       }
 
-      window.location.reload();
+      window.location.href = "/";
     }
   }, [draftLangCode]);
 
@@ -420,7 +420,7 @@ export function useLanguageSetting() {
         } catch (err) {
           console.error("Failed to sync primary language to server:", err);
         }
-        window.location.reload();
+        window.location.href = "/";
         return;
       }
 
