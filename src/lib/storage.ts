@@ -465,9 +465,25 @@ function getLocalDateKey(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+function normalizeDateKey(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return trimmed;
+  }
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) {
+    const prefix = /^(\d{4}-\d{2}-\d{2})/.exec(trimmed);
+    return prefix ? prefix[1] : "";
+  }
+  return getLocalDateKey(parsed);
+}
+
 function diffCalendarDays(fromDateKey: string, toDateKey: string): number | null {
-  const fromMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fromDateKey.trim());
-  const toMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(toDateKey.trim());
+  const normFrom = normalizeDateKey(fromDateKey);
+  const normTo = normalizeDateKey(toDateKey);
+  const fromMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(normFrom);
+  const toMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(normTo);
   if (!fromMatch || !toMatch) return null;
   const fromUtc = Date.UTC(
     Number(fromMatch[1]),
@@ -482,7 +498,7 @@ function diffCalendarDays(fromDateKey: string, toDateKey: string): number | null
   return Math.round((toUtc - fromUtc) / (1000 * 60 * 60 * 24));
 }
 
-export function getStreak(): StreakData {
+function readRawStoredStreak(): StreakData {
   if (typeof window === 'undefined') {
     return { currentStreak: 0, longestStreak: 0, lastStreakDate: '' };
   }
@@ -506,42 +522,237 @@ export function getStreak(): StreakData {
         ? parsed.bestStreak
         : 0;
     const longestStreak = Math.max(currentStreak, Math.max(0, Math.floor(rawLongest)));
-    const lastStreakDate =
+    const rawDate =
       typeof parsed.lastStreakDate === 'string' && parsed.lastStreakDate
         ? parsed.lastStreakDate
         : typeof parsed.lastStudyDate === 'string' && parsed.lastStudyDate
         ? parsed.lastStudyDate
         : '';
+    const lastStreakDate = normalizeDateKey(rawDate);
     return { currentStreak, longestStreak, lastStreakDate };
   } catch {
     return { currentStreak: 0, longestStreak: 0, lastStreakDate: '' };
   }
 }
 
+function collectLocalActivityDates(today: string): string[] {
+  if (typeof window === 'undefined') return [];
+  const dateSet = new Set<string>();
+
+  const addTimestamp = (ts: unknown) => {
+    if (typeof ts !== 'string' || !ts) return;
+    const key = normalizeDateKey(ts);
+    if (!key) return;
+    const diff = diffCalendarDays(key, today);
+    if (diff !== null && diff >= 0) {
+      dateSet.add(key);
+    }
+  };
+
+  const scanLearnedMap = (storageKey: string) => {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw) as Record<string, { learned?: boolean; learnedAt?: string }>;
+      if (!parsed || typeof parsed !== 'object') return;
+      for (const entry of Object.values(parsed)) {
+        if (entry && entry.learned && entry.learnedAt) {
+          addTimestamp(entry.learnedAt);
+        }
+      }
+    } catch {
+      // Ignore malformed JSON
+    }
+  };
+
+  scanLearnedMap(PROGRESS_KEY);
+  scanLearnedMap(GRAMMAR_PROGRESS_KEY);
+  scanLearnedMap(KANJI_PROGRESS_KEY);
+
+  const rawExercises = localStorage.getItem(EXERCISE_PROGRESS_KEY);
+  if (rawExercises) {
+    try {
+      const parsed = JSON.parse(rawExercises) as Record<
+        string,
+        { passedAt?: string; testPassedAt?: string; readingPassedAt?: string }
+      >;
+      if (parsed && typeof parsed === 'object') {
+        for (const entry of Object.values(parsed)) {
+          if (!entry || typeof entry !== 'object') continue;
+          if (entry.passedAt) addTimestamp(entry.passedAt);
+          if (entry.testPassedAt) addTimestamp(entry.testPassedAt);
+          if (entry.readingPassedAt) addTimestamp(entry.readingPassedAt);
+        }
+      }
+    } catch {
+      // Ignore malformed JSON
+    }
+  }
+
+  return Array.from(dateSet).sort();
+}
+
+interface DerivedActivityStreak {
+  currentStreak: number;
+  streakEndingYesterday: number;
+  longestStreak: number;
+  lastStreakDate: string;
+}
+
+function deriveStreakFromActivity(today: string): DerivedActivityStreak {
+  const sortedDates = collectLocalActivityDates(today);
+  if (sortedDates.length === 0) {
+    return {
+      currentStreak: 0,
+      streakEndingYesterday: 0,
+      longestStreak: 0,
+      lastStreakDate: '',
+    };
+  }
+
+  let longestStreak = 1;
+  let run = 1;
+  for (let i = 1; i < sortedDates.length; i++) {
+    const diff = diffCalendarDays(sortedDates[i - 1], sortedDates[i]);
+    if (diff === 1) {
+      run += 1;
+    } else if (diff !== 0) {
+      run = 1;
+    }
+    if (run > longestStreak) longestStreak = run;
+  }
+
+  const lastStreakDate = sortedDates[sortedDates.length - 1];
+  const diffToToday = diffCalendarDays(lastStreakDate, today);
+
+  // Compute consecutive run ending at the latest recorded date (if today or yesterday)
+  let currentStreak = 0;
+  if (diffToToday === 0 || diffToToday === 1) {
+    currentStreak = 1;
+    for (let i = sortedDates.length - 2; i >= 0; i--) {
+      const diff = diffCalendarDays(sortedDates[i], sortedDates[i + 1]);
+      if (diff === 1) {
+        currentStreak += 1;
+      } else {
+        break;
+      }
+    }
+  }
+
+  // Compute consecutive run ending strictly at yesterday (for safe updateStreak calculation)
+  let streakEndingYesterday = 0;
+  const yesterdayIdx = sortedDates.findIndex((d) => diffCalendarDays(d, today) === 1);
+  if (yesterdayIdx !== -1) {
+    streakEndingYesterday = 1;
+    for (let i = yesterdayIdx - 1; i >= 0; i--) {
+      const diff = diffCalendarDays(sortedDates[i], sortedDates[i + 1]);
+      if (diff === 1) {
+        streakEndingYesterday += 1;
+      } else {
+        break;
+      }
+    }
+  }
+
+  return {
+    currentStreak,
+    streakEndingYesterday,
+    longestStreak,
+    lastStreakDate,
+  };
+}
+
+export function getStreak(): StreakData {
+  if (typeof window === 'undefined') {
+    return { currentStreak: 0, longestStreak: 0, lastStreakDate: '' };
+  }
+  const today = getLocalDateKey();
+  const stored = readRawStoredStreak();
+  const derived = deriveStreakFromActivity(today);
+
+  const storedDiff = stored.lastStreakDate ? diffCalendarDays(stored.lastStreakDate, today) : null;
+  // Stored streak remains active if user studied today (0), yesterday (1), or clock shifted slightly backwards (<= 0).
+  // If user missed at least one full day (daysDiff > 1), stored streak has expired (0).
+  const storedActive = storedDiff !== null && storedDiff <= 1 ? stored.currentStreak : 0;
+
+  let currentStreak: number;
+  let lastStreakDate: string;
+
+  if (storedDiff === 1 && derived.lastStreakDate === today) {
+    // Stored streak was up-to-date through yesterday and activity already exists for today
+    currentStreak = Math.max(storedActive + 1, derived.currentStreak);
+    lastStreakDate = today;
+  } else if (derived.currentStreak > storedActive) {
+    currentStreak = derived.currentStreak;
+    lastStreakDate = derived.lastStreakDate;
+  } else if (storedActive > 0) {
+    currentStreak = storedActive;
+    lastStreakDate =
+      derived.lastStreakDate && stored.lastStreakDate && derived.lastStreakDate > stored.lastStreakDate
+        ? derived.lastStreakDate
+        : stored.lastStreakDate;
+  } else {
+    currentStreak = 0;
+    lastStreakDate =
+      derived.lastStreakDate && stored.lastStreakDate
+        ? derived.lastStreakDate > stored.lastStreakDate
+          ? derived.lastStreakDate
+          : stored.lastStreakDate
+        : stored.lastStreakDate || derived.lastStreakDate;
+  }
+
+  const longestStreak = Math.max(stored.longestStreak, derived.longestStreak, currentStreak);
+  return { currentStreak, longestStreak, lastStreakDate };
+}
+
 export function updateStreak(): void {
   if (typeof window === 'undefined') return;
   const today = getLocalDateKey();
-  const streak = getStreak();
-  if (streak.lastStreakDate === today) {
+  const stored = readRawStoredStreak();
+  const derived = deriveStreakFromActivity(today);
+
+  if (stored.lastStreakDate === today) {
+    const reconciledCurrent = Math.max(1, stored.currentStreak, derived.currentStreak);
+    const reconciledLongest = Math.max(stored.longestStreak, derived.longestStreak, reconciledCurrent);
+    if (reconciledCurrent === stored.currentStreak && reconciledLongest === stored.longestStreak) {
+      return;
+    }
+    const next: StreakData = {
+      currentStreak: reconciledCurrent,
+      longestStreak: reconciledLongest,
+      lastStreakDate: today,
+    };
+    localStorage.setItem(STREAK_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event('streak-updated'));
     return;
   }
-  if (streak.lastStreakDate) {
-    const daysDiff = diffCalendarDays(streak.lastStreakDate, today);
+
+  let fromStored = 1;
+  if (stored.lastStreakDate) {
+    const daysDiff = diffCalendarDays(stored.lastStreakDate, today);
     if (daysDiff === 1) {
-      streak.currentStreak = Math.max(1, streak.currentStreak + 1);
+      fromStored = Math.max(1, stored.currentStreak + 1);
     } else if (daysDiff !== null && daysDiff <= 0) {
       // Clock/timezone shifted backwards: preserve current streak without resetting
-      streak.currentStreak = Math.max(1, streak.currentStreak);
+      fromStored = Math.max(1, stored.currentStreak);
     } else {
-      streak.currentStreak = 1;
+      fromStored = 1;
     }
-  } else {
-    streak.currentStreak = 1;
   }
-  if (streak.currentStreak > streak.longestStreak) {
-    streak.longestStreak = streak.currentStreak;
-  }
-  streak.lastStreakDate = today;
-  localStorage.setItem(STREAK_KEY, JSON.stringify(streak));
+
+  const fromDerived =
+    derived.streakEndingYesterday > 0
+      ? derived.streakEndingYesterday + 1
+      : Math.max(1, derived.currentStreak);
+
+  const currentStreak = Math.max(fromStored, fromDerived);
+  const longestStreak = Math.max(stored.longestStreak, derived.longestStreak, currentStreak);
+
+  const next: StreakData = {
+    currentStreak,
+    longestStreak,
+    lastStreakDate: today,
+  };
+  localStorage.setItem(STREAK_KEY, JSON.stringify(next));
   window.dispatchEvent(new Event('streak-updated'));
 }

@@ -1354,7 +1354,13 @@ if (typeof window !== 'undefined' && !autoSyncLifecycleBound) {
     }
   });
   window.addEventListener('streak-updated', () => {
-    autoSync(StorageKeys.STREAK);
+    if (!checkAuthStatus()) return;
+    // Persist streak immediately (at most once per day) so it is not lost in the 5s debounce window
+    void autoSyncToServer(StorageKeys.STREAK).then((res) => {
+      if (!res.success) {
+        void autoSync(StorageKeys.STREAK);
+      }
+    });
   });
 }
 

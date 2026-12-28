@@ -22,16 +22,48 @@ export function useStreak() {
     };
 
     readStreak();
-    
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        readStreak();
+      }
+    };
+
+    // Re-evaluate streak right after local midnight if the tab stays open across days
+    let midnightTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleMidnightRefresh = () => {
+      const now = new Date();
+      const nextMidnight = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1,
+        0,
+        0,
+        2,
+        0
+      );
+      const delayMs = Math.max(1000, nextMidnight.getTime() - now.getTime());
+      midnightTimer = setTimeout(() => {
+        readStreak();
+        scheduleMidnightRefresh();
+      }, delayMs);
+    };
+    scheduleMidnightRefresh();
+
     window.addEventListener('storage', readStreak);
     window.addEventListener('progress-updated', readStreak);
     window.addEventListener('streak-updated', readStreak);
     window.addEventListener('auth-state-changed', readStreak);
+    window.addEventListener('focus', readStreak);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
+      if (midnightTimer) clearTimeout(midnightTimer);
       window.removeEventListener('storage', readStreak);
       window.removeEventListener('progress-updated', readStreak);
       window.removeEventListener('streak-updated', readStreak);
       window.removeEventListener('auth-state-changed', readStreak);
+      window.removeEventListener('focus', readStreak);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
 
