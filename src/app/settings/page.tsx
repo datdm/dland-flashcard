@@ -217,39 +217,6 @@ export default function SettingsPage() {
             {/* Reset History & Progress Section */}
             <ResetHistorySettingsPanel />
 
-            {/* Profile & Account Shortcut (Account settings moved to /profile) */}
-            {user && (
-              <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAECEF] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-                <div className="flex items-center gap-3 min-w-0">
-                  {user.avatarUrl ? (
-                    <img
-                      src={user.avatarUrl}
-                      alt={user.displayName || user.username}
-                      className="w-11 h-11 rounded-full object-cover border border-[#FBD5DC] shrink-0"
-                    />
-                  ) : (
-                    <div className="w-11 h-11 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] font-bold text-sm flex items-center justify-center shrink-0">
-                      {(user.displayName || user.username).slice(0, 1).toUpperCase()}
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <h2 className="text-sm sm:text-base font-bold text-[#111827] truncate">
-                      {user.displayName || user.username}
-                    </h2>
-                    <p className="text-xs text-[#6B7280] mt-0.5">
-                      Đổi ảnh đại diện, email, mật khẩu và quản lý thiết bị đăng nhập tại trang Hồ sơ cá nhân.
-                    </p>
-                  </div>
-                </div>
-                <Link
-                  href="/profile"
-                  className="self-start sm:self-auto px-4 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white font-semibold rounded-xl transition-colors text-xs shrink-0"
-                >
-                  Mở Hồ sơ cá nhân →
-                </Link>
-              </div>
-            )}
-
             {/* Upload Data Section */}
             <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-xs">
               <UploadPanel />
