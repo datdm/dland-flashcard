@@ -212,15 +212,22 @@ export default function TempleRunCanvas({
     const particles: Particle[] = [];
     const floatingTexts: FloatingText[] = [];
 
-    // Decorative ambient sakura petals
-    const petals: SakuraPetal[] = Array.from({ length: 24 }, () => ({
+    // Decorative ambient sakura petals + twinkling stars
+    const petals: SakuraPetal[] = Array.from({ length: 28 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: -18 - Math.random() * 28,
-      vy: 22 + Math.random() * 34,
-      size: 3 + Math.random() * 4,
+      vx: -22 - Math.random() * 32,
+      vy: 20 + Math.random() * 34,
+      size: 3 + Math.random() * 4.5,
       rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 4,
+      vrot: (Math.random() - 0.5) * 4.5,
+    }));
+
+    const stars = Array.from({ length: 42 }, () => ({
+      rx: Math.random(),
+      ry: Math.random() * 0.85,
+      size: 0.8 + Math.random() * 1.7,
+      phase: Math.random() * Math.PI * 2,
     }));
 
     // Word bag shuffle so words don't repeat immediately
@@ -520,60 +527,141 @@ export default function TempleRunCanvas({
     const drawBackground = () => {
       const horizonY = height * 0.34;
 
-      // Twilight Kyoto gradient sky
+      // 1. Rich Cinematic Kyoto Twilight Sky
       const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-      skyGrad.addColorStop(0, "#0F172A");
-      skyGrad.addColorStop(0.55, "#2A1B3D");
-      skyGrad.addColorStop(1, "#7A2048");
+      skyGrad.addColorStop(0, "#090D1F");
+      skyGrad.addColorStop(0.38, "#1E163D");
+      skyGrad.addColorStop(0.72, "#5B1A49");
+      skyGrad.addColorStop(0.92, "#B83254");
+      skyGrad.addColorStop(1, "#F59E6C");
       ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, width, horizonY + 2);
+      ctx.fillRect(0, 0, width, horizonY + 4);
 
-      // Glowing twilight moon
-      const moonX = width * 0.74;
-      const moonY = horizonY * 0.42;
-      const moonGlow = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, 72);
-      moonGlow.addColorStop(0, "rgba(254, 243, 199, 0.95)");
-      moonGlow.addColorStop(0.35, "rgba(251, 191, 36, 0.35)");
-      moonGlow.addColorStop(1, "rgba(251, 191, 36, 0)");
+      // 2. Twinkling stars in upper sky
+      for (const st of stars) {
+        const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(runCycle * 1.6 + st.phase));
+        ctx.fillStyle = `rgba(255, 251, 235, ${twinkle * 0.85})`;
+        ctx.beginPath();
+        ctx.arc(st.rx * width, st.ry * horizonY * 0.72, st.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Large glowing twilight moon + atmospheric halo
+      const moonX = width * 0.76;
+      const moonY = horizonY * 0.38;
+      const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 115);
+      moonGlow.addColorStop(0, "rgba(255, 247, 214, 0.95)");
+      moonGlow.addColorStop(0.28, "rgba(251, 191, 36, 0.38)");
+      moonGlow.addColorStop(0.65, "rgba(244, 63, 94, 0.14)");
+      moonGlow.addColorStop(1, "rgba(244, 63, 94, 0)");
       ctx.fillStyle = moonGlow;
       ctx.beginPath();
-      ctx.arc(moonX, moonY, 72, 0, Math.PI * 2);
+      ctx.arc(moonX, moonY, 115, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#FEF3C7";
+      ctx.fillStyle = "#FFFBEB";
       ctx.beginPath();
-      ctx.arc(moonX, moonY, 22, 0, Math.PI * 2);
+      ctx.arc(moonX, moonY, 26, 0, Math.PI * 2);
       ctx.fill();
 
-      // Distant Mt. Fuji & temple silhouettes
-      ctx.fillStyle = "#1E1630";
+      // Subtle drifting twilight clouds
+      const drawCloud = (cx: number, cy: number, scale: number, alpha: number) => {
+        ctx.save();
+        ctx.fillStyle = `rgba(251, 207, 232, ${alpha})`;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 62 * scale, 12 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx - 26 * scale, cy + 3 * scale, 38 * scale, 9 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + 28 * scale, cy + 2 * scale, 42 * scale, 10 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+      const cloudShift = (runCycle * 4) % (width + 260);
+      drawCloud(((width * 0.22 + cloudShift) % (width + 240)) - 120, horizonY * 0.36, 1.1, 0.13);
+      drawCloud(((width * 0.68 + cloudShift * 0.65) % (width + 240)) - 120, horizonY * 0.56, 0.9, 0.16);
+
+      // 4. Distant Mt. Fuji with snow cap + layered purple ridges
+      ctx.fillStyle = "#2A183D";
       ctx.beginPath();
       ctx.moveTo(0, horizonY);
-      ctx.lineTo(width * 0.14, horizonY - 48);
-      ctx.lineTo(width * 0.28, horizonY - 12);
-      ctx.lineTo(width * 0.5, horizonY - 76);
-      ctx.lineTo(width * 0.72, horizonY - 15);
-      ctx.lineTo(width * 0.88, horizonY - 52);
+      ctx.lineTo(width * 0.16, horizonY - 46);
+      ctx.lineTo(width * 0.34, horizonY - 16);
+      ctx.lineTo(width * 0.5, horizonY - 94);
+      ctx.lineTo(width * 0.66, horizonY - 18);
+      ctx.lineTo(width * 0.85, horizonY - 54);
+      ctx.lineTo(width, horizonY - 12);
       ctx.lineTo(width, horizonY);
       ctx.closePath();
       ctx.fill();
 
-      // Ground backdrop below horizon
+      // Mt. Fuji snow cap
+      ctx.fillStyle = "rgba(255, 241, 242, 0.82)";
+      ctx.beginPath();
+      ctx.moveTo(width * 0.5, horizonY - 94);
+      ctx.lineTo(width * 0.458, horizonY - 64);
+      ctx.lineTo(width * 0.478, horizonY - 70);
+      ctx.lineTo(width * 0.495, horizonY - 60);
+      ctx.lineTo(width * 0.514, horizonY - 69);
+      ctx.lineTo(width * 0.542, horizonY - 64);
+      ctx.closePath();
+      ctx.fill();
+
+      // Distant 5-story Kyoto Pagoda silhouette on right hill
+      const pagX = width * 0.84;
+      const pagBaseY = horizonY - 44;
+      ctx.fillStyle = "#160E29";
+      for (let tier = 0; tier < 5; tier++) {
+        const ty = pagBaseY - tier * 10;
+        const tw = 24 - tier * 2.4;
+        ctx.fillRect(pagX - tw * 0.35, ty - 7, tw * 0.7, 7);
+        ctx.beginPath();
+        ctx.moveTo(pagX - tw * 0.7, ty - 6);
+        ctx.lineTo(pagX + tw * 0.7, ty - 6);
+        ctx.lineTo(pagX + tw * 0.45, ty - 10);
+        ctx.lineTo(pagX - tw * 0.45, ty - 10);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillRect(pagX - 1.2, pagBaseY - 62, 2.4, 14);
+
+      // Foreground pine treeline ridge
+      ctx.fillStyle = "#140D24";
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(width * 0.08, horizonY - 22);
+      ctx.lineTo(width * 0.22, horizonY - 10);
+      ctx.lineTo(width * 0.38, horizonY - 20);
+      ctx.lineTo(width * 0.62, horizonY - 18);
+      ctx.lineTo(width * 0.78, horizonY - 8);
+      ctx.lineTo(width * 0.92, horizonY - 24);
+      ctx.lineTo(width, horizonY - 6);
+      ctx.lineTo(width, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 5. Twilight valley floor with glowing crimson mist at horizon
       const groundGrad = ctx.createLinearGradient(0, horizonY, 0, height);
-      groundGrad.addColorStop(0, "#1A1228");
-      groundGrad.addColorStop(0.45, "#141022");
-      groundGrad.addColorStop(1, "#0B0A14");
+      groundGrad.addColorStop(0, "#241332");
+      groundGrad.addColorStop(0.25, "#150F24");
+      groundGrad.addColorStop(1, "#080710");
       ctx.fillStyle = groundGrad;
       ctx.fillRect(0, horizonY, width, height - horizonY);
 
-      // Ancient stone temple bridge trapezoid
+      const mistGrad = ctx.createRadialGradient(width * 0.5, horizonY, 10, width * 0.5, horizonY, width * 0.55);
+      mistGrad.addColorStop(0, "rgba(244, 114, 182, 0.26)");
+      mistGrad.addColorStop(0.5, "rgba(190, 24, 93, 0.1)");
+      mistGrad.addColorStop(1, "rgba(190, 24, 93, 0)");
+      ctx.fillStyle = mistGrad;
+      ctx.fillRect(0, horizonY - 20, width, 110);
+
+      // 6. Ancient stone temple bridge trapezoid
       const near = project(0, 0);
       const far = project(0, 1);
 
-      const roadGrad = ctx.createLinearGradient(0, far.y, 0, near.y);
-      roadGrad.addColorStop(0, "#332944");
-      roadGrad.addColorStop(0.5, "#3F3552");
-      roadGrad.addColorStop(1, "#2A2438");
+      const roadGrad = ctx.createLinearGradient(0, far.y, 0, height);
+      roadGrad.addColorStop(0, "#3D2B4E");
+      roadGrad.addColorStop(0.32, "#39304E");
+      roadGrad.addColorStop(0.7, "#2B253B");
+      roadGrad.addColorStop(1, "#1D1929");
 
       ctx.fillStyle = roadGrad;
       ctx.beginPath();
@@ -584,9 +672,37 @@ export default function TempleRunCanvas({
       ctx.closePath();
       ctx.fill();
 
-      // Crimson temple edge borders
-      ctx.strokeStyle = "#C81E45";
-      ctx.lineWidth = 4;
+      // Subtle warm golden center runner glow reflection on stone road
+      const centerReflect = ctx.createLinearGradient(0, far.y, 0, height);
+      centerReflect.addColorStop(0, "rgba(251, 191, 36, 0.16)");
+      centerReflect.addColorStop(0.5, "rgba(244, 63, 94, 0.06)");
+      centerReflect.addColorStop(1, "rgba(244, 63, 94, 0)");
+      ctx.fillStyle = centerReflect;
+      ctx.beginPath();
+      ctx.moveTo(far.x - far.roadHalfWidth * 0.42, far.y);
+      ctx.lineTo(far.x + far.roadHalfWidth * 0.42, far.y);
+      ctx.lineTo(near.x + near.roadHalfWidth * 0.45, height);
+      ctx.lineTo(near.x - near.roadHalfWidth * 0.45, height);
+      ctx.closePath();
+      ctx.fill();
+
+      // Scrolling recessed stone blocks & warm lantern light pools
+      const numStripes = 16;
+      for (let i = 0; i < numStripes; i++) {
+        const z = ((i / numStripes) - (roadOffset % (1 / numStripes)) + 1) % 1;
+        const p = project(0, z);
+        const alpha = 0.05 + (1 - z) * 0.14;
+        ctx.strokeStyle = `rgba(255, 241, 242, ${alpha})`;
+        ctx.lineWidth = Math.max(1, 2.2 * p.scale);
+        ctx.beginPath();
+        ctx.moveTo(p.x - p.roadHalfWidth, p.y);
+        ctx.lineTo(p.x + p.roadHalfWidth, p.y);
+        ctx.stroke();
+      }
+
+      // Crimson bridge curbs + gold trim lines
+      ctx.strokeStyle = "#E11D48";
+      ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.moveTo(far.x - far.roadHalfWidth, far.y);
       ctx.lineTo(near.x - near.roadHalfWidth * 1.15, height);
@@ -594,26 +710,22 @@ export default function TempleRunCanvas({
       ctx.lineTo(near.x + near.roadHalfWidth * 1.15, height);
       ctx.stroke();
 
-      // Scrolling stone tile horizontal seams
-      const numStripes = 14;
-      for (let i = 0; i < numStripes; i++) {
-        const z = ((i / numStripes) - (roadOffset % (1 / numStripes)) + 1) % 1;
-        const p = project(0, z);
-        ctx.strokeStyle = `rgba(255, 255, 255, ${0.06 + (1 - z) * 0.1})`;
-        ctx.lineWidth = Math.max(1, 2.5 * p.scale);
-        ctx.beginPath();
-        ctx.moveTo(p.x - p.roadHalfWidth, p.y);
-        ctx.lineTo(p.x + p.roadHalfWidth, p.y);
-        ctx.stroke();
-      }
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(far.x - far.roadHalfWidth + 3, far.y);
+      ctx.lineTo(near.x - near.roadHalfWidth * 1.15 + 6, height);
+      ctx.moveTo(far.x + far.roadHalfWidth - 3, far.y);
+      ctx.lineTo(near.x + near.roadHalfWidth * 1.15 - 6, height);
+      ctx.stroke();
 
-      // 2 lane divider lines (separating left/center/right)
+      // Lane divider glowing dashed lines
       for (const divider of [-0.5, 0.5]) {
         const pFar = project(divider, 1);
         const pNear = project(divider, -0.05);
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.28)";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([12, 12]);
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.34)";
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([14, 14]);
         ctx.beginPath();
         ctx.moveTo(pFar.x, pFar.y);
         ctx.lineTo(pNear.x, pNear.y);
@@ -621,40 +733,98 @@ export default function TempleRunCanvas({
         ctx.setLineDash([]);
       }
 
-      // Parallax roadside vermilion Torii pillars & glowing lanterns
+      // 7. Authentic Curved-Roof Kyoto Torii Gates + Glowing Paper Lanterns
       const numPillars = 6;
       for (let i = numPillars - 1; i >= 0; i--) {
         const z = ((i / numPillars) - (roadOffset % (1 / numPillars)) + 1) % 1;
         const p = project(0, z);
-        const pillarH = 135 * p.scale;
-        const pillarW = Math.max(4, 14 * p.scale);
-        const leftX = p.x - p.roadHalfWidth - pillarW * 1.1;
-        const rightX = p.x + p.roadHalfWidth + pillarW * 0.1;
-
-        // Pillars
-        ctx.fillStyle = "#B91C3C";
-        ctx.fillRect(leftX, p.y - pillarH, pillarW, pillarH);
-        ctx.fillRect(rightX, p.y - pillarH, pillarW, pillarH);
-
-        // Top Torii crossbar connecting pillars
+        const pillarH = 152 * p.scale;
+        const pillarW = Math.max(4, 16 * p.scale);
+        const leftX = p.x - p.roadHalfWidth - pillarW * 1.15;
+        const rightX = p.x + p.roadHalfWidth + pillarW * 0.15;
         const topY = p.y - pillarH;
-        ctx.fillStyle = "#991B32";
-        ctx.fillRect(leftX - pillarW * 0.8, topY, rightX - leftX + pillarW * 2.6, Math.max(3, 10 * p.scale));
-        ctx.fillStyle = "#1F2937";
-        ctx.fillRect(leftX - pillarW * 1.1, topY - Math.max(2, 4 * p.scale), rightX - leftX + pillarW * 3.2, Math.max(2, 5 * p.scale));
 
-        // Glowing warm paper lanterns
-        const lanternR = Math.max(2.5, 8 * p.scale);
-        for (const lx of [leftX + pillarW * 1.4, rightX - pillarW * 0.4]) {
-          const ly = topY + pillarH * 0.28;
-          ctx.fillStyle = "rgba(251, 191, 36, 0.28)";
+        // Stone base pedestals (Kamebara)
+        ctx.fillStyle = "#1F2937";
+        const baseH = Math.max(3, 14 * p.scale);
+        ctx.fillRect(leftX - pillarW * 0.25, p.y - baseH, pillarW * 1.5, baseH);
+        ctx.fillRect(rightX - pillarW * 0.25, p.y - baseH, pillarW * 1.5, baseH);
+
+        // Vermilion pillars with highlight stripe
+        const pGrad = ctx.createLinearGradient(leftX, 0, leftX + pillarW, 0);
+        pGrad.addColorStop(0, "#881337");
+        pGrad.addColorStop(0.45, "#E11D48");
+        pGrad.addColorStop(1, "#9F1239");
+        ctx.fillStyle = pGrad;
+        ctx.fillRect(leftX, topY, pillarW, pillarH - baseH);
+
+        const pGradR = ctx.createLinearGradient(rightX, 0, rightX + pillarW, 0);
+        pGradR.addColorStop(0, "#881337");
+        pGradR.addColorStop(0.45, "#E11D48");
+        pGradR.addColorStop(1, "#9F1239");
+        ctx.fillStyle = pGradR;
+        ctx.fillRect(rightX, topY, pillarW, pillarH - baseH);
+
+        // Secondary horizontal tie-beam (Nuki)
+        const nukiY = topY + pillarH * 0.16;
+        ctx.fillStyle = "#BE123C";
+        ctx.fillRect(leftX - pillarW * 0.5, nukiY, rightX - leftX + pillarW * 2.0, Math.max(2.5, 8 * p.scale));
+
+        // Curved Top Kasagi Roof Beam
+        const spanLeft = leftX - pillarW * 1.4;
+        const spanRight = rightX + pillarW * 2.4;
+        const beamH = Math.max(3.5, 11 * p.scale);
+        const curveLift = 10 * p.scale;
+
+        ctx.fillStyle = "#C81E45";
+        ctx.beginPath();
+        ctx.moveTo(spanLeft, topY - curveLift);
+        ctx.quadraticCurveTo(p.x, topY + 6 * p.scale, spanRight, topY - curveLift);
+        ctx.lineTo(spanRight - 4 * p.scale, topY - curveLift + beamH);
+        ctx.quadraticCurveTo(p.x, topY + 6 * p.scale + beamH, spanLeft + 4 * p.scale, topY - curveLift + beamH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Dark charcoal cap on Kasagi
+        ctx.fillStyle = "#0F172A";
+        ctx.beginPath();
+        ctx.moveTo(spanLeft - 3 * p.scale, topY - curveLift - 4 * p.scale);
+        ctx.quadraticCurveTo(p.x, topY + 2 * p.scale, spanRight + 3 * p.scale, topY - curveLift - 4 * p.scale);
+        ctx.lineTo(spanRight, topY - curveLift + 1 * p.scale);
+        ctx.quadraticCurveTo(p.x, topY + 6 * p.scale, spanLeft, topY - curveLift + 1 * p.scale);
+        ctx.closePath();
+        ctx.fill();
+
+        // Center gold shrine plaque (Gakuzuka)
+        const plaqueW = Math.max(4, 14 * p.scale);
+        const plaqueH = Math.max(5, 18 * p.scale);
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(p.x - plaqueW / 2, topY + 3 * p.scale, plaqueW, plaqueH);
+        ctx.strokeStyle = "#FBBF24";
+        ctx.lineWidth = Math.max(1, 1.5 * p.scale);
+        ctx.strokeRect(p.x - plaqueW / 2, topY + 3 * p.scale, plaqueW, plaqueH);
+
+        // Warm hanging Chochin paper lanterns + road light pools
+        const lanternR = Math.max(3, 9.5 * p.scale);
+        for (const lx of [leftX + pillarW * 1.45, rightX - pillarW * 0.45]) {
+          const ly = nukiY + pillarH * 0.14;
+          const halo = ctx.createRadialGradient(lx, ly, 1, lx, ly, lanternR * 3.2);
+          halo.addColorStop(0, "rgba(254, 240, 138, 0.7)");
+          halo.addColorStop(0.45, "rgba(251, 146, 60, 0.25)");
+          halo.addColorStop(1, "rgba(251, 146, 60, 0)");
+          ctx.fillStyle = halo;
           ctx.beginPath();
-          ctx.arc(lx, ly, lanternR * 2.1, 0, Math.PI * 2);
+          ctx.arc(lx, ly, lanternR * 3.2, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "#FDE68A";
+
+          // Lantern body
+          ctx.fillStyle = "#FEF08A";
           ctx.beginPath();
-          ctx.arc(lx, ly, lanternR, 0, Math.PI * 2);
+          ctx.ellipse(lx, ly, lanternR * 0.82, lanternR * 1.05, 0, 0, Math.PI * 2);
           ctx.fill();
+          ctx.fillStyle = "#991B1B";
+          ctx.fillRect(lx - lanternR * 0.55, ly - lanternR * 1.15, lanternR * 1.1, Math.max(1.5, 2.5 * p.scale));
+          ctx.fillRect(lx - lanternR * 0.55, ly + lanternR * 0.9, lanternR * 1.1, Math.max(1.5, 2.5 * p.scale));
         }
       }
     };
@@ -662,74 +832,129 @@ export default function TempleRunCanvas({
     const drawCoin = (c: CoinEntity) => {
       if (c.collected || c.z < -0.05 || c.z > 1) return;
       const p = project(c.lane, c.z);
-      const r = Math.max(5, 18 * p.scale);
-      const bob = Math.sin(runCycle * 6 + c.id) * 6 * p.scale;
-      const cy = p.y - 26 * p.scale + bob;
+      const r = Math.max(5, 19 * p.scale);
+      const bob = Math.sin(runCycle * 6.5 + c.id) * 6 * p.scale;
+      const spin = Math.max(0.28, Math.abs(Math.cos(runCycle * 5 + c.id * 0.7)));
+      const cy = p.y - 28 * p.scale + bob;
 
-      // Shadow
-      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      // Ground shadow
+      ctx.fillStyle = "rgba(0,0,0,0.4)";
       ctx.beginPath();
-      ctx.ellipse(p.x, p.y, r * 0.85, r * 0.3, 0, 0, Math.PI * 2);
+      ctx.ellipse(p.x, p.y, r * 0.9, r * 0.3, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Golden Koban coin
-      ctx.fillStyle = "#F59E0B";
+      // Soft golden aura
+      const aura = ctx.createRadialGradient(p.x, cy, 2, p.x, cy, r * 1.9);
+      aura.addColorStop(0, "rgba(253, 224, 71, 0.45)");
+      aura.addColorStop(1, "rgba(253, 224, 71, 0)");
+      ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(p.x, cy, r, 0, Math.PI * 2);
+      ctx.arc(p.x, cy, r * 1.9, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#FEF3C7";
-      ctx.lineWidth = Math.max(1.2, 2.5 * p.scale);
+
+      // 3D spinning metallic Koban coin
+      const coinGrad = ctx.createLinearGradient(p.x - r, cy - r, p.x + r, cy + r);
+      coinGrad.addColorStop(0, "#FEF08A");
+      coinGrad.addColorStop(0.5, "#F59E0B");
+      coinGrad.addColorStop(1, "#B45309");
+
+      ctx.fillStyle = coinGrad;
+      ctx.beginPath();
+      ctx.ellipse(p.x, cy, r * spin, r, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#FFFBEB";
+      ctx.lineWidth = Math.max(1.2, 2.4 * p.scale);
       ctx.stroke();
 
-      // Inner square hole (traditional Japanese coin)
-      ctx.fillStyle = "#92400E";
-      const hole = r * 0.42;
-      ctx.fillRect(p.x - hole / 2, cy - hole / 2, hole, hole);
+      // Inner square hole
+      ctx.fillStyle = "#78350F";
+      const holeW = r * 0.4 * spin;
+      const holeH = r * 0.4;
+      ctx.fillRect(p.x - holeW / 2, cy - holeH / 2, holeW, holeH);
     };
 
     const drawObstacle = (obs: ObstacleEntity) => {
       if (obs.z < -0.05 || obs.z > 1) return;
       const p = project(obs.lane, obs.z);
-      const w = p.laneWidth * 0.82;
+      const w = p.laneWidth * 0.86;
 
       if (obs.kind === "jump") {
-        // Low stone & wood barrier -> Jump over!
-        const h = 42 * p.scale;
-        ctx.fillStyle = "rgba(0,0,0,0.4)";
-        ctx.fillRect(p.x - w / 2, p.y - 4 * p.scale, w, 10 * p.scale);
+        // Low Kyoto shrine wooden barrier with Shimenawa rope -> Jump over!
+        const h = 44 * p.scale;
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 2 * p.scale, w * 0.55, 7 * p.scale, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-        ctx.fillStyle = "#78350F";
-        ctx.fillRect(p.x - w / 2, p.y - h, w, h);
-        ctx.fillStyle = "#F59E0B";
+        const woodGrad = ctx.createLinearGradient(0, p.y - h, 0, p.y);
+        woodGrad.addColorStop(0, "#B45309");
+        woodGrad.addColorStop(0.5, "#78350F");
+        woodGrad.addColorStop(1, "#451A03");
+
+        ctx.fillStyle = woodGrad;
+        ctx.beginPath();
+        ctx.roundRect(p.x - w / 2, p.y - h, w, h, 6 * p.scale);
+        ctx.fill();
+
+        // Bright amber hazard top bar
+        ctx.fillStyle = "#FBBF24";
         ctx.fillRect(p.x - w / 2, p.y - h, w, Math.max(3, 8 * p.scale));
 
-        if (p.scale > 0.38) {
-          ctx.fillStyle = "#FEF3C7";
-          ctx.font = `bold ${Math.max(10, Math.round(13 * p.scale))}px sans-serif`;
+        // White Shimenawa zigzag charms
+        ctx.fillStyle = "#FFFBEB";
+        for (const offset of [-0.28, 0, 0.28]) {
+          const cx = p.x + w * offset;
+          ctx.beginPath();
+          ctx.moveTo(cx, p.y - h + 7 * p.scale);
+          ctx.lineTo(cx - 5 * p.scale, p.y - h + 16 * p.scale);
+          ctx.lineTo(cx + 5 * p.scale, p.y - h + 16 * p.scale);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        if (p.scale > 0.34) {
+          ctx.fillStyle = "#FEF08A";
+          ctx.font = `900 ${Math.max(10, Math.round(13.5 * p.scale))}px system-ui, sans-serif`;
           ctx.textAlign = "center";
-          ctx.fillText("▲ NHẢY", p.x, p.y - h * 0.35);
+          ctx.fillText("▲ NHẢY", p.x, p.y - h * 0.28);
         }
       } else {
-        // High crimson Torii beam -> Slide under!
-        const postH = 105 * p.scale;
-        const beamH = 42 * p.scale;
-        const postW = Math.max(4, 10 * p.scale);
+        // High crimson Torii beam with swaying Noren curtain -> Slide under!
+        const postH = 112 * p.scale;
+        const beamH = 46 * p.scale;
+        const postW = Math.max(4, 11 * p.scale);
+        const sway = Math.sin(runCycle * 5 + obs.id) * 4 * p.scale;
 
-        ctx.fillStyle = "#991B32";
+        ctx.fillStyle = "#881337";
         ctx.fillRect(p.x - w / 2, p.y - postH, postW, postH);
         ctx.fillRect(p.x + w / 2 - postW, p.y - postH, postW, postH);
 
-        ctx.fillStyle = "#BE123C";
-        ctx.fillRect(p.x - w / 2 - 4 * p.scale, p.y - postH, w + 8 * p.scale, beamH);
-        ctx.strokeStyle = "#FDE68A";
-        ctx.lineWidth = Math.max(1, 2 * p.scale);
-        ctx.strokeRect(p.x - w / 2 - 4 * p.scale, p.y - postH, w + 8 * p.scale, beamH);
+        // Noren banner gradient
+        const beamGrad = ctx.createLinearGradient(0, p.y - postH, 0, p.y - postH + beamH);
+        beamGrad.addColorStop(0, "#E11D48");
+        beamGrad.addColorStop(1, "#881337");
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(p.x - w / 2 - 4 * p.scale, p.y - postH);
+        ctx.lineTo(p.x + w / 2 + 4 * p.scale, p.y - postH);
+        ctx.lineTo(p.x + w / 2 + 4 * p.scale + sway, p.y - postH + beamH);
+        ctx.lineTo(p.x - w / 2 - 4 * p.scale + sway, p.y - postH + beamH);
+        ctx.closePath();
+        ctx.fill();
 
-        if (p.scale > 0.38) {
+        ctx.strokeStyle = "#FDE68A";
+        ctx.lineWidth = Math.max(1.2, 2.2 * p.scale);
+        ctx.stroke();
+
+        // Top dark wooden eaves
+        ctx.fillStyle = "#0F172A";
+        ctx.fillRect(p.x - w / 2 - 7 * p.scale, p.y - postH - 5 * p.scale, w + 14 * p.scale, Math.max(3, 6 * p.scale));
+
+        if (p.scale > 0.34) {
           ctx.fillStyle = "#FFF1F2";
-          ctx.font = `bold ${Math.max(10, Math.round(13 * p.scale))}px sans-serif`;
+          ctx.font = `900 ${Math.max(10, Math.round(13.5 * p.scale))}px system-ui, sans-serif`;
           ctx.textAlign = "center";
-          ctx.fillText("▼ TRƯỢT", p.x, p.y - postH + beamH * 0.62);
+          ctx.fillText("▼ TRƯỢT", p.x + sway * 0.5, p.y - postH + beamH * 0.62);
         }
       }
     };
@@ -739,53 +964,79 @@ export default function TempleRunCanvas({
 
       for (const lane of LANES) {
         const p = project(lane, gate.z);
-        const cardW = p.laneWidth * 0.9;
-        const cardH = Math.max(26, 98 * p.scale);
+        const cardW = p.laneWidth * 0.92;
+        const cardH = Math.max(28, 102 * p.scale);
         const cardX = p.x - cardW / 2;
-        const cardY = p.y - cardH - 12 * p.scale;
+        const cardY = p.y - cardH - 14 * p.scale;
         const opt = gate.options[lane];
+        const isSelectedLane = Math.round(visualLane) === lane && gate.z < 0.72;
 
-        // Glowing spirit arch behind card
-        const isSelectedLane = Math.round(visualLane) === lane && gate.z < 0.65;
         ctx.save();
-        ctx.fillStyle = isSelectedLane
-          ? "rgba(251, 191, 36, 0.25)"
-          : "rgba(200, 30, 69, 0.16)";
-        ctx.beginPath();
-        ctx.roundRect(cardX - 4 * p.scale, cardY - 4 * p.scale, cardW + 8 * p.scale, cardH + 8 * p.scale, 12 * p.scale);
-        ctx.fill();
 
-        // Main card panel
-        ctx.fillStyle = isSelectedLane ? "rgba(30, 27, 75, 0.96)" : "rgba(17, 24, 39, 0.92)";
+        // Soft glowing shrine spirit aura behind selected gate
+        if (isSelectedLane) {
+          const glow = ctx.createRadialGradient(p.x, cardY + cardH * 0.5, 4, p.x, cardY + cardH * 0.5, cardW * 0.78);
+          glow.addColorStop(0, "rgba(251, 191, 36, 0.42)");
+          glow.addColorStop(1, "rgba(251, 191, 36, 0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(cardX - cardW * 0.25, cardY - cardH * 0.25, cardW * 1.5, cardH * 1.5);
+        }
+
+        // Gate pillars to stone ground
+        ctx.fillStyle = isSelectedLane ? "#F59E0B" : "#BE123C";
+        const legW = Math.max(2.5, 7 * p.scale);
+        ctx.fillRect(cardX + 5 * p.scale, cardY + cardH, legW, 14 * p.scale);
+        ctx.fillRect(cardX + cardW - legW - 5 * p.scale, cardY + cardH, legW, 14 * p.scale);
+
+        // Lacquer card body with vertical gradient
+        const bodyGrad = ctx.createLinearGradient(0, cardY, 0, cardY + cardH);
+        if (isSelectedLane) {
+          bodyGrad.addColorStop(0, "rgba(49, 46, 129, 0.97)");
+          bodyGrad.addColorStop(1, "rgba(17, 24, 39, 0.98)");
+        } else {
+          bodyGrad.addColorStop(0, "rgba(30, 27, 46, 0.94)");
+          bodyGrad.addColorStop(1, "rgba(15, 13, 26, 0.95)");
+        }
+
+        ctx.fillStyle = bodyGrad;
         ctx.strokeStyle = isSelectedLane ? "#FBBF24" : "#F43F5E";
-        ctx.lineWidth = Math.max(1.5, (isSelectedLane ? 3.5 : 2.2) * p.scale);
+        ctx.lineWidth = Math.max(1.5, (isSelectedLane ? 3.8 : 2.2) * p.scale);
         ctx.beginPath();
         ctx.roundRect(cardX, cardY, cardW, cardH, 10 * p.scale);
         ctx.fill();
         ctx.stroke();
 
-        // Gate pillars to ground
+        // Decorative mini Torii curved roof cap on top of each vocab gate
+        const roofOverhang = 8 * p.scale;
         ctx.fillStyle = isSelectedLane ? "#F59E0B" : "#C81E45";
-        const legW = Math.max(2, 6 * p.scale);
-        ctx.fillRect(cardX + 4 * p.scale, cardY + cardH, legW, 12 * p.scale);
-        ctx.fillRect(cardX + cardW - legW - 4 * p.scale, cardY + cardH, legW, 12 * p.scale);
+        ctx.beginPath();
+        ctx.moveTo(cardX - roofOverhang, cardY - 4 * p.scale);
+        ctx.quadraticCurveTo(p.x, cardY + 3 * p.scale, cardX + cardW + roofOverhang, cardY - 4 * p.scale);
+        ctx.lineTo(cardX + cardW + roofOverhang - 3 * p.scale, cardY + 4 * p.scale);
+        ctx.quadraticCurveTo(p.x, cardY + 8 * p.scale, cardX - roofOverhang + 3 * p.scale, cardY + 4 * p.scale);
+        ctx.closePath();
+        ctx.fill();
 
         // Text inside gate
-        if (p.scale > 0.2) {
-          const mainFontSize = Math.max(10, Math.min(22, Math.round(21 * p.scale)));
-          ctx.fillStyle = "#FFFFFF";
-          ctx.font = `800 ${mainFontSize}px "Noto Sans JP", system-ui, sans-serif`;
+        if (p.scale > 0.19) {
+          const mainFontSize = Math.max(10, Math.min(23, Math.round(22 * p.scale)));
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
+          ctx.shadowColor = "rgba(0,0,0,0.75)";
+          ctx.shadowBlur = 4;
 
           if (opt.sub) {
-            ctx.fillText(opt.main, p.x, cardY + cardH * 0.42, cardW - 10 * p.scale);
-            const subFontSize = Math.max(8, Math.min(13, Math.round(12.5 * p.scale)));
+            ctx.fillStyle = isSelectedLane ? "#FEF9C3" : "#FFFFFF";
+            ctx.font = `800 ${mainFontSize}px "Noto Sans JP", system-ui, sans-serif`;
+            ctx.fillText(opt.main, p.x, cardY + cardH * 0.44, cardW - 12 * p.scale);
+            const subFontSize = Math.max(8, Math.min(13.5, Math.round(13 * p.scale)));
             ctx.fillStyle = "#FDE68A";
             ctx.font = `600 ${subFontSize}px "Noto Sans JP", system-ui, sans-serif`;
-            ctx.fillText(opt.sub, p.x, cardY + cardH * 0.74, cardW - 10 * p.scale);
+            ctx.fillText(opt.sub, p.x, cardY + cardH * 0.76, cardW - 12 * p.scale);
           } else {
-            ctx.fillText(opt.main, p.x, cardY + cardH * 0.52, cardW - 10 * p.scale);
+            ctx.fillStyle = isSelectedLane ? "#FEF9C3" : "#FFFFFF";
+            ctx.font = `800 ${mainFontSize}px "Noto Sans JP", system-ui, sans-serif`;
+            ctx.fillText(opt.main, p.x, cardY + cardH * 0.54, cardW - 12 * p.scale);
           }
         }
         ctx.restore();
@@ -795,16 +1046,25 @@ export default function TempleRunCanvas({
     const drawRunner = () => {
       const p = project(visualLane, 0.05);
       const jumpProgress = jumpTimer > 0 ? 1 - jumpTimer / JUMP_DURATION : 0;
-      const jumpArc = jumpTimer > 0 ? Math.sin(jumpProgress * Math.PI) * 86 : 0;
+      const jumpArc = jumpTimer > 0 ? Math.sin(jumpProgress * Math.PI) * 90 : 0;
       const isSliding = slideTimer > 0;
-      const tilt = (targetLane - visualLane) * 0.22;
+      const tilt = (targetLane - visualLane) * 0.24;
 
       // Ground shadow
-      const shadowScale = Math.max(0.45, 1 - jumpArc / 130);
-      ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+      const shadowScale = Math.max(0.4, 1 - jumpArc / 135);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
       ctx.beginPath();
-      ctx.ellipse(p.x, p.y + 4, 24 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(p.x, p.y + 5, 27 * shadowScale, 9 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // Subtle glowing ring under feet while jumping or high combo
+      if (jumpTimer > 0 || combo >= 3) {
+        ctx.strokeStyle = combo >= 3 ? "rgba(251, 191, 36, 0.65)" : "rgba(56, 189, 248, 0.55)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 5, 32 * shadowScale, 11 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
       // Blink if invulnerable
       if (invulnTimer > 0 && Math.floor(invulnTimer * 18) % 2 === 0) {
@@ -815,81 +1075,180 @@ export default function TempleRunCanvas({
       ctx.translate(p.x, p.y - jumpArc);
       ctx.rotate(tilt);
 
-      const stride = Math.sin(runCycle * 14);
-      const bodyHeight = isSliding ? 26 : 56;
-      const bodyY = isSliding ? -22 : -48;
+      const stride = Math.sin(runCycle * 15);
+      const bob = isSliding ? 0 : Math.abs(Math.cos(runCycle * 15)) * 4;
+      const bodyHeight = isSliding ? 26 : 58;
+      const bodyY = (isSliding ? -22 : -50) - bob;
 
-      // Flowing crimson headband scarf trailing behind!
+      // Flowing dual-tail crimson scarf fluttering behind!
       ctx.strokeStyle = "#F43F5E";
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 6.5;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(0, bodyY - 8);
-      ctx.quadraticCurveTo(
-        -12 + Math.sin(runCycle * 16) * 8,
-        bodyY + 8,
-        -22 + Math.cos(runCycle * 14) * 10,
-        bodyY + 18
+      ctx.moveTo(0, bodyY - 6);
+      ctx.bezierCurveTo(
+        -16 + Math.sin(runCycle * 16) * 8,
+        bodyY + 6,
+        -26 + Math.cos(runCycle * 14) * 10,
+        bodyY + 14,
+        -34 + Math.sin(runCycle * 18) * 12,
+        bodyY + 24
       );
       ctx.stroke();
 
-      // Legs
+      ctx.strokeStyle = "#FDA4AF";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(2, bodyY - 4);
+      ctx.quadraticCurveTo(
+        -14 + Math.cos(runCycle * 15) * 6,
+        bodyY + 10,
+        -24 + Math.sin(runCycle * 16) * 9,
+        bodyY + 20
+      );
+      ctx.stroke();
+
+      // Animated Legs + Tabi boots
       if (!isSliding) {
-        ctx.strokeStyle = "#1E293B";
-        ctx.lineWidth = 9;
+        ctx.strokeStyle = "#0F172A";
+        ctx.lineWidth = 9.5;
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(-7, -22);
-        ctx.lineTo(-9, -4 + stride * 10);
-        ctx.moveTo(7, -22);
-        ctx.lineTo(9, -4 - stride * 10);
+        ctx.moveTo(-7, -20 - bob);
+        ctx.lineTo(-10, -2 + stride * 11);
+        ctx.moveTo(7, -20 - bob);
+        ctx.lineTo(10, -2 - stride * 11);
+        ctx.stroke();
+
+        // White ankle wraps
+        ctx.strokeStyle = "#F8FAFC";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-10, -6 + stride * 11);
+        ctx.lineTo(-10, -1 + stride * 11);
+        ctx.moveTo(10, -6 - stride * 11);
+        ctx.lineTo(10, -1 - stride * 11);
         ctx.stroke();
       } else {
-        // Sliding legs forward
-        ctx.strokeStyle = "#1E293B";
-        ctx.lineWidth = 9;
+        // Low sliding pose + dust sparks
+        ctx.strokeStyle = "#0F172A";
+        ctx.lineWidth = 9.5;
         ctx.beginPath();
-        ctx.moveTo(-10, -8);
-        ctx.lineTo(18, -5);
+        ctx.moveTo(-12, -8);
+        ctx.lineTo(22, -5);
         ctx.stroke();
       }
 
-      // Runner torso (Kyoto dojo tunic)
-      ctx.fillStyle = "#C81E45";
+      // Pumping arms
+      if (!isSliding) {
+        ctx.strokeStyle = "#E11D48";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(-15, bodyY + 8);
+        ctx.lineTo(-22, bodyY + 22 - stride * 7);
+        ctx.moveTo(15, bodyY + 8);
+        ctx.lineTo(22, bodyY + 22 + stride * 7);
+        ctx.stroke();
+      }
+
+      // Runner Kyoto Haori Tunic with gradient
+      const tunicGrad = ctx.createLinearGradient(-16, bodyY, 16, bodyY + bodyHeight * 0.6);
+      tunicGrad.addColorStop(0, "#E11D48");
+      tunicGrad.addColorStop(1, "#9F1239");
+      ctx.fillStyle = tunicGrad;
       ctx.beginPath();
-      ctx.roundRect(-16, bodyY, 32, bodyHeight * 0.56, 8);
+      ctx.roundRect(-17, bodyY, 34, bodyHeight * 0.58, 9);
       ctx.fill();
 
-      // Gold belt sash
+      // White haori trim V-collar & back crest
+      ctx.fillStyle = "#F8FAFC";
+      ctx.fillRect(-17, bodyY + bodyHeight * 0.44, 34, 3);
       ctx.fillStyle = "#FBBF24";
-      ctx.fillRect(-16, bodyY + bodyHeight * 0.36, 32, 6);
+      ctx.fillRect(-17, bodyY + bodyHeight * 0.34, 34, 6.5);
 
-      // Head + dark hair
-      const headY = bodyY - 14;
-      ctx.fillStyle = "#111827";
+      // Golden circle crest on back
+      ctx.strokeStyle = "rgba(254, 240, 138, 0.85)";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(0, headY, 13, 0, Math.PI * 2);
+      ctx.arc(0, bodyY + bodyHeight * 0.19, 5.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Head + stylized spiky hair
+      const headY = bodyY - 14;
+      ctx.fillStyle = "#0F172A";
+      ctx.beginPath();
+      ctx.arc(0, headY, 13.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // White headband
+      // White Hachimaki headband
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(-13, headY - 4, 26, 4);
+      ctx.fillRect(-13.5, headY - 4.5, 27, 4.5);
 
       ctx.restore();
 
-      // Chasing Oni Shadow Spirit appears at bottom edge when hearts <= 1!
-      if (hearts === 1) {
-        const oniBob = Math.sin(runCycle * 12) * 5;
+      // Dynamic Anime Speed Lines at screen edges when moving fast or on a combo!
+      if (combo >= 2 || baseSpeed > 0.3) {
+        const intensity = Math.min(0.45, (combo * 0.08) + (baseSpeed - 0.25) * 1.1);
         ctx.save();
-        ctx.globalAlpha = 0.72;
-        ctx.fillStyle = "#4C0519";
+        ctx.strokeStyle = `rgba(255, 241, 242, ${intensity})`;
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 8; i++) {
+          const isLeft = i % 2 === 0;
+          const phase = ((runCycle * 3.5 + i * 0.37) % 1);
+          const xEdge = isLeft ? width * (0.02 + (i % 3) * 0.04) : width * (0.98 - (i % 3) * 0.04);
+          const yStart = height * (0.15 + phase * 0.7);
+          ctx.beginPath();
+          ctx.moveTo(xEdge, yStart);
+          ctx.lineTo(xEdge + (isLeft ? -16 : 16), yStart + 54);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Dramatic Horned Oni Shadow Spirit chasing closely when hearts === 1!
+      if (hearts === 1) {
+        const oniBob = Math.sin(runCycle * 13) * 5;
+        const oniY = height - 8 + oniBob;
+        ctx.save();
+
+        // Dark crimson aura
+        const oniAura = ctx.createRadialGradient(p.x, oniY - 20, 8, p.x, oniY - 20, 72);
+        oniAura.addColorStop(0, "rgba(225, 29, 72, 0.55)");
+        oniAura.addColorStop(1, "rgba(76, 5, 25, 0)");
+        ctx.fillStyle = oniAura;
         ctx.beginPath();
-        ctx.arc(p.x, height - 10 + oniBob, 38, Math.PI, 0);
+        ctx.arc(p.x, oniY - 20, 72, 0, Math.PI * 2);
         ctx.fill();
-        // Glowing Oni eyes
-        ctx.fillStyle = "#FB7185";
+
+        // Oni head dome
+        ctx.fillStyle = "rgba(46, 5, 20, 0.9)";
         ctx.beginPath();
-        ctx.arc(p.x - 12, height - 26 + oniBob, 4.5, 0, Math.PI * 2);
-        ctx.arc(p.x + 12, height - 26 + oniBob, 4.5, 0, Math.PI * 2);
+        ctx.arc(p.x, oniY, 42, Math.PI, 0);
+        ctx.fill();
+
+        // Oni curved horns
+        ctx.fillStyle = "#FDE68A";
+        ctx.beginPath();
+        ctx.moveTo(p.x - 24, oniY - 28);
+        ctx.lineTo(p.x - 36, oniY - 56);
+        ctx.lineTo(p.x - 14, oniY - 36);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(p.x + 24, oniY - 28);
+        ctx.lineTo(p.x + 36, oniY - 56);
+        ctx.lineTo(p.x + 14, oniY - 36);
+        ctx.closePath();
+        ctx.fill();
+
+        // Fierce glowing eyes
+        ctx.fillStyle = "#FB7185";
+        ctx.shadowColor = "#F43F5E";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.ellipse(p.x - 14, oniY - 22, 6, 3.5, 0.25, 0, Math.PI * 2);
+        ctx.ellipse(p.x + 14, oniY - 22, 6, 3.5, -0.25, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }

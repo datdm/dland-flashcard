@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import { ChevronRightIcon } from "@/components/NavIcons";
+import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 
 import battleCoverImg from "@/assets/images/game_cover_battle_arena_1797680700455.jpg";
 import monsterCoverImg from "@/assets/images/game_cover_monster_shooter_1797680700409.jpg";
@@ -17,6 +18,7 @@ interface GameItem {
   coverSrc: string;
   coverAlt: string;
   fallbackGradient: string;
+  languages: "all" | string[];
 }
 
 const GAMES: GameItem[] = [
@@ -29,6 +31,7 @@ const GAMES: GameItem[] = [
     coverSrc: "/images/game_cover_temple_run.svg",
     coverAlt: "Temple Run Từ Vựng",
     fallbackGradient: "from-[#0F172A] via-[#2D1B4E] to-[#881337]",
+    languages: "all",
   },
   {
     id: "shiritori",
@@ -39,6 +42,7 @@ const GAMES: GameItem[] = [
     coverSrc: shiritoriCoverImg.src,
     coverAlt: "Nối chữ Shiritori",
     fallbackGradient: "from-[#12192B] via-[#1E2946] to-[#4A1C2C]",
+    languages: ["ja"],
   },
   {
     id: "battle",
@@ -49,6 +53,7 @@ const GAMES: GameItem[] = [
     coverSrc: battleCoverImg.src,
     coverAlt: "Đấu trường online",
     fallbackGradient: "from-[#191A32] via-[#2B1F3F] to-[#5B182C]",
+    languages: ["ja"],
   },
   {
     id: "monster-shooter",
@@ -59,11 +64,21 @@ const GAMES: GameItem[] = [
     coverSrc: monsterCoverImg.src,
     coverAlt: "Bắn Quái Vật",
     fallbackGradient: "from-[#131C31] via-[#27203B] to-[#6B1D2F]",
+    languages: ["ja"],
   },
 ];
 
 export default function EntertainmentPage() {
+  const { activeLanguage } = useLanguageSetting();
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  const visibleGames = useMemo(
+    () =>
+      GAMES.filter(
+        (g) => g.languages === "all" || g.languages.includes(activeLanguage.code)
+      ),
+    [activeLanguage.code]
+  );
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#111827] pb-16">
@@ -73,7 +88,7 @@ export default function EntertainmentPage() {
             Giải trí
           </h1>
           <p className="text-sm text-[#6B7280]">
-            Chọn trò chơi để luyện từ vựng tiếng Nhật.
+            Chọn trò chơi để luyện từ vựng {activeLanguage.name}.
           </p>
         </header>
 
@@ -81,7 +96,7 @@ export default function EntertainmentPage() {
           aria-label="Danh sách trò chơi"
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
         >
-          {GAMES.map((game) => (
+          {visibleGames.map((game) => (
             <Link
               key={game.id}
               href={game.href}
