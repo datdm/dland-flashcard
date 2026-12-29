@@ -239,7 +239,7 @@ function getLangBadgeCode(code: string): string {
 function getLangRoadmapSubtitle(code: string): string {
   switch (code) {
     case "en":
-      return "Lộ trình IELTS 7.0";
+      return "CEFR A1–C1 & IELTS";
     case "de":
       return "Lộ trình Goethe";
     case "ko":
@@ -258,7 +258,7 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
       return [
         { href: "/", label: "Trang chủ", icon: "🏠", group: "study" },
         { href: "/search", label: "Tra cứu từ điển", icon: "🔍", group: "study" },
-        { href: "/curriculum", label: "Lộ trình IELTS 7.0", icon: "📚", group: "study" },
+        { href: "/curriculum", label: "Giáo trình", icon: "📚", group: "study" },
         { href: "/practice", label: "Luyện chuyên sâu", icon: "🏆", group: "practice" },
         { href: "/translate", label: "Dịch văn bản", icon: "🌐", group: "practice" },
         { href: "/flashcard/all", label: "Ôn tập Flashcard", icon: "🎴", group: "practice" },
