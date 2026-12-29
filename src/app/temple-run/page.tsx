@@ -796,23 +796,23 @@ export default function TempleRunPage() {
 
             {/* Fixed Top Prompt + Static 3-Lane Answer Cards (Easy to Read!) */}
             {activePrompt && !isPaused && (
-              <div className="absolute top-14 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-2xl space-y-2">
-                <div className="bg-slate-950/90 backdrop-blur-md border border-amber-400/80 rounded-2xl px-4 py-2 text-center shadow-xl pointer-events-none">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              <div className="absolute top-14 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-3xl space-y-2.5">
+                <div className="bg-slate-950/92 backdrop-blur-md border-2 border-amber-400/85 rounded-2xl px-5 py-3 text-center shadow-2xl pointer-events-none">
+                  <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">
                     {activePrompt.hintText}
                   </div>
-                  <div className="text-base sm:text-xl font-black text-white mt-0.5 leading-snug">
+                  <div className="text-xl sm:text-3xl font-black text-white mt-1 leading-snug">
                     {activePrompt.promptMain}
                   </div>
                   {activePrompt.promptSub && (
-                    <div className="text-xs font-semibold text-amber-200 mt-0.5">
+                    <div className="text-sm sm:text-base font-bold text-amber-200 mt-0.5">
                       {activePrompt.promptSub}
                     </div>
                   )}
                 </div>
 
                 {/* 3 Fixed Lane Answer Cards matching Left / Center / Right */}
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-2.5">
                   {(
                     [
                       { lane: -1 as const, tag: "1 · TRÁI", opt: activePrompt.options.left },
@@ -826,28 +826,28 @@ export default function TempleRunPage() {
                         key={lane}
                         type="button"
                         onClick={() => sendControl(`lane:${lane}`)}
-                        className={`rounded-xl px-2.5 py-2 text-center transition-all cursor-pointer backdrop-blur-md border-2 ${
+                        className={`rounded-xl px-3 py-2.5 sm:py-3 text-center transition-all cursor-pointer backdrop-blur-md border-2 ${
                           isSelected
-                            ? "bg-indigo-950/95 border-amber-400 shadow-lg shadow-amber-500/20 scale-[1.02]"
-                            : "bg-slate-950/85 border-white/15 hover:border-rose-400/60"
+                            ? "bg-indigo-950/95 border-amber-400 shadow-lg shadow-amber-500/25 scale-[1.02]"
+                            : "bg-slate-950/88 border-white/15 hover:border-rose-400/60"
                         }`}
                       >
                         <div
-                          className={`text-[10px] font-extrabold uppercase tracking-wider ${
+                          className={`text-[11px] sm:text-xs font-extrabold uppercase tracking-wider ${
                             isSelected ? "text-amber-300" : "text-slate-400"
                           }`}
                         >
                           {tag}
                         </div>
                         <div
-                          className={`text-xs sm:text-sm font-extrabold mt-0.5 leading-snug break-words ${
+                          className={`text-base sm:text-xl font-black mt-1 leading-snug break-words ${
                             isSelected ? "text-amber-50" : "text-white"
                           }`}
                         >
                           {opt.main}
                         </div>
                         {opt.sub && (
-                          <div className="text-[10px] sm:text-[11px] font-semibold text-amber-200/90 mt-0.5 truncate">
+                          <div className="text-xs sm:text-sm font-semibold text-amber-200/95 mt-0.5 truncate">
                             {opt.sub}
                           </div>
                         )}
