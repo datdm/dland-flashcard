@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
-import PasswordChangeDialog from "@/components/PasswordChangeDialog";
 import UploadPanel from "@/components/UploadPanel";
 import * as syncService from "@/lib/syncService";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
@@ -11,7 +10,6 @@ import { useNotebooks } from "@/hooks/useNotebooks";
 import { useProgress } from "@/hooks/useProgress";
 import NavMenuSettingsPanel from "@/components/NavMenuSettingsPanel";
 import PrimaryLanguageSettingsPanel from "@/components/PrimaryLanguageSettingsPanel";
-import ActiveDevicesPanel from "@/components/ActiveDevicesPanel";
 
 function NotebookProgressSettingsPanel() {
   const { notebooks } = useNotebooks();
@@ -162,17 +160,7 @@ function ResetHistorySettingsPanel() {
 
 export default function SettingsPage() {
   const { user, isAuthenticated, openAuthModal } = useAuth();
-  const [showPasswordDialog, setShowPasswordDialog] = useState(false);
-
-  const {
-    activeLangCode,
-    draftLangCode,
-    activeLanguage,
-    hasUnsavedChanges,
-    supportedLanguages,
-    selectDraftLanguage,
-    saveLanguage,
-  } = useLanguageSetting();
+  const { activeLanguage } = useLanguageSetting();
 
   return (
     <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
@@ -214,42 +202,36 @@ export default function SettingsPage() {
             {/* Reset History & Progress Section */}
             <ResetHistorySettingsPanel />
 
-            {/* Account Info Section */}
+            {/* Profile & Account Shortcut (Account settings moved to /profile) */}
             {user && (
-              <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAECEF] space-y-3.5">
-                <h2 className="text-sm sm:text-base font-bold text-[#111827]">
-                  Thông tin tài khoản LearnD
-                </h2>
-                <div className="bg-[#F8F9FA] rounded-xl p-3.5 border border-[#F1F3F5] flex items-center justify-between">
-                  <div>
-                    <p className="text-[11px] text-[#6B7280] font-medium">Tên đăng nhập</p>
-                    <p className="text-sm sm:text-base font-bold text-[#111827]">{user.username}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowPasswordDialog(true)}
-                    className="px-3.5 py-1.5 bg-[#C81E45] text-white rounded-xl hover:bg-[#A61738] transition-colors font-semibold text-xs cursor-pointer"
-                  >
-                    Đổi mật khẩu
-                  </button>
-                </div>
-                <ActiveDevicesPanel />
-                {user.isAdmin && (
-                  <div className="p-3.5 rounded-xl bg-[#FFF6F8] border border-[#FBD5DC] flex items-center justify-between gap-3">
-                    <div>
-                      <h3 className="text-xs font-bold text-[#C81E45]">Quyền Quản trị viên (Admin)</h3>
-                      <p className="text-[11px] text-[#6B7280] mt-0.5">
-                        Truy cập bảng điều khiển quản trị viên để theo dõi hệ thống và cấu hình nội dung.
-                      </p>
+              <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAECEF] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.displayName || user.username}
+                      className="w-11 h-11 rounded-full object-cover border border-[#FBD5DC] shrink-0"
+                    />
+                  ) : (
+                    <div className="w-11 h-11 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] font-bold text-sm flex items-center justify-center shrink-0">
+                      {(user.displayName || user.username).slice(0, 1).toUpperCase()}
                     </div>
-                    <Link
-                      href="/admin"
-                      className="px-3.5 py-1.5 bg-[#C81E45] text-white font-semibold rounded-xl hover:bg-[#A61738] transition-colors text-xs shrink-0"
-                    >
-                      Vào Dashboard →
-                    </Link>
+                  )}
+                  <div className="min-w-0">
+                    <h2 className="text-sm sm:text-base font-bold text-[#111827] truncate">
+                      {user.displayName || user.username}
+                    </h2>
+                    <p className="text-xs text-[#6B7280] mt-0.5">
+                      Đổi ảnh đại diện, email, mật khẩu và quản lý thiết bị đăng nhập tại trang Hồ sơ cá nhân.
+                    </p>
                   </div>
-                )}
+                </div>
+                <Link
+                  href="/profile"
+                  className="self-start sm:self-auto px-4 py-2 bg-[#C81E45] hover:bg-[#A61738] text-white font-semibold rounded-xl transition-colors text-xs shrink-0"
+                >
+                  Mở Hồ sơ cá nhân →
+                </Link>
               </div>
             )}
 
@@ -307,11 +289,6 @@ export default function SettingsPage() {
         )}
       </div>
 
-      {/* Password Change Dialog */}
-      <PasswordChangeDialog
-        isOpen={showPasswordDialog}
-        onClose={() => setShowPasswordDialog(false)}
-      />
     </div>
   );
 }

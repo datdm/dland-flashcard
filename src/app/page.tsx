@@ -91,22 +91,50 @@ export default function HomePage() {
     });
   }, [rawCurriculumGroups, isCurriculumHidden]);
 
-  // Compute daily learned progress (default daily target: 20 words)
+  // Compute daily learned progress strictly for the active language using local calendar date
   const DAILY_TARGET = 20;
   const { learnedToday, dailyPercent } = useMemo(() => {
     if (!isAuthenticated) {
       return { learnedToday: 0, dailyPercent: 0 };
     }
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+    const activeVocabIds = new Set<string>();
+    for (const nb of notebooks) {
+      for (const v of nb.vocabulary || []) {
+        if (v?.id) activeVocabIds.add(v.id);
+      }
+    }
+    for (const group of curriculumGroups) {
+      for (const book of group.books || []) {
+        for (const lesson of book.lessons || []) {
+          for (const v of lesson.vocabulary || []) {
+            if (v?.id) activeVocabIds.add(v.id);
+          }
+        }
+      }
+      for (const lesson of group.lessons || []) {
+        for (const v of lesson.vocabulary || []) {
+          if (v?.id) activeVocabIds.add(v.id);
+        }
+      }
+    }
+
     let count = 0;
-    for (const item of Object.values(progress)) {
-      if (item?.learned && item.learnedAt && item.learnedAt.startsWith(todayStr)) {
+    for (const [id, item] of Object.entries(progress)) {
+      if (!item?.learned || !item.learnedAt) continue;
+      if (!activeVocabIds.has(id)) continue;
+      const d = new Date(item.learnedAt);
+      if (Number.isNaN(d.getTime())) continue;
+      const itemKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      if (itemKey === todayKey) {
         count++;
       }
     }
     const pct = Math.min(100, Math.round((count / DAILY_TARGET) * 100));
     return { learnedToday: count, dailyPercent: pct };
-  }, [progress, isAuthenticated]);
+  }, [progress, isAuthenticated, notebooks, curriculumGroups]);
 
   // Resolve current in-progress lesson directly from loaded curriculumGroups (no duplicate JSON fetch)
   const inProgressLesson = useMemo<ActiveLessonSummary | null>(() => {
@@ -188,13 +216,13 @@ export default function HomePage() {
     return "ja-JP";
   };
 
-  // Build Word of the Day pool from ALL of the logged-in user's notebooks
+  // Build Word of the Day pool from the active language's notebooks
   const dailyWordPool = useMemo<DailyWordItem[]>(() => {
     if (!isAuthenticated) return [];
-    const allNotebookWords: DailyWordItem[] = [];
+    const activeNotebookWords: DailyWordItem[] = [];
 
-    for (const nb of allNotebooks) {
-      const nbTtsLang = resolveTtsLang(nb.lang || "ja");
+    for (const nb of notebooks) {
+      const nbTtsLang = resolveTtsLang(nb.lang || activeLanguage.code);
       for (const v of nb.vocabulary || []) {
         const mainWord = (v.kanji || v.hiragana || "").trim();
         if (!mainWord) continue;
@@ -209,7 +237,7 @@ export default function HomePage() {
         if (v.onyomi) metaParts.push(`Hán Việt: ${v.onyomi}`);
         if (v.phonetic && v.phonetic !== reading) metaParts.push(v.phonetic);
 
-        allNotebookWords.push({
+        activeNotebookWords.push({
           word: mainWord,
           reading,
           meta: metaParts.join(" · ") || `Sổ tay: ${nb.name}`,
@@ -221,8 +249,8 @@ export default function HomePage() {
       }
     }
 
-    return allNotebookWords;
-  }, [isAuthenticated, allNotebooks]);
+    return activeNotebookWords;
+  }, [isAuthenticated, notebooks, activeLanguage.code]);
 
   // Pick a random word whenever the notebook pool loads or changes
   useEffect(() => {
@@ -322,7 +350,7 @@ export default function HomePage() {
                 {levelBadgeText}
               </span>
               <h1 className="text-lg sm:text-2xl font-bold text-[#111827] tracking-tight mt-2.5 sm:mt-3">
-                Xin chào, {user ? user.username : "Học viên"}!
+                Xin chào, {user ? (user.displayName || user.username) : "Học viên"}!
               </h1>
               <p className="text-xs sm:text-[13px] text-[#4B5563] mt-1.5 leading-relaxed max-w-md">
                 {!isAuthenticated

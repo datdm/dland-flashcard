@@ -3,12 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import * as syncService from "@/lib/syncService";
 
-interface User {
-  id: string;
-  username: string;
-  createdAt: string;
-  isAdmin?: boolean;
-}
+export type User = syncService.User;
 
 interface AuthModalConfig {
   isOpen: boolean;
@@ -31,6 +26,9 @@ interface AuthContextType {
   register: (username: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
   syncDataNow: () => Promise<void>;
+  updateProfile: (
+    payload: syncService.UpdateProfilePayload
+  ) => Promise<{ success: boolean; user?: User; message?: string; error?: string }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -251,6 +249,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const updateProfile = useCallback(async (payload: syncService.UpdateProfilePayload) => {
+    const result = await syncService.updateUserProfile(payload);
+    if (result.success && result.user) {
+      setUser(result.user);
+    }
+    return result;
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -264,6 +270,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         register,
         logout,
         syncDataNow,
+        updateProfile,
       }}
     >
       {children}

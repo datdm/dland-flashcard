@@ -315,6 +315,7 @@ export function NavHrefIcon({ href, className = "w-[17px] h-[17px]" }: { href: s
   if (href.startsWith("/flashcard")) return <LayersIcon className={className} />;
   if (href.startsWith("/notebooks")) return <BookmarkIcon className={className} />;
   if (href === "/history") return <BarChartIcon className={className} />;
+  if (href === "/profile") return <UserIcon className={className} />;
   if (href === "/settings") return <SettingsIcon className={className} />;
   if (href === "/admin") return <ShieldIcon className={className} />;
   if (href === "/shadowing") return <FilmIcon className={className} />;

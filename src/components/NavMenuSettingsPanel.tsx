@@ -7,7 +7,7 @@ import { getNavItemsForLanguage } from "@/components/Navbar";
 import { useAuth } from "@/context/AuthContext";
 
 // Items that MUST always stay visible (cannot be hidden)
-const ALWAYS_VISIBLE = new Set(["/", "/settings"]);
+const ALWAYS_VISIBLE = new Set(["/", "/profile", "/settings"]);
 
 export default function NavMenuSettingsPanel() {
   const { user } = useAuth();

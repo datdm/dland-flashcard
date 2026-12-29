@@ -273,6 +273,7 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
         { href: "/practice/ai-voice-room", label: "Phòng Luyện Voice AI", icon: "🎙️", group: "practice", isComingSoon: true, isDevOnly: true },
         { href: "/practice/mock-interview", label: "Phỏng Vấn Xin Việc AI", icon: "💼", group: "practice", isComingSoon: true, isDevOnly: true },
+        { href: "/profile", label: "Hồ sơ cá nhân", icon: "👤", group: "personal" },
         { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
 
@@ -290,6 +291,7 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/grammar", label: "Ngữ pháp Tiếng Đức", icon: "📖", group: "study", isDevOnly: true },
         { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Đức", icon: "📝", group: "study", isDevOnly: true },
         { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
+        { href: "/profile", label: "Hồ sơ cá nhân", icon: "👤", group: "personal" },
         { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
 
@@ -306,6 +308,7 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/grammar", label: "Ngữ pháp Tiếng Hàn", icon: "📖", group: "study", isDevOnly: true },
         { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Hàn", icon: "📝", group: "study", isDevOnly: true },
         { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
+        { href: "/profile", label: "Hồ sơ cá nhân", icon: "👤", group: "personal" },
         { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
 
@@ -323,6 +326,7 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/kanji", label: "Hán tự Hanzi", icon: "🉐", group: "study", isDevOnly: true },
         { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Trung", icon: "📝", group: "study", isDevOnly: true },
         { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
+        { href: "/profile", label: "Hồ sơ cá nhân", icon: "👤", group: "personal" },
         { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
 
@@ -369,6 +373,7 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
         { href: "/practice/ai-voice-room", label: "Phòng Luyện Voice AI", icon: "🎙️", group: "practice", isComingSoon: true, isDevOnly: true },
         { href: "/practice/mock-interview", label: "Phỏng Vấn Xin Việc AI", icon: "💼", group: "practice", isComingSoon: true, isDevOnly: true },
+        { href: "/profile", label: "Hồ sơ cá nhân", icon: "👤", group: "personal" },
         { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
   }
@@ -871,28 +876,49 @@ export default function Navbar() {
                 >
                   <RefreshIcon className="w-4 h-4" />
                 </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="w-9 h-9 rounded-xl bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] font-bold text-xs flex items-center justify-center cursor-pointer"
-                  title={`Đăng xuất (${user.username})`}
+                <Link
+                  href="/profile"
+                  className="w-9 h-9 rounded-xl bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] font-bold text-xs flex items-center justify-center overflow-hidden hover:ring-2 hover:ring-[#C81E45]/20 transition-all"
+                  title={`Hồ sơ cá nhân (${user.displayName || user.username})`}
                 >
-                  {user.username.slice(0, 1).toUpperCase()}
-                </button>
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.displayName || user.username}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    (user.displayName || user.username).slice(0, 1).toUpperCase()
+                  )}
+                </Link>
               </div>
             ) : (
               <div className="rounded-2xl border border-[#EAECEF] bg-white p-3 space-y-2.5">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] font-bold text-xs flex items-center justify-center shrink-0">
-                    {user.username.slice(0, 1).toUpperCase()}
+                <Link
+                  href="/profile"
+                  className="flex items-center gap-2.5 min-w-0 group rounded-xl -m-1 p-1 hover:bg-[#F8F9FA] transition-colors"
+                  title="Mở hồ sơ cá nhân"
+                >
+                  <div className="w-8 h-8 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                    {user.avatarUrl ? (
+                      <img
+                        src={user.avatarUrl}
+                        alt={user.displayName || user.username}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      (user.displayName || user.username).slice(0, 1).toUpperCase()
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-[#111827] truncate leading-tight">{user.username}</p>
-                    <p className="text-[10px] text-[#6B7280] mt-0.5 leading-tight">
-                      {user.isAdmin ? "Quản trị viên" : "Đã đăng nhập"}
+                    <p className="text-xs font-bold text-[#111827] group-hover:text-[#C81E45] truncate leading-tight transition-colors">
+                      {user.displayName || user.username}
+                    </p>
+                    <p className="text-[10px] text-[#6B7280] mt-0.5 leading-tight truncate">
+                      {user.isAdmin ? "Quản trị viên" : user.email || "Hồ sơ cá nhân"}
                     </p>
                   </div>
-                </div>
+                </Link>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -1139,12 +1165,26 @@ export default function Navbar() {
               {isAuthenticated && user ? (
                 <>
                   <div className="flex items-center justify-between gap-2 pb-1">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-7 h-7 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] font-bold text-xs flex items-center justify-center shrink-0">
-                        {user.username.slice(0, 1).toUpperCase()}
+                    <Link
+                      href="/profile"
+                      onClick={() => setIsMobileDrawerOpen(false)}
+                      className="flex items-center gap-2 min-w-0 group"
+                    >
+                      <span className="w-7 h-7 rounded-full bg-[#FFF1F3] border border-[#FBD5DC] text-[#C81E45] font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                        {user.avatarUrl ? (
+                          <img
+                            src={user.avatarUrl}
+                            alt={user.displayName || user.username}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          (user.displayName || user.username).slice(0, 1).toUpperCase()
+                        )}
                       </span>
-                      <span className="text-xs font-bold text-[#111827] truncate">{user.username}</span>
-                    </div>
+                      <span className="text-xs font-bold text-[#111827] group-hover:text-[#C81E45] truncate">
+                        {user.displayName || user.username}
+                      </span>
+                    </Link>
                     <button
                       type="button"
                       onClick={() => {

@@ -34,6 +34,26 @@ const passwordRateLimiter = createRateLimiter({
   message: 'Bạn đã thử đổi mật khẩu quá nhiều lần. Vui lòng thử lại sau 15 phút.',
 });
 
+const profileRateLimiter = createRateLimiter({
+  keyPrefix: 'auth-profile',
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  message: 'Bạn đã cập nhật hồ sơ quá nhiều lần. Vui lòng thử lại sau ít phút.',
+});
+
+function formatUserResponse(user: any) {
+  return {
+    id: user.id,
+    username: user.username,
+    displayName: user.display_name || null,
+    email: user.email || null,
+    avatarUrl: user.avatar_url || null,
+    bio: user.bio || null,
+    createdAt: user.created_at,
+    isAdmin: !!user.is_admin,
+  };
+}
+
 // Register a new user
 router.post('/register', registerRateLimiter, async (req: Request, res: Response) => {
   const { username, password } = req.body;
@@ -66,7 +86,7 @@ router.post('/register', registerRateLimiter, async (req: Request, res: Response
 
     // Create user
     const result = await pool.query(
-      'INSERT INTO users (username, password_hash) VALUES ($1, $2) RETURNING id, username, created_at',
+      'INSERT INTO users (username, password_hash) VALUES ($1, $2) RETURNING id, username, display_name, email, avatar_url, bio, created_at, is_admin',
       [username, passwordHash]
     );
 
@@ -86,11 +106,7 @@ router.post('/register', registerRateLimiter, async (req: Request, res: Response
       success: true,
       token,
       session,
-      user: {
-        id: user.id,
-        username: user.username,
-        createdAt: user.created_at,
-      },
+      user: formatUserResponse(user),
     });
   } catch (error) {
     console.error('Registration error:', error);
@@ -109,7 +125,7 @@ router.post('/login', loginRateLimiter, async (req: Request, res: Response) => {
   try {
     // Find user
     const result = await pool.query(
-      'SELECT id, username, password_hash, created_at, is_admin, is_locked FROM users WHERE username = $1',
+      'SELECT id, username, display_name, email, avatar_url, bio, password_hash, created_at, is_admin, is_locked FROM users WHERE username = $1',
       [username]
     );
 
@@ -174,12 +190,7 @@ router.post('/login', loginRateLimiter, async (req: Request, res: Response) => {
       session,
       evictedPreviousDevice: evictedCount > 0,
       maxDevices: MAX_CONCURRENT_DEVICES,
-      user: {
-        id: user.id,
-        username: user.username,
-        createdAt: user.created_at,
-        isAdmin: !!user.is_admin,
-      },
+      user: formatUserResponse(user),
     });
   } catch (error) {
     console.error('Login error:', error);
@@ -248,7 +259,7 @@ router.delete('/sessions/:sessionId', authenticate, async (req: AuthRequest, res
 router.get('/verify', authenticate, async (req: AuthRequest, res: Response) => {
   try {
     const result = await pool.query(
-      'SELECT id, username, created_at, is_admin, is_locked FROM users WHERE id = $1',
+      'SELECT id, username, display_name, email, avatar_url, bio, created_at, is_admin, is_locked FROM users WHERE id = $1',
       [req.userId]
     );
 
@@ -267,15 +278,121 @@ router.get('/verify', authenticate, async (req: AuthRequest, res: Response) => {
 
     res.json({
       success: true,
-      user: {
-        id: user.id,
-        username: user.username,
-        createdAt: user.created_at,
-        isAdmin: !!user.is_admin,
-      },
+      user: formatUserResponse(user),
     });
   } catch (error) {
     console.error('Verify error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Get current user profile
+router.get('/profile', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await pool.query(
+      'SELECT id, username, display_name, email, avatar_url, bio, created_at, is_admin FROM users WHERE id = $1',
+      [req.userId]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    res.json({
+      success: true,
+      user: formatUserResponse(result.rows[0]),
+    });
+  } catch (error) {
+    console.error('Get profile error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Update current user profile (displayName, email, avatarUrl, bio)
+router.put('/profile', profileRateLimiter, authenticate, async (req: AuthRequest, res: Response) => {
+  const { displayName, email, avatarUrl, bio } = req.body ?? {};
+
+  const normalizedDisplayName =
+    typeof displayName === 'string' ? displayName.trim() : undefined;
+  const normalizedEmail =
+    typeof email === 'string' ? email.trim().toLowerCase() : undefined;
+  const normalizedAvatarUrl =
+    typeof avatarUrl === 'string' ? avatarUrl.trim() : avatarUrl === null ? '' : undefined;
+  const normalizedBio =
+    typeof bio === 'string' ? bio.trim() : undefined;
+
+  if (normalizedDisplayName !== undefined && normalizedDisplayName.length > 100) {
+    return res.status(400).json({ error: 'Tên hiển thị tối đa 100 ký tự.' });
+  }
+
+  if (normalizedBio !== undefined && normalizedBio.length > 500) {
+    return res.status(400).json({ error: 'Giới thiệu bản thân tối đa 500 ký tự.' });
+  }
+
+  if (normalizedEmail !== undefined && normalizedEmail.length > 0) {
+    if (normalizedEmail.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ error: 'Địa chỉ email không hợp lệ.' });
+    }
+  }
+
+  if (normalizedAvatarUrl !== undefined && normalizedAvatarUrl.length > 0) {
+    if (normalizedAvatarUrl.length > 350_000) {
+      return res.status(400).json({ error: 'Ảnh đại diện quá lớn. Vui lòng chọn ảnh nhỏ hơn.' });
+    }
+    const isAllowedAvatar =
+      /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(normalizedAvatarUrl) ||
+      /^https?:\/\/.+/i.test(normalizedAvatarUrl) ||
+      normalizedAvatarUrl.startsWith('/');
+    if (!isAllowedAvatar) {
+      return res.status(400).json({ error: 'Định dạng ảnh đại diện không hợp lệ.' });
+    }
+  }
+
+  try {
+    if (normalizedEmail !== undefined && normalizedEmail.length > 0) {
+      const conflict = await pool.query(
+        'SELECT id FROM users WHERE LOWER(email) = LOWER($1) AND id <> $2',
+        [normalizedEmail, req.userId]
+      );
+      if (conflict.rows.length > 0) {
+        return res.status(409).json({ error: 'Email này đã được sử dụng bởi tài khoản khác.' });
+      }
+    }
+
+    const currentRes = await pool.query(
+      'SELECT display_name, email, avatar_url, bio FROM users WHERE id = $1',
+      [req.userId]
+    );
+    if (currentRes.rows.length === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const current = currentRes.rows[0];
+    const nextDisplayName =
+      normalizedDisplayName !== undefined ? (normalizedDisplayName || null) : current.display_name;
+    const nextEmail =
+      normalizedEmail !== undefined ? (normalizedEmail || null) : current.email;
+    const nextAvatarUrl =
+      normalizedAvatarUrl !== undefined ? (normalizedAvatarUrl || null) : current.avatar_url;
+    const nextBio =
+      normalizedBio !== undefined ? (normalizedBio || null) : current.bio;
+
+    const updated = await pool.query(
+      `UPDATE users
+       SET display_name = $1, email = $2, avatar_url = $3, bio = $4, updated_at = NOW()
+       WHERE id = $5
+       RETURNING id, username, display_name, email, avatar_url, bio, created_at, is_admin`,
+      [nextDisplayName, nextEmail, nextAvatarUrl, nextBio, req.userId]
+    );
+
+    res.json({
+      success: true,
+      message: 'Cập nhật hồ sơ thành công!',
+      user: formatUserResponse(updated.rows[0]),
+    });
+  } catch (error: any) {
+    if (error?.code === '23505') {
+      return res.status(409).json({ error: 'Email này đã được sử dụng bởi tài khoản khác.' });
+    }
+    console.error('Update profile error:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

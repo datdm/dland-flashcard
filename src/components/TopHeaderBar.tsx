@@ -39,6 +39,7 @@ function resolvePageMeta(pathname: string, langName: string): PageMeta {
   if (pathname.startsWith("/ipa")) return { section: "Luyện tập", title: "Luyện phát âm IPA" };
   if (pathname.startsWith("/notebooks")) return { section: "Cá nhân", title: `Sổ tay ${langName}` };
   if (pathname.startsWith("/history")) return { section: "Cá nhân", title: "Lịch sử học tập" };
+  if (pathname.startsWith("/profile")) return { section: "Cá nhân", title: "Hồ sơ cá nhân" };
   if (pathname.startsWith("/settings")) return { section: "Cá nhân", title: "Cài đặt hệ thống" };
   if (pathname.startsWith("/admin")) return { section: "Quản trị", title: "Quản trị hệ thống" };
   if (pathname.startsWith("/blog")) return { section: "Cẩm nang", title: "Blog học ngôn ngữ" };
@@ -49,7 +50,7 @@ export default function TopHeaderBar() {
   const pathname = usePathname();
   const router = useRouter();
   const { activeLanguage, isLanguageChosen } = useLanguageSetting();
-  const { isAuthenticated, openAuthModal } = useAuth();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
   const streak = useStreak();
   const [quickQuery, setQuickQuery] = useState("");
 
@@ -116,14 +117,33 @@ export default function TopHeaderBar() {
         </form>
 
         {isAuthenticated ? (
-          <Link
-            href="/history"
-            className="h-9 px-3.5 rounded-full bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-[#92400E] text-xs font-bold inline-flex items-center gap-1.5 transition-colors shrink-0"
-            title="Chuỗi ngày học liên tiếp"
-          >
-            <FlameIcon className="w-3.5 h-3.5 text-[#D97706]" />
-            <span>{streak.currentStreak} ngày</span>
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/history"
+              className="h-9 px-3.5 rounded-full bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-[#92400E] text-xs font-bold inline-flex items-center gap-1.5 transition-colors shrink-0"
+              title={`Chuỗi ngày học liên tiếp (${activeLanguage.name})`}
+            >
+              <FlameIcon className="w-3.5 h-3.5 text-[#D97706]" />
+              <span>{streak.currentStreak} ngày</span>
+            </Link>
+            {user && (
+              <Link
+                href="/profile"
+                className="w-9 h-9 rounded-full bg-[#FFF1F3] hover:ring-2 hover:ring-[#C81E45]/25 border border-[#FBD5DC] text-[#C81E45] font-bold text-xs flex items-center justify-center overflow-hidden transition-all shrink-0"
+                title={`Hồ sơ cá nhân (${user.displayName || user.username})`}
+              >
+                {user.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.displayName || user.username}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  (user.displayName || user.username).slice(0, 1).toUpperCase()
+                )}
+              </Link>
+            )}
+          </div>
         ) : (
           <button
             type="button"

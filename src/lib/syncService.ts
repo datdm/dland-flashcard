@@ -164,11 +164,22 @@ export function dispatchAllDataUpdatedEvents(): void {
   window.dispatchEvent(new CustomEvent('storage'));
 }
 
-interface User {
+export interface User {
   id: string;
   username: string;
+  displayName?: string | null;
+  email?: string | null;
+  avatarUrl?: string | null;
+  bio?: string | null;
   createdAt: string;
   isAdmin?: boolean;
+}
+
+export interface UpdateProfilePayload {
+  displayName?: string;
+  email?: string;
+  avatarUrl?: string | null;
+  bio?: string;
 }
 
 export interface ActiveDeviceSession {
@@ -691,6 +702,47 @@ export async function validateSession(): Promise<{ valid: boolean; user?: User; 
 export async function verifyToken(): Promise<boolean> {
   const { valid } = await validateSession();
   return valid;
+}
+
+// Update user profile (displayName, email, avatarUrl, bio)
+export async function updateUserProfile(
+  payload: UpdateProfilePayload
+): Promise<{ success: boolean; user?: User; message?: string; error?: string }> {
+  const token = getAuthToken();
+  if (!token) return { success: false, error: 'Chưa đăng nhập.' };
+
+  try {
+    const response = await trackedFetch(`${API_URL}/api/auth/profile`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return {
+        success: false,
+        error: data?.error || 'Không thể cập nhật hồ sơ. Vui lòng thử lại.',
+      };
+    }
+
+    if (data?.user && typeof window !== 'undefined') {
+      localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+      window.dispatchEvent(new Event('auth-state-changed'));
+    }
+
+    return {
+      success: true,
+      user: data?.user,
+      message: data?.message || 'Cập nhật hồ sơ thành công!',
+    };
+  } catch (error) {
+    console.error('Update profile error:', error);
+    return { success: false, error: 'Lỗi kết nối mạng khi cập nhật hồ sơ.' };
+  }
 }
 
 // Check if localStorage has any app data
@@ -1891,7 +1943,7 @@ export async function resetAllLearningProgress(): Promise<{ success: boolean; er
     localStorage.setItem(StorageKeys.EXERCISE_PROGRESS, JSON.stringify({}));
     localStorage.setItem(StorageKeys.CURRICULUM_HISTORY, JSON.stringify([]));
     localStorage.setItem(StorageKeys.PRACTICE_HISTORY, JSON.stringify([]));
-    localStorage.setItem(StorageKeys.STREAK, JSON.stringify({ currentStreak: 0, longestStreak: 0, lastStreakDate: '' }));
+    localStorage.setItem(StorageKeys.STREAK, JSON.stringify({ byLanguage: {}, currentStreak: 0, longestStreak: 0, lastStreakDate: '' }));
     localStorage.setItem(StorageKeys.KAIWA_PROGRESS, JSON.stringify([]));
     localStorage.removeItem('flashcash-curriculum-progress');
     localStorage.removeItem('flashcash-vocab-progress');

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { getStreak } from '@/lib/storage';
 import type { StreakData } from '@/lib/storage';
 import { checkAuthStatus } from '@/lib/syncService';
+import { useLanguageSetting } from '@/hooks/useLanguageSetting';
 
 const EMPTY_STREAK: StreakData = {
   currentStreak: 0,
@@ -9,7 +10,9 @@ const EMPTY_STREAK: StreakData = {
   lastStreakDate: '',
 };
 
-export function useStreak() {
+export function useStreak(langCode?: string) {
+  const { activeLangCode } = useLanguageSetting();
+  const targetLang = langCode || activeLangCode;
   const [streak, setStreak] = useState<StreakData>(EMPTY_STREAK);
 
   useEffect(() => {
@@ -18,7 +21,7 @@ export function useStreak() {
         setStreak(EMPTY_STREAK);
         return;
       }
-      setStreak(getStreak());
+      setStreak(getStreak(targetLang));
     };
 
     readStreak();
@@ -54,6 +57,7 @@ export function useStreak() {
     window.addEventListener('progress-updated', readStreak);
     window.addEventListener('streak-updated', readStreak);
     window.addEventListener('auth-state-changed', readStreak);
+    window.addEventListener('language-changed', readStreak);
     window.addEventListener('focus', readStreak);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
@@ -62,10 +66,11 @@ export function useStreak() {
       window.removeEventListener('progress-updated', readStreak);
       window.removeEventListener('streak-updated', readStreak);
       window.removeEventListener('auth-state-changed', readStreak);
+      window.removeEventListener('language-changed', readStreak);
       window.removeEventListener('focus', readStreak);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, []);
+  }, [targetLang]);
 
   return streak;
 }

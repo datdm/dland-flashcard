@@ -451,11 +451,33 @@ export function initializeSampleData(): void {
   // Intentionally disabled — do not inject sample data into user storage.
 }
 
-// Streak tracking
+// Streak tracking (per-language)
 export interface StreakData {
   currentStreak: number;
   longestStreak: number;
   lastStreakDate: string;
+}
+
+interface StoredStreakPayload extends Partial<StreakData> {
+  byLanguage?: Record<string, Partial<StreakData> & { bestStreak?: number; lastStudyDate?: string | null }>;
+  bestStreak?: number;
+  lastStudyDate?: string | null;
+}
+
+export function getActiveLanguageCode(): string {
+  if (typeof window === "undefined") return "ja";
+  const raw = localStorage.getItem(TARGET_LANGUAGE_KEY);
+  if (!raw) return "ja";
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed === "string" && parsed.trim()) {
+      return parsed.trim();
+    }
+  } catch {
+    const cleaned = raw.replace(/^"|"$/g, "").trim();
+    if (cleaned) return cleaned;
+  }
+  return "ja";
 }
 
 function getLocalDateKey(date: Date = new Date()): string {
@@ -498,49 +520,163 @@ function diffCalendarDays(fromDateKey: string, toDateKey: string): number | null
   return Math.round((toUtc - fromUtc) / (1000 * 60 * 60 * 24));
 }
 
-function readRawStoredStreak(): StreakData {
-  if (typeof window === 'undefined') {
-    return { currentStreak: 0, longestStreak: 0, lastStreakDate: '' };
+function sanitizeStreakEntry(
+  raw?: Partial<StreakData> & { bestStreak?: number; lastStudyDate?: string | null }
+): StreakData {
+  if (!raw || typeof raw !== "object") {
+    return { currentStreak: 0, longestStreak: 0, lastStreakDate: "" };
   }
+  const currentStreak =
+    typeof raw.currentStreak === "number" && Number.isFinite(raw.currentStreak) && raw.currentStreak >= 0
+      ? Math.floor(raw.currentStreak)
+      : 0;
+  const rawLongest =
+    typeof raw.longestStreak === "number" && Number.isFinite(raw.longestStreak)
+      ? raw.longestStreak
+      : typeof raw.bestStreak === "number" && Number.isFinite(raw.bestStreak)
+      ? raw.bestStreak
+      : 0;
+  const longestStreak = Math.max(currentStreak, Math.max(0, Math.floor(rawLongest)));
+  const rawDate =
+    typeof raw.lastStreakDate === "string" && raw.lastStreakDate
+      ? raw.lastStreakDate
+      : typeof raw.lastStudyDate === "string" && raw.lastStudyDate
+      ? raw.lastStudyDate
+      : "";
+  const lastStreakDate = normalizeDateKey(rawDate);
+  return { currentStreak, longestStreak, lastStreakDate };
+}
+
+function readStoredStreakPayload(): StoredStreakPayload {
+  if (typeof window === "undefined") return {};
   const data = localStorage.getItem(STREAK_KEY);
-  if (!data) {
-    return { currentStreak: 0, longestStreak: 0, lastStreakDate: '' };
-  }
+  if (!data) return {};
   try {
-    const parsed = JSON.parse(data) as Partial<StreakData> & {
-      bestStreak?: number;
-      lastStudyDate?: string | null;
-    };
-    const currentStreak =
-      typeof parsed.currentStreak === 'number' && Number.isFinite(parsed.currentStreak) && parsed.currentStreak >= 0
-        ? Math.floor(parsed.currentStreak)
-        : 0;
-    const rawLongest =
-      typeof parsed.longestStreak === 'number' && Number.isFinite(parsed.longestStreak)
-        ? parsed.longestStreak
-        : typeof parsed.bestStreak === 'number' && Number.isFinite(parsed.bestStreak)
-        ? parsed.bestStreak
-        : 0;
-    const longestStreak = Math.max(currentStreak, Math.max(0, Math.floor(rawLongest)));
-    const rawDate =
-      typeof parsed.lastStreakDate === 'string' && parsed.lastStreakDate
-        ? parsed.lastStreakDate
-        : typeof parsed.lastStudyDate === 'string' && parsed.lastStudyDate
-        ? parsed.lastStudyDate
-        : '';
-    const lastStreakDate = normalizeDateKey(rawDate);
-    return { currentStreak, longestStreak, lastStreakDate };
+    const parsed = JSON.parse(data);
+    return parsed && typeof parsed === "object" ? (parsed as StoredStreakPayload) : {};
   } catch {
-    return { currentStreak: 0, longestStreak: 0, lastStreakDate: '' };
+    return {};
   }
 }
 
-function collectLocalActivityDates(today: string): string[] {
-  if (typeof window === 'undefined') return [];
+function readRawStoredStreak(langCode: string): StreakData {
+  const payload = readStoredStreakPayload();
+  if (payload.byLanguage && typeof payload.byLanguage === "object") {
+    const langEntry = payload.byLanguage[langCode];
+    if (langEntry) {
+      return sanitizeStreakEntry(langEntry);
+    }
+    // If byLanguage exists but this language has no entry yet, only fall back to legacy top-level for "ja"
+    if (langCode === "ja" && Object.keys(payload.byLanguage).length === 0) {
+      return sanitizeStreakEntry(payload);
+    }
+    return { currentStreak: 0, longestStreak: 0, lastStreakDate: "" };
+  }
+  // Legacy single-object format (pre-multi-language): attribute to Japanese ("ja")
+  if (langCode === "ja") {
+    return sanitizeStreakEntry(payload);
+  }
+  return { currentStreak: 0, longestStreak: 0, lastStreakDate: "" };
+}
+
+function inferLanguageFromItemId(id: string): string {
+  const lower = id.toLowerCase();
+  if (
+    lower.startsWith("en-") ||
+    lower.startsWith("en_") ||
+    lower.startsWith("ielts-") ||
+    lower.startsWith("eviu-") ||
+    lower.includes("-en-")
+  ) {
+    return "en";
+  }
+  if (
+    lower.startsWith("de-") ||
+    lower.startsWith("de_") ||
+    lower.startsWith("goethe-") ||
+    lower.includes("-de-")
+  ) {
+    return "de";
+  }
+  if (
+    lower.startsWith("ko-") ||
+    lower.startsWith("ko_") ||
+    lower.startsWith("topik-") ||
+    lower.includes("-ko-")
+  ) {
+    return "ko";
+  }
+  if (
+    lower.startsWith("zh-") ||
+    lower.startsWith("zh_") ||
+    lower.startsWith("hsk-") ||
+    lower.includes("-zh-")
+  ) {
+    return "zh";
+  }
+  return "ja";
+}
+
+function buildLocalItemLanguageMaps(): {
+  vocabLangMap: Map<string, string>;
+  grammarLangMap: Map<string, string>;
+} {
+  const vocabLangMap = new Map<string, string>();
+  const grammarLangMap = new Map<string, string>();
+  if (typeof window === "undefined") {
+    return { vocabLangMap, grammarLangMap };
+  }
+
+  const rawNotebooks = localStorage.getItem(NOTEBOOKS_KEY);
+  if (rawNotebooks) {
+    try {
+      const notebooks = JSON.parse(rawNotebooks) as Array<{
+        lang?: string;
+        vocabulary?: Array<{ id?: string }>;
+      }>;
+      if (Array.isArray(notebooks)) {
+        for (const nb of notebooks) {
+          const lang = nb?.lang || "ja";
+          for (const v of nb?.vocabulary || []) {
+            if (v?.id) vocabLangMap.set(v.id, lang);
+          }
+        }
+      }
+    } catch {
+      // Ignore malformed JSON
+    }
+  }
+
+  const rawGrammarCollections = localStorage.getItem(GRAMMAR_COLLECTIONS_KEY);
+  if (rawGrammarCollections) {
+    try {
+      const collections = JSON.parse(rawGrammarCollections) as Array<{
+        lang?: string;
+        grammarPoints?: Array<{ id?: string }>;
+      }>;
+      if (Array.isArray(collections)) {
+        for (const col of collections) {
+          const lang = col?.lang || "ja";
+          for (const g of col?.grammarPoints || []) {
+            if (g?.id) grammarLangMap.set(g.id, lang);
+          }
+        }
+      }
+    } catch {
+      // Ignore malformed JSON
+    }
+  }
+
+  return { vocabLangMap, grammarLangMap };
+}
+
+function collectLocalActivityDates(today: string, langCode: string): string[] {
+  if (typeof window === "undefined") return [];
   const dateSet = new Set<string>();
+  const { vocabLangMap, grammarLangMap } = buildLocalItemLanguageMaps();
 
   const addTimestamp = (ts: unknown) => {
-    if (typeof ts !== 'string' || !ts) return;
+    if (typeof ts !== "string" || !ts) return;
     const key = normalizeDateKey(ts);
     if (!key) return;
     const diff = diffCalendarDays(key, today);
@@ -549,24 +685,25 @@ function collectLocalActivityDates(today: string): string[] {
     }
   };
 
-  const scanLearnedMap = (storageKey: string) => {
+  const scanLearnedMap = (storageKey: string, explicitLangMap?: Map<string, string>) => {
     const raw = localStorage.getItem(storageKey);
     if (!raw) return;
     try {
       const parsed = JSON.parse(raw) as Record<string, { learned?: boolean; learnedAt?: string }>;
-      if (!parsed || typeof parsed !== 'object') return;
-      for (const entry of Object.values(parsed)) {
-        if (entry && entry.learned && entry.learnedAt) {
-          addTimestamp(entry.learnedAt);
-        }
+      if (!parsed || typeof parsed !== "object") return;
+      for (const [id, entry] of Object.entries(parsed)) {
+        if (!entry || !entry.learned || !entry.learnedAt) continue;
+        const itemLang = explicitLangMap?.get(id) ?? inferLanguageFromItemId(id);
+        if (itemLang !== langCode) continue;
+        addTimestamp(entry.learnedAt);
       }
     } catch {
       // Ignore malformed JSON
     }
   };
 
-  scanLearnedMap(PROGRESS_KEY);
-  scanLearnedMap(GRAMMAR_PROGRESS_KEY);
+  scanLearnedMap(PROGRESS_KEY, vocabLangMap);
+  scanLearnedMap(GRAMMAR_PROGRESS_KEY, grammarLangMap);
   scanLearnedMap(KANJI_PROGRESS_KEY);
 
   const rawExercises = localStorage.getItem(EXERCISE_PROGRESS_KEY);
@@ -576,9 +713,10 @@ function collectLocalActivityDates(today: string): string[] {
         string,
         { passedAt?: string; testPassedAt?: string; readingPassedAt?: string }
       >;
-      if (parsed && typeof parsed === 'object') {
-        for (const entry of Object.values(parsed)) {
-          if (!entry || typeof entry !== 'object') continue;
+      if (parsed && typeof parsed === "object") {
+        for (const [lessonId, entry] of Object.entries(parsed)) {
+          if (!entry || typeof entry !== "object") continue;
+          if (inferLanguageFromItemId(lessonId) !== langCode) continue;
           if (entry.passedAt) addTimestamp(entry.passedAt);
           if (entry.testPassedAt) addTimestamp(entry.testPassedAt);
           if (entry.readingPassedAt) addTimestamp(entry.readingPassedAt);
@@ -599,14 +737,14 @@ interface DerivedActivityStreak {
   lastStreakDate: string;
 }
 
-function deriveStreakFromActivity(today: string): DerivedActivityStreak {
-  const sortedDates = collectLocalActivityDates(today);
+function deriveStreakFromActivity(today: string, langCode: string): DerivedActivityStreak {
+  const sortedDates = collectLocalActivityDates(today, langCode);
   if (sortedDates.length === 0) {
     return {
       currentStreak: 0,
       streakEndingYesterday: 0,
       longestStreak: 0,
-      lastStreakDate: '',
+      lastStreakDate: "",
     };
   }
 
@@ -662,13 +800,14 @@ function deriveStreakFromActivity(today: string): DerivedActivityStreak {
   };
 }
 
-export function getStreak(): StreakData {
-  if (typeof window === 'undefined') {
-    return { currentStreak: 0, longestStreak: 0, lastStreakDate: '' };
+export function getStreak(langCode?: string): StreakData {
+  if (typeof window === "undefined") {
+    return { currentStreak: 0, longestStreak: 0, lastStreakDate: "" };
   }
+  const targetLang = langCode || getActiveLanguageCode();
   const today = getLocalDateKey();
-  const stored = readRawStoredStreak();
-  const derived = deriveStreakFromActivity(today);
+  const stored = readRawStoredStreak(targetLang);
+  const derived = deriveStreakFromActivity(today, targetLang);
 
   const storedDiff = stored.lastStreakDate ? diffCalendarDays(stored.lastStreakDate, today) : null;
   // Stored streak remains active if user studied today (0), yesterday (1), or clock shifted slightly backwards (<= 0).
@@ -705,11 +844,39 @@ export function getStreak(): StreakData {
   return { currentStreak, longestStreak, lastStreakDate };
 }
 
-export function updateStreak(): void {
-  if (typeof window === 'undefined') return;
+function writeStreakForLanguage(langCode: string, next: StreakData): void {
+  const existingPayload = readStoredStreakPayload();
+  const byLanguage: Record<string, StreakData> = {};
+
+  if (existingPayload.byLanguage && typeof existingPayload.byLanguage === "object") {
+    for (const [k, v] of Object.entries(existingPayload.byLanguage)) {
+      byLanguage[k] = sanitizeStreakEntry(v);
+    }
+  } else if (existingPayload.lastStreakDate || existingPayload.lastStudyDate || existingPayload.currentStreak) {
+    // Preserve legacy top-level streak under "ja" before writing multi-language map
+    byLanguage["ja"] = sanitizeStreakEntry(existingPayload);
+  }
+
+  byLanguage[langCode] = next;
+
+  const updatedPayload: StoredStreakPayload = {
+    byLanguage,
+    // Keep top-level fields aligned with the most recently updated language for compatibility
+    currentStreak: next.currentStreak,
+    longestStreak: next.longestStreak,
+    lastStreakDate: next.lastStreakDate,
+  };
+
+  localStorage.setItem(STREAK_KEY, JSON.stringify(updatedPayload));
+  window.dispatchEvent(new Event("streak-updated"));
+}
+
+export function updateStreak(langCode?: string): void {
+  if (typeof window === "undefined") return;
+  const targetLang = langCode || getActiveLanguageCode();
   const today = getLocalDateKey();
-  const stored = readRawStoredStreak();
-  const derived = deriveStreakFromActivity(today);
+  const stored = readRawStoredStreak(targetLang);
+  const derived = deriveStreakFromActivity(today, targetLang);
 
   if (stored.lastStreakDate === today) {
     const reconciledCurrent = Math.max(1, stored.currentStreak, derived.currentStreak);
@@ -717,13 +884,11 @@ export function updateStreak(): void {
     if (reconciledCurrent === stored.currentStreak && reconciledLongest === stored.longestStreak) {
       return;
     }
-    const next: StreakData = {
+    writeStreakForLanguage(targetLang, {
       currentStreak: reconciledCurrent,
       longestStreak: reconciledLongest,
       lastStreakDate: today,
-    };
-    localStorage.setItem(STREAK_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event('streak-updated'));
+    });
     return;
   }
 
@@ -748,11 +913,9 @@ export function updateStreak(): void {
   const currentStreak = Math.max(fromStored, fromDerived);
   const longestStreak = Math.max(stored.longestStreak, derived.longestStreak, currentStreak);
 
-  const next: StreakData = {
+  writeStreakForLanguage(targetLang, {
     currentStreak,
     longestStreak,
     lastStreakDate: today,
-  };
-  localStorage.setItem(STREAK_KEY, JSON.stringify(next));
-  window.dispatchEvent(new Event('streak-updated'));
+  });
 }
