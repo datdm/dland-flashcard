@@ -145,6 +145,7 @@ export default function TempleRunPage() {
   const [phase, setPhase] = useState<GamePhase>("lobby");
   const [sourceType, setSourceType] = useState<VocabSourceType>("curriculum");
   const [selectedBookId, setSelectedBookId] = useState<string>("all");
+  const [selectedLessonId, setSelectedLessonId] = useState<string>("all");
   const [selectedNotebookId, setSelectedNotebookId] = useState<string>("all");
   const [quizMode, setQuizMode] = useState<TempleRunQuizMode>("meaning_to_word");
   const [muted, setMuted] = useState(false);
@@ -174,6 +175,7 @@ export default function TempleRunPage() {
   useEffect(() => {
     setBestRecord(loadBestRecord(activeLanguage.code));
     setSelectedBookId("all");
+    setSelectedLessonId("all");
     setSelectedNotebookId("all");
   }, [activeLanguage.code]);
 
@@ -209,6 +211,12 @@ export default function TempleRunPage() {
     };
   }, [activeLanguage.code, isCurriculumHidden]);
 
+  const selectedBookLessons = useMemo(() => {
+    if (selectedBookId === "all") return [];
+    const book = books.find((b) => b.id === selectedBookId);
+    return (book?.lessons || []).filter((l) => (l.vocabulary?.length || 0) > 0);
+  }, [books, selectedBookId]);
+
   // Build deduplicated word pool for the selected source
   const wordPool = useMemo<TempleRunWord[]>(() => {
     const seen = new Set<string>();
@@ -232,7 +240,11 @@ export default function TempleRunPage() {
       const targetBooks =
         selectedBookId === "all" ? books : books.filter((b) => b.id === selectedBookId);
       for (const b of targetBooks) {
-        for (const lesson of b.lessons || []) {
+        const targetLessons =
+          selectedBookId !== "all" && selectedLessonId !== "all"
+            ? (b.lessons || []).filter((l) => l.id === selectedLessonId)
+            : b.lessons || [];
+        for (const lesson of targetLessons) {
           for (const v of lesson.vocabulary || []) {
             pushVocab(v.id, v.kanji, v.hiragana, v.phonetic, v.meaning);
           }
@@ -252,7 +264,7 @@ export default function TempleRunPage() {
       return FALLBACK_WORDS_BY_LANG[activeLanguage.code] || FALLBACK_WORDS_BY_LANG.ja;
     }
     return list;
-  }, [sourceType, selectedBookId, selectedNotebookId, books, notebooks, activeLanguage.code]);
+  }, [sourceType, selectedBookId, selectedLessonId, selectedNotebookId, books, notebooks, activeLanguage.code]);
 
   // Pause shortcut (P / Escape)
   useEffect(() => {
@@ -318,15 +330,368 @@ export default function TempleRunPage() {
     return Math.round((stats.correctCount / total) * 100);
   }, [stats.correctCount, stats.wrongCount]);
 
+  // =========================================================================
+  // PHASE 1: KYOTO DOJO LOBBY & INLINE SETUP (MATCHING SHIRITORI & SHOOTER)
+  // =========================================================================
+  if (phase === "lobby") {
+    return (
+      <div className="min-h-[calc(100dvh-112px)] md:min-h-screen bg-[#F4F2EC] text-[#111827] px-3 py-3 sm:px-6 sm:py-6 lg:px-8 pb-20">
+        <div className="w-full space-y-3 sm:space-y-5">
+          {/* Illustrated Kyoto Dojo Banner */}
+          <section className="relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#7C5A2B]/60 bg-[#12192B] text-[#FFFBF2] shadow-xl">
+            <img
+              src="/images/game_cover_temple_run.svg"
+              alt="Temple Run Từ Vựng phong cách đền Torii Kyoto"
+              className="absolute inset-0 w-full h-full object-cover opacity-55"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0F1525]/92 via-[#0F1525]/76 to-[#0F1525]/90" />
+
+            <div className="relative p-4 sm:p-6 lg:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-1.5 sm:space-y-2.5 max-w-2xl">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <Link
+                    href="/entertainment"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-[#FFFBF2] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <ChevronLeftIcon className="w-3.5 h-3.5" />
+                    <span>Quay lại Giải trí</span>
+                  </Link>
+                  <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-[#FDE68A]">
+                    <span>Chạy vô tận</span>
+                    <span aria-hidden="true">·</span>
+                    <span>3 làn đường</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{activeLanguage.name}</span>
+                  </div>
+                </div>
+
+                <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+                  Temple Run Từ Vựng{" "}
+                  <span className="text-[#FDE68A]">
+                    {activeLanguage.code === "ja" ? "鳥居ランナー" : "Torii Runner"}
+                  </span>
+                </h1>
+
+                <p className="text-xs sm:text-sm text-[#E2E8F0] leading-relaxed hidden sm:block">
+                  Chạy xuyên qua con đường đền Torii cổ kính, né rào gỗ, trượt dưới xà cao và chọn đúng làn cổng từ vựng {activeLanguage.name} để nhân điểm Combo và giữ khoảng cách với yêu quái Oni!
+                </p>
+
+                {/* Unboxed tabular stats strip */}
+                <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs text-[#CBD5E1] tabular-nums">
+                  <span>
+                    Điểm cao:{" "}
+                    <strong className="text-[#FDE68A] font-extrabold">
+                      {bestRecord.bestScore.toLocaleString()}
+                    </strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Xa nhất:{" "}
+                    <strong className="text-white font-extrabold">
+                      {bestRecord.bestDistance.toLocaleString()}m
+                    </strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Combo tối đa:{" "}
+                    <strong className="text-white font-extrabold">x{bestRecord.bestCombo}</strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Lượt chạy:{" "}
+                    <strong className="text-white font-extrabold">{bestRecord.totalRuns}</strong>
+                  </span>
+                </div>
+              </div>
+
+              {/* Right Quick Controls */}
+              <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
+                <button
+                  type="button"
+                  onClick={() => setMuted((m) => !m)}
+                  className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-[#FFFBF2] transition-colors cursor-pointer"
+                >
+                  {muted ? "🔇 Tắt âm" : "🔊 Âm thanh"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTtsEnabled((t) => !t)}
+                  className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-[#FFFBF2] transition-colors cursor-pointer"
+                >
+                  {ttsEnabled ? "🗣️ Đọc từ: Bật" : "🗣️ Đọc từ: Tắt"}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Main Setup Grid (8/4 Split matching Monster Shooter & Shiritori) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+            {/* Inline Kyoto Washi Setup Card */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleStartGame();
+              }}
+              className="lg:col-span-8 bg-[#FFFBF2] rounded-2xl border-2 border-[#DFD2B5] p-4 sm:p-6 space-y-5 shadow-sm"
+            >
+              {/* Source Mode Header + 2-Tab Segmented Control */}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-[#1F2937]">
+                    Nguồn từ vựng ({activeLanguage.name})
+                  </span>
+                  <span className="text-[11px] font-semibold text-[#6B7280] tabular-nums">
+                    {wordPool.length.toLocaleString()} từ khả dụng
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#EFE7D6] rounded-xl">
+                  {(
+                    [
+                      { id: "curriculum", label: "Giáo trình" },
+                      { id: "notebook", label: "Sổ tay cá nhân" },
+                    ] as Array<{ id: VocabSourceType; label: string }>
+                  ).map((tab) => {
+                    const active = sourceType === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setSourceType(tab.id)}
+                        className={`min-h-[40px] px-3 rounded-lg text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                          active
+                            ? "bg-[#161F36] text-[#FDE68A] shadow-sm"
+                            : "text-[#4B5563] hover:text-[#111827]"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* SOURCE 1: CURRICULUM */}
+              {sourceType === "curriculum" && (
+                <div className="p-3.5 rounded-xl bg-white border-2 border-[#E5D8B8] space-y-3">
+                  {loadingVocab ? (
+                    <div className="py-4 text-center text-xs font-semibold text-[#6B7280]">
+                      Đang tải danh sách giáo trình...
+                    </div>
+                  ) : books.length === 0 ? (
+                    <div className="py-4 text-center text-xs font-semibold text-[#6B7280]">
+                      Chưa có giáo trình từ vựng cho {activeLanguage.name} (sẽ dùng bộ từ khởi đầu).
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-extrabold text-[#4B5563]">
+                          Chọn giáo trình
+                        </label>
+                        <select
+                          value={selectedBookId}
+                          onChange={(e) => {
+                            setSelectedBookId(e.target.value);
+                            setSelectedLessonId("all");
+                          }}
+                          className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#DFD2B5] bg-[#FFFBF2] text-xs font-bold text-[#111827] focus:outline-none focus:border-[#C81E45]"
+                        >
+                          <option value="all">Tất cả giáo trình {activeLanguage.name}</option>
+                          {books.map((book) => {
+                            const totalV = (book.lessons || []).reduce(
+                              (sum, l) => sum + (l.vocabulary?.length || 0),
+                              0
+                            );
+                            return (
+                              <option key={book.id} value={book.id}>
+                                [{book.level}] {book.name} ({totalV} từ)
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-extrabold text-[#4B5563]">
+                          Chọn bài học
+                        </label>
+                        <select
+                          value={selectedLessonId}
+                          onChange={(e) => setSelectedLessonId(e.target.value)}
+                          disabled={selectedBookId === "all"}
+                          className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#DFD2B5] bg-[#FFFBF2] disabled:opacity-60 text-xs font-bold text-[#111827] focus:outline-none focus:border-[#C81E45]"
+                        >
+                          <option value="all">
+                            {selectedBookId === "all"
+                              ? "Toàn bộ các bài học"
+                              : `Toàn bộ giáo trình (${selectedBookLessons.reduce(
+                                  (s, l) => s + (l.vocabulary?.length || 0),
+                                  0
+                                )} từ)`}
+                          </option>
+                          {selectedBookLessons.map((lesson) => (
+                            <option key={lesson.id} value={lesson.id}>
+                              {lesson.name} ({lesson.vocabulary?.length || 0} từ)
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* SOURCE 2: NOTEBOOK */}
+              {sourceType === "notebook" && (
+                <div className="p-3.5 rounded-xl bg-white border-2 border-[#E5D8B8]">
+                  {notebooks.length === 0 ? (
+                    <div className="py-3 text-center text-xs font-semibold text-[#6B7280]">
+                      Bạn chưa có sổ tay {activeLanguage.name} nào có từ vựng (sẽ dùng bộ từ khởi đầu).
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-extrabold text-[#4B5563]">
+                        Chọn sổ tay cá nhân
+                      </label>
+                      <select
+                        value={selectedNotebookId}
+                        onChange={(e) => setSelectedNotebookId(e.target.value)}
+                        className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#DFD2B5] bg-[#FFFBF2] text-xs font-bold text-[#111827] focus:outline-none focus:border-[#C81E45]"
+                      >
+                        <option value="all">Tất cả sổ tay {activeLanguage.name}</option>
+                        {notebooks.map((nb) => (
+                          <option key={nb.id} value={nb.id}>
+                            {nb.name} ({nb.vocabulary.length} từ)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Quiz Direction (Tactile 3D Kyoto Buttons) */}
+              <div className="space-y-2">
+                <span className="block text-xs font-extrabold text-[#1F2937]">
+                  Chế độ thử thách
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setQuizMode("meaning_to_word")}
+                    className={`p-3.5 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                      quizMode === "meaning_to_word"
+                        ? "bg-[#C81E45] border-[#9F1239] text-white shadow-[0_3px_0_#7F102B]"
+                        : "bg-white border-[#E5D8B8] text-[#1F2937] hover:border-[#C9A86A]"
+                    }`}
+                  >
+                    <div className="text-xs sm:text-sm font-extrabold">Nghĩa Việt ➔ Chọn Từ</div>
+                    <div
+                      className={`text-[11px] mt-0.5 ${
+                        quizMode === "meaning_to_word" ? "text-[#FFE4E8]" : "text-[#6B7280]"
+                      }`}
+                    >
+                      Xem nghĩa tiếng Việt cố định phía trên và chạy vào làn từ đúng
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQuizMode("word_to_meaning")}
+                    className={`p-3.5 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                      quizMode === "word_to_meaning"
+                        ? "bg-[#C81E45] border-[#9F1239] text-white shadow-[0_3px_0_#7F102B]"
+                        : "bg-white border-[#E5D8B8] text-[#1F2937] hover:border-[#C9A86A]"
+                    }`}
+                  >
+                    <div className="text-xs sm:text-sm font-extrabold">Từ vựng ➔ Chọn Nghĩa</div>
+                    <div
+                      className={`text-[11px] mt-0.5 ${
+                        quizMode === "word_to_meaning" ? "text-[#FFE4E8]" : "text-[#6B7280]"
+                      }`}
+                    >
+                      Đọc từ vựng cố định phía trên và chạy vào làn có nghĩa đúng
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Start CTA Button */}
+              <div className="pt-1">
+                <button
+                  type="submit"
+                  className="w-full py-3.5 px-6 rounded-xl bg-[#C81E45] hover:bg-[#B0173B] border-2 border-[#9F1239] text-white font-extrabold text-sm shadow-[0_4px_0_#7F102B] active:translate-y-0.5 transition-all cursor-pointer"
+                >
+                  🏃 Bắt đầu chạy ngay ({wordPool.length.toLocaleString()} từ)
+                </button>
+              </div>
+            </form>
+
+            {/* Right Kyoto Washi Info Column */}
+            <aside className="lg:col-span-4 space-y-4">
+              {/* Controls Guide Card */}
+              <div className="bg-[#FFFBF2] rounded-2xl border-2 border-[#DFD2B5] p-4 sm:p-5 space-y-3 shadow-sm">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#7C5A2B]">
+                  Cách điều khiển
+                </h3>
+                <ul className="space-y-2.5 text-xs text-[#374151]">
+                  <li className="flex items-center justify-between gap-2">
+                    <span className="font-semibold">Chuyển làn trái / phải</span>
+                    <kbd className="px-2 py-0.5 rounded-lg bg-white border border-[#DFD2B5] font-mono text-[11px] font-bold text-[#111827]">
+                      ← → / A D
+                    </kbd>
+                  </li>
+                  <li className="flex items-center justify-between gap-2">
+                    <span className="font-semibold">Nhảy qua rào gỗ thấp</span>
+                    <kbd className="px-2 py-0.5 rounded-lg bg-white border border-[#DFD2B5] font-mono text-[11px] font-bold text-[#111827]">
+                      ↑ / W / Space
+                    </kbd>
+                  </li>
+                  <li className="flex items-center justify-between gap-2">
+                    <span className="font-semibold">Trượt dưới xà Torii cao</span>
+                    <kbd className="px-2 py-0.5 rounded-lg bg-white border border-[#DFD2B5] font-mono text-[11px] font-bold text-[#111827]">
+                      ↓ / S
+                    </kbd>
+                  </li>
+                  <li className="flex items-center justify-between gap-2">
+                    <span className="font-semibold">Tạm dừng trận chạy</span>
+                    <kbd className="px-2 py-0.5 rounded-lg bg-white border border-[#DFD2B5] font-mono text-[11px] font-bold text-[#111827]">
+                      P / Esc
+                    </kbd>
+                  </li>
+                </ul>
+                <p className="text-[11px] text-[#6B7280] pt-2 border-t border-[#E5D8B8] leading-relaxed">
+                  Mẹo: Bạn cũng có thể bấm trực tiếp vào 1 trong 3 ô đáp án cố định ở đầu màn hình để chuyển nhanh sang làn tương ứng.
+                </p>
+              </div>
+
+              {/* Scoring Rules Card */}
+              <div className="bg-[#FFFBF2] rounded-2xl border-2 border-[#DFD2B5] p-4 sm:p-5 space-y-2.5 shadow-sm">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#7C5A2B]">
+                  Luật chơi & Điểm thưởng
+                </h3>
+                <ul className="space-y-1.5 text-xs text-[#4B5563] leading-relaxed">
+                  <li>• Mỗi lượt có <strong>3 tim ❤️</strong>; va rào/xà hoặc chạy sai cổng mất 1 tim.</li>
+                  <li>• Qua cổng đúng liên tiếp tăng <strong>Combo x2 → x5</strong> điểm thưởng.</li>
+                  <li>• Ăn xu <strong>Koban 🪙</strong> (+10 điểm) và né chướng ngại vật (+25 điểm).</li>
+                  <li>• Kết thúc lượt chạy sẽ tổng hợp các từ chọn nhầm để ôn lại ngay.</li>
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#111827] pb-20">
+    <div className="min-h-screen bg-[#F4F2EC] text-[#111827] pb-20">
       <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
-        {/* Top Bar */}
+        {/* Top Bar for Playing / Game Over */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/entertainment"
-              className="w-9 h-9 rounded-xl bg-white border border-[#EAECEF] hover:bg-[#FFF1F3] hover:border-[#FBD5DC] text-[#374151] hover:text-[#C81E45] flex items-center justify-center transition-colors shrink-0"
+              className="w-9 h-9 rounded-xl bg-[#FFFBF2] border-2 border-[#DFD2B5] hover:bg-[#FFF1F3] hover:border-[#C81E45] text-[#374151] hover:text-[#C81E45] flex items-center justify-center transition-colors shrink-0"
               title="Quay lại Giải trí"
             >
               <ChevronLeftIcon className="w-4 h-4" />
@@ -336,7 +701,7 @@ export default function TempleRunPage() {
                 Temple Run Từ Vựng
               </h1>
               <p className="text-xs text-[#6B7280] truncate">
-                Chạy vô tận vượt cổng Torii · Luyện phản xạ từ vựng {activeLanguage.name}
+                Chạy vô tận vượt cổng Torii · {activeLanguage.name}
               </p>
             </div>
           </div>
@@ -345,10 +710,10 @@ export default function TempleRunPage() {
             <button
               type="button"
               onClick={() => setMuted((m) => !m)}
-              className={`h-9 px-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+              className={`h-9 px-3 rounded-xl border-2 text-xs font-bold transition-colors cursor-pointer ${
                 muted
                   ? "bg-gray-100 border-gray-200 text-gray-500"
-                  : "bg-white border-[#EAECEF] text-[#374151] hover:bg-[#F8F9FA]"
+                  : "bg-[#FFFBF2] border-[#DFD2B5] text-[#374151] hover:border-[#C9A86A]"
               }`}
             >
               {muted ? "🔇 Tắt âm" : "🔊 Âm thanh"}
@@ -356,231 +721,16 @@ export default function TempleRunPage() {
             <button
               type="button"
               onClick={() => setTtsEnabled((t) => !t)}
-              className={`h-9 px-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+              className={`h-9 px-3 rounded-xl border-2 text-xs font-bold transition-colors cursor-pointer ${
                 !ttsEnabled
                   ? "bg-gray-100 border-gray-200 text-gray-500"
-                  : "bg-white border-[#EAECEF] text-[#374151] hover:bg-[#F8F9FA]"
+                  : "bg-[#FFFBF2] border-[#DFD2B5] text-[#374151] hover:border-[#C9A86A]"
               }`}
             >
               {ttsEnabled ? "🗣️ Đọc từ: Bật" : "🗣️ Đọc từ: Tắt"}
             </button>
           </div>
         </div>
-
-        {/* LOBBY PHASE */}
-        {phase === "lobby" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Left: Hero & Config */}
-            <div className="lg:col-span-8 bg-white rounded-2xl border border-[#EAECEF] overflow-hidden shadow-xs">
-              <div className="relative h-44 sm:h-52 bg-gradient-to-br from-[#0F172A] via-[#2D1B4E] to-[#881337] overflow-hidden">
-                <img
-                  src="/images/game_cover_temple_run.svg"
-                  alt="Temple Run Từ Vựng"
-                  className="w-full h-full object-cover opacity-90"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-[#0F172A]/25 to-transparent" />
-                <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4">
-                  <div>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#C81E45] text-white text-[10px] font-bold uppercase tracking-wider">
-                      Endless Runner · {activeLanguage.name}
-                    </span>
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-white mt-1">
-                      Đền Thần Torii — Chạy Vượt Cổng Từ Vựng
-                    </h2>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-5 space-y-5">
-                {/* Vocab Source Picker */}
-                <div className="space-y-2.5">
-                  <label className="block text-xs font-bold text-[#374151] uppercase tracking-wide">
-                    1. Nguồn từ vựng ({activeLanguage.name})
-                  </label>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setSourceType("curriculum")}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                        sourceType === "curriculum"
-                          ? "bg-[#FFF1F3] border-[#C81E45] text-[#C81E45]"
-                          : "bg-white border-[#EAECEF] text-[#374151] hover:bg-[#F8F9FA]"
-                      }`}
-                    >
-                      <div className="text-xs font-extrabold">📚 Giáo trình</div>
-                      <div className="text-[11px] opacity-80 mt-0.5">
-                        {loadingVocab ? "Đang tải..." : `${books.length} giáo trình có sẵn`}
-                      </div>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSourceType("notebook")}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                        sourceType === "notebook"
-                          ? "bg-[#FFF1F3] border-[#C81E45] text-[#C81E45]"
-                          : "bg-white border-[#EAECEF] text-[#374151] hover:bg-[#F8F9FA]"
-                      }`}
-                    >
-                      <div className="text-xs font-extrabold">📓 Sổ tay cá nhân</div>
-                      <div className="text-[11px] opacity-80 mt-0.5">
-                        {notebooks.length} sổ tay {activeLanguage.name}
-                      </div>
-                    </button>
-                  </div>
-
-                  {sourceType === "curriculum" && books.length > 0 && (
-                    <select
-                      value={selectedBookId}
-                      onChange={(e) => setSelectedBookId(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#EAECEF] text-xs sm:text-sm font-medium text-[#111827] focus:outline-none focus:border-[#C81E45]"
-                    >
-                      <option value="all">Tất cả giáo trình {activeLanguage.name}</option>
-                      {books.map((b) => (
-                        <option key={b.id} value={b.id}>
-                          [{b.level}] {b.name}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-
-                  {sourceType === "notebook" && notebooks.length > 0 && (
-                    <select
-                      value={selectedNotebookId}
-                      onChange={(e) => setSelectedNotebookId(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-[#EAECEF] text-xs sm:text-sm font-medium text-[#111827] focus:outline-none focus:border-[#C81E45]"
-                    >
-                      <option value="all">Tất cả sổ tay {activeLanguage.name}</option>
-                      {notebooks.map((nb) => (
-                        <option key={nb.id} value={nb.id}>
-                          {nb.name} ({nb.vocabulary.length} từ)
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
-
-                {/* Quiz Direction Picker */}
-                <div className="space-y-2.5">
-                  <label className="block text-xs font-bold text-[#374151] uppercase tracking-wide">
-                    2. Chế độ thử thách
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setQuizMode("meaning_to_word")}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                        quizMode === "meaning_to_word"
-                          ? "bg-[#FFF1F3] border-[#C81E45] text-[#C81E45]"
-                          : "bg-white border-[#EAECEF] text-[#374151] hover:bg-[#F8F9FA]"
-                      }`}
-                    >
-                      <div className="text-xs font-extrabold">Nghĩa Việt ➔ Chọn Từ</div>
-                      <div className="text-[11px] opacity-80 mt-0.5">
-                        Xem nghĩa tiếng Việt rồi chạy vào cổng có từ đúng
-                      </div>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setQuizMode("word_to_meaning")}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                        quizMode === "word_to_meaning"
-                          ? "bg-[#FFF1F3] border-[#C81E45] text-[#C81E45]"
-                          : "bg-white border-[#EAECEF] text-[#374151] hover:bg-[#F8F9FA]"
-                      }`}
-                    >
-                      <div className="text-xs font-extrabold">Từ vựng ➔ Chọn Nghĩa</div>
-                      <div className="text-[11px] opacity-80 mt-0.5">
-                        Đọc từ vựng rồi chạy vào cổng có nghĩa tiếng Việt đúng
-                      </div>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-gray-100">
-                  <div className="text-xs text-[#6B7280]">
-                    Kho từ sẵn sàng:{" "}
-                    <strong className="text-[#111827]">{wordPool.length.toLocaleString()} từ</strong>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleStartGame}
-                    className="px-7 py-3 bg-[#C81E45] hover:bg-[#A61738] text-white font-extrabold text-sm rounded-xl shadow-md shadow-[#C81E45]/20 transition-all cursor-pointer"
-                  >
-                    🏃 Bắt đầu chạy ngay!
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Right: Best Stats & Controls Guide */}
-            <div className="lg:col-span-4 space-y-4">
-              <div className="bg-white rounded-2xl border border-[#EAECEF] p-5 shadow-xs space-y-3.5">
-                <h3 className="text-sm font-extrabold text-[#111827]">
-                  🏆 Kỷ lục cá nhân ({activeLanguage.name})
-                </h3>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="p-3 rounded-xl bg-[#FFF6F8] border border-[#FBD5DC]">
-                    <div className="text-[11px] text-[#6B7280] font-medium">Điểm cao nhất</div>
-                    <div className="text-lg font-black text-[#C81E45] tabular-nums">
-                      {bestRecord.bestScore.toLocaleString()}
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-[#F8F9FA] border border-[#EAECEF]">
-                    <div className="text-[11px] text-[#6B7280] font-medium">Quãng đường</div>
-                    <div className="text-lg font-black text-[#111827] tabular-nums">
-                      {bestRecord.bestDistance.toLocaleString()} m
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-[#FEF3C7]/60 border border-[#FDE68A]">
-                    <div className="text-[11px] text-[#92400E] font-medium">Combo tối đa</div>
-                    <div className="text-lg font-black text-[#B45309] tabular-nums">
-                      x{bestRecord.bestCombo}
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-[#F8F9FA] border border-[#EAECEF]">
-                    <div className="text-[11px] text-[#6B7280] font-medium">Lượt chạy</div>
-                    <div className="text-lg font-black text-[#111827] tabular-nums">
-                      {bestRecord.totalRuns}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-2xl border border-[#EAECEF] p-5 shadow-xs space-y-3">
-                <h3 className="text-sm font-extrabold text-[#111827]">🎮 Cách điều khiển</h3>
-                <ul className="space-y-2 text-xs text-[#4B5563]">
-                  <li className="flex items-center justify-between gap-2">
-                    <span>Chuyển làn trái / phải</span>
-                    <kbd className="px-2 py-0.5 rounded bg-gray-100 border border-gray-200 font-mono text-[11px] font-bold text-[#111827]">
-                      ← → / A D
-                    </kbd>
-                  </li>
-                  <li className="flex items-center justify-between gap-2">
-                    <span>Nhảy qua rào gỗ thấp</span>
-                    <kbd className="px-2 py-0.5 rounded bg-gray-100 border border-gray-200 font-mono text-[11px] font-bold text-[#111827]">
-                      ↑ / W / Space
-                    </kbd>
-                  </li>
-                  <li className="flex items-center justify-between gap-2">
-                    <span>Trượt dưới xà Torii cao</span>
-                    <kbd className="px-2 py-0.5 rounded bg-gray-100 border border-gray-200 font-mono text-[11px] font-bold text-[#111827]">
-                      ↓ / S
-                    </kbd>
-                  </li>
-                  <li className="flex items-center justify-between gap-2">
-                    <span>Tạm dừng</span>
-                    <kbd className="px-2 py-0.5 rounded bg-gray-100 border border-gray-200 font-mono text-[11px] font-bold text-[#111827]">
-                      P / Esc
-                    </kbd>
-                  </li>
-                </ul>
-                <p className="text-[11px] text-[#9CA3AF] pt-1 border-t border-gray-100">
-                  Trên điện thoại: vuốt trái/phải/lên/xuống trực tiếp trên màn hình hoặc bấm cụm nút bên dưới.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* PLAYING PHASE */}
         {phase === "playing" && (
