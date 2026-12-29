@@ -436,6 +436,20 @@
           "description": "Trọn bộ 101 Unit giáo trình từ vựng Tiếng Anh Cambridge Upper-Intermediate (B2) gồm 3.793 mục từ vựng, thành ngữ & cụm từ nâng cao kèm phiên âm IPA chuẩn và nghĩa tiếng Việt."
         },
         {
+          "id": "en-vocab-in-use-advanced",
+          "name": "English Vocabulary in Use: Advanced (3rd Ed.)",
+          "level": "C1–C2",
+          "file": "/data/en-vocab-in-use-advanced.json",
+          "format": "level",
+          "publisher": "Cambridge University Press",
+          "tag": "Từ vựng C1–C2",
+          "icon": "📕",
+          "totalLessons": 101,
+          "totalVocab": 3474,
+          "totalGrammar": 0,
+          "description": "Trọn bộ 101 Unit giáo trình từ vựng Tiếng Anh Cambridge Advanced (C1–C2) gồm 3.474 mục từ vựng học thuật, thành ngữ, ẩn dụ & collocations nâng cao kèm phiên âm IPA chuẩn và nghĩa tiếng Việt."
+        },
+        {
           "id": "en-ielts-52w",
           "name": "IELTS 7.0 Roadmap (52 Weeks)",
           "level": "IELTS",
