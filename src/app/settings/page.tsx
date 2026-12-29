@@ -10,6 +10,8 @@ import { useNotebooks } from "@/hooks/useNotebooks";
 import { useProgress } from "@/hooks/useProgress";
 import NavMenuSettingsPanel from "@/components/NavMenuSettingsPanel";
 import PrimaryLanguageSettingsPanel from "@/components/PrimaryLanguageSettingsPanel";
+import SyncDialog from "@/components/SyncDialog";
+import { RefreshIcon } from "@/components/NavIcons";
 
 function NotebookProgressSettingsPanel() {
   const { notebooks } = useNotebooks();
@@ -161,6 +163,7 @@ function ResetHistorySettingsPanel() {
 export default function SettingsPage() {
   const { user, isAuthenticated, openAuthModal } = useAuth();
   const { activeLanguage } = useLanguageSetting();
+  const [showSyncDialog, setShowSyncDialog] = useState(false);
 
   return (
     <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
@@ -171,18 +174,30 @@ export default function SettingsPage() {
             {isAuthenticated ? "Cài đặt hệ thống & Dữ liệu" : "Cài đặt ứng dụng"}
           </h1>
           <p className="text-xs sm:text-[13px] text-[#6B7280] mt-0.5">
-            Quản lý ngôn ngữ học tập, sổ tay, thanh điều hướng và thông tin tài khoản LearnD.
+            Quản lý ngôn ngữ học tập, sổ tay, thanh điều hướng và đồng bộ dữ liệu LearnD.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new Event("open-language-modal"))}
-          className="self-start sm:self-auto px-3.5 py-1.5 bg-[#FFF1F3] border border-[#FBD5DC] hover:bg-[#FFE4E8] text-[#C81E45] rounded-full text-xs font-bold transition-colors cursor-pointer shrink-0 flex items-center gap-1.5"
-        >
-          <span>Ngôn ngữ: {activeLanguage.name}</span>
-          <span className="text-[11px]">Đổi →</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => setShowSyncDialog(true)}
+              className="px-3.5 py-1.5 bg-white border border-[#EAECEF] hover:bg-[#F8F9FA] text-[#374151] rounded-full text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <RefreshIcon className="w-3.5 h-3.5 text-[#C81E45]" />
+              <span>Đồng bộ dữ liệu</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("open-language-modal"))}
+            className="px-3.5 py-1.5 bg-[#FFF1F3] border border-[#FBD5DC] hover:bg-[#FFE4E8] text-[#C81E45] rounded-full text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+          >
+            <span>Ngôn ngữ: {activeLanguage.name}</span>
+            <span className="text-[11px]">Đổi →</span>
+          </button>
+        </div>
       </div>
 
       <div className="space-y-4 sm:space-y-5">
@@ -289,6 +304,11 @@ export default function SettingsPage() {
         )}
       </div>
 
+      <SyncDialog
+        isOpen={showSyncDialog}
+        onClose={() => setShowSyncDialog(false)}
+        onSyncComplete={() => window.location.reload()}
+      />
     </div>
   );
 }

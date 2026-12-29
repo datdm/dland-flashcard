@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
-import SyncDialog from "./SyncDialog";
 import LanguageSelectModal from "./LanguageSelectModal";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import { useAuth } from "@/context/AuthContext";
@@ -15,7 +14,6 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   UserIcon,
-  RefreshIcon,
   HomeIcon,
   BookOpenIcon,
   BarChartIcon,
@@ -273,7 +271,6 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
         { href: "/practice/ai-voice-room", label: "Phòng Luyện Voice AI", icon: "🎙️", group: "practice", isComingSoon: true, isDevOnly: true },
         { href: "/practice/mock-interview", label: "Phỏng Vấn Xin Việc AI", icon: "💼", group: "practice", isComingSoon: true, isDevOnly: true },
-        { href: "/profile", label: "Hồ sơ cá nhân", icon: "👤", group: "personal" },
         { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
 
@@ -291,7 +288,6 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/grammar", label: "Ngữ pháp Tiếng Đức", icon: "📖", group: "study", isDevOnly: true },
         { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Đức", icon: "📝", group: "study", isDevOnly: true },
         { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
-        { href: "/profile", label: "Hồ sơ cá nhân", icon: "👤", group: "personal" },
         { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
 
@@ -308,7 +304,6 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/grammar", label: "Ngữ pháp Tiếng Hàn", icon: "📖", group: "study", isDevOnly: true },
         { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Hàn", icon: "📝", group: "study", isDevOnly: true },
         { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
-        { href: "/profile", label: "Hồ sơ cá nhân", icon: "👤", group: "personal" },
         { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
 
@@ -326,7 +321,6 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/kanji", label: "Hán tự Hanzi", icon: "🉐", group: "study", isDevOnly: true },
         { href: "/vocabulary", label: "Kho Từ Vựng Tiếng Trung", icon: "📝", group: "study", isDevOnly: true },
         { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
-        { href: "/profile", label: "Hồ sơ cá nhân", icon: "👤", group: "personal" },
         { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
 
@@ -373,7 +367,6 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/admin", label: "Quản trị hệ thống", icon: "🛡️", group: "personal", isDevOnly: true },
         { href: "/practice/ai-voice-room", label: "Phòng Luyện Voice AI", icon: "🎙️", group: "practice", isComingSoon: true, isDevOnly: true },
         { href: "/practice/mock-interview", label: "Phỏng Vấn Xin Việc AI", icon: "💼", group: "practice", isComingSoon: true, isDevOnly: true },
-        { href: "/profile", label: "Hồ sơ cá nhân", icon: "👤", group: "personal" },
         { href: "/settings", label: "Cài đặt hệ thống", icon: "⚙️", group: "personal" },
       ];
   }
@@ -381,7 +374,6 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [showSyncDialog, setShowSyncDialog] = useState(false);
   const [showLangModal, setShowLangModal] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
@@ -649,10 +641,6 @@ export default function Navbar() {
     );
   };
 
-  const handleSyncClick = () => {
-    setShowSyncDialog(true);
-  };
-
   const handleLogout = () => {
     if (confirm("Bạn có chắc muốn đăng xuất?")) {
       logout();
@@ -666,17 +654,10 @@ export default function Navbar() {
   // (LanguageLandingPage renders its own dedicated navbar)
   if (!isLanguageChosen) {
     return (
-      <>
-        <SyncDialog
-          isOpen={showSyncDialog}
-          onClose={() => setShowSyncDialog(false)}
-          onSyncComplete={() => window.location.reload()}
-        />
-        <LanguageSelectModal
-          isOpen={showLangModal}
-          onClose={() => setShowLangModal(false)}
-        />
-      </>
+      <LanguageSelectModal
+        isOpen={showLangModal}
+        onClose={() => setShowLangModal(false)}
+      />
     );
   }
 
@@ -868,14 +849,6 @@ export default function Navbar() {
           {isAuthenticated && user ? (
             isCollapsed ? (
               <div className="flex flex-col items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleSyncClick}
-                  className="w-9 h-9 rounded-xl bg-[#F8F9FA] hover:bg-[#F3F4F6] border border-[#EAECEF] text-[#4B5563] flex items-center justify-center cursor-pointer"
-                  title="Đồng bộ dữ liệu"
-                >
-                  <RefreshIcon className="w-4 h-4" />
-                </button>
                 <Link
                   href="/profile"
                   className="w-9 h-9 rounded-xl bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] font-bold text-xs flex items-center justify-center overflow-hidden hover:ring-2 hover:ring-[#C81E45]/20 transition-all"
@@ -919,23 +892,13 @@ export default function Navbar() {
                     </p>
                   </div>
                 </Link>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={handleSyncClick}
-                    className="flex-1 py-1.5 px-2.5 rounded-xl bg-[#F8F9FA] hover:bg-[#F3F4F6] border border-[#EAECEF] text-[#374151] text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <RefreshIcon className="w-3.5 h-3.5 text-[#6B7280]" />
-                    <span>Đồng bộ</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="py-1.5 px-2.5 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] border border-[#FBD5DC] text-[#C81E45] text-[11px] font-semibold transition-colors cursor-pointer"
-                  >
-                    Thoát
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full py-1.5 px-2.5 rounded-xl bg-[#FFF1F3] hover:bg-[#FFE4E8] border border-[#FBD5DC] text-[#C81E45] text-[11px] font-semibold transition-colors cursor-pointer"
+                >
+                  Đăng xuất
+                </button>
               </div>
             )
           ) : isCollapsed ? (
@@ -1008,14 +971,21 @@ export default function Navbar() {
           </button>
 
           {isAuthenticated && user ? (
-            <button
-              type="button"
-              onClick={handleSyncClick}
-              className="w-8 h-8 bg-[#F8F9FA] hover:bg-[#F3F4F6] text-[#4B5563] rounded-xl flex items-center justify-center border border-[#EAECEF] shrink-0 cursor-pointer"
-              title="Đồng bộ dữ liệu"
+            <Link
+              href="/profile"
+              className="w-8 h-8 rounded-full bg-[#FFF1F3] text-[#C81E45] border border-[#FBD5DC] font-bold text-xs flex items-center justify-center overflow-hidden shrink-0"
+              title={`Hồ sơ cá nhân (${user.displayName || user.username})`}
             >
-              <RefreshIcon className="w-3.5 h-3.5" />
-            </button>
+              {user.avatarUrl ? (
+                <img
+                  src={user.avatarUrl}
+                  alt={user.displayName || user.username}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                (user.displayName || user.username).slice(0, 1).toUpperCase()
+              )}
+            </Link>
           ) : (
             <button
               type="button"
@@ -1196,17 +1166,6 @@ export default function Navbar() {
                       Đăng xuất
                     </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileDrawerOpen(false);
-                      handleSyncClick();
-                    }}
-                    className="w-full py-2 px-3 bg-white border border-[#EAECEF] text-[#374151] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <RefreshIcon className="w-3.5 h-3.5" />
-                    <span>Đồng bộ dữ liệu</span>
-                  </button>
                 </>
               ) : (
                 <button
@@ -1278,13 +1237,6 @@ export default function Navbar() {
           <span className="text-[10px] mt-0.5 font-medium">Menu</span>
         </button>
       </nav>
-
-      {/* Sync Dialog */}
-      <SyncDialog
-        isOpen={showSyncDialog}
-        onClose={() => setShowSyncDialog(false)}
-        onSyncComplete={() => window.location.reload()}
-      />
 
       {/* Language Select Modal Dialog */}
       <LanguageSelectModal
