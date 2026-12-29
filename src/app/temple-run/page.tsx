@@ -160,6 +160,7 @@ export default function TempleRunPage() {
   const [runKey, setRunKey] = useState(0);
   const [stats, setStats] = useState<TempleRunStats>(INITIAL_STATS);
   const [activePrompt, setActivePrompt] = useState<ActivePromptBanner | null>(null);
+  const [currentLane, setCurrentLane] = useState<-1 | 0 | 1>(0);
 
   const arenaRef = useRef<HTMLDivElement | null>(null);
   const ttsLang = resolveTtsLang(activeLanguage.code);
@@ -289,6 +290,7 @@ export default function TempleRunPage() {
   const handleStartGame = () => {
     setStats(INITIAL_STATS);
     setActivePrompt(null);
+    setCurrentLane(0);
     setIsNewRecord(false);
     setIsPaused(false);
     setRunKey((k) => k + 1);
@@ -306,7 +308,7 @@ export default function TempleRunPage() {
     [activeLanguage.code]
   );
 
-  const sendControl = (action: "left" | "right" | "jump" | "slide") => {
+  const sendControl = (action: "left" | "right" | "jump" | "slide" | "lane:-1" | "lane:0" | "lane:1") => {
     window.dispatchEvent(new CustomEvent("temple-run-control", { detail: action }));
   };
 
@@ -642,14 +644,14 @@ export default function TempleRunPage() {
               </div>
             </div>
 
-            {/* Active Vocab Prompt Banner */}
+            {/* Fixed Top Prompt + Static 3-Lane Answer Cards (Easy to Read!) */}
             {activePrompt && !isPaused && (
-              <div className="absolute top-14 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-lg pointer-events-none">
-                <div className="bg-slate-950/88 backdrop-blur-md border-2 border-amber-400/90 rounded-2xl px-4 py-2.5 text-center shadow-2xl">
+              <div className="absolute top-14 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-2xl space-y-2">
+                <div className="bg-slate-950/90 backdrop-blur-md border border-amber-400/80 rounded-2xl px-4 py-2 text-center shadow-xl pointer-events-none">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
                     {activePrompt.hintText}
                   </div>
-                  <div className="text-lg sm:text-2xl font-black text-white mt-0.5 leading-snug">
+                  <div className="text-base sm:text-xl font-black text-white mt-0.5 leading-snug">
                     {activePrompt.promptMain}
                   </div>
                   {activePrompt.promptSub && (
@@ -657,6 +659,51 @@ export default function TempleRunPage() {
                       {activePrompt.promptSub}
                     </div>
                   )}
+                </div>
+
+                {/* 3 Fixed Lane Answer Cards matching Left / Center / Right */}
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { lane: -1 as const, tag: "1 · TRÁI", opt: activePrompt.options.left },
+                      { lane: 0 as const, tag: "2 · GIỮA", opt: activePrompt.options.center },
+                      { lane: 1 as const, tag: "3 · PHẢI", opt: activePrompt.options.right },
+                    ] as const
+                  ).map(({ lane, tag, opt }) => {
+                    const isSelected = currentLane === lane;
+                    return (
+                      <button
+                        key={lane}
+                        type="button"
+                        onClick={() => sendControl(`lane:${lane}`)}
+                        className={`rounded-xl px-2.5 py-2 text-center transition-all cursor-pointer backdrop-blur-md border-2 ${
+                          isSelected
+                            ? "bg-indigo-950/95 border-amber-400 shadow-lg shadow-amber-500/20 scale-[1.02]"
+                            : "bg-slate-950/85 border-white/15 hover:border-rose-400/60"
+                        }`}
+                      >
+                        <div
+                          className={`text-[10px] font-extrabold uppercase tracking-wider ${
+                            isSelected ? "text-amber-300" : "text-slate-400"
+                          }`}
+                        >
+                          {tag}
+                        </div>
+                        <div
+                          className={`text-xs sm:text-sm font-extrabold mt-0.5 leading-snug break-words ${
+                            isSelected ? "text-amber-50" : "text-white"
+                          }`}
+                        >
+                          {opt.main}
+                        </div>
+                        {opt.sub && (
+                          <div className="text-[10px] sm:text-[11px] font-semibold text-amber-200/90 mt-0.5 truncate">
+                            {opt.sub}
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -672,6 +719,7 @@ export default function TempleRunPage() {
                 ttsEnabled={ttsEnabled}
                 onStatsChange={setStats}
                 onPromptChange={setActivePrompt}
+                onLaneChange={setCurrentLane}
                 onGameOver={handleGameOver}
               />
 

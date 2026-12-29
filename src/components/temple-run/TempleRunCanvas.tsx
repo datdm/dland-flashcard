@@ -36,6 +36,11 @@ export interface ActivePromptBanner {
   promptMain: string;
   promptSub?: string;
   hintText: string;
+  options: {
+    left: { main: string; sub?: string };
+    center: { main: string; sub?: string };
+    right: { main: string; sub?: string };
+  };
 }
 
 interface TempleRunCanvasProps {
@@ -46,6 +51,7 @@ interface TempleRunCanvasProps {
   ttsEnabled: boolean;
   onStatsChange: (stats: TempleRunStats) => void;
   onPromptChange: (prompt: ActivePromptBanner | null) => void;
+  onLaneChange?: (lane: -1 | 0 | 1) => void;
   onGameOver: (finalStats: TempleRunStats) => void;
 }
 
@@ -136,6 +142,7 @@ export default function TempleRunCanvas({
   ttsEnabled,
   onStatsChange,
   onPromptChange,
+  onLaneChange,
   onGameOver,
 }: TempleRunCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -325,12 +332,12 @@ export default function TempleRunCanvas({
       const makeOptionLabel = (w: TempleRunWord): { main: string; sub?: string } => {
         if (quizMode === "meaning_to_word") {
           return {
-            main: truncateText(w.word, 16),
-            sub: w.reading && w.reading !== w.word ? truncateText(w.reading, 16) : undefined,
+            main: truncateText(w.word, 24),
+            sub: w.reading && w.reading !== w.word ? truncateText(w.reading, 24) : undefined,
           };
         }
         return {
-          main: truncateText(w.meaning, 22),
+          main: truncateText(w.meaning, 36),
         };
       };
 
@@ -343,12 +350,22 @@ export default function TempleRunCanvas({
         quizMode === "meaning_to_word"
           ? {
               promptMain: target.meaning,
-              hintText: "Chạy vào cổng có TỪ tương ứng!",
+              hintText: "Chạy vào làn có TỪ tương ứng!",
+              options: {
+                left: options[-1],
+                center: options[0],
+                right: options[1],
+              },
             }
           : {
               promptMain: target.word,
               promptSub: target.reading && target.reading !== target.word ? target.reading : undefined,
-              hintText: "Chạy vào cổng có NGHĨA đúng!",
+              hintText: "Chạy vào làn có NGHĨA đúng!",
+              options: {
+                left: options[-1],
+                center: options[0],
+                right: options[1],
+              },
             };
 
       gates.push({
@@ -429,10 +446,19 @@ export default function TempleRunCanvas({
     };
 
     // Controls: keyboard + touch swipe + custom button events
+    const setLaneDirect = (nextLane: Lane) => {
+      if (pausedRef.current || ended) return;
+      if (targetLane !== nextLane) {
+        targetLane = nextLane;
+        onLaneChange?.(targetLane);
+        templeRunAudio.playSwitch();
+      }
+    };
     const moveLeft = () => {
       if (pausedRef.current || ended) return;
       if (targetLane > -1) {
         targetLane = (targetLane - 1) as Lane;
+        onLaneChange?.(targetLane);
         templeRunAudio.playSwitch();
       }
     };
@@ -440,6 +466,7 @@ export default function TempleRunCanvas({
       if (pausedRef.current || ended) return;
       if (targetLane < 1) {
         targetLane = (targetLane + 1) as Lane;
+        onLaneChange?.(targetLane);
         templeRunAudio.playSwitch();
       }
     };
@@ -506,13 +533,16 @@ export default function TempleRunCanvas({
       }
     };
 
-    // Custom events for on-screen mobile control buttons
+    // Custom events for on-screen mobile control buttons & fixed lane answer cards
     const onControlEvent = (ev: Event) => {
       const action = (ev as CustomEvent<string>).detail;
       if (action === "left") moveLeft();
       else if (action === "right") moveRight();
       else if (action === "jump") doJump();
       else if (action === "slide") doSlide();
+      else if (action === "lane:-1") setLaneDirect(-1);
+      else if (action === "lane:0") setLaneDirect(0);
+      else if (action === "lane:1") setLaneDirect(1);
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -520,7 +550,8 @@ export default function TempleRunCanvas({
     canvas.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("temple-run-control", onControlEvent);
 
-    // Initial stats push
+    // Initial stats & lane push
+    onLaneChange?.(0);
     emitStats();
 
     // Drawing helpers
@@ -1017,27 +1048,17 @@ export default function TempleRunCanvas({
         ctx.closePath();
         ctx.fill();
 
-        // Text inside gate
+        // Clean lane badge inside 3D gate (full answer text is pinned stably at the top HUD)
         if (p.scale > 0.19) {
-          const mainFontSize = Math.max(10, Math.min(23, Math.round(22 * p.scale)));
+          const badgeLabel = lane === -1 ? "1 · TRÁI" : lane === 0 ? "2 · GIỮA" : "3 · PHẢI";
+          const mainFontSize = Math.max(10, Math.min(20, Math.round(18 * p.scale)));
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.shadowColor = "rgba(0,0,0,0.75)";
           ctx.shadowBlur = 4;
-
-          if (opt.sub) {
-            ctx.fillStyle = isSelectedLane ? "#FEF9C3" : "#FFFFFF";
-            ctx.font = `800 ${mainFontSize}px "Noto Sans JP", system-ui, sans-serif`;
-            ctx.fillText(opt.main, p.x, cardY + cardH * 0.44, cardW - 12 * p.scale);
-            const subFontSize = Math.max(8, Math.min(13.5, Math.round(13 * p.scale)));
-            ctx.fillStyle = "#FDE68A";
-            ctx.font = `600 ${subFontSize}px "Noto Sans JP", system-ui, sans-serif`;
-            ctx.fillText(opt.sub, p.x, cardY + cardH * 0.76, cardW - 12 * p.scale);
-          } else {
-            ctx.fillStyle = isSelectedLane ? "#FEF9C3" : "#FFFFFF";
-            ctx.font = `800 ${mainFontSize}px "Noto Sans JP", system-ui, sans-serif`;
-            ctx.fillText(opt.main, p.x, cardY + cardH * 0.54, cardW - 12 * p.scale);
-          }
+          ctx.fillStyle = isSelectedLane ? "#FEF08A" : "#F8FAFC";
+          ctx.font = `900 ${mainFontSize}px system-ui, sans-serif`;
+          ctx.fillText(badgeLabel, p.x, cardY + cardH * 0.54, cardW - 10 * p.scale);
         }
         ctx.restore();
       }
@@ -1502,7 +1523,7 @@ export default function TempleRunCanvas({
       canvas.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("temple-run-control", onControlEvent);
     };
-  }, [words, quizMode, onStatsChange, onPromptChange, onGameOver]);
+  }, [words, quizMode, onStatsChange, onPromptChange, onLaneChange, onGameOver]);
 
   return (
     <canvas
