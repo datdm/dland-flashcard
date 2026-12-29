@@ -132,6 +132,8 @@ export function inferStudiedBooksFromVocabIds(
       let matchedBookId: string | null = null;
       if (id.startsWith("de-")) {
         matchedBookId = "de-netzwerk-a1";
+      } else if (id.startsWith("en-evu-upper-")) {
+        matchedBookId = "en-vocab-in-use-upper-intermediate";
       } else if (id.startsWith("en-evu-pre-")) {
         matchedBookId = "en-vocab-in-use-pre-intermediate";
       } else if (id.startsWith("en-evu-")) {

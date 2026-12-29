@@ -422,6 +422,20 @@
           "description": "Trọn bộ 100 Unit giáo trình từ vựng Tiếng Anh Cambridge Pre-intermediate & Intermediate (B1) gồm 2.970 mục từ vựng & cụm từ thông dụng kèm phiên âm IPA chuẩn và nghĩa tiếng Việt."
         },
         {
+          "id": "en-vocab-in-use-upper-intermediate",
+          "name": "English Vocabulary in Use: Upper-Intermediate (4th Ed.)",
+          "level": "B2",
+          "file": "/data/en-vocab-in-use-upper-intermediate.json",
+          "format": "level",
+          "publisher": "Cambridge University Press",
+          "tag": "Từ vựng B2",
+          "icon": "📙",
+          "totalLessons": 101,
+          "totalVocab": 3793,
+          "totalGrammar": 0,
+          "description": "Trọn bộ 101 Unit giáo trình từ vựng Tiếng Anh Cambridge Upper-Intermediate (B2) gồm 3.793 mục từ vựng, thành ngữ & cụm từ nâng cao kèm phiên âm IPA chuẩn và nghĩa tiếng Việt."
+        },
+        {
           "id": "en-ielts-52w",
           "name": "IELTS 7.0 Roadmap (52 Weeks)",
           "level": "IELTS",
