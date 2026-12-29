@@ -9,7 +9,7 @@ import monsterCoverImg from "@/assets/images/game_cover_monster_shooter_17976807
 import shiritoriCoverImg from "@/assets/images/shiritori_arena_bg_1797672380040.jpg";
 
 interface GameItem {
-  id: "shiritori" | "battle" | "monster-shooter";
+  id: "temple-run" | "shiritori" | "battle" | "monster-shooter";
   href: string;
   title: string;
   mode: string;
@@ -20,6 +20,16 @@ interface GameItem {
 }
 
 const GAMES: GameItem[] = [
+  {
+    id: "temple-run",
+    href: "/temple-run",
+    title: "Temple Run Từ Vựng",
+    mode: "Chạy vô tận · 3 làn",
+    description: "Chuyển làn, nhảy rào, trượt xà và chạy qua cổng từ vựng đúng trên đường đền Torii.",
+    coverSrc: "/images/game_cover_temple_run.svg",
+    coverAlt: "Temple Run Từ Vựng",
+    fallbackGradient: "from-[#0F172A] via-[#2D1B4E] to-[#881337]",
+  },
   {
     id: "shiritori",
     href: "/shiritori",

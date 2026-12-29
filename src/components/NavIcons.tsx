@@ -309,6 +309,7 @@ export function NavHrefIcon({ href, className = "w-[17px] h-[17px]" }: { href: s
   if (href.startsWith("/battle")) return <SwordsIcon className={className} />;
   if (href.startsWith("/monster-shooter")) return <TargetIcon className={className} />;
   if (href.startsWith("/shiritori")) return <LinkChainIcon className={className} />;
+  if (href.startsWith("/temple-run")) return <FlameIcon className={className} />;
   if (href === "/practice") return <StarIcon className={className} />;
   if (href === "/conjugation") return <ShuffleIcon className={className} />;
   if (href === "/translate") return <GlobeIcon className={className} />;

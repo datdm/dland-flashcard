@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#2D1B4E"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF3C7" stop-opacity="1"/>
+      <stop offset="40%" stop-color="#F59E0B" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B2D54"/>
+      <stop offset="50%" stop-color="#312747"/>
+      <stop offset="100%" stop-color="#1E182D"/>
+    </linearGradient>
+  </defs>
+  <!-- Sky -->
+  <rect width="800" height="230" fill="url(#sky)"/>
+  <!-- Moon -->
+  <circle cx="585" cy="95" r="95" fill="url(#moonGlow)"/>
+  <circle cx="585" cy="95" r="34" fill="#FEF3C7"/>
+  <!-- Mountains -->
+  <path d="M0 230 L120 165 L230 205 L400 115 L560 200 L690 155 L800 230 Z" fill="#1D1433"/>
+  <!-- Ground -->
+  <rect y="230" width="800" height="270" fill="#130E22"/>
+  <!-- Perspective Stone Road -->
+  <polygon points="340,230 460,230 710,500 90,500" fill="url(#road)"/>
+  <line x1="340" y1="230" x2="90" y2="500" stroke="#C81E45" stroke-width="6"/>
+  <line x1="460" y1="230" x2="710" y2="500" stroke="#C81E45" stroke-width="6"/>
+  <!-- Lane Dividers -->
+  <line x1="380" y1="230" x2="295" y2="500" stroke="#FBBF24" stroke-opacity="0.4" stroke-width="3" stroke-dasharray="14 14"/>
+  <line x1="420" y1="230" x2="505" y2="500" stroke="#FBBF24" stroke-opacity="0.4" stroke-width="3" stroke-dasharray="14 14"/>
+  <!-- Far Torii Gate -->
+  <g opacity="0.8">
+    <rect x="315" y="155" width="10" height="80" fill="#B91C3C"/>
+    <rect x="475" y="155" width="10" height="80" fill="#B91C3C"/>
+    <rect x="302" y="152" width="196" height="10" rx="3" fill="#991B32"/>
+    <rect x="296" y="146" width="208" height="6" rx="2" fill="#1F2937"/>
+  </g>
+  <!-- Near Torii Gate -->
+  <g>
+    <rect x="170" y="95" width="22" height="250" fill="#B91C3C"/>
+    <rect x="608" y="95" width="22" height="250" fill="#B91C3C"/>
+    <rect x="140" y="95" width="520" height="20" rx="4" fill="#C81E45"/>
+    <rect x="128" y="83" width="544" height="12" rx="4" fill="#111827"/>
+    <rect x="160" y="132" width="480" height="12" rx="3" fill="#991B32"/>
+    <!-- Hanging Lanterns -->
+    <circle cx="220" cy="175" r="22" fill="#FBBF24" opacity="0.25"/>
+    <circle cx="220" cy="175" r="10" fill="#FDE68A"/>
+    <circle cx="580" cy="175" r="22" fill="#FBBF24" opacity="0.25"/>
+    <circle cx="580" cy="175" r="10" fill="#FDE68A"/>
+  </g>
+  <!-- 3 Glowing Spirit Vocab Gates -->
+  <g>
+    <rect x="200" y="278" width="118" height="62" rx="10" fill="#111827" fill-opacity="0.92" stroke="#F43F5E" stroke-width="3"/>
+    <text x="259" y="315" fill="#FFFFFF" font-family="sans-serif" font-weight="800" font-size="22" text-anchor="middle">桜</text>
+    <rect x="341" y="278" width="118" height="62" rx="10" fill="#1E1B4B" fill-opacity="0.96" stroke="#FBBF24" stroke-width="4"/>
+    <text x="400" y="315" fill="#FEF3C7" font-family="sans-serif" font-weight="800" font-size="22" text-anchor="middle">神社</text>
+    <rect x="482" y="278" width="118" height="62" rx="10" fill="#111827" fill-opacity="0.92" stroke="#F43F5E" stroke-width="3"/>
+    <text x="541" y="315" fill="#FFFFFF" font-family="sans-serif" font-weight="800" font-size="22" text-anchor="middle">走る</text>
+  </g>
+  <!-- Golden Coins -->
+  <circle cx="400" cy="375" r="11" fill="#F59E0B" stroke="#FEF3C7" stroke-width="2.5"/>
+  <rect x="396" y="371" width="8" height="8" fill="#92400E"/>
+  <circle cx="400" cy="404" r="13" fill="#F59E0B" stroke="#FEF3C7" stroke-width="2.5"/>
+  <rect x="395" y="399" width="10" height="10" fill="#92400E"/>
+  <!-- Runner Silhouette -->
+  <g transform="translate(400, 456)">
+    <ellipse cx="0" cy="14" rx="28" ry="9" fill="#000" opacity="0.45"/>
+    <path d="M-4 -40 Q-24 -25 -38 -15" stroke="#F43F5E" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <line x1="-8" y1="-12" x2="-13" y2="10" stroke="#1E293B" stroke-width="10" stroke-linecap="round"/>
+    <line x1="8" y1="-12" x2="14" y2="4" stroke="#1E293B" stroke-width="10" stroke-linecap="round"/>
+    <rect x="-18" y="-44" width="36" height="36" rx="9" fill="#C81E45"/>
+    <rect x="-18" y="-22" width="36" height="6" fill="#FBBF24"/>
+    <circle cx="0" cy="-58" r="14" fill="#111827"/>
+    <rect x="-14" y="-62" width="28" height="4.5" fill="#FFFFFF"/>
+  </g>
+  <!-- Sakura Petals -->
+  <g fill="#FBCFE8" opacity="0.8">
+    <ellipse cx="145" cy="210" rx="6" ry="3" transform="rotate(-25 145 210)"/>
+    <ellipse cx="660" cy="240" rx="7" ry="3.5" transform="rotate(20 660 240)"/>
+    <ellipse cx="290" cy="180" rx="5" ry="2.5" transform="rotate(35 290 180)"/>
+    <ellipse cx="520" cy="220" rx="6" ry="3" transform="rotate(-15 520 220)"/>
+    <ellipse cx="110" cy="340" rx="7" ry="3.5" transform="rotate(15 110 340)"/>
+    <ellipse cx="695" cy="360" rx="6" ry="3" transform="rotate(-30 695 360)"/>
+  </g>
+</svg>

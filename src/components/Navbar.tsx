@@ -112,6 +112,13 @@ const JA_EXAM_CHILDREN: NavItem[] = [
 
 const JA_ENTERTAINMENT_CHILDREN: NavItem[] = [
   {
+    id: "entertainment-temple-run",
+    href: "/temple-run",
+    label: "Temple Run Từ Vựng",
+    icon: "🏃",
+    shortTag: "Runner",
+  },
+  {
     id: "entertainment-battle",
     href: "/battle",
     label: "Đấu trường online",
@@ -219,6 +226,7 @@ function inferNavGroup(item: NavItem): NavGroupKey {
     href.startsWith("/battle") ||
     href.startsWith("/monster-shooter") ||
     href.startsWith("/shiritori") ||
+    href.startsWith("/temple-run") ||
     href === "/conjugation" ||
     href === "/translate" ||
     href.startsWith("/flashcard") ||
@@ -260,6 +268,7 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/search", label: "Tra cứu từ điển", icon: "🔍", group: "study" },
         { href: "/curriculum", label: "Giáo trình", icon: "📚", group: "study" },
         { href: "/practice", label: "Luyện chuyên sâu", icon: "🏆", group: "practice" },
+        { href: "/temple-run", label: "Temple Run Từ Vựng", icon: "🏃", group: "practice" },
         { href: "/translate", label: "Dịch văn bản", icon: "🌐", group: "practice" },
         { href: "/flashcard/all", label: "Ôn tập Flashcard", icon: "🎴", group: "practice" },
         { href: "/notebooks", label: "Sổ tay Tiếng Anh", icon: "📓", group: "personal" },
@@ -280,6 +289,7 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/search", label: "Tra cứu từ điển", icon: "🔍", group: "study" },
         { href: "/curriculum", label: "Giáo trình Tiếng Đức", icon: "📚", group: "study" },
         { href: "/practice", label: "Luyện chuyên sâu", icon: "🏆", group: "practice" },
+        { href: "/temple-run", label: "Temple Run Từ Vựng", icon: "🏃", group: "practice" },
         { href: "/translate", label: "Dịch văn bản", icon: "🌐", group: "practice" },
         { href: "/flashcard/all", label: "Ôn tập Flashcard", icon: "🎴", group: "practice" },
         { href: "/notebooks", label: "Sổ tay Tiếng Đức", icon: "📓", group: "personal" },
