@@ -108,15 +108,28 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
     const groups: CurriculumLevelGroup[] = [];
 
     if (langCode === "en") {
-      const evuData = await fetchJsonData<{
+      type EnCurriculumFile = {
         level?: string;
         title?: string;
         description?: string;
         lessons?: DetailedLesson[];
-      }>("/data/en-vocab-in-use-elementary.json");
+      };
+
+      const [evuData, evuPreIntData] = await Promise.all([
+        fetchJsonData<EnCurriculumFile>("/data/en-vocab-in-use-elementary.json"),
+        fetchJsonData<EnCurriculumFile>("/data/en-vocab-in-use-pre-intermediate.json"),
+      ]);
 
       const evuLessons: DetailedLesson[] = Array.isArray(evuData?.lessons) ? evuData!.lessons : [];
       const evuTotalVocab = evuLessons.reduce((sum, l) => sum + (l.vocabulary?.length || 0), 0);
+
+      const evuPreIntLessons: DetailedLesson[] = Array.isArray(evuPreIntData?.lessons)
+        ? evuPreIntData!.lessons
+        : [];
+      const evuPreIntTotalVocab = evuPreIntLessons.reduce(
+        (sum, l) => sum + (l.vocabulary?.length || 0),
+        0
+      );
 
       const books: CurriculumBook[] = [
         {
@@ -135,6 +148,23 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
           totalKanji: 0,
           lessons: evuLessons,
           status: evuLessons.length > 0 ? "completed" : "updating",
+        },
+        {
+          id: "en-vocab-in-use-pre-intermediate",
+          name: "English Vocabulary in Use: Pre-intermediate & Intermediate (4th Ed.)",
+          level: "B1",
+          publisher: "Cambridge University Press",
+          tag: "Từ vựng B1",
+          icon: "📗",
+          description:
+            evuPreIntData?.description ||
+            "Trọn bộ 100 Unit giáo trình từ vựng Tiếng Anh Cambridge Pre-intermediate & Intermediate (B1) kèm phiên âm IPA chuẩn và nghĩa tiếng Việt.",
+          totalLessons: evuPreIntLessons.length,
+          totalVocab: evuPreIntTotalVocab,
+          totalGrammar: 0,
+          totalKanji: 0,
+          lessons: evuPreIntLessons,
+          status: evuPreIntLessons.length > 0 ? "completed" : "updating",
         },
         {
           id: "en-ielts-52w",
@@ -186,13 +216,13 @@ export class JsonCurriculumRepository implements ICurriculumRepository {
       groups.push({
         level: "N5",
         title: "Giáo trình Tiếng Anh (A1–IELTS)",
-        description: "Bộ giáo trình Tiếng Anh chuẩn Cambridge từ Sơ cấp (Elementary A1–A2) đến luyện thi IELTS 7.0.",
-        totalLessons: evuLessons.length,
-        totalVocab: evuTotalVocab,
+        description: "Bộ giáo trình Tiếng Anh chuẩn Cambridge từ Sơ cấp (Elementary A1–A2), Trung cấp (Pre-intermediate B1) đến luyện thi IELTS 7.0.",
+        totalLessons: evuLessons.length + evuPreIntLessons.length,
+        totalVocab: evuTotalVocab + evuPreIntTotalVocab,
         totalGrammar: 0,
         totalKanji: 0,
         books,
-        lessons: evuLessons
+        lessons: [...evuLessons, ...evuPreIntLessons]
       });
       return groups;
     }
