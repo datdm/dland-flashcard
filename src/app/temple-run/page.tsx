@@ -287,6 +287,20 @@ export default function TempleRunPage() {
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
 
+  // Lock background body scroll on both mobile & desktop during full-browser active play
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (phase === "playing") {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = prevOverflow;
+      };
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }, [phase]);
+
   const toggleFullscreen = async () => {
     try {
       if (!document.fullscreenElement && arenaRef.current) {
@@ -683,10 +697,233 @@ export default function TempleRunPage() {
     );
   }
 
+  // =========================================================================
+  // PHASE 2: FULL-BROWSER ACTIVE ARENA (MATCHING SHIRITORI, SHOOTER & BATTLE)
+  // =========================================================================
+  if (phase === "playing") {
+    return (
+      <div
+        ref={arenaRef}
+        className="fixed inset-0 z-[115] h-[100dvh] w-full overflow-hidden flex flex-col bg-[#0B0A14] select-none"
+      >
+        {/* Top HUD Overlay */}
+        <div className="absolute top-[max(0.5rem,env(safe-area-inset-top))] left-2.5 right-2.5 sm:top-3 sm:left-3 sm:right-3 z-20 flex items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
+          {/* Hearts + Combo */}
+          <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto min-w-0">
+            <div className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-slate-950/75 backdrop-blur-md border border-white/15 flex items-center gap-0.5 sm:gap-1 text-xs sm:text-sm shrink-0">
+              {Array.from({ length: stats.maxHearts }).map((_, idx) => (
+                <span
+                  key={idx}
+                  className={idx < stats.hearts ? "opacity-100 scale-100" : "opacity-25 grayscale"}
+                >
+                  ❤️
+                </span>
+              ))}
+            </div>
+            {stats.combo >= 2 && (
+              <div className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-amber-500/90 text-slate-950 font-black text-[11px] sm:text-xs shadow-md animate-pulse whitespace-nowrap shrink-0">
+                🔥 x{stats.combo}
+              </div>
+            )}
+          </div>
+
+          {/* Score / Distance / Controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto shrink-0">
+            <div className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-slate-950/75 backdrop-blur-md border border-white/15 text-white text-[11px] sm:text-xs font-extrabold tabular-nums flex items-center gap-2 sm:gap-3">
+              <span>⭐ {stats.score.toLocaleString()}</span>
+              <span className="text-amber-300 hidden xs:inline sm:inline">🪙 {stats.coins}</span>
+              <span className="text-sky-300">{stats.distance}m</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMuted((m) => !m)}
+              className="h-8 w-8 sm:w-auto sm:px-2.5 rounded-xl bg-slate-950/75 hover:bg-slate-800 border border-white/15 text-white text-xs font-bold flex items-center justify-center cursor-pointer touch-manipulation"
+              title={muted ? "Bật âm thanh" : "Tắt âm thanh"}
+              aria-label={muted ? "Bật âm thanh" : "Tắt âm thanh"}
+            >
+              {muted ? "🔇" : "🔊"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPaused((p) => !p)}
+              className="h-8 px-2 sm:px-2.5 rounded-xl bg-slate-950/75 hover:bg-slate-800 border border-white/15 text-white text-xs font-bold cursor-pointer touch-manipulation"
+              title="Tạm dừng (P)"
+            >
+              <span className="sm:hidden">{isPaused ? "▶" : "⏸"}</span>
+              <span className="hidden sm:inline">{isPaused ? "▶ Tiếp" : "⏸ Dừng"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              className="h-8 px-2.5 rounded-xl bg-slate-950/75 hover:bg-slate-800 border border-white/15 text-white text-xs font-bold cursor-pointer hidden sm:inline-flex items-center"
+              title="Toàn màn hình"
+            >
+              {isFullscreen ? "⤢ Thoát" : "⛶ Toàn màn hình"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPhase("lobby")}
+              className="h-8 px-2 sm:px-2.5 rounded-xl bg-rose-600/85 hover:bg-rose-700 text-white text-[11px] sm:text-xs font-bold cursor-pointer touch-manipulation"
+            >
+              Thoát
+            </button>
+          </div>
+        </div>
+
+        {/* Fixed Top Prompt + Static 3-Lane Answer Cards (Easy to Read!) */}
+        {activePrompt && !isPaused && (
+          <div className="absolute top-[calc(max(0.5rem,env(safe-area-inset-top))+2.75rem)] sm:top-14 left-1/2 -translate-x-1/2 z-20 w-[96%] max-w-3xl space-y-2 sm:space-y-2.5">
+            <div className="bg-slate-950/92 backdrop-blur-md border-2 border-amber-400/85 rounded-2xl px-3.5 py-2 sm:px-5 sm:py-3 text-center shadow-2xl pointer-events-none">
+              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">
+                {activePrompt.hintText}
+              </div>
+              <div className="text-lg sm:text-3xl font-black text-white mt-0.5 sm:mt-1 leading-snug">
+                {activePrompt.promptMain}
+              </div>
+              {activePrompt.promptSub && (
+                <div className="text-xs sm:text-base font-bold text-amber-200 mt-0.5">
+                  {activePrompt.promptSub}
+                </div>
+              )}
+            </div>
+
+            {/* 3 Fixed Lane Answer Cards matching Left / Center / Right */}
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+              {(
+                [
+                  { lane: -1 as const, tag: "1 · TRÁI", opt: activePrompt.options.left },
+                  { lane: 0 as const, tag: "2 · GIỮA", opt: activePrompt.options.center },
+                  { lane: 1 as const, tag: "3 · PHẢI", opt: activePrompt.options.right },
+                ] as const
+              ).map(({ lane, tag, opt }) => {
+                const isSelected = currentLane === lane;
+                return (
+                  <button
+                    key={lane}
+                    type="button"
+                    onClick={() => sendControl(`lane:${lane}`)}
+                    className={`rounded-xl px-2 py-2 sm:px-3 sm:py-3 text-center transition-all cursor-pointer touch-manipulation backdrop-blur-md border-2 ${
+                      isSelected
+                        ? "bg-indigo-950/95 border-amber-400 shadow-lg shadow-amber-500/25 scale-[1.02]"
+                        : "bg-slate-950/88 border-white/15 hover:border-rose-400/60"
+                    }`}
+                  >
+                    <div
+                      className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${
+                        isSelected ? "text-amber-300" : "text-slate-400"
+                      }`}
+                    >
+                      {tag}
+                    </div>
+                    <div
+                      className={`text-sm sm:text-xl font-black mt-0.5 sm:mt-1 leading-snug break-words ${
+                        isSelected ? "text-amber-50" : "text-white"
+                      }`}
+                    >
+                      {opt.main}
+                    </div>
+                    {opt.sub && (
+                      <div className="text-[11px] sm:text-sm font-semibold text-amber-200/95 mt-0.5 truncate">
+                        {opt.sub}
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* 2.5D Canvas */}
+        <div className="flex-1 min-h-0 w-full relative overflow-hidden">
+          <TempleRunCanvas
+            key={runKey}
+            words={wordPool}
+            quizMode={quizMode}
+            isPaused={isPaused}
+            ttsLang={ttsLang}
+            ttsEnabled={ttsEnabled}
+            onStatsChange={setStats}
+            onPromptChange={setActivePrompt}
+            onLaneChange={setCurrentLane}
+            onGameOver={handleGameOver}
+          />
+
+          {/* Pause Overlay */}
+          {isPaused && (
+            <div className="absolute inset-0 z-30 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl">
+                <h3 className="text-lg font-extrabold text-[#111827]">Đang tạm dừng</h3>
+                <p className="text-xs text-[#6B7280]">
+                  Điểm hiện tại: <strong className="text-[#C81E45]">{stats.score.toLocaleString()}</strong> · {stats.distance}m
+                </p>
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsPaused(false)}
+                    className="w-full py-2.5 bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs rounded-xl cursor-pointer"
+                  >
+                    ▶ Tiếp tục chạy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleStartGame}
+                    className="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-[#111827] font-bold text-xs rounded-xl cursor-pointer"
+                  >
+                    Chơi lại từ đầu
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPhase("lobby")}
+                    className="w-full py-2 text-xs font-semibold text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                  >
+                    Về sảnh chọn từ
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Mobile / Touch On-Screen Controls */}
+        <div className="sm:hidden bg-slate-950/95 border-t border-white/10 px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-2 shrink-0 z-20">
+          <button
+            type="button"
+            onClick={() => sendControl("left")}
+            className="py-3 rounded-xl bg-white/10 active:bg-[#C81E45] text-white font-extrabold text-sm cursor-pointer touch-manipulation"
+          >
+            ← Trái
+          </button>
+          <button
+            type="button"
+            onClick={() => sendControl("jump")}
+            className="py-3 rounded-xl bg-amber-500/20 border border-amber-400/40 active:bg-amber-500 text-amber-200 font-extrabold text-xs cursor-pointer touch-manipulation"
+          >
+            ▲ Nhảy
+          </button>
+          <button
+            type="button"
+            onClick={() => sendControl("slide")}
+            className="py-3 rounded-xl bg-rose-500/20 border border-rose-400/40 active:bg-rose-600 text-rose-200 font-extrabold text-xs cursor-pointer touch-manipulation"
+          >
+            ▼ Trượt
+          </button>
+          <button
+            type="button"
+            onClick={() => sendControl("right")}
+            className="py-3 rounded-xl bg-white/10 active:bg-[#C81E45] text-white font-extrabold text-sm cursor-pointer touch-manipulation"
+          >
+            Phải →
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#F4F2EC] text-[#111827] pb-20">
       <div className="w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
-        {/* Top Bar for Playing / Game Over */}
+        {/* Top Bar for Game Over */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link
@@ -731,217 +968,6 @@ export default function TempleRunPage() {
             </button>
           </div>
         </div>
-
-        {/* PLAYING PHASE */}
-        {phase === "playing" && (
-          <div
-            ref={arenaRef}
-            className={`relative bg-[#0B0A14] rounded-2xl overflow-hidden border border-[#2D1B4E] shadow-xl flex flex-col ${
-              isFullscreen ? "w-screen h-screen rounded-none" : "h-[74vh] min-h-[520px] max-h-[780px]"
-            }`}
-          >
-            {/* Top HUD Overlay */}
-            <div className="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-              {/* Hearts + Combo */}
-              <div className="flex items-center gap-2 pointer-events-auto">
-                <div className="px-3 py-1.5 rounded-xl bg-slate-950/75 backdrop-blur-md border border-white/15 flex items-center gap-1 text-sm">
-                  {Array.from({ length: stats.maxHearts }).map((_, idx) => (
-                    <span
-                      key={idx}
-                      className={idx < stats.hearts ? "opacity-100 scale-100" : "opacity-25 grayscale"}
-                    >
-                      ❤️
-                    </span>
-                  ))}
-                </div>
-                {stats.combo >= 2 && (
-                  <div className="px-3 py-1.5 rounded-xl bg-amber-500/90 text-slate-950 font-black text-xs shadow-md animate-pulse">
-                    🔥 COMBO x{stats.combo}
-                  </div>
-                )}
-              </div>
-
-              {/* Score / Distance / Coins */}
-              <div className="flex items-center gap-2 pointer-events-auto">
-                <div className="px-3 py-1.5 rounded-xl bg-slate-950/75 backdrop-blur-md border border-white/15 text-white text-xs font-extrabold tabular-nums flex items-center gap-3">
-                  <span>⭐ {stats.score.toLocaleString()}</span>
-                  <span className="text-amber-300">🪙 {stats.coins}</span>
-                  <span className="text-sky-300">{stats.distance}m</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsPaused((p) => !p)}
-                  className="h-8 px-2.5 rounded-xl bg-slate-950/75 hover:bg-slate-800 border border-white/15 text-white text-xs font-bold cursor-pointer"
-                  title="Tạm dừng (P)"
-                >
-                  {isPaused ? "▶ Tiếp" : "⏸ Dừng"}
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleFullscreen}
-                  className="h-8 px-2.5 rounded-xl bg-slate-950/75 hover:bg-slate-800 border border-white/15 text-white text-xs font-bold cursor-pointer hidden sm:inline-flex items-center"
-                  title="Toàn màn hình"
-                >
-                  {isFullscreen ? "⤢ Thoát" : "⛶ Toàn màn hình"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPhase("lobby")}
-                  className="h-8 px-2.5 rounded-xl bg-rose-600/85 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"
-                >
-                  Thoát
-                </button>
-              </div>
-            </div>
-
-            {/* Fixed Top Prompt + Static 3-Lane Answer Cards (Easy to Read!) */}
-            {activePrompt && !isPaused && (
-              <div className="absolute top-14 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-3xl space-y-2.5">
-                <div className="bg-slate-950/92 backdrop-blur-md border-2 border-amber-400/85 rounded-2xl px-5 py-3 text-center shadow-2xl pointer-events-none">
-                  <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">
-                    {activePrompt.hintText}
-                  </div>
-                  <div className="text-xl sm:text-3xl font-black text-white mt-1 leading-snug">
-                    {activePrompt.promptMain}
-                  </div>
-                  {activePrompt.promptSub && (
-                    <div className="text-sm sm:text-base font-bold text-amber-200 mt-0.5">
-                      {activePrompt.promptSub}
-                    </div>
-                  )}
-                </div>
-
-                {/* 3 Fixed Lane Answer Cards matching Left / Center / Right */}
-                <div className="grid grid-cols-3 gap-2.5">
-                  {(
-                    [
-                      { lane: -1 as const, tag: "1 · TRÁI", opt: activePrompt.options.left },
-                      { lane: 0 as const, tag: "2 · GIỮA", opt: activePrompt.options.center },
-                      { lane: 1 as const, tag: "3 · PHẢI", opt: activePrompt.options.right },
-                    ] as const
-                  ).map(({ lane, tag, opt }) => {
-                    const isSelected = currentLane === lane;
-                    return (
-                      <button
-                        key={lane}
-                        type="button"
-                        onClick={() => sendControl(`lane:${lane}`)}
-                        className={`rounded-xl px-3 py-2.5 sm:py-3 text-center transition-all cursor-pointer backdrop-blur-md border-2 ${
-                          isSelected
-                            ? "bg-indigo-950/95 border-amber-400 shadow-lg shadow-amber-500/25 scale-[1.02]"
-                            : "bg-slate-950/88 border-white/15 hover:border-rose-400/60"
-                        }`}
-                      >
-                        <div
-                          className={`text-[11px] sm:text-xs font-extrabold uppercase tracking-wider ${
-                            isSelected ? "text-amber-300" : "text-slate-400"
-                          }`}
-                        >
-                          {tag}
-                        </div>
-                        <div
-                          className={`text-base sm:text-xl font-black mt-1 leading-snug break-words ${
-                            isSelected ? "text-amber-50" : "text-white"
-                          }`}
-                        >
-                          {opt.main}
-                        </div>
-                        {opt.sub && (
-                          <div className="text-xs sm:text-sm font-semibold text-amber-200/95 mt-0.5 truncate">
-                            {opt.sub}
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* 2.5D Canvas */}
-            <div className="flex-1 w-full h-full relative">
-              <TempleRunCanvas
-                key={runKey}
-                words={wordPool}
-                quizMode={quizMode}
-                isPaused={isPaused}
-                ttsLang={ttsLang}
-                ttsEnabled={ttsEnabled}
-                onStatsChange={setStats}
-                onPromptChange={setActivePrompt}
-                onLaneChange={setCurrentLane}
-                onGameOver={handleGameOver}
-              />
-
-              {/* Pause Overlay */}
-              {isPaused && (
-                <div className="absolute inset-0 z-30 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-                  <div className="bg-white rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl">
-                    <h3 className="text-lg font-extrabold text-[#111827]">Đang tạm dừng</h3>
-                    <p className="text-xs text-[#6B7280]">
-                      Điểm hiện tại: <strong className="text-[#C81E45]">{stats.score.toLocaleString()}</strong> · {stats.distance}m
-                    </p>
-                    <div className="flex flex-col gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setIsPaused(false)}
-                        className="w-full py-2.5 bg-[#C81E45] hover:bg-[#A61738] text-white font-bold text-xs rounded-xl cursor-pointer"
-                      >
-                        ▶ Tiếp tục chạy
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleStartGame}
-                        className="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-[#111827] font-bold text-xs rounded-xl cursor-pointer"
-                      >
-                        Chơi lại từ đầu
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPhase("lobby")}
-                        className="w-full py-2 text-xs font-semibold text-[#6B7280] hover:text-[#111827] cursor-pointer"
-                      >
-                        Về sảnh chọn từ
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Mobile / Touch On-Screen Controls */}
-            <div className="sm:hidden bg-slate-950/95 border-t border-white/10 px-3 py-2.5 grid grid-cols-4 gap-2 shrink-0 z-20">
-              <button
-                type="button"
-                onClick={() => sendControl("left")}
-                className="py-3 rounded-xl bg-white/10 active:bg-[#C81E45] text-white font-extrabold text-sm cursor-pointer"
-              >
-                ← Trái
-              </button>
-              <button
-                type="button"
-                onClick={() => sendControl("jump")}
-                className="py-3 rounded-xl bg-amber-500/20 border border-amber-400/40 active:bg-amber-500 text-amber-200 font-extrabold text-xs cursor-pointer"
-              >
-                ▲ Nhảy
-              </button>
-              <button
-                type="button"
-                onClick={() => sendControl("slide")}
-                className="py-3 rounded-xl bg-rose-500/20 border border-rose-400/40 active:bg-rose-600 text-rose-200 font-extrabold text-xs cursor-pointer"
-              >
-                ▼ Trượt
-              </button>
-              <button
-                type="button"
-                onClick={() => sendControl("right")}
-                className="py-3 rounded-xl bg-white/10 active:bg-[#C81E45] text-white font-extrabold text-sm cursor-pointer"
-              >
-                Phải →
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* GAME OVER PHASE */}
         {phase === "gameover" && (

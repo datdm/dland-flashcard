@@ -184,6 +184,13 @@ export default function TempleRunCanvas({
     };
     syncCanvasSize();
     window.addEventListener("resize", syncCanvasSize);
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" && canvas.parentElement
+        ? new ResizeObserver(() => syncCanvasSize())
+        : null;
+    if (resizeObserver && canvas.parentElement) {
+      resizeObserver.observe(canvas.parentElement);
+    }
 
     // Game runtime state (kept in closure for 60fps zero-re-render loop)
     let nextEntityId = 1;
@@ -1517,6 +1524,7 @@ export default function TempleRunCanvas({
 
     return () => {
       cancelAnimationFrame(animId);
+      resizeObserver?.disconnect();
       window.removeEventListener("resize", syncCanvasSize);
       window.removeEventListener("keydown", onKeyDown);
       canvas.removeEventListener("touchstart", onTouchStart);
