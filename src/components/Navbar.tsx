@@ -224,6 +224,7 @@ function inferNavGroup(item: NavItem): NavGroupKey {
     href === "/search" ||
     href.startsWith("/curriculum") ||
     href.startsWith("/exam") ||
+    href.startsWith("/news") ||
     href === "/grammar" ||
     href === "/kanji" ||
     href === "/vocabulary"
@@ -277,6 +278,7 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
         { href: "/", label: "Trang chủ", icon: "🏠", group: "study" },
         { href: "/search", label: "Tra cứu từ điển", icon: "🔍", group: "study" },
         { href: "/curriculum", label: "Giáo trình", icon: "📚", group: "study" },
+        { href: "/news", label: "Đọc báo", icon: "📰", group: "study" },
         {
           href: "/entertainment",
           label: "Giải trí",
@@ -379,6 +381,7 @@ export function getNavItemsForLanguage(langCode: string): NavItem[] {
           overviewLabel: "Trang Luyện thi JLPT",
           children: JA_EXAM_CHILDREN,
         },
+        { href: "/news", label: "Đọc báo", icon: "📰", group: "study" },
         {
           href: "/entertainment",
           label: "Giải trí",

@@ -23,6 +23,7 @@ function resolvePageMeta(pathname: string, langName: string): PageMeta {
     };
   }
   if (pathname.startsWith("/exam")) return { section: "Học tập", title: "Luyện thi JLPT" };
+  if (pathname.startsWith("/news")) return { section: "Học tập", title: "Đọc báo" };
   if (pathname.startsWith("/grammar")) return { section: "Học tập", title: "Thư viện Ngữ pháp" };
   if (pathname.startsWith("/kanji")) return { section: "Học tập", title: "Thư viện Kanji" };
   if (pathname.startsWith("/vocabulary")) return { section: "Học tập", title: `Kho từ vựng ${langName}` };

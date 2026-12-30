@@ -300,11 +300,23 @@ export function LinkChainIcon({ className = "w-[17px] h-[17px]" }: IconProps) {
   );
 }
 
+export function NewspaperIcon({ className = "w-[17px] h-[17px]" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...baseProps}>
+      <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+      <path d="M18 14h-8" />
+      <path d="M15 18h-5" />
+      <path d="M10 6h8v4h-8V6Z" />
+    </svg>
+  );
+}
+
 export function NavHrefIcon({ href, className = "w-[17px] h-[17px]" }: { href: string; className?: string }) {
   if (href === "/") return <HomeIcon className={className} />;
   if (href === "/search") return <SearchIcon className={className} />;
   if (href.startsWith("/curriculum") || href === "/grammar" || href === "/vocabulary") return <BookOpenIcon className={className} />;
   if (href.startsWith("/exam")) return <FileTextIcon className={className} />;
+  if (href.startsWith("/news")) return <NewspaperIcon className={className} />;
   if (href.startsWith("/entertainment")) return <GamepadIcon className={className} />;
   if (href.startsWith("/battle")) return <SwordsIcon className={className} />;
   if (href.startsWith("/monster-shooter")) return <TargetIcon className={className} />;
