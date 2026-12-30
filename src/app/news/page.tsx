@@ -108,7 +108,7 @@ function RubyText({
 
 export default function NewsReaderPage() {
   const { activeLanguage } = useLanguageSetting();
-  const [newsLang, setNewsLang] = useState<"ja" | "en">("ja");
+  const newsLang: "ja" | "en" = activeLanguage.code === "en" ? "en" : "ja";
   const [readerTab, setReaderTab] = useState<ReaderTab>("feed");
 
   // Feed states
@@ -161,11 +161,12 @@ export default function NewsReaderPage() {
     meaning?: string;
   } | null>(null);
 
-  // Sync newsLang with app's activeLanguage on mount / language switch
+  // Reset feed category & custom analysis when app's active language changes
   useEffect(() => {
-    const nextLang: "ja" | "en" = activeLanguage.code === "en" ? "en" : "ja";
-    setNewsLang(nextLang);
     setActiveCategory("top");
+    setSelectedArticle(null);
+    setPasteResult(null);
+    setPasteError(null);
   }, [activeLanguage.code]);
 
   // Cleanup speech synthesis on unmount
@@ -665,44 +666,12 @@ export default function NewsReaderPage() {
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111827]">
-              Đọc báo luyện ngôn ngữ
+              {newsLang === "ja" ? "Đọc báo Tiếng Nhật" : "Đọc báo Tiếng Anh"}
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Language Quick Switcher */}
-            <div className="inline-flex p-1 rounded-xl bg-[#F3F4F6] border border-[#EAECEF]">
-              <button
-                type="button"
-                onClick={() => {
-                  setNewsLang("ja");
-                  setActiveCategory("top");
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  newsLang === "ja"
-                    ? "bg-white text-[#C81E45] shadow-2xs"
-                    : "text-[#4B5563] hover:text-[#111827]"
-                }`}
-              >
-                🇯🇵 Báo Tiếng Nhật
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewsLang("en");
-                  setActiveCategory("top");
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  newsLang === "en"
-                    ? "bg-white text-[#C81E45] shadow-2xs"
-                    : "text-[#4B5563] hover:text-[#111827]"
-                }`}
-              >
-                🇬🇧 Báo Tiếng Anh
-              </button>
-            </div>
-
-            {newsLang === "ja" && (
+          {newsLang === "ja" && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <a
                 href="https://news.web.nhk/news/easy/"
                 target="_blank"
@@ -711,8 +680,8 @@ export default function NewsReaderPage() {
               >
                 Mở NHK News Web Easy ↗
               </a>
-            )}
-          </div>
+            </div>
+          )}
         </header>
 
         {/* Top Mode Tabs */}
