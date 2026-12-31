@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLanguageSetting } from "@/hooks/useLanguageSetting";
 import AddToNotebookModal from "@/components/AddToNotebookModal";
 import MaziiQuickLookupModal from "@/components/MaziiQuickLookupModal";
@@ -123,16 +123,26 @@ export default function NewsReaderPage() {
   const [selectedArticle, setSelectedArticle] = useState<NewsArticleItem | null>(
     null
   );
+  const activeArticleIdRef = useRef<string | null>(null);
   const [analysisCache, setAnalysisCache] = useState<
     Record<string, AnalyzedNewsResult>
   >({});
-  const [analyzingMode, setAnalyzingMode] = useState<
-    "easy" | "original" | null
-  >(null);
+  const analysisCacheRef = useRef<Record<string, AnalyzedNewsResult>>({});
+  const [analyzingKeys, setAnalyzingKeys] = useState<Record<string, boolean>>(
+    {}
+  );
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
   const [activeAnalysisKey, setActiveAnalysisKey] = useState<string | null>(
     null
   );
+
+  useEffect(() => {
+    analysisCacheRef.current = analysisCache;
+  }, [analysisCache]);
+
+  useEffect(() => {
+    activeArticleIdRef.current = selectedArticle?.id || null;
+  }, [selectedArticle]);
 
   // Custom paste mode states
   const [pasteTitle, setPasteTitle] = useState("");
@@ -165,6 +175,9 @@ export default function NewsReaderPage() {
   useEffect(() => {
     setActiveCategory("top");
     setSelectedArticle(null);
+    activeArticleIdRef.current = null;
+    setActiveAnalysisKey(null);
+    setAnalyzeError(null);
     setPasteResult(null);
     setPasteError(null);
   }, [activeLanguage.code]);
@@ -194,7 +207,7 @@ export default function NewsReaderPage() {
             if (prev && data.items.some((i: NewsArticleItem) => i.id === prev.id)) {
               return prev;
             }
-            return data.items[0] || null;
+            return null;
           });
         }
         if (!res.ok && data.error) {
@@ -213,24 +226,12 @@ export default function NewsReaderPage() {
     fetchFeed(newsLang, activeCategory);
   }, [newsLang, activeCategory, fetchFeed]);
 
-  // Reset analysis view when switching article
-  useEffect(() => {
-    if (!selectedArticle) {
-      setActiveAnalysisKey(null);
-      setAnalyzeError(null);
-      return;
+  const stopSpeech = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
     }
-    const easyKey = `${selectedArticle.id}:easy`;
-    const origKey = `${selectedArticle.id}:original`;
-    if (analysisCache[easyKey]) {
-      setActiveAnalysisKey(easyKey);
-    } else if (analysisCache[origKey]) {
-      setActiveAnalysisKey(origKey);
-    } else {
-      setActiveAnalysisKey(null);
-    }
-    setAnalyzeError(null);
-  }, [selectedArticle, analysisCache]);
+    setSpeakingKey(null);
+  }, []);
 
   const filteredArticles = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -241,43 +242,104 @@ export default function NewsReaderPage() {
     );
   }, [articles, searchQuery]);
 
-  const handleAnalyzeArticle = async (mode: "easy" | "original") => {
-    if (!selectedArticle) return;
-    const cacheKey = `${selectedArticle.id}:${mode}`;
-    if (analysisCache[cacheKey]) {
-      setActiveAnalysisKey(cacheKey);
-      return;
-    }
-
-    setAnalyzingMode(mode);
-    setAnalyzeError(null);
-    try {
-      const res = await fetch("/api/news/analyze", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Silent-Loading": "1",
-        },
-        body: JSON.stringify({
-          lang: selectedArticle.lang,
-          mode,
-          title: selectedArticle.title,
-          content: selectedArticle.summary,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || data.error) {
-        setAnalyzeError(data.error || "Không thể phân tích bài báo.");
+  const handleAnalyzeArticle = useCallback(
+    async (mode: "easy" | "original", targetArticle?: NewsArticleItem) => {
+      const article = targetArticle || selectedArticle;
+      if (!article) return;
+      const cacheKey = `${article.id}:${mode}`;
+      if (analysisCacheRef.current[cacheKey]) {
+        if (activeArticleIdRef.current === article.id) {
+          setActiveAnalysisKey(cacheKey);
+          setAnalyzeError(null);
+        }
         return;
       }
-      setAnalysisCache((prev) => ({ ...prev, [cacheKey]: data }));
-      setActiveAnalysisKey(cacheKey);
-    } catch {
-      setAnalyzeError("Lỗi kết nối khi phân tích bài báo.");
-    } finally {
-      setAnalyzingMode(null);
-    }
-  };
+      if (analyzingKeys[cacheKey]) return;
+
+      setAnalyzingKeys((prev) => ({ ...prev, [cacheKey]: true }));
+      if (activeArticleIdRef.current === article.id) {
+        setAnalyzeError(null);
+      }
+      try {
+        const res = await fetch("/api/news/analyze", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Silent-Loading": "1",
+          },
+          body: JSON.stringify({
+            lang: article.lang,
+            mode,
+            title: article.title,
+            content: article.summary,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          if (activeArticleIdRef.current === article.id) {
+            setAnalyzeError(data.error || "Không thể phân tích bài báo.");
+          }
+          return;
+        }
+        setAnalysisCache((prev) => {
+          const next = { ...prev, [cacheKey]: data };
+          analysisCacheRef.current = next;
+          return next;
+        });
+        if (activeArticleIdRef.current === article.id) {
+          setActiveAnalysisKey(cacheKey);
+        }
+      } catch {
+        if (activeArticleIdRef.current === article.id) {
+          setAnalyzeError("Lỗi kết nối khi phân tích bài báo.");
+        }
+      } finally {
+        setAnalyzingKeys((prev) => {
+          const next = { ...prev };
+          delete next[cacheKey];
+          return next;
+        });
+      }
+    },
+    [selectedArticle, analyzingKeys]
+  );
+
+  const handleSelectArticle = useCallback(
+    (article: NewsArticleItem) => {
+      stopSpeech();
+      setSelectedArticle(article);
+      activeArticleIdRef.current = article.id;
+      setAnalyzeError(null);
+
+      const origKey = `${article.id}:original`;
+      const easyKey = `${article.id}:easy`;
+      if (analysisCacheRef.current[origKey]) {
+        setActiveAnalysisKey(origKey);
+      } else if (analysisCacheRef.current[easyKey]) {
+        setActiveAnalysisKey(easyKey);
+      } else {
+        setActiveAnalysisKey(null);
+        // Japanese articles immediately show Furigana on entering detail view
+        if (article.lang === "ja") {
+          setShowFurigana(true);
+          void handleAnalyzeArticle("original", article);
+        }
+      }
+
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [stopSpeech, handleAnalyzeArticle]
+  );
+
+  const handleBackToList = useCallback(() => {
+    stopSpeech();
+    setSelectedArticle(null);
+    activeArticleIdRef.current = null;
+    setActiveAnalysisKey(null);
+    setAnalyzeError(null);
+  }, [stopSpeech]);
 
   const handleAnalyzePaste = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -328,9 +390,28 @@ export default function NewsReaderPage() {
     window.speechSynthesis.speak(utterance);
   };
 
-  const activeAnalysis = activeAnalysisKey
-    ? analysisCache[activeAnalysisKey] || null
-    : null;
+  const activeAnalysis =
+    selectedArticle &&
+    activeAnalysisKey &&
+    activeAnalysisKey.startsWith(`${selectedArticle.id}:`)
+      ? analysisCache[activeAnalysisKey] || null
+      : null;
+
+  const isAnalyzingOriginal = selectedArticle
+    ? Boolean(analyzingKeys[`${selectedArticle.id}:original`])
+    : false;
+  const isAnalyzingEasy = selectedArticle
+    ? Boolean(analyzingKeys[`${selectedArticle.id}:easy`])
+    : false;
+  const isAnalyzingCurrent = isAnalyzingOriginal || isAnalyzingEasy;
+  const activeMode: "easy" | "original" | null =
+    activeAnalysisKey && selectedArticle
+      ? activeAnalysisKey === `${selectedArticle.id}:easy`
+        ? "easy"
+        : activeAnalysisKey === `${selectedArticle.id}:original`
+        ? "original"
+        : null
+      : null;
 
   const readingTextSizeClass =
     fontSize === "sm"
@@ -519,7 +600,7 @@ export default function NewsReaderPage() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {result.vocabulary.map((v, idx) => {
                 const wtStyle =
                   WORD_TYPE_STYLES[v.wordType] || WORD_TYPE_STYLES["Khác"];
@@ -689,7 +770,10 @@ export default function NewsReaderPage() {
           <div className="flex items-center gap-6">
             <button
               type="button"
-              onClick={() => setReaderTab("feed")}
+              onClick={() => {
+                setReaderTab("feed");
+                if (selectedArticle) handleBackToList();
+              }}
               className={`pb-3 text-sm font-bold border-b-2 transition-colors cursor-pointer ${
                 readerTab === "feed"
                   ? "border-[#C81E45] text-[#C81E45]"
@@ -726,28 +810,44 @@ export default function NewsReaderPage() {
           )}
         </div>
 
-        {/* TAB 1: LIVE RSS FEED + INTERACTIVE READER */}
-        {readerTab === "feed" && (
+        {/* TAB 1: LIVE RSS FEED — LIST FIRST, CLICK TO OPEN FULL DETAIL */}
+        {readerTab === "feed" && !selectedArticle && (
           <div className="space-y-4">
-            {/* Category Pills */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {categories.map((cat) => {
-                const active = activeCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setActiveCategory(cat.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
-                      active
-                        ? "bg-[#C81E45] text-white border-[#C81E45]"
-                        : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
+            {/* Category Pills + Search Bar */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {categories.map((cat) => {
+                  const active = activeCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveCategory(cat.id);
+                        handleBackToList();
+                      }}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[#C81E45] text-white border-[#C81E45]"
+                          : "bg-white text-[#4B5563] border-[#EAECEF] hover:border-[#FBD5DC] hover:text-[#C81E45]"
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="relative w-full lg:w-80 shrink-0">
+                <SearchIcon className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Tìm tiêu đề bản tin..."
+                  className="w-full h-9 pl-9 pr-3 rounded-xl bg-white border border-[#EAECEF] text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#C81E45]"
+                />
+              </div>
             </div>
 
             {feedError && (
@@ -756,210 +856,278 @@ export default function NewsReaderPage() {
               </div>
             )}
 
-            {/* 12-Col Full-Width Split: Article List (5) + Reader (7) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              {/* LEFT: Article List */}
-              <aside className="lg:col-span-5 bg-white rounded-2xl border border-[#EAECEF] overflow-hidden">
-                <div className="p-3 border-b border-[#EAECEF]">
-                  <div className="relative">
-                    <SearchIcon className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Tìm tiêu đề bản tin..."
-                      className="w-full h-9 pl-9 pr-3 rounded-xl bg-[#F8F9FA] border border-[#EAECEF] text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#C81E45]"
-                    />
-                  </div>
-                </div>
+            {loadingFeed ? (
+              <div className="bg-white rounded-2xl border border-[#EAECEF] py-16 text-center space-y-2">
+                <div className="w-7 h-7 border-2 border-[#C81E45] border-t-transparent rounded-full animate-spin mx-auto" />
+                <p className="text-xs font-semibold text-[#6B7280]">
+                  Đang tải tin tức mới nhất...
+                </p>
+              </div>
+            ) : filteredArticles.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-[#EAECEF] py-16 text-center text-sm text-[#6B7280]">
+                Không tìm thấy bản tin phù hợp.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {filteredArticles.map((item) => {
+                  const hasCachedAnalysis = Boolean(
+                    analysisCache[`${item.id}:original`] ||
+                      analysisCache[`${item.id}:easy`]
+                  );
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelectArticle(item)}
+                      className="group text-left bg-white rounded-2xl border border-[#EAECEF] hover:border-[#C81E45]/60 hover:shadow-md transition-all overflow-hidden flex flex-col cursor-pointer"
+                    >
+                      {item.image && (
+                        <div className="w-full aspect-[16/9] bg-[#F3F4F6] overflow-hidden">
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                          />
+                        </div>
+                      )}
 
-                {loadingFeed ? (
-                  <div className="p-10 text-center space-y-2">
-                    <div className="w-6 h-6 border-2 border-[#C81E45] border-t-transparent rounded-full animate-spin mx-auto" />
-                    <p className="text-xs font-semibold text-[#6B7280]">
-                      Đang tải tin tức mới nhất...
-                    </p>
-                  </div>
-                ) : filteredArticles.length === 0 ? (
-                  <div className="p-10 text-center text-xs text-[#6B7280]">
-                    Không tìm thấy bản tin phù hợp.
-                  </div>
-                ) : (
-                  <div className="divide-y divide-[#F1F3F5] max-h-[720px] overflow-y-auto">
-                    {filteredArticles.map((item) => {
-                      const isSelected = selectedArticle?.id === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setSelectedArticle(item)}
-                          className={`w-full text-left p-4 transition-colors cursor-pointer block ${
-                            isSelected
-                              ? "bg-[#FFF1F3]/75 border-l-4 border-l-[#C81E45]"
-                              : "hover:bg-[#FAFAFB] border-l-4 border-l-transparent"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2 text-[11px] text-[#6B7280] mb-1">
-                            <span className="font-bold text-[#C81E45]">
-                              {item.source} · {item.category}
-                            </span>
-                            <span className="shrink-0 tabular-nums">
-                              {formatRelativeDate(item.pubDate)}
-                            </span>
-                          </div>
-                          <h3
-                            className={`text-sm font-extrabold text-[#111827] leading-snug line-clamp-2 ${
-                              item.lang === "ja" ? "font-jp" : ""
-                            }`}
-                          >
-                            {item.title}
-                          </h3>
-                          <p
-                            className={`text-xs text-[#6B7280] mt-1 line-clamp-2 leading-relaxed ${
-                              item.lang === "ja" ? "font-jp" : ""
-                            }`}
-                          >
-                            {item.summary}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </aside>
-
-              {/* RIGHT: Interactive Article Reader */}
-              <section className="lg:col-span-7 bg-white rounded-2xl border border-[#EAECEF] p-4 sm:p-6 space-y-5">
-                {!selectedArticle ? (
-                  <div className="py-16 text-center text-sm text-[#6B7280]">
-                    Chọn một bản tin ở danh sách bên trái để bắt đầu đọc và học từ vựng.
-                  </div>
-                ) : (
-                  <>
-                    {/* Article Header */}
-                    <div className="space-y-2.5 pb-4 border-b border-[#EAECEF]">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center gap-2">
-                          <span className="font-extrabold text-[#C81E45] bg-[#FFF1F3] border border-[#FBD5DC] px-2.5 py-0.5 rounded-full">
-                            {selectedArticle.source}
+                      <div className="p-4 flex flex-col flex-1 gap-2">
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="font-bold text-[#C81E45] bg-[#FFF1F3] border border-[#FBD5DC] px-2 py-0.5 rounded-full truncate">
+                            {item.source} · {item.category}
                           </span>
-                          <span className="text-[#6B7280] font-medium">
-                            {selectedArticle.category}
-                          </span>
-                          <span className="text-[#9CA3AF]">·</span>
-                          <span className="text-[#6B7280] tabular-nums">
-                            {formatRelativeDate(selectedArticle.pubDate)}
+                          <span className="shrink-0 text-[#6B7280] tabular-nums">
+                            {formatRelativeDate(item.pubDate)}
                           </span>
                         </div>
-                        <a
-                          href={selectedArticle.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs font-bold text-[#374151] hover:text-[#C81E45] underline underline-offset-4"
+
+                        <h3
+                          className={`text-[15px] font-extrabold text-[#111827] group-hover:text-[#C81E45] transition-colors leading-snug line-clamp-2 ${
+                            item.lang === "ja" ? "font-jp" : ""
+                          }`}
                         >
-                          Đọc bài gốc ↗
-                        </a>
-                      </div>
+                          {item.title}
+                        </h3>
 
-                      <h2
-                        className={`text-lg sm:text-2xl font-extrabold text-[#111827] leading-snug ${
-                          selectedArticle.lang === "ja" ? "font-jp" : ""
-                        }`}
-                      >
-                        {selectedArticle.title}
-                      </h2>
-
-                      <p
-                        className={`text-sm text-[#374151] leading-relaxed bg-[#F8F9FA] p-3.5 rounded-xl border border-[#EAECEF] ${
-                          selectedArticle.lang === "ja" ? "font-jp" : ""
-                        }`}
-                      >
-                        {selectedArticle.summary}
-                      </p>
-
-                      {/* Action Buttons */}
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <button
-                          type="button"
-                          disabled={analyzingMode !== null}
-                          onClick={() => handleAnalyzeArticle("easy")}
-                          className="px-4 py-2 rounded-xl bg-[#C81E45] hover:bg-[#A61738] disabled:opacity-60 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer inline-flex items-center gap-2"
+                        <p
+                          className={`text-xs text-[#6B7280] line-clamp-3 leading-relaxed flex-1 ${
+                            item.lang === "ja" ? "font-jp" : ""
+                          }`}
                         >
-                          {analyzingMode === "easy" && (
-                            <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          )}
-                          <span>
-                            {selectedArticle.lang === "ja"
-                              ? "✨ Đọc bản Easy (N4–N3) + Furigana"
-                              : "✨ Đọc bản Easy (B1) + Từ vựng"}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={analyzingMode !== null}
-                          onClick={() => handleAnalyzeArticle("original")}
-                          className="px-4 py-2 rounded-xl bg-white hover:bg-[#F8F9FA] disabled:opacity-60 border border-[#EAECEF] hover:border-[#C81E45] text-[#111827] text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2"
-                        >
-                          {analyzingMode === "original" && (
-                            <span className="w-3.5 h-3.5 border-2 border-[#C81E45] border-t-transparent rounded-full animate-spin" />
-                          )}
-                          <span>
-                            {selectedArticle.lang === "ja"
-                              ? "Gắn Furigana & Dịch tin gốc"
-                              : "Dịch & Trích từ vựng tin gốc"}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            speakText(
-                              `${selectedArticle.title}。 ${selectedArticle.summary}`,
-                              `raw-${selectedArticle.id}`,
-                              selectedArticle.lang
-                            )
-                          }
-                          className="px-3.5 py-2 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111827] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <VolumeIcon className="w-3.5 h-3.5" />
-                          <span>
-                            {speakingKey === `raw-${selectedArticle.id}`
-                              ? "Dừng đọc"
-                              : "Nghe nhanh"}
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {analyzeError && (
-                      <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
-                        {analyzeError}
-                      </div>
-                    )}
-
-                    {analyzingMode && (
-                      <div className="p-8 rounded-xl bg-[#FFF1F3]/50 border border-[#FBD5DC] text-center space-y-2">
-                        <div className="w-7 h-7 border-2 border-[#C81E45] border-t-transparent rounded-full animate-spin mx-auto" />
-                        <p className="text-xs font-bold text-[#9F1239]">
-                          {selectedArticle.lang === "ja"
-                            ? "AI đang biên soạn bản đọc có Furigana, dịch tiếng Việt và trích xuất từ vựng..."
-                            : "AI đang phân tích bài báo, dịch tiếng Việt và trích xuất từ vựng IPA..."}
+                          {item.summary}
                         </p>
-                      </div>
-                    )}
 
-                    {!analyzingMode && activeAnalysis &&
-                      renderAnalysisContent(
-                        activeAnalysis,
-                        selectedArticle.lang,
-                        selectedArticle.id
-                      )}
-                  </>
-                )}
-              </section>
-            </div>
+                        <div className="flex items-center justify-between pt-2.5 mt-auto border-t border-[#F3F4F6] text-[11px]">
+                          <span className="font-semibold text-[#6B7280]">
+                            {item.lang === "ja"
+                              ? hasCachedAnalysis
+                                ? "Đã có Furigana & Dịch"
+                                : "Tự động hiện Furigana khi mở"
+                              : hasCachedAnalysis
+                              ? "Đã có bản dịch & từ vựng"
+                              : "Nhấn để đọc & học từ vựng"}
+                          </span>
+                          <span className="font-extrabold text-[#C81E45] group-hover:translate-x-0.5 transition-transform">
+                            Đọc chi tiết →
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
+        )}
+
+        {/* TAB 1 DETAIL VIEW: FULL-WIDTH ARTICLE READER */}
+        {readerTab === "feed" && selectedArticle && (
+          <section className="bg-white rounded-2xl border border-[#EAECEF] p-4 sm:p-6 lg:p-8 space-y-5">
+            {/* Top Navigation Row */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EAECEF]">
+              <button
+                type="button"
+                onClick={handleBackToList}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8F9FA] hover:bg-[#FFF1F3] border border-[#EAECEF] hover:border-[#FBD5DC] text-xs font-bold text-[#111827] hover:text-[#C81E45] transition-colors cursor-pointer"
+              >
+                <span aria-hidden="true">←</span>
+                <span>Quay lại danh sách bài báo</span>
+              </button>
+
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <span className="font-extrabold text-[#C81E45] bg-[#FFF1F3] border border-[#FBD5DC] px-2.5 py-1 rounded-full">
+                  {selectedArticle.source}
+                </span>
+                <span className="text-[#6B7280] font-medium">
+                  {selectedArticle.category}
+                </span>
+                <span className="text-[#9CA3AF]">·</span>
+                <span className="text-[#6B7280] tabular-nums">
+                  {formatRelativeDate(selectedArticle.pubDate)}
+                </span>
+                <a
+                  href={selectedArticle.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-[#374151] hover:text-[#C81E45] underline underline-offset-4"
+                >
+                  Đọc bài gốc ↗
+                </a>
+              </div>
+            </div>
+
+            {/* Mode Switcher Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isAnalyzingCurrent}
+                  onClick={() => handleAnalyzeArticle("original")}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 border disabled:opacity-60 ${
+                    activeMode === "original"
+                      ? "bg-[#C81E45] text-white border-[#C81E45] shadow-xs"
+                      : "bg-white hover:bg-[#F8F9FA] border-[#EAECEF] hover:border-[#C81E45] text-[#111827]"
+                  }`}
+                >
+                  {isAnalyzingOriginal && (
+                    <span
+                      className={`w-3.5 h-3.5 border-2 border-t-transparent rounded-full animate-spin ${
+                        activeMode === "original"
+                          ? "border-white"
+                          : "border-[#C81E45]"
+                      }`}
+                    />
+                  )}
+                  <span>
+                    {selectedArticle.lang === "ja"
+                      ? "Bản gốc + Furigana"
+                      : "Dịch & Trích từ vựng tin gốc"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isAnalyzingCurrent}
+                  onClick={() => handleAnalyzeArticle("easy")}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 border disabled:opacity-60 ${
+                    activeMode === "easy"
+                      ? "bg-[#C81E45] text-white border-[#C81E45] shadow-xs"
+                      : "bg-white hover:bg-[#F8F9FA] border-[#EAECEF] hover:border-[#C81E45] text-[#111827]"
+                  }`}
+                >
+                  {isAnalyzingEasy && (
+                    <span
+                      className={`w-3.5 h-3.5 border-2 border-t-transparent rounded-full animate-spin ${
+                        activeMode === "easy"
+                          ? "border-white"
+                          : "border-[#C81E45]"
+                      }`}
+                    />
+                  )}
+                  <span>
+                    {selectedArticle.lang === "ja"
+                      ? "✨ Bản Easy (N4–N3) + Furigana"
+                      : "✨ Bản Easy (B1) + Từ vựng"}
+                  </span>
+                </button>
+              </div>
+
+              {!activeAnalysis && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    speakText(
+                      `${selectedArticle.title}。 ${selectedArticle.summary}`,
+                      `raw-${selectedArticle.id}`,
+                      selectedArticle.lang
+                    )
+                  }
+                  className="px-3.5 py-2 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111827] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <VolumeIcon className="w-3.5 h-3.5" />
+                  <span>
+                    {speakingKey === `raw-${selectedArticle.id}`
+                      ? "Dừng đọc"
+                      : "Nghe nhanh"}
+                  </span>
+                </button>
+              )}
+            </div>
+
+            {analyzeError && (
+              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700 flex flex-wrap items-center justify-between gap-2">
+                <span>{analyzeError}</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleAnalyzeArticle(activeMode || "original")
+                  }
+                  className="px-3 py-1 rounded-lg bg-white border border-red-200 hover:border-red-400 text-red-700 font-bold cursor-pointer"
+                >
+                  Thử lại
+                </button>
+              </div>
+            )}
+
+            {isAnalyzingCurrent && (
+              <div className="p-4 rounded-xl bg-[#FFF1F3]/70 border border-[#FBD5DC] flex items-center gap-3">
+                <div className="w-5 h-5 border-2 border-[#C81E45] border-t-transparent rounded-full animate-spin shrink-0" />
+                <p className="text-xs sm:text-sm font-bold text-[#9F1239]">
+                  {selectedArticle.lang === "ja"
+                    ? isAnalyzingEasy
+                      ? "AI đang viết lại bản Easy (N4–N3) kèm Furigana, dịch tiếng Việt và trích xuất từ vựng..."
+                      : "AI đang tự động gắn Furigana, dịch tiếng Việt và trích xuất từ vựng..."
+                    : "AI đang phân tích bài báo, dịch tiếng Việt và trích xuất từ vựng IPA..."}
+                </p>
+              </div>
+            )}
+
+            {activeAnalysis ? (
+              <div className="space-y-5">
+                {selectedArticle.image && (
+                  <div className="w-full max-w-3xl aspect-[16/9] rounded-2xl overflow-hidden bg-[#F3F4F6] border border-[#EAECEF]">
+                    <img
+                      src={selectedArticle.image}
+                      alt={selectedArticle.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+                {renderAnalysisContent(
+                  activeAnalysis,
+                  selectedArticle.lang,
+                  selectedArticle.id
+                )}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {selectedArticle.image && (
+                  <div className="w-full max-w-3xl aspect-[16/9] rounded-2xl overflow-hidden bg-[#F3F4F6] border border-[#EAECEF]">
+                    <img
+                      src={selectedArticle.image}
+                      alt={selectedArticle.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+                <h2
+                  className={`text-xl sm:text-2xl font-extrabold text-[#111827] leading-snug ${
+                    selectedArticle.lang === "ja" ? "font-jp" : ""
+                  }`}
+                >
+                  {selectedArticle.title}
+                </h2>
+                <p
+                  className={`text-sm sm:text-base text-[#374151] leading-relaxed bg-[#F8F9FA] p-4 rounded-xl border border-[#EAECEF] ${
+                    selectedArticle.lang === "ja" ? "font-jp" : ""
+                  }`}
+                >
+                  {selectedArticle.summary}
+                </p>
+              </div>
+            )}
+          </section>
         )}
 
         {/* TAB 2: CUSTOM ARTICLE PASTE READER */}
